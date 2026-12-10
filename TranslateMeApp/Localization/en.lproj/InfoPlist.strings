@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose needs microphone access for real-time on-device speech transcription and translation.";
+"NSSpeechRecognitionUsageDescription" = "Glose uses Apple's on-device speech recognition to transcribe audio locally on your device.";
+"NSLocalNetworkUsageDescription" = "Glose accesses your local network only when you connect to a self-hosted Ollama or OpenAI-compatible server.";
+"NSCameraUsageDescription" = "Glose uses the camera only when you capture a photo to ask a vision-capable AI model.";
+"NSPhotoLibraryUsageDescription" = "Glose accesses your photo library only when you choose an image to ask a vision-capable AI model.";

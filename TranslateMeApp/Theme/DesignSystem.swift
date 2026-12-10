@@ -1,0 +1,803 @@
+import SwiftUI
+import TranslateCore
+import UIKit
+
+extension Color {
+    static let jade = Color(red: 0.02, green: 0.49, blue: 0.40)
+    static let jadeBright = Color(red: 0.17, green: 0.80, blue: 0.63)
+
+    static let appBackground = Color(uiColor: .systemGroupedBackground)
+    static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
+    static let elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
+}
+
+enum AppTab: String, CaseIterable, Identifiable, Hashable {
+    case live
+    case assistant
+    case history
+    case settings
+
+    var id: String { rawValue }
+
+    func title(in lang: AppLanguage) -> String {
+        switch self {
+        case .live: return tr("实时", en: "Live", fr: "Direct", es: "En vivo", in: lang)
+        case .assistant: return tr("AI 助手", en: "AI", fr: "IA", es: "IA", in: lang)
+        case .history: return tr("档案", en: "Library", fr: "Archives", es: "Archivo", in: lang)
+        case .settings: return tr("设置", en: "Settings", fr: "Réglages", es: "Ajustes", in: lang)
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .live: return "waveform"
+        case .assistant: return "sparkles"
+        case .history: return "tray.full"
+        case .settings: return "slider.horizontal.3"
+        }
+    }
+}
+
+/// Organic 5-bar real-time audio level waveform pulse.
+struct LiveWaveformBars: View {
+    let level: Double
+    let isActive: Bool
+    var tint: Color = .white
+
+    private let weights: [Double] = [0.45, 0.85, 1.0, 0.78, 0.5]
+
+    var body: some View {
+        HStack(spacing: 2.5) {
+            ForEach(0..<weights.count, id: \.self) { i in
+                let h = isActive ? max(4, min(20, 4 + level * 18 * weights[i])) : 4
+                Capsule()
+                    .fill(tint)
+                    .frame(width: 2.8, height: h)
+                    .animation(.easeOut(duration: 0.09), value: level)
+            }
+        }
+        .frame(height: 20)
+    }
+}
+
+/// Ultra-lightweight inline memory tag (never placed inside NavigationBar so it never clips into a circle).
+struct CompactMemoryTag: View {
+    let snapshot: MemorySnapshot
+    let hyMTLoaded: Bool
+
+    private var dotColor: Color {
+        switch snapshot.pressure {
+        case .normal: return .jadeBright
+        case .elevated: return .orange
+        case .critical: return .red
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(dotColor)
+                .frame(width: 5.5, height: 5.5)
+            Text("\(snapshot.footprintMB)M")
+                .font(.system(size: 11, weight: .medium).monospacedDigit())
+                .foregroundStyle(.secondary)
+            if hyMTLoaded {
+                Text("AI")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(Color.jade)
+            }
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3.5)
+        .background(Color.elevatedSurface.opacity(0.85), in: Capsule())
+    }
+}
+
+/// Actionable inline card rendered directly inside the translation box when Apple offline language pack is missing.
+struct AppleMissingPackInlineCard: View {
+    let pack: AppleTranslationMissingPack
+    let isDownloading: Bool
+    let lang: AppLanguage
+    let onDownload: () -> Void
+    let onSwitchAI: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.orange)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tr("缺少 Apple 离线翻译语言包", en: "Apple Offline Pack Missing", in: lang))
+                        .font(.subheadline.weight(.semibold))
+                    Text(pack.message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    onDownload()
+                } label: {
+                    HStack(spacing: 5) {
+                        if isDownloading {
+                            ProgressView().tint(.white).controlSize(.mini)
+                        } else {
+                            Image(systemName: "arrow.down.to.line")
+                                .font(.caption.weight(.bold))
+                        }
+                        Text(isDownloading
+                             ? tr("正在请求下载…", en: "Downloading...", in: lang)
+                             : tr("立即下载语言包", en: "Download Pack", in: lang))
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Color.jade, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(isDownloading)
+
+                Button {
+                    onSwitchAI()
+                } label: {
+                    Text(tr("切换 AI 翻译", en: "Use AI", in: lang))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Color.jade)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .background(Color.jade.opacity(0.12), in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
+            if isDownloading {
+                Text(tr(
+                    "由于苹果官方服务器限制，下载可能需要 1–2 分钟。",
+                    en: "Due to Apple server limits, download may take 1–2 minutes.",
+                    in: lang
+                ))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            } else {
+                Text(tr(
+                    "也可手动前往：系统设置 → App → 翻译 → 已下载的语言",
+                    en: "Or install manually in iOS Settings → Apps → Translate → Downloaded Languages",
+                    in: lang
+                ))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(Color.orange.opacity(0.28), lineWidth: 1)
+        )
+    }
+}
+
+/// Rich Nemotron loading indicator with remembered duration estimate, overtime alert,
+/// and 1-tap urgent switch to Apple Speech!
+struct NemotronLoadingCard: View {
+    let state: NemotronLoadState
+    let lang: AppLanguage
+    let onSwitchAppleSpeech: () -> Void
+
+    var body: some View {
+        let elapsedStr = String(format: "%.1f", state.elapsedSeconds)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(state.isOvertime ? .orange : .jade)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    if let est = state.estimatedSeconds {
+                        let estInt = max(1, Int(est.rounded()))
+                        if state.isOvertime {
+                            Text(trf(
+                                "Nemotron 加载已超出上次预估（约 {0} 秒）",
+                                en: "Nemotron load exceeded last estimate (~{0}s)",
+                                "\(estInt)",
+                                in: lang
+                            ))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.orange)
+                            Text(trf(
+                                "已耗时 {0} 秒，正在继续准备 Core ML 引擎…",
+                                en: "Elapsed {0}s — still preparing Core ML engine...",
+                                elapsedStr,
+                                in: lang
+                            ))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        } else {
+                            Text(trf(
+                                "正在加载 Nemotron 3.5 · 预计约 {0} 秒",
+                                en: "Loading Nemotron 3.5 · Est. ~{0}s",
+                                "\(estInt)",
+                                in: lang
+                            ))
+                            .font(.caption.weight(.semibold))
+                            Text(trf(
+                                "已用 {0} 秒",
+                                en: "Elapsed {0}s",
+                                elapsedStr,
+                                in: lang
+                            ))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text(tr("正在加载 Nemotron 3.5…", en: "Loading Nemotron 3.5...", in: lang))
+                            .font(.caption.weight(.semibold))
+                        Text(trf(
+                            "首次启动需要一点时间（已用 {0} 秒）",
+                            en: "First launch takes a moment ({0}s)",
+                            elapsedStr,
+                            in: lang
+                        ))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+            }
+
+            if state.estimatedSeconds != nil {
+                ProgressView(value: state.isOvertime ? 1.0 : state.progressFraction)
+                    .tint(state.isOvertime ? .orange : .jade)
+            }
+
+            Button {
+                onSwitchAppleSpeech()
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "bolt.fill")
+                        .font(.caption2)
+                    Text(tr("着急不想等？一键切到 Apple 语音", en: "In a hurry? Switch to Apple Speech", in: lang))
+                        .font(.caption.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.jade, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .background(
+            (state.isOvertime ? Color.orange.opacity(0.11) : Color.jade.opacity(0.10)),
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke((state.isOvertime ? Color.orange : Color.jade).opacity(0.25), lineWidth: 1)
+        )
+    }
+}
+
+struct NoticeBannerView: View {
+    let message: String
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(.primary)
+                .lineLimit(4)
+            Spacer(minLength: 4)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+    }
+}
+
+extension View {
+    func aiLagCheckAlert(session: TranslateSession, isActiveHost: Bool) -> some View {
+        alert(
+            tr("AI 翻译是否流畅？", en: "Is AI Translation Running Smoothly?", in: session.lang),
+            isPresented: Binding(
+                get: { isActiveHost && session.showAILagCheckPrompt },
+                set: { if !$0 && session.showAILagCheckPrompt { session.dismissAILagCheckPrompt(enableCommittedOnly: false) } }
+            )
+        ) {
+            Button(tr("有些卡顿，开启断句后翻译", en: "Lagging — Wait for Sentence Break", in: session.lang)) {
+                session.dismissAILagCheckPrompt(enableCommittedOnly: true)
+            }
+            Button(tr("很流畅，保持实时翻译", en: "Smooth — Keep Real-Time", in: session.lang), role: .cancel) {
+                session.dismissAILagCheckPrompt(enableCommittedOnly: false)
+            }
+        } message: {
+            Text(tr(
+                "如感到画面卡顿或发烫，可开启「断句后再翻译」降低负载；之后也可随时在转译设置中调整。",
+                en: "If you notice lag or device warmth, switch to translating after sentence breaks to reduce load. You can change this anytime in Live Settings.",
+                in: session.lang
+            ))
+        }
+    }
+}
+
+/// Non-blocking reminder banner when Nemotron produces no transcript within 10s for a fixed speech language.
+struct NemotronLanguageCheckBanner: View {
+    let expectedLanguage: String
+    let lang: AppLanguage
+    let onSwitchAuto: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "waveform.badge.exclamationmark")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.orange)
+                .padding(.top, 2)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(trf(
+                    "目前转录未识别到「{0}」，请确认正确选择了转录语言或设为自动。",
+                    en: "No {0} speech detected yet. Check your speech language or switch to Auto.",
+                    expectedLanguage,
+                    in: lang
+                ))
+                .font(.caption)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+
+                Button {
+                    onSwitchAuto()
+                } label: {
+                    Text(tr("设为自动", en: "Switch to Auto", in: lang))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.jade, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
+            Spacer(minLength: 4)
+
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .padding(4)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color.orange.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.orange.opacity(0.28), lineWidth: 1)
+        )
+    }
+}
+
+/// Reusable Form row for Target Language with quick menu + "More Languages..." expanding
+/// ALL Apple-supported translation languages and custom free-text language entry for AI translation!
+struct TargetLanguageFormRow: View {
+    @Binding var selection: String
+    let allowCustom: Bool
+    let lang: AppLanguage
+    @State private var showMoreSheet = false
+
+    private var isCustomOrExtended: Bool {
+        !LanguageCatalog.targetLanguages.contains(where: { $0.code == selection })
+    }
+
+    var body: some View {
+        HStack {
+            Text(tr("目标语言", en: "Target Language", in: lang))
+                .foregroundStyle(.primary)
+            Spacer()
+            Menu {
+                if isCustomOrExtended {
+                    Button {
+                        // already selected
+                    } label: {
+                        HStack {
+                            Text(LanguageCatalog.targetTitle(selection, in: lang))
+                            Image(systemName: "checkmark")
+                        }
+                    }
+                    Divider()
+                }
+                ForEach(LanguageCatalog.targetLanguages, id: \.code) { item in
+                    Button {
+                        selection = item.code
+                    } label: {
+                        HStack {
+                            Text(LanguageCatalog.targetTitle(item.code, in: lang))
+                            if selection == item.code {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
+                Divider()
+                Button {
+                    showMoreSheet = true
+                } label: {
+                    Label(tr("更多语言…", en: "More Languages...", in: lang), systemImage: "globe")
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(LanguageCatalog.targetTitle(selection, in: lang))
+                        .foregroundStyle(.primary)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .sheet(isPresented: $showMoreSheet) {
+            TargetLanguageMoreSheet(selection: $selection, allowCustom: allowCustom, lang: lang)
+        }
+    }
+}
+
+/// Searchable sheet showing ALL Apple Translation supported languages + optional Custom Language input for AI engines.
+struct TargetLanguageMoreSheet: View {
+    @Binding var selection: String
+    let allowCustom: Bool
+    let lang: AppLanguage
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var appleCodes: [String] = []
+    @State private var loading = true
+    @State private var searchText = ""
+    @State private var customInput = ""
+
+    private var filteredCodes: [String] {
+        let base = appleCodes.isEmpty ? LanguageCatalog.targetLanguages.map(\.code) : appleCodes
+        let q = searchText.clean.lowercased()
+        guard !q.isEmpty else { return base }
+        return base.filter { code in
+            let title = LanguageCatalog.targetTitle(code, in: lang).lowercased()
+            let enTitle = LanguageCatalog.targetTitle(code, in: .en).lowercased()
+            return title.contains(q) || enTitle.contains(q) || code.lowercased().contains(q)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if allowCustom {
+                    Section(tr("自定义目标语言", en: "Custom Target Language", in: lang)) {
+                        HStack(spacing: 8) {
+                            TextField(
+                                tr("输入任意语言（如：粤语、泰语、文言文…）", en: "Any language (e.g. Cantonese, Thai, Latin...)", in: lang),
+                                text: $customInput
+                            )
+                            .submitLabel(.done)
+                            .onSubmit { applyCustom() }
+
+                            Button(tr("应用", en: "Apply", in: lang)) {
+                                applyCustom()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.jade)
+                            .controlSize(.small)
+                            .disabled(customInput.clean.isEmpty)
+                        }
+                    }
+                }
+
+                Section(tr("所有支持语言", en: "All Supported Languages", in: lang)) {
+                    if loading && appleCodes.isEmpty {
+                        HStack(spacing: 10) {
+                            ProgressView().controlSize(.small)
+                            Text(tr("正在加载语言列表…", en: "Loading languages...", in: lang))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    ForEach(filteredCodes, id: \.self) { code in
+                        Button {
+                            selection = code
+                            dismiss()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(LanguageCatalog.targetTitle(code, in: lang))
+                                        .foregroundStyle(.primary)
+                                    Text(code)
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(.tertiary)
+                                }
+                                Spacer()
+                                if selection == code {
+                                    Image(systemName: "checkmark")
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(Color.jade)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .searchable(text: $searchText, prompt: tr("搜索语言", en: "Search language", in: lang))
+            .navigationTitle(tr("选择目标语言", en: "Target Language", in: lang))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(tr("关闭", en: "Close", in: lang)) { dismiss() }
+                }
+            }
+            .task {
+                let loaded = await AppleTranslationEngine.allSupportedLanguageCodes()
+                appleCodes = loaded.sorted {
+                    LanguageCatalog.targetTitle($0, in: lang)
+                        .localizedCaseInsensitiveCompare(LanguageCatalog.targetTitle($1, in: lang)) == .orderedAscending
+                }
+                loading = false
+            }
+        }
+    }
+
+    private func applyCustom() {
+        let trimmed = customInput.clean
+        guard !trimmed.isEmpty else { return }
+        selection = trimmed
+        dismiss()
+    }
+}
+
+/// Compact icon-only toggle pill for quickly turning Live Translation ON/OFF without verbose labels.
+struct QuickTranslateIconToggle: View {
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Image(systemName: "translate")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(isOn ? Color.jade : Color.secondary.opacity(0.65))
+                if !isOn {
+                    Rectangle()
+                        .fill(Color.secondary.opacity(0.75))
+                        .frame(width: 17, height: 1.5)
+                        .rotationEffect(.degrees(-42))
+                }
+            }
+            .frame(width: 30, height: 26)
+            .background(
+                isOn ? Color.jade.opacity(0.14) : Color.cardBackground,
+                in: Capsule()
+            )
+            .overlay(
+                Capsule().stroke(isOn ? Color.jade.opacity(0.32) : Color.primary.opacity(0.06), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Fixed top-left oval status pill for the active ASR model (Live & AI Assistant):
+/// - Apple Speech is always green.
+/// - Nemotron is red while not yet loaded / preloading in background, and turns green once loaded.
+/// - Tapping opens a focused ASR-only settings sheet.
+struct ASRModelStatusPill: View {
+    @ObservedObject var session: TranslateSession
+    @State private var showASRSheet = false
+    @State private var pulse = false
+
+    private var isReady: Bool {
+        session.isASRReadyForInstantStart
+    }
+
+    private var statusColor: Color {
+        isReady ? .green : .red
+    }
+
+    private var modelLabel: String {
+        switch session.settings.asrEngine {
+        case .apple: return "Apple"
+        case .nemotron: return "Nemotron"
+        }
+    }
+
+    var body: some View {
+        Button {
+            showASRSheet = true
+        } label: {
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(statusColor)
+                    .frame(width: 7, height: 7)
+                    .opacity((!isReady && session.isNemotronPreloading && pulse) ? 0.35 : 1.0)
+                Text(modelLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(statusColor)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: true)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .fixedSize(horizontal: true, vertical: true)
+            .background(statusColor.opacity(0.13), in: Capsule())
+            .overlay(
+                Capsule().stroke(statusColor.opacity(0.34), lineWidth: 1)
+            )
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize(horizontal: true, vertical: true)
+        .onAppear {
+            updatePulseAnimation()
+        }
+        .onChange(of: session.isNemotronPreloading) { _, _ in
+            updatePulseAnimation()
+        }
+        .onChange(of: isReady) { _, _ in
+            updatePulseAnimation()
+        }
+        .sheet(isPresented: $showASRSheet) {
+            ASRSettingsSheet(session: session)
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private func updatePulseAnimation() {
+        if !isReady && session.isNemotronPreloading {
+            withAnimation(.easeInOut(duration: 0.75).repeatForever(autoreverses: true)) {
+                pulse = true
+            }
+        } else {
+            withAnimation(.default) {
+                pulse = false
+            }
+        }
+    }
+}
+
+/// Dedicated Speech Recognition-only settings sheet opened from the top-left ASR status pill.
+struct ASRSettingsSheet: View {
+    @ObservedObject var session: TranslateSession
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let l = session.lang
+        NavigationStack {
+            Form {
+                Section(tr("语音识别引擎", en: "Speech Recognition Engine", in: l)) {
+                    Picker(tr("识别模型", en: "ASR Model", in: l), selection: $session.settings.asrEngine) {
+                        ForEach(ASREngine.allCases) { engine in
+                            Text(engine.title(in: l)).tag(engine)
+                        }
+                    }
+                    .disabled(session.isRecording)
+                    .onChange(of: session.settings.asrEngine) { _, newEngine in
+                        if newEngine == .apple && session.settings.speechLocale == "auto" {
+                            session.settings.speechLocale = "en-US"
+                        }
+                    }
+
+                    // Live readiness status
+                    if session.settings.asrEngine == .nemotron && session.nemotronInstalled && !session.nemotronLoaded {
+                        let activeState = session.nemotronLoadState ?? session.backgroundNemotronLoadState
+                        let elapsed = activeState?.elapsedSeconds ?? 0
+                        let est = activeState?.estimatedSeconds ?? session.nemotronEstimatedLoadSeconds
+                        let estInt = max(15, Int(est.rounded()))
+                        let elapsedStr = String(format: "%.1f", elapsed)
+                        let isOvertime = activeState?.isOvertime ?? (elapsed > est)
+                        let fraction = min(0.98, max(0.02, elapsed / max(1, est)))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 8) {
+                                Circle()
+                                    .fill(isOvertime ? Color.orange : Color.red)
+                                    .frame(width: 8, height: 8)
+                                if isOvertime {
+                                    Text(trf(
+                                        "Nemotron 加载已超出上次预估（约 {0} 秒）",
+                                        en: "Nemotron load exceeded last estimate (~{0}s)",
+                                        "\(estInt)",
+                                        in: l
+                                    ))
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.orange)
+                                } else {
+                                    Text(trf(
+                                        "正在加载 Nemotron 3.5 · 预计约 {0} 秒",
+                                        en: "Loading Nemotron 3.5 · Est. ~{0}s",
+                                        "\(estInt)",
+                                        in: l
+                                    ))
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.primary)
+                                }
+                                Spacer()
+                                Text(trf("已用 {0} 秒", en: "Elapsed {0}s", elapsedStr, in: l))
+                                    .font(.caption.monospacedDigit().weight(.semibold))
+                                    .foregroundStyle(isOvertime ? .orange : .secondary)
+                            }
+                            ProgressView(value: isOvertime ? 1.0 : fraction)
+                                .tint(isOvertime ? .orange : .jade)
+                        }
+                        .padding(.vertical, 2)
+                    } else {
+                        HStack(spacing: 8) {
+                            Circle()
+                                .fill(session.isASRReadyForInstantStart ? Color.green : Color.red)
+                                .frame(width: 8, height: 8)
+
+                            if session.settings.asrEngine == .apple {
+                                Text(tr("已就绪", en: "Ready", in: l))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            } else if !session.nemotronInstalled {
+                                Text(tr("未下载", en: "Not Downloaded", in: l))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.red)
+                                Spacer()
+                                if session.nemotronDownloading {
+                                    ProgressView(value: session.nemotronProgress)
+                                        .frame(width: 72)
+                                        .tint(.jade)
+                                } else {
+                                    Button(session.nemotronIncompleteBytes > 0
+                                           ? tr("继续下载", en: "Resume", in: l)
+                                           : tr("下载", en: "Download", in: l)) {
+                                        session.downloadNemotron()
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(.jade)
+                                    .controlSize(.small)
+                                }
+                            } else {
+                                Text(tr("已加载就绪", en: "Loaded & Ready", in: l))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.green)
+                            }
+                        }
+                    }
+                }
+
+                Section(tr("语音语言", en: "Speech Language", in: l)) {
+                    Picker(tr("识别语言", en: "Language", in: l), selection: $session.settings.speechLocale) {
+                        ForEach(LanguageCatalog.speechLocales, id: \.code) { item in
+                            if item.code != "auto" || session.settings.asrEngine == .nemotron {
+                                Text(LanguageCatalog.speechTitle(item.code, in: l)).tag(item.code)
+                            }
+                        }
+                    }
+                    .disabled(session.isRecording)
+                }
+            }
+            .navigationTitle(tr("语音识别设置", en: "Speech Settings", in: l))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(tr("完成", en: "Done", in: l)) { dismiss() }
+                }
+            }
+            .onAppear {
+                if session.settings.asrEngine == .nemotron && session.nemotronInstalled && !session.nemotronLoaded {
+                    session.startNemotronBackgroundPreloadIfNeeded()
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose はリアルタイムのオンデバイス音声文字起こし・翻訳のためにマイクへのアクセスが必要です。";
+"NSSpeechRecognitionUsageDescription" = "Glose は Apple のオンデバイス音声認識を使用してデバイス上で音声を文字起こしします。";
+"NSLocalNetworkUsageDescription" = "Glose はセルフホストの Ollama や OpenAI 互換サーバーに接続する場合のみローカルネットワークを使用します。";
+"NSCameraUsageDescription" = "Glose は視覚対応 AI モデルに質問するために写真を撮影する場合のみカメラを使用します。";
+"NSPhotoLibraryUsageDescription" = "Glose は視覚対応 AI モデルに質問するために画像を選択する場合のみ写真ライブラリにアクセスします。";

@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "O Glose precisa de acesso ao microfone para transcrição e tradução de voz local em tempo real.";
+"NSSpeechRecognitionUsageDescription" = "O Glose usa o reconhecimento de voz local da Apple para transcrever áudio no seu dispositivo.";
+"NSLocalNetworkUsageDescription" = "O Glose acessa a rede local apenas quando você se conecta a um servidor Ollama ou compatível com OpenAI.";
+"NSCameraUsageDescription" = "O Glose usa a câmera apenas quando você tira uma foto para perguntar a um modelo de IA com visão.";
+"NSPhotoLibraryUsageDescription" = "O Glose acessa sua biblioteca de fotos apenas quando você escolhe uma imagem para um modelo de IA com visão.";

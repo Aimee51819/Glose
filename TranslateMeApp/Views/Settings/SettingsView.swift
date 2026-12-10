@@ -1,0 +1,767 @@
+import SwiftUI
+import TranslateCore
+
+struct SettingsView: View {
+    private enum PendingLowRAMModel {
+        case nemotron
+        case localAI(LocalAIModelID)
+    }
+
+    @ObservedObject var session: TranslateSession
+    @State private var showAdvanced = false
+    @State private var selectedLocalModel: LocalAIModelID = .hyMT3
+    @State private var pendingLowRAMDownload: PendingLowRAMModel?
+
+    var body: some View {
+        let l = session.lang
+        let listedLocalModels = LocalAIModelID.allCases.filter {
+            session.installedLocalModels.contains($0)
+                || session.incompleteLocalModels[$0] != nil
+                || session.downloadingLocalModel == $0
+        }
+        let availableToAddModels = LocalAIModelID.allCases.filter { !listedLocalModels.contains($0) }
+        let downloadTargetModel: LocalAIModelID = {
+            if availableToAddModels.contains(selectedLocalModel) { return selectedLocalModel }
+            return availableToAddModels.first ?? selectedLocalModel
+        }()
+        let nemotronPartial: PartialDownloadProgress? = (!session.nemotronInstalled && session.nemotronIncompleteBytes > 0)
+            ? PartialDownloadProgress(writtenBytes: session.nemotronIncompleteBytes, expectedBytes: 620_000_000)
+            : nil
+
+        Form {
+            // 1. Local Models (Zero bundled weights; installed & paused/incomplete models displayed directly, swipe-left to delete!)
+            Section {
+                ModelDownloadRow(
+                    title: "Nemotron 3.5 · Core ML",
+                    subtitle: tr("多语种本地流式语音识别（ANE 加速，~600 MB）", en: "Multilingual local streaming ASR (ANE, ~600 MB)", in: l),
+                    installed: session.nemotronInstalled,
+                    installedBytes: session.nemotronSizeBytes,
+                    isDownloading: session.nemotronDownloading,
+                    progress: session.nemotronProgress,
+                    stage: session.nemotronStage,
+                    isLoaded: session.nemotronLoaded,
+                    lang: l,
+                    incompleteProgress: nemotronPartial,
+                    onDownload: {
+                        if MemoryGuard.isBelow8GBPhysicalRAM && nemotronPartial == nil {
+                            pendingLowRAMDownload = .nemotron
+                        } else {
+                            session.downloadNemotron()
+                        }
+                    },
+                    onCancel: { session.cancelNemotronDownload() }
+                )
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    if session.nemotronInstalled || session.nemotronIncompleteBytes > 0 || session.nemotronDownloading {
+                        Button(role: .destructive) {
+                            session.deleteNemotron()
+                        } label: {
+                            Label(tr("删除", en: "Delete", in: l), systemImage: "trash")
+                        }
+                    }
+                }
+
+                // Every installed, actively downloading, or paused/incomplete Local AI model stays directly visible; swipe-left to delete!
+                ForEach(listedLocalModels) { listedModel in
+                    let isInstalled = session.installedLocalModels.contains(listedModel)
+                    let hasVision = session.installedLocalVisionModels.contains(listedModel)
+                    let partial = session.incompleteLocalModels[listedModel]
+                    let needsVisionUpgrade = isInstalled && listedModel.supportsVision && !hasVision
+                    ModelDownloadRow(
+                        title: listedModel.displayName,
+                        subtitle: listedModel.subtitle(in: l),
+                        installed: isInstalled,
+                        installedBytes: session.localModelSizes[listedModel] ?? 0,
+                        isDownloading: session.downloadingLocalModel == listedModel,
+                        progress: session.hyMTProgress,
+                        stage: session.hyMTStage,
+                        isLoaded: session.loadedLocalModel == listedModel,
+                        lang: l,
+                        visionReady: isInstalled ? hasVision : listedModel.supportsVision,
+                        incompleteProgress: partial,
+                        extraActionTitle: needsVisionUpgrade
+                            ? (partial != nil ? tr("继续下载", en: "Resume", in: l) : tr("下载视觉", en: "Add Vision", in: l))
+                            : nil,
+                        onExtraAction: needsVisionUpgrade ? { session.downloadLocalModel(listedModel) } : nil,
+                        onDownload: { session.downloadLocalModel(listedModel) },
+                        onCancel: { session.cancelLocalModelDownload() },
+                        onUnload: { session.unloadHyMTNow() }
+                    )
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            session.deleteLocalModel(listedModel)
+                        } label: {
+                            Label(tr("删除", en: "Delete", in: l), systemImage: "trash")
+                        }
+                    }
+                }
+
+                // Menu to download additional Local AI models not yet downloaded or paused
+                if !availableToAddModels.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(tr("下载本地 AI 模型", en: "Download Local AI Model", in: l))
+                                .font(.subheadline.weight(.medium))
+                            Spacer()
+                            Menu {
+                                ForEach(availableToAddModels) { model in
+                                    Button {
+                                        selectedLocalModel = model
+                                    } label: {
+                                        Text("\(model.displayName) (\(model.approxSizeLabel))")
+                                    }
+                                }
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(downloadTargetModel.displayName)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(Color.jade)
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.caption2)
+                                        .foregroundStyle(Color.jade)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Color.jade.opacity(0.11), in: Capsule())
+                            }
+                            .disabled(session.downloadingLocalModel != nil || availableToAddModels.count <= 1)
+                        }
+
+                        ModelDownloadRow(
+                            title: downloadTargetModel.displayName,
+                            subtitle: downloadTargetModel.subtitle(in: l),
+                            installed: false,
+                            installedBytes: 0,
+                            isDownloading: false,
+                            progress: 0,
+                            stage: "",
+                            isLoaded: false,
+                            lang: l,
+                            visionReady: downloadTargetModel.supportsVision,
+                            onDownload: {
+                                if MemoryGuard.isBelow8GBPhysicalRAM && downloadTargetModel.recommends8GBRAM {
+                                    pendingLowRAMDownload = .localAI(downloadTargetModel)
+                                } else {
+                                    session.downloadLocalModel(downloadTargetModel)
+                                }
+                            },
+                            onCancel: { session.cancelLocalModelDownload() }
+                        )
+
+                        if MemoryGuard.isBelow8GBPhysicalRAM && downloadTargetModel.recommends8GBRAM {
+                            Label(
+                                trf(
+                                    "当前设备系统内存小于 8 GB（约 {0} GB），不建议使用该本地 AI 模型（未经测试，可能无法正常工作）。",
+                                    en: "This device has under 8 GB RAM (~{0} GB). This local AI model is untested here and may not work properly.",
+                                    "\(MemoryGuard.physicalMemoryGB)",
+                                    in: l
+                                ),
+                                systemImage: "exclamationmark.triangle.fill"
+                            )
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                        }
+                    }
+                }
+
+                if !session.orderedInstalledLocalModels.isEmpty {
+                    Picker(tr("本地翻译模型", en: "Local Translation Model", in: l), selection: $session.settings.localTranslationModel) {
+                        ForEach(session.orderedInstalledLocalModels) { model in
+                            Text(model.displayName).tag(model)
+                        }
+                    }
+                    .disabled(session.isRecording)
+
+                    HStack {
+                        if session.isLiveLocalTranslationLockActive {
+                            Text(tr("本地问答模型", en: "Local Q&A Model", in: l))
+                            Spacer()
+                            HStack(spacing: 4) {
+                                Image(systemName: "lock.fill")
+                                    .font(.caption2)
+                                Text(session.effectiveLocalQAModel.displayName)
+                                    .font(.subheadline)
+                            }
+                            .foregroundStyle(.secondary)
+                        } else {
+                            Picker(tr("本地问答模型", en: "Local Q&A Model", in: l), selection: $session.settings.localQAModel) {
+                                ForEach(session.orderedInstalledLocalModels) { model in
+                                    Text(model.displayName).tag(model)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if ModelDownloadEndpoint.isMainlandChinaRegion || session.lang == .zh {
+                    Picker(tr("模型下载源", en: "Download Source", in: l), selection: $session.settings.modelDownloadSource) {
+                        ForEach(ModelDownloadSource.allCases) { src in
+                            Text(src.title(in: l)).tag(src)
+                        }
+                    }
+                }
+            } header: {
+                Text(tr("本地模型", en: "Local Models", in: l))
+            }
+
+            // 2. Unified AI Translation & Transcription Settings
+            Section {
+                Picker(tr("默认声音源", en: "Default Audio Source", in: l), selection: $session.settings.audioSource) {
+                    ForEach(AudioInputSource.allCases) { src in
+                        Label(src.title(in: l), systemImage: src.symbolName).tag(src)
+                    }
+                }
+                Picker(tr("默认转录引擎", en: "ASR Engine", in: l), selection: $session.settings.asrEngine) {
+                    ForEach(ASREngine.allCases) { engine in
+                        Text(engine.title(in: l)).tag(engine)
+                    }
+                }
+                Picker(tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale) {
+                    ForEach(LanguageCatalog.speechLocales, id: \.code) { item in
+                        if item.code != "auto" || session.settings.asrEngine == .nemotron {
+                            Text(LanguageCatalog.speechTitle(item.code, in: l)).tag(item.code)
+                        }
+                    }
+                }
+                Picker(tr("默认翻译方式", en: "Translator", in: l), selection: $session.settings.translatorCategory) {
+                    ForEach(TranslatorCategory.allCases) { cat in
+                        Text(cat.title(in: l)).tag(cat)
+                    }
+                }
+                if session.settings.translatorCategory == .ai {
+                    Picker(tr("AI 翻译引擎", en: "AI Translation Backend", in: l), selection: $session.settings.effectiveAIBackend) {
+                        ForEach(AITranslationBackend.allCases) { backend in
+                            Text(backend.title(in: l)).tag(backend)
+                        }
+                    }
+                    if session.settings.effectiveAIBackend == .localHyMT && !session.orderedInstalledLocalModels.isEmpty {
+                        Picker(tr("本地翻译模型", en: "Local Translation Model", in: l), selection: $session.settings.localTranslationModel) {
+                            ForEach(session.orderedInstalledLocalModels) { model in
+                                Text(model.displayName).tag(model)
+                            }
+                        }
+                        .disabled(session.isRecording)
+                    }
+                }
+                if session.settings.translatorEngine != .off {
+                    TargetLanguageFormRow(
+                        selection: $session.settings.targetLanguage,
+                        allowCustom: session.settings.translatorCategory == .ai,
+                        lang: l
+                    )
+                }
+                Toggle(tr("译文逐句换行", en: "Line Break Between Translated Sentences", in: l), isOn: $session.settings.translationLineBreaks)
+            } header: {
+                Text(tr("转录与翻译", en: "Transcription & Translation", in: l))
+            }
+
+            // 3. AI Models (Q&A + Online/LAN AI Translation + Custom Prompts)
+            Section {
+                NavigationLink {
+                    LLMModelsSettingsView(session: session)
+                } label: {
+                    HStack {
+                        Label(tr("AI 回答模型", en: "AI Q&A Model", in: l), systemImage: "sparkles")
+                        Spacer()
+                        if let activeName = session.activeQAModelShortName {
+                            Text(activeName)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(Color.jade)
+                                .lineLimit(1)
+                        } else {
+                            Text(tr("未添加", en: "Not Set", in: l))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                NavigationLink {
+                    OnlineTranslatorSettingsView(session: session)
+                } label: {
+                    HStack {
+                        Label(tr("AI 联网 / 局域网翻译", en: "Online / LAN AI Translate", in: l), systemImage: "globe.badge.chevron.backward")
+                        Spacer()
+                        let cfg = session.settings.onlineTranslator
+                        if !cfg.model.clean.isEmpty {
+                            Text("\(cfg.provider.rawValue) · \(cfg.model)")
+                                .font(.caption)
+                                .foregroundStyle(cfg.isVerified ? Color.jade : .secondary)
+                                .lineLimit(1)
+                        } else {
+                            Text(tr("未配置", en: "Not Set", in: l))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                NavigationLink {
+                    QuickPromptsSettingsView(session: session)
+                } label: {
+                    HStack {
+                        Label(tr("自定义预设指令", en: "Custom Quick Prompts", in: l), systemImage: "text.badge.star")
+                        Spacer()
+                        Text("\(session.settings.effectiveQuickPrompts.count)")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text(tr("AI 模型与在线翻译", en: "AI Models & Online Translation", in: l))
+            }
+
+            // 4. iOS Memory Protection & Audio Session
+            Section {
+                HStack {
+                    Text(tr("当前应用内存占用", en: "Current App Memory", in: l))
+                    Spacer()
+                    Text("\(session.memory.footprintMB) MB")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                HStack {
+                    Text(tr("系统可用内存余量", en: "Available Memory Headroom", in: l))
+                    Spacer()
+                    Text("\(session.memory.availableMB) MB")
+                        .monospacedDigit()
+                        .foregroundStyle(session.memory.pressure == .normal ? Color.jade : Color.orange)
+                }
+                Toggle(tr("切后台自动卸载本地 AI 翻译模型", en: "Unload Local AI Translator in Background", in: l), isOn: $session.settings.autoUnloadHyMTInBackground)
+                Toggle(tr("转录/翻译期间不自动息屏", en: "Keep Screen Awake During Live Session", in: l), isOn: $session.settings.keepScreenAwakeDuringSession)
+                Toggle(tr("启用硬件人声突出（Voice Processing）", en: "Enable Voice Processing DSP", in: l), isOn: $session.settings.enableVoiceProcessing)
+            } header: {
+                Text(tr("内存防杀与音频", en: "Memory & Audio Protection", in: l))
+            }
+
+            // 5. General (10 Languages), Collapsible Advanced Settings, About & Open-Source Licenses
+            Section(tr("通用与关于", en: "General & About", in: l)) {
+                Picker(tr("界面语言", en: "App Language", in: l), selection: $session.settings.uiLanguage) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Text(lang.title(in: l)).tag(lang)
+                    }
+                }
+
+                // Collapsed Advanced Settings inside General & About
+                DisclosureGroup(tr("高级设置", en: "Advanced Settings", in: l), isExpanded: $showAdvanced) {
+                    Label(
+                        tr("请勿随意改动，改动容易影响性能与实时翻译体验。", en: "Do not change unless needed—modifying these parameters can impact performance.", in: l),
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .padding(.vertical, 2)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(tr("本地 LLM 推理切分阈值", en: "Local LLM Split Threshold", in: l))
+                                .font(.subheadline)
+                            Spacer()
+                            Text("\(session.settings.clampedSoftClauseLimit) " + tr("字", en: "chars", in: l))
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { Double(session.settings.clampedSoftClauseLimit) },
+                                set: { session.settings.localTranslationSoftLimit = Int($0.rounded()) }
+                            ),
+                            in: 80...200,
+                            step: 10
+                        )
+                    }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(tr("联网 LLM 推理切分阈值", en: "Online LLM Split Threshold", in: l))
+                                .font(.subheadline)
+                            Spacer()
+                            Text("\(session.settings.clampedOnlineSoftClauseLimit) " + tr("字", en: "chars", in: l))
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { Double(session.settings.clampedOnlineSoftClauseLimit) },
+                                set: { session.settings.onlineTranslationSoftLimit = Int($0.rounded()) }
+                            ),
+                            in: 80...300,
+                            step: 10
+                        )
+                    }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(tr("Nemotron 无新词自动断句", en: "Nemotron Idle Auto-Split", in: l))
+                                .font(.subheadline)
+                            Spacer()
+                            Text("\(Int(session.settings.clampedNemotronIdleSeconds.rounded()))s")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { session.settings.clampedNemotronIdleSeconds },
+                                set: { session.settings.nemotronIdleFinalizeSeconds = $0.rounded() }
+                            ),
+                            in: 2...15,
+                            step: 1
+                        )
+                    }
+                }
+
+                LabeledContent("Glose", value: "v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Zonghang FU · Made with love in Paris ❤️")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.primary)
+                    Text(openSourceTribute(in: l))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                    Text(specialThanksTribute(in: l))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                    Text("Stand with Jensen.")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.jade)
+
+                    Divider()
+                        .padding(.vertical, 3)
+
+                    Text(markdownAttributed(openSourceRepoNotice(in: l)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                        .tint(.jade)
+
+                    Text(markdownAttributed(sisterProjectNotice(in: l)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                        .tint(.jade)
+                        .padding(.top, 4)
+
+                    Text(tr("本软件采用 MIT 开源协议发布 · Copyright © 2026 Zonghang FU", en: "Released under the MIT License · Copyright © 2026 Zonghang FU", in: l))
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                        .padding(.top, 2)
+                }
+                .padding(.vertical, 3)
+
+                NavigationLink {
+                    AboutLicensesView(lang: l)
+                } label: {
+                    Label(tr("开源许可与法律声明", en: "Open-Source Licenses & Legal Notices", in: l), systemImage: "doc.text")
+                }
+            }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(tr("设置", en: "Settings", fr: "Réglages", es: "Ajustes", in: l))
+        .navigationBarTitleDisplayMode(.inline)
+        .alert(
+            tr("设备内存低于 8 GB 警示", en: "Under 8 GB RAM Warning", in: l),
+            isPresented: Binding(
+                get: { pendingLowRAMDownload != nil },
+                set: { if !$0 { pendingLowRAMDownload = nil } }
+            )
+        ) {
+            Button(tr("仍要下载", en: "Download Anyway", in: l), role: .destructive) {
+                let target = pendingLowRAMDownload
+                pendingLowRAMDownload = nil
+                switch target {
+                case .nemotron: session.downloadNemotron()
+                case .localAI(let model): session.downloadLocalModel(model)
+                case .none: break
+                }
+            }
+            Button(tr("取消", en: "Cancel", in: l), role: .cancel) {
+                pendingLowRAMDownload = nil
+            }
+        } message: {
+            Text(trf(
+                "检测到当前设备系统内存小于 8 GB（约 {0} GB），不建议使用本地 AI 模型。该内存配置未进行测试，运行时可能出现卡顿、闪退或无法正常工作。建议使用 Apple 语音 / Apple 翻译或在线 AI。",
+                en: "This device has under 8 GB RAM (~{0} GB). Local AI models are not recommended and have not been tested on under-8 GB devices—they may crash or fail to work properly. Apple Speech/Translate or Online AI is recommended.",
+                "\(MemoryGuard.physicalMemoryGB)",
+                in: l
+            ))
+        }
+        .onAppear {
+            selectedLocalModel = session.downloadingLocalModel ?? session.settings.localTranslationModel
+            session.refreshModelStates()
+            session.refreshMemory()
+        }
+    }
+}
+
+struct AboutLicensesView: View {
+    let lang: AppLanguage
+
+    var body: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Glose v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+                        .font(.headline)
+                    Text("Zonghang FU · Made with love in Paris ❤️")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.jade)
+                    Text(openSourceTribute(in: lang))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                    Text(specialThanksTribute(in: lang))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                    Text(contributorsThanksTribute(in: lang))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                    Text("Stand with Jensen.")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.jade)
+                    Text("Copyright © 2026 Zonghang FU · MIT License")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(.vertical, 4)
+            }
+
+            Section(tr("开源仓库与姐妹项目", en: "Open-Source Repositories", in: lang)) {
+                Link(destination: URL(string: "https://github.com/Zonghang-FU/Glose")!) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Label("Glose · GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right.square")
+                                .font(.caption)
+                                .foregroundStyle(Color.jade)
+                        }
+                        Text("https://github.com/Zonghang-FU/Glose")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(Color.jade)
+                        Text(tr(
+                            "Glose 为完全开源项目，包含 iOS / iPadOS 客户端、端侧语音识别与翻译管线、Live Activity 灵动岛扩展及本地模型管理代码。如果你喜欢本项目，欢迎点亮 Star 或分享给更多人；使用中遇到任何 Bug、兼容性问题或功能建议，欢迎直接在 GitHub Issues 中提交反馈或发起 Pull Request。",
+                            en: "Glose is fully open source, including the iOS/iPadOS app, on-device speech & translation pipeline, Dynamic Island Live Activity extension, and local model manager. If you enjoy Glose, please consider starring the repository; bug reports, questions, feature suggestions, and pull requests are always welcome on GitHub Issues.",
+                            in: lang
+                        ))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                    }
+                    .padding(.vertical, 3)
+                }
+
+                Link(destination: URL(string: "https://github.com/Zonghang-FU/Meeting-Me")!) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Label("Meeting Me · macOS", systemImage: "laptopcomputer")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right.square")
+                                .font(.caption)
+                                .foregroundStyle(Color.jade)
+                        }
+                        Text("https://github.com/Zonghang-FU/Meeting-Me")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(Color.jade)
+                        Text(tr(
+                            "Glose 与 Meeting Me 为跨平台姐妹项目：Meeting Me 专注于 macOS 原生桌面会议辅助、系统音频实时转译与本地知识库，与 Glose 共享同样的端侧低延迟转译工程理念。",
+                            en: "Glose is the iOS/iPadOS sister project to Meeting Me on macOS. Meeting Me brings native macOS desktop meeting assistance, system-audio live translation, and local RAG workflows built on the same local-first real-time translation philosophy.",
+                            in: lang
+                        ))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineSpacing(2)
+                    }
+                    .padding(.vertical, 3)
+                }
+            }
+
+            Section(tr("开源组件与模型许可", en: "Open-Source Components & Model Licenses", in: lang)) {
+                licenseItem(
+                    name: "Glose: Transcribe & Translate",
+                    license: "MIT License",
+                    detail: tr(
+                        "Copyright © 2026 Zonghang FU。\n许可说明：本应用本体源代码采用 MIT 开源协议发布（兼容 Apple App Store 分发），允许在保留原始版权与许可声明的前提下自由使用、复制、修改、合并与再分发；联系邮箱：infra-13paper@icloud.com。",
+                        en: "Copyright © 2026 Zonghang FU.\nLicense terms: Glose application source code is released under the MIT License (compatible with Apple App Store distribution), permitting use, modification, and redistribution provided the copyright and permission notices are retained. Contact: infra-13paper@icloud.com.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "NVIDIA Nemotron Speech Streaming (0.6B)",
+                    license: "NVIDIA Open Model License",
+                    detail: tr(
+                        "来源：Hugging Face（NVIDIA / FluidInference Core ML 量化版本，约 600 MB，应用本体不包含任何模型权重，由用户在设备端按需下载）。\n许可说明：受 NVIDIA Open Model License Agreement 约束，允许在遵守许可条款的前提下用于个人、研究与商业用途；模型权重归 NVIDIA Corporation 所有，使用与再分发需保留原始许可声明与归属。",
+                        en: "Source: Hugging Face (NVIDIA / FluidInference Core ML quantized build, ~600 MB; zero weights are bundled in the app and models are downloaded on demand by the user).\nLicense terms: Governed by the NVIDIA Open Model License Agreement. Permits personal, research, and commercial use subject to the license terms; weights remain the property of NVIDIA Corporation and require preserving attribution and license notices.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "Alibaba Qwen3.5 (0.8B / 2B GGUF & Vision)",
+                    license: "Apache License 2.0",
+                    detail: tr(
+                        "来源：Alibaba Qwen 团队开源模型，经由 Hugging Face（unsloth/Qwen3.5-0.8B-GGUF、unsloth/Qwen3.5-2B-GGUF 及对应 mmproj-F16.gguf 视觉投影权重）按需下载并进行 SHA-256 完整性校验。\n许可说明：遵循 Apache License 2.0，允许自由使用、修改与分发，需保留原版权声明、许可副本及免责声明，不附带任何明示或默示担保。",
+                        en: "Source: Open-source models by the Alibaba Qwen team, downloaded on demand from Hugging Face (unsloth/Qwen3.5-0.8B-GGUF, unsloth/Qwen3.5-2B-GGUF, and companion mmproj-F16.gguf vision projectors) with streamed SHA-256 verification.\nLicense terms: Licensed under the Apache License 2.0. Free to use, modify, and distribute with attribution, copyright notice, and standard AS-IS disclaimer.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "Tencent Hy-MT3 1.8B (GGUF)",
+                    license: "Apache License 2.0",
+                    detail: tr(
+                        "来源：腾讯混元开源 102 语种专用翻译模型（Hugging Face: tencent/Hy-MT3-1.8B-GGUF，Q4_K_M 量化约 1.35 GB），由用户按需下载并进行 SHA-256 校验。\n许可说明：遵循 Apache License 2.0，允许自由使用与分发，需保留版权与许可声明，按「现状」提供。",
+                        en: "Source: Tencent Hunyuan open-source 102-language translation model (Hugging Face: tencent/Hy-MT3-1.8B-GGUF, Q4_K_M ~1.35 GB), downloaded on demand with SHA-256 verification.\nLicense terms: Licensed under the Apache License 2.0; requires retaining copyright and license notices and is provided on an AS-IS basis.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "llama.cpp & libmtmd (ggml-org/llama.cpp)",
+                    license: "MIT License",
+                    detail: tr(
+                        "来源：https://github.com/ggml-org/llama.cpp（Copyright © The ggml authors）。\n用途与许可：用于设备端进程内 Metal GPU GGUF 大模型推理与多模态图像视觉投影（mtmd）。遵循 MIT 开源许可，允许在保留原版权与许可声明的前提下自由使用、复制、修改、合并与发布，软件按「现状」提供。",
+                        en: "Source: https://github.com/ggml-org/llama.cpp (Copyright © The ggml authors).\nUsage & terms: Powers in-process Metal GPU GGUF inference and multimodal vision projection (libmtmd). Licensed under the MIT License, permitting unrestricted use, modification, and redistribution provided the copyright and permission notice are included.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "FluidAudio (FluidInference/FluidAudio)",
+                    license: "Apache License 2.0",
+                    detail: tr(
+                        "来源：https://github.com/FluidInference/FluidAudio。\n用途与许可：提供 Core ML / Apple Neural Engine (ANE) 流式音频识别 Swift SDK；遵循 Apache License 2.0。其传递依赖包含 fastcluster（BSD 2-Clause License）与 NemoTextProcessing（Apache License 2.0），均保留各自原始版权与许可声明。",
+                        en: "Source: https://github.com/FluidInference/FluidAudio.\nUsage & terms: Core ML / Apple Neural Engine (ANE) streaming speech inference Swift SDK under Apache License 2.0. Transitive components include fastcluster (BSD 2-Clause License) and NemoTextProcessing (Apache License 2.0), each retaining its original copyright and license notices.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "Apple On-Device Frameworks",
+                    license: "Apple SDK Terms",
+                    detail: tr(
+                        "使用 Apple 系统内置框架：Speech（语音识别）、Translation（离线设备端翻译）、NaturalLanguage（句界切分）、AVFoundation（音频采集与播放）、ReplayKit（系统声音广播采集）、ActivityKit / WidgetKit（灵动岛与锁屏实时活动）以及 ScreenCaptureKit，受 Apple 平台软件许可与 SDK 条款约束。",
+                        en: "Built on Apple system frameworks including Speech, Translation, NaturalLanguage, AVFoundation, ReplayKit, ActivityKit, WidgetKit, and ScreenCaptureKit, governed by Apple Platform Software License & SDK Terms.",
+                        in: lang
+                    )
+                )
+            }
+
+            Section(tr("隐私、合规与免责声明", en: "Privacy, Compliance & Disclaimers", in: lang)) {
+                legalBlock(
+                    title: tr("隐私与本地处理", en: "Privacy & Local Processing", in: lang),
+                    body: tr("本应用默认完全在设备本地完成录音、转录与本地 AI 翻译，所有记录与密钥仅保存在你的本机与系统 Keychain 中，开发者不收集任何个人数据。仅当你主动下载 Hugging Face 模型权重或配置并调用外部 OpenAI / Anthropic / Gemini / DeepSeek / Groq / OpenRouter / Ollama 接口时，才会向对应服务发起网络请求。", en: "Recording, transcription, and local AI translation run entirely on-device by default. Records and API keys stay strictly on your device and in Apple Keychain; the developer collects no personal data. Network requests occur only when you download model weights from Hugging Face or invoke external APIs you configured.", in: lang)
+                )
+                legalBlock(
+                    title: tr("录音与录制合规提示", en: "Recording Consent Notice", in: lang),
+                    body: tr("在录制他人语音或采集系统声音前，请确认已遵守所在国家/地区的法律法规，并在必要时事先征得所有参与者的知情同意。受 DRM 版权保护的媒体内容可能被系统自动静音，本应用不提供任何绕过机制。", en: "Before recording speech or capturing system audio, ensure compliance with local laws and obtain consent from all participants where required. DRM-protected media may be muted by the OS.", in: lang)
+                )
+                legalBlock(
+                    title: tr("AI 输出免责声明", en: "AI Output Disclaimer", in: lang),
+                    body: tr("语音转录、实时翻译及 AI 问答结果均由机器学习模型自动生成，可能存在误差或遗漏，仅供参考，不构成专业法律、医疗、财务或官方翻译意见。本软件按「现状（AS IS）」提供，不附带任何明示或默示担保。", en: "Transcriptions, translations, and AI replies are generated automatically and may contain inaccuracies. They are provided for reference only and do not constitute legal, medical, financial, or certified translation advice. Provided \"AS IS\" without warranty of any kind.", in: lang)
+                )
+                legalBlock(
+                    title: tr("第三方商标声明", en: "Trademarks", in: lang),
+                    body: tr("Apple、iPhone、iPad、iOS、iPadOS、NVIDIA、Nemotron、Alibaba Qwen、Tencent、OpenAI、Anthropic、Claude、Gemini、DeepSeek、Groq、OpenRouter、Ollama 等名称及标识均为各自权利人的注册商标，本应用与其无官方隶属或背书关系。", en: "Apple, iPhone, iPad, iOS, iPadOS, NVIDIA, Nemotron, Alibaba Qwen, Tencent, OpenAI, Anthropic, Claude, Gemini, DeepSeek, Groq, OpenRouter, and Ollama are trademarks of their respective owners. This app is independent and unaffiliated with them.", in: lang)
+                )
+            }
+        }
+        .navigationTitle(tr("开源许可与声明", en: "Licenses & Legal", in: lang))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func licenseItem(name: String, license: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(name)
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(license)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(Color.jade)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Color.jade.opacity(0.12), in: Capsule())
+            }
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineSpacing(2.5)
+        }
+        .padding(.vertical, 3)
+    }
+
+    private func legalBlock(title: String, body: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+            Text(body)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineSpacing(3)
+        }
+        .padding(.vertical, 3)
+    }
+}
+
+private func openSourceTribute(in lang: AppLanguage) -> String {
+    switch lang.resolved {
+    case .zh:
+        return "谨以此作致敬开源精神，感谢 NVIDIA、Hugging Face、Alibaba Qwen 团队以及腾讯混元开源团队提供的强大底层技术与模型生态。"
+    case .zhHant:
+        return "謹以此作致敬開源精神，感謝 NVIDIA、Hugging Face、Alibaba Qwen 團隊以及騰訊混元開源團隊提供的強大底層技術與模型生態。"
+    default:
+        return "Dedicated to the open-source spirit—heartfelt thanks to NVIDIA, Hugging Face, the Alibaba Qwen team, and the Tencent Hunyuan open-source team for their foundational technologies and model ecosystem."
+    }
+}
+
+private func specialThanksTribute(in lang: AppLanguage) -> String {
+    switch lang.resolved {
+    case .zh:
+        return "特别鸣谢 Xirui ZHANG：感谢她在我熬夜修 Bug 时没有拔掉电源。"
+    case .zhHant:
+        return "特別鳴謝 Xirui ZHANG：感謝她在我熬夜修 Bug 時沒有拔掉電源。"
+    default:
+        return "Special thanks to Xirui ZHANG: thank you for not unplugging the power while I stayed up late fixing bugs."
+    }
+}
+
+private func contributorsThanksTribute(in lang: AppLanguage) -> String {
+    switch lang.resolved {
+    case .zh:
+        return "感谢 Ziyu WANG 赞助了续命的 Token，感谢 Li FU 贡献了本地化需求。"
+    case .zhHant:
+        return "感謝 Ziyu WANG 贊助了續命的 Token，感謝 Li FU 貢獻了本地化需求。"
+    default:
+        return "Thanks to Ziyu WANG for sponsoring life-saving tokens, and to Li FU for contributing localization requirements."
+    }
+}
+
+private func openSourceRepoNotice(in lang: AppLanguage) -> String {
+    switch lang.resolved {
+    case .zh:
+        return "本项目为开源项目，完整代码公布在 [https://github.com/Zonghang-FU/Glose](https://github.com/Zonghang-FU/Glose)。如果你喜欢本项目，欢迎点亮 Star 支持；遇到问题或建议欢迎在 Issue 中反馈。"
+    case .zhHant:
+        return "本專案為開源專案，完整程式碼公布於 [https://github.com/Zonghang-FU/Glose](https://github.com/Zonghang-FU/Glose)。如果你喜歡本專案，歡迎點亮 Star 支持；遇到問題或建議歡迎在 Issue 中回報。"
+    default:
+        return "Glose is an open-source project hosted at [https://github.com/Zonghang-FU/Glose](https://github.com/Zonghang-FU/Glose). If you enjoy using it, please consider starring the repo to support the project—bug reports and ideas are welcome in GitHub Issues."
+    }
+}
+
+private func sisterProjectNotice(in lang: AppLanguage) -> String {
+    switch lang.resolved {
+    case .zh:
+        return "本项目与 [https://github.com/Zonghang-FU/Meeting-Me](https://github.com/Zonghang-FU/Meeting-Me)（Meeting Me）为 macOS 端姐妹项目。"
+    case .zhHant:
+        return "本專案與 [https://github.com/Zonghang-FU/Meeting-Me](https://github.com/Zonghang-FU/Meeting-Me)（Meeting Me）為 macOS 端姊妹專案。"
+    default:
+        return "Glose is the mobile sister project to [https://github.com/Zonghang-FU/Meeting-Me](https://github.com/Zonghang-FU/Meeting-Me) (Meeting Me) for macOS."
+    }
+}
+
+private func markdownAttributed(_ markdown: String) -> AttributedString {
+    (try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+        ?? AttributedString(markdown)
+}

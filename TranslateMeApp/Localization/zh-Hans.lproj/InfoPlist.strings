@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose 需要访问麦克风以进行本地实时语音转录与翻译。";
+"NSSpeechRecognitionUsageDescription" = "Glose 使用 Apple 离线语音识别在设备本地转录音频内容。";
+"NSLocalNetworkUsageDescription" = "Glose 仅在您连接局域网内的 Ollama 或 OpenAI 兼容服务时访问本地网络。";
+"NSCameraUsageDescription" = "Glose 仅在您拍照向支持视觉能力的 AI 模型提问时使用相机。";
+"NSPhotoLibraryUsageDescription" = "Glose 仅在您选择图片向支持视觉能力的 AI 模型提问时访问相册。";

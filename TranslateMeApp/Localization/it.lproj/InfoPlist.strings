@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose richiede l'accesso al microfono per la trascrizione e traduzione vocale locale in tempo reale.";
+"NSSpeechRecognitionUsageDescription" = "Glose utilizza il riconoscimento vocale su dispositivo di Apple per trascrivere l'audio localmente.";
+"NSLocalNetworkUsageDescription" = "Glose accede alla rete locale solo quando ti connetti a un server Ollama o compatibile con OpenAI.";
+"NSCameraUsageDescription" = "Glose usa la fotocamera solo quando scatti una foto per un modello IA con capacità visive.";
+"NSPhotoLibraryUsageDescription" = "Glose accede alla libreria foto solo quando scegli un'immagine per un modello IA con capacità visive.";

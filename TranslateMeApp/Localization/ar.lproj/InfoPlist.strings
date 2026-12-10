@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "يحتاج Glose إلى الوصول إلى الميكروفون للنسخ الصوتي والترجمة الفورية على الجهاز.";
+"NSSpeechRecognitionUsageDescription" = "يستخدم Glose التعرّف الصوتي المحلي من Apple لنسخ الصوت مباشرة على جهازك.";
+"NSLocalNetworkUsageDescription" = "يصل Glose إلى الشبكة المحلية فقط عند اتصالك بخادم Ollama أو خادم متوافق مع OpenAI.";
+"NSCameraUsageDescription" = "يستخدم Glose الكاميرا فقط عند التقاط صورة لطرح سؤال على نموذج AI يدعم الرؤية.";
+"NSPhotoLibraryUsageDescription" = "يصل Glose إلى مكتبة الصور فقط عند اختيار صورة لطرح سؤال على نموذج AI يدعم الرؤية.";

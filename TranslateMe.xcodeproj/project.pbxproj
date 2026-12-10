@@ -1,0 +1,728 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CC0100000000000000000001 /* TranslateMeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000001 /* TranslateMeApp.swift */; };
+		CC0100000000000000000002 /* MicrophoneCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000002 /* MicrophoneCapture.swift */; };
+		CC0100000000000000000003 /* SystemAudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000003 /* SystemAudioCapture.swift */; };
+		CC0100000000000000000004 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000004 /* AudioPlayer.swift */; };
+		CC0100000000000000000005 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000005 /* DesignSystem.swift */; };
+		CC0100000000000000000006 /* RootNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000006 /* RootNavigationView.swift */; };
+		CC0100000000000000000007 /* LiveWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000007 /* LiveWorkspaceView.swift */; };
+		CC0100000000000000000008 /* CaptionsStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000008 /* CaptionsStageView.swift */; };
+		CC0100000000000000000009 /* AssistantStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000009 /* AssistantStageView.swift */; };
+		CC010000000000000000000A /* LiveControlBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB010000000000000000000A /* LiveControlBar.swift */; };
+		CC010000000000000000000B /* TextTranslatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB010000000000000000000B /* TextTranslatorView.swift */; };
+		CC010000000000000000000C /* HistoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB010000000000000000000C /* HistoryListView.swift */; };
+		CC010000000000000000000D /* RecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB010000000000000000000D /* RecordDetailView.swift */; };
+		CC010000000000000000000E /* ModelDownloadRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB010000000000000000000E /* ModelDownloadRow.swift */; };
+		CC010000000000000000000F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB010000000000000000000F /* SettingsView.swift */; };
+		CC0100000000000000000010 /* ImportTranscribeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000010 /* ImportTranscribeSheet.swift */; };
+		CC0100000000000000000011 /* OrientationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000011 /* OrientationManager.swift */; };
+		CC0100000000000000000012 /* CinemaSubtitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000012 /* CinemaSubtitleView.swift */; };
+		CC0100000000000000000013 /* LLMModelsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000013 /* LLMModelsSettingsView.swift */; };
+		CC0100000000000000000014 /* GloseLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000014 /* GloseLiveActivityAttributes.swift */; };
+		CC0100000000000000000015 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000015 /* LiveActivityManager.swift */; };
+		CC0100000000000000000016 /* ScreenshotCaptureRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000016 /* ScreenshotCaptureRunner.swift */; };
+		AA0900000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0900000000000000000001 /* Assets.xcassets */; };
+		DD0100000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DD0100000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		DD0100000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DD0100000000000000000003 /* PrivacyInfo.xcprivacy */; };
+		DD0200000000000000000002 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = DD0200000000000000000001 /* InfoPlist.strings */; };
+		DD0300000000000000000002 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DD0300000000000000000001 /* LaunchScreen.storyboard */; };
+		AA0800000000000000000003 /* TranslateCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0800000000000000000002 /* TranslateCore */; };
+		AA0A00000000000000000002 /* SampleHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0A00000000000000000001 /* SampleHandler.swift */; };
+		AA0A00000000000000000005 /* TranslateMeBroadcast.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0300000000000000000002 /* TranslateMeBroadcast.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EE0100000000000000000002 /* GloseLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0100000000000000000001 /* GloseLiveActivityWidget.swift */; };
+		EE0100000000000000000006 /* GloseLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000014 /* GloseLiveActivityAttributes.swift */; };
+		EE0100000000000000000007 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EE0100000000000000000005 /* PrivacyInfo.xcprivacy */; };
+		EE0100000000000000000008 /* TranslateMeLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0300000000000000000003 /* TranslateMeLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA0A00000000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0100000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0400000000000000000002;
+			remoteInfo = TranslateMeBroadcast;
+		};
+		EE0100000000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0100000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0400000000000000000003;
+			remoteInfo = TranslateMeLiveActivity;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA0500000000000000000004 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA0A00000000000000000005 /* TranslateMeBroadcast.appex in Embed Foundation Extensions */,
+				EE0100000000000000000008 /* TranslateMeLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		BB0100000000000000000001 /* TranslateMeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TranslateMeApp.swift"; path = "TranslateMeApp/TranslateMeApp.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000002 /* MicrophoneCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MicrophoneCapture.swift"; path = "TranslateMeApp/Platform/MicrophoneCapture.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000003 /* SystemAudioCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SystemAudioCapture.swift"; path = "TranslateMeApp/Platform/SystemAudioCapture.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000004 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AudioPlayer.swift"; path = "TranslateMeApp/Platform/AudioPlayer.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000005 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DesignSystem.swift"; path = "TranslateMeApp/Theme/DesignSystem.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000006 /* RootNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RootNavigationView.swift"; path = "TranslateMeApp/Views/RootNavigationView.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000007 /* LiveWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveWorkspaceView.swift"; path = "TranslateMeApp/Views/Live/LiveWorkspaceView.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000008 /* CaptionsStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CaptionsStageView.swift"; path = "TranslateMeApp/Views/Live/CaptionsStageView.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000009 /* AssistantStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AssistantStageView.swift"; path = "TranslateMeApp/Views/Live/AssistantStageView.swift"; sourceTree = SOURCE_ROOT; };
+		BB010000000000000000000A /* LiveControlBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveControlBar.swift"; path = "TranslateMeApp/Views/Live/LiveControlBar.swift"; sourceTree = SOURCE_ROOT; };
+		BB010000000000000000000B /* TextTranslatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TextTranslatorView.swift"; path = "TranslateMeApp/Views/Translate/TextTranslatorView.swift"; sourceTree = SOURCE_ROOT; };
+		BB010000000000000000000C /* HistoryListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HistoryListView.swift"; path = "TranslateMeApp/Views/History/HistoryListView.swift"; sourceTree = SOURCE_ROOT; };
+		BB010000000000000000000D /* RecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RecordDetailView.swift"; path = "TranslateMeApp/Views/History/RecordDetailView.swift"; sourceTree = SOURCE_ROOT; };
+		BB010000000000000000000E /* ModelDownloadRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ModelDownloadRow.swift"; path = "TranslateMeApp/Views/Settings/ModelDownloadRow.swift"; sourceTree = SOURCE_ROOT; };
+		BB010000000000000000000F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "TranslateMeApp/Views/Settings/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000010 /* ImportTranscribeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ImportTranscribeSheet.swift"; path = "TranslateMeApp/Views/History/ImportTranscribeSheet.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000011 /* OrientationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OrientationManager.swift"; path = "TranslateMeApp/Platform/OrientationManager.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000012 /* CinemaSubtitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CinemaSubtitleView.swift"; path = "TranslateMeApp/Views/Live/CinemaSubtitleView.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000013 /* LLMModelsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LLMModelsSettingsView.swift"; path = "TranslateMeApp/Views/Settings/LLMModelsSettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000014 /* GloseLiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GloseLiveActivityAttributes.swift"; path = "TranslateMeApp/Platform/GloseLiveActivityAttributes.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000015 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveActivityManager.swift"; path = "TranslateMeApp/Platform/LiveActivityManager.swift"; sourceTree = SOURCE_ROOT; };
+		BB0100000000000000000016 /* ScreenshotCaptureRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ScreenshotCaptureRunner.swift"; path = "TranslateMeApp/Platform/ScreenshotCaptureRunner.swift"; sourceTree = SOURCE_ROOT; };
+		AA0900000000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "TranslateMeApp/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		AA0900000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "TranslateMeApp/Info.plist"; sourceTree = SOURCE_ROOT; };
+		AA0900000000000000000004 /* TranslateMe.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "TranslateMe.entitlements"; path = "TranslateMeApp/TranslateMe.entitlements"; sourceTree = SOURCE_ROOT; };
+		DD0100000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "TranslateMeApp/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		DD0300000000000000000001 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = "LaunchScreen.storyboard"; path = "TranslateMeApp/LaunchScreen.storyboard"; sourceTree = SOURCE_ROOT; };
+		DD0100000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "TranslateMeBroadcast/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000011 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = "TranslateMeApp/Localization/en.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000012 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "TranslateMeApp/Localization/zh-Hans.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000013 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "TranslateMeApp/Localization/zh-Hant.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000014 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = "TranslateMeApp/Localization/fr.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000015 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = "TranslateMeApp/Localization/es.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000016 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = "TranslateMeApp/Localization/ja.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000017 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = "TranslateMeApp/Localization/ko.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000018 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = "TranslateMeApp/Localization/de.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD0200000000000000000019 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = "TranslateMeApp/Localization/it.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD020000000000000000001A /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = "TranslateMeApp/Localization/pt.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		DD020000000000000000001B /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = "TranslateMeApp/Localization/ar.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		AA0300000000000000000001 /* Translate Me.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Translate Me.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0A00000000000000000001 /* SampleHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SampleHandler.swift"; path = "TranslateMeBroadcast/SampleHandler.swift"; sourceTree = SOURCE_ROOT; };
+		AA0A00000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "TranslateMeBroadcast/Info.plist"; sourceTree = SOURCE_ROOT; };
+		AA0A00000000000000000004 /* TranslateMeBroadcast.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "TranslateMeBroadcast.entitlements"; path = "TranslateMeBroadcast/TranslateMeBroadcast.entitlements"; sourceTree = SOURCE_ROOT; };
+		AA0300000000000000000002 /* TranslateMeBroadcast.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TranslateMeBroadcast.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EE0100000000000000000001 /* GloseLiveActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GloseLiveActivityWidget.swift"; path = "TranslateMeLiveActivity/GloseLiveActivityWidget.swift"; sourceTree = SOURCE_ROOT; };
+		EE0100000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "TranslateMeLiveActivity/Info.plist"; sourceTree = SOURCE_ROOT; };
+		EE0100000000000000000004 /* TranslateMeLiveActivity.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "TranslateMeLiveActivity.entitlements"; path = "TranslateMeLiveActivity/TranslateMeLiveActivity.entitlements"; sourceTree = SOURCE_ROOT; };
+		EE0100000000000000000005 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "TranslateMeLiveActivity/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
+		AA0300000000000000000003 /* TranslateMeLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TranslateMeLiveActivity.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0500000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0800000000000000000003 /* TranslateCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0500000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0500000000000000000009 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0200000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				AA0200000000000000000002 /* TranslateMeApp */,
+				AA0200000000000000000004 /* TranslateMeBroadcast */,
+				AA0200000000000000000005 /* TranslateMeLiveActivity */,
+				AA0200000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0200000000000000000002 /* TranslateMeApp */ = {
+			isa = PBXGroup;
+			children = (
+				BB0100000000000000000001 /* TranslateMeApp.swift */,
+				BB0100000000000000000002 /* MicrophoneCapture.swift */,
+				BB0100000000000000000003 /* SystemAudioCapture.swift */,
+				BB0100000000000000000004 /* AudioPlayer.swift */,
+				BB0100000000000000000005 /* DesignSystem.swift */,
+				BB0100000000000000000006 /* RootNavigationView.swift */,
+				BB0100000000000000000007 /* LiveWorkspaceView.swift */,
+				BB0100000000000000000008 /* CaptionsStageView.swift */,
+				BB0100000000000000000009 /* AssistantStageView.swift */,
+				BB010000000000000000000A /* LiveControlBar.swift */,
+				BB010000000000000000000B /* TextTranslatorView.swift */,
+				BB010000000000000000000C /* HistoryListView.swift */,
+				BB010000000000000000000D /* RecordDetailView.swift */,
+				BB010000000000000000000E /* ModelDownloadRow.swift */,
+				BB010000000000000000000F /* SettingsView.swift */,
+				BB0100000000000000000010 /* ImportTranscribeSheet.swift */,
+				BB0100000000000000000011 /* OrientationManager.swift */,
+				BB0100000000000000000012 /* CinemaSubtitleView.swift */,
+				BB0100000000000000000013 /* LLMModelsSettingsView.swift */,
+				BB0100000000000000000014 /* GloseLiveActivityAttributes.swift */,
+				BB0100000000000000000015 /* LiveActivityManager.swift */,
+				BB0100000000000000000016 /* ScreenshotCaptureRunner.swift */,
+				AA0900000000000000000001 /* Assets.xcassets */,
+				AA0900000000000000000003 /* Info.plist */,
+				AA0900000000000000000004 /* TranslateMe.entitlements */,
+				DD0100000000000000000001 /* PrivacyInfo.xcprivacy */,
+				DD0300000000000000000001 /* LaunchScreen.storyboard */,
+				DD0200000000000000000001 /* InfoPlist.strings */,
+			);
+			name = TranslateMeApp;
+			sourceTree = "<group>";
+		};
+		AA0200000000000000000004 /* TranslateMeBroadcast */ = {
+			isa = PBXGroup;
+			children = (
+				AA0A00000000000000000001 /* SampleHandler.swift */,
+				AA0A00000000000000000003 /* Info.plist */,
+				AA0A00000000000000000004 /* TranslateMeBroadcast.entitlements */,
+				DD0100000000000000000003 /* PrivacyInfo.xcprivacy */,
+			);
+			name = TranslateMeBroadcast;
+			sourceTree = "<group>";
+		};
+		AA0200000000000000000005 /* TranslateMeLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				EE0100000000000000000001 /* GloseLiveActivityWidget.swift */,
+				EE0100000000000000000003 /* Info.plist */,
+				EE0100000000000000000004 /* TranslateMeLiveActivity.entitlements */,
+				EE0100000000000000000005 /* PrivacyInfo.xcprivacy */,
+			);
+			name = TranslateMeLiveActivity;
+			sourceTree = "<group>";
+		};
+		AA0200000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0300000000000000000001 /* Translate Me.app */,
+				AA0300000000000000000002 /* TranslateMeBroadcast.appex */,
+				AA0300000000000000000003 /* TranslateMeLiveActivity.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0400000000000000000001 /* TranslateMe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0600000000000000000002 /* Build configuration list for PBXNativeTarget "TranslateMe" */;
+			buildPhases = (
+				AA0500000000000000000001 /* Sources */,
+				AA0500000000000000000002 /* Frameworks */,
+				AA0500000000000000000003 /* Resources */,
+				AA0500000000000000000004 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA0A00000000000000000007 /* PBXTargetDependency */,
+				EE010000000000000000000A /* PBXTargetDependency */,
+			);
+			name = TranslateMe;
+			packageProductDependencies = (
+				AA0800000000000000000002 /* TranslateCore */,
+			);
+			productName = "Translate Me";
+			productReference = AA0300000000000000000001 /* Translate Me.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA0400000000000000000002 /* TranslateMeBroadcast */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0600000000000000000003 /* Build configuration list for PBXNativeTarget "TranslateMeBroadcast" */;
+			buildPhases = (
+				AA0500000000000000000005 /* Sources */,
+				AA0500000000000000000006 /* Frameworks */,
+				AA0500000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TranslateMeBroadcast;
+			productName = TranslateMeBroadcast;
+			productReference = AA0300000000000000000002 /* TranslateMeBroadcast.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		AA0400000000000000000003 /* TranslateMeLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0600000000000000000004 /* Build configuration list for PBXNativeTarget "TranslateMeLiveActivity" */;
+			buildPhases = (
+				AA0500000000000000000008 /* Sources */,
+				AA0500000000000000000009 /* Frameworks */,
+				AA050000000000000000000A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TranslateMeLiveActivity;
+			productName = TranslateMeLiveActivity;
+			productReference = AA0300000000000000000003 /* TranslateMeLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0100000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AA0400000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					AA0400000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					AA0400000000000000000003 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = AA0600000000000000000001 /* Build configuration list for PBXProject "TranslateMe" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				"zh-Hant",
+				en,
+				fr,
+				es,
+				ja,
+				ko,
+				de,
+				it,
+				pt,
+				ar,
+				Base,
+			);
+			mainGroup = AA0200000000000000000001;
+			packageReferences = (
+				AA0800000000000000000001 /* XCLocalSwiftPackageReference "Packages/TranslateCore" */,
+			);
+			productRefGroup = AA0200000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0400000000000000000001 /* TranslateMe */,
+				AA0400000000000000000002 /* TranslateMeBroadcast */,
+				AA0400000000000000000003 /* TranslateMeLiveActivity */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0500000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0900000000000000000002 /* Assets.xcassets in Resources */,
+				DD0100000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
+				DD0300000000000000000002 /* LaunchScreen.storyboard in Resources */,
+				DD0200000000000000000002 /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0500000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD0100000000000000000004 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA050000000000000000000A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE0100000000000000000007 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0500000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC0100000000000000000001 /* TranslateMeApp.swift in Sources */,
+				CC0100000000000000000002 /* MicrophoneCapture.swift in Sources */,
+				CC0100000000000000000003 /* SystemAudioCapture.swift in Sources */,
+				CC0100000000000000000004 /* AudioPlayer.swift in Sources */,
+				CC0100000000000000000005 /* DesignSystem.swift in Sources */,
+				CC0100000000000000000006 /* RootNavigationView.swift in Sources */,
+				CC0100000000000000000007 /* LiveWorkspaceView.swift in Sources */,
+				CC0100000000000000000008 /* CaptionsStageView.swift in Sources */,
+				CC0100000000000000000009 /* AssistantStageView.swift in Sources */,
+				CC010000000000000000000A /* LiveControlBar.swift in Sources */,
+				CC010000000000000000000B /* TextTranslatorView.swift in Sources */,
+				CC010000000000000000000C /* HistoryListView.swift in Sources */,
+				CC010000000000000000000D /* RecordDetailView.swift in Sources */,
+				CC010000000000000000000E /* ModelDownloadRow.swift in Sources */,
+				CC010000000000000000000F /* SettingsView.swift in Sources */,
+				CC0100000000000000000010 /* ImportTranscribeSheet.swift in Sources */,
+				CC0100000000000000000011 /* OrientationManager.swift in Sources */,
+				CC0100000000000000000012 /* CinemaSubtitleView.swift in Sources */,
+				CC0100000000000000000013 /* LLMModelsSettingsView.swift in Sources */,
+				CC0100000000000000000014 /* GloseLiveActivityAttributes.swift in Sources */,
+				CC0100000000000000000015 /* LiveActivityManager.swift in Sources */,
+				CC0100000000000000000016 /* ScreenshotCaptureRunner.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0500000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0A00000000000000000002 /* SampleHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0500000000000000000008 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE0100000000000000000002 /* GloseLiveActivityWidget.swift in Sources */,
+				EE0100000000000000000006 /* GloseLiveActivityAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA0A00000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0400000000000000000002 /* TranslateMeBroadcast */;
+			targetProxy = AA0A00000000000000000006 /* PBXContainerItemProxy */;
+		};
+		EE010000000000000000000A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0400000000000000000003 /* TranslateMeLiveActivity */;
+			targetProxy = EE0100000000000000000009 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		DD0200000000000000000001 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				DD0200000000000000000011 /* en */,
+				DD0200000000000000000012 /* zh-Hans */,
+				DD0200000000000000000013 /* zh-Hant */,
+				DD0200000000000000000014 /* fr */,
+				DD0200000000000000000015 /* es */,
+				DD0200000000000000000016 /* ja */,
+				DD0200000000000000000017 /* ko */,
+				DD0200000000000000000018 /* de */,
+				DD0200000000000000000019 /* it */,
+				DD020000000000000000001A /* pt */,
+				DD020000000000000000001B /* ar */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		AA0700000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA0700000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA0700000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TranslateMeApp/TranslateMe.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TranslateMeApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					ScreenCaptureKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme;
+				PRODUCT_NAME = "Translate Me";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0700000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TranslateMeApp/TranslateMe.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TranslateMeApp/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					ScreenCaptureKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme;
+				PRODUCT_NAME = "Translate Me";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA0700000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TranslateMeBroadcast/TranslateMeBroadcast.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TranslateMeBroadcast/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.broadcast;
+				PRODUCT_NAME = TranslateMeBroadcast;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0700000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = TranslateMeBroadcast/TranslateMeBroadcast.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TranslateMeBroadcast/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.broadcast;
+				PRODUCT_NAME = TranslateMeBroadcast;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA0700000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TranslateMeLiveActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.liveactivity;
+				PRODUCT_NAME = TranslateMeLiveActivity;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0700000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TranslateMeLiveActivity/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.liveactivity;
+				PRODUCT_NAME = TranslateMeLiveActivity;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA0600000000000000000001 /* Build configuration list for PBXProject "TranslateMe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0700000000000000000001 /* Debug */,
+				AA0700000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0600000000000000000002 /* Build configuration list for PBXNativeTarget "TranslateMe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0700000000000000000003 /* Debug */,
+				AA0700000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0600000000000000000003 /* Build configuration list for PBXNativeTarget "TranslateMeBroadcast" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0700000000000000000005 /* Debug */,
+				AA0700000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0600000000000000000004 /* Build configuration list for PBXNativeTarget "TranslateMeLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0700000000000000000007 /* Debug */,
+				AA0700000000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA0800000000000000000001 /* XCLocalSwiftPackageReference "Packages/TranslateCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TranslateCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA0800000000000000000002 /* TranslateCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA0800000000000000000001 /* XCLocalSwiftPackageReference "Packages/TranslateCore" */;
+			productName = TranslateCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AA0100000000000000000001 /* Project object */;
+}

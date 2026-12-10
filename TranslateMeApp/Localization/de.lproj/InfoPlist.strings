@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose benötigt Mikrofonzugriff für Echtzeit-Transkription und -Übersetzung direkt auf dem Gerät.";
+"NSSpeechRecognitionUsageDescription" = "Glose nutzt Apples geräteinterne Spracherkennung, um Audio lokal zu transkribieren.";
+"NSLocalNetworkUsageDescription" = "Glose greift nur auf das lokale Netzwerk zu, wenn du dich mit einem Ollama- oder OpenAI-Server verbindest.";
+"NSCameraUsageDescription" = "Glose nutzt die Kamera nur, wenn du ein Foto für ein Vision-fähiges KI-Modell aufnimmst.";
+"NSPhotoLibraryUsageDescription" = "Glose greift nur auf deine Fotomediathek zu, wenn du ein Bild für ein Vision-fähiges KI-Modell auswählst.";

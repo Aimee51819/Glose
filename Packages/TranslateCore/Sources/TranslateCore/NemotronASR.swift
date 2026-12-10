@@ -1,0 +1,271 @@
+import FluidAudio
+import Foundation
+
+/// On-device Nemotron 3.5 Multilingual streaming ASR via Core ML / Apple Neural Engine (FluidAudio).
+/// Downloads weights directly from Hugging Face (~600 MB INT8) with zero bundled model files.
+public actor NemotronASREngine {
+    public static let shared = NemotronASREngine()
+
+    private struct InstalledMarker: Codable {
+        let relativePath: String
+    }
+
+    private static let requiredModelFiles = ["metadata.json", "tokenizer.json", "encoder.mlmodelc"]
+
+    public let store: TranslateStore
+    private var sharedLoadingTask: Task<SharedNemotronMultilingualModels, Error>?
+    private var loadedModels: SharedNemotronMultilingualModels?
+
+    public init(store: TranslateStore = .shared) {
+        self.store = store
+    }
+
+    public nonisolated var markerURL: URL {
+        store.nemotronModelsDirectory.appendingPathComponent("installed_dir.json")
+    }
+
+    private nonisolated static func isValidModelDirectory(_ dir: URL) -> Bool {
+        requiredModelFiles.allSatisfy {
+            FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path)
+        }
+    }
+
+    private nonisolated func relativePath(of dir: URL) -> String? {
+        let root = store.nemotronModelsDirectory.standardizedFileURL.path
+        let target = dir.standardizedFileURL.path
+        guard target.hasPrefix(root) else { return nil }
+        let suffix = String(target.dropFirst(root.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return suffix
+    }
+
+    /// Resolves the installed Nemotron Core ML directory across iOS app updates (container UUID changes!).
+    /// 1) Checks relative path marker inside `nemotronModelsDirectory`
+    /// 2) Falls back to legacy absolute URL marker
+    /// 3) Scans `nemotronModelsDirectory` recursively and self-heals the marker!
+    public nonisolated var installedModelDirectory: URL? {
+        let baseDir = store.nemotronModelsDirectory
+
+        if let marker = try? store.load(InstalledMarker.self, from: markerURL) {
+            let candidate = marker.relativePath.isEmpty
+                ? baseDir
+                : baseDir.appendingPathComponent(marker.relativePath, isDirectory: true)
+            if Self.isValidModelDirectory(candidate) {
+                return candidate
+            }
+        }
+
+        if let legacyDir = try? store.load(URL.self, from: markerURL), Self.isValidModelDirectory(legacyDir) {
+            if let rel = relativePath(of: legacyDir) {
+                try? store.save(InstalledMarker(relativePath: rel), to: markerURL)
+            }
+            return legacyDir
+        }
+
+        // Container-UUID-resilient recursive scan of `nemotronModelsDirectory`
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: baseDir.path) else { return nil }
+        if Self.isValidModelDirectory(baseDir) {
+            try? store.save(InstalledMarker(relativePath: ""), to: markerURL)
+            return baseDir
+        }
+        if let enumerator = fm.enumerator(
+            at: baseDir,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) {
+            for case let url as URL in enumerator {
+                if (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+                   Self.isValidModelDirectory(url) {
+                    if let rel = relativePath(of: url) {
+                        try? store.save(InstalledMarker(relativePath: rel), to: markerURL)
+                    }
+                    return url
+                }
+            }
+        }
+        return nil
+    }
+
+    public nonisolated var isInstalled: Bool {
+        installedModelDirectory != nil
+    }
+
+    public nonisolated var installedSizeBytes: Int64 {
+        guard let dir = installedModelDirectory else { return 0 }
+        return Self.directorySizeBytes(dir)
+    }
+
+    /// Bytes already downloaded inside `nemotronModelsDirectory` when Nemotron is not yet completely installed.
+    public nonisolated var incompleteDownloadBytes: Int64 {
+        guard !isInstalled else { return 0 }
+        let bytes = Self.directorySizeBytes(store.nemotronModelsDirectory)
+        return bytes > 10_000 ? bytes : 0
+    }
+
+    public nonisolated var hasIncompleteDownload: Bool {
+        incompleteDownloadBytes > 0
+    }
+
+    private nonisolated static func directorySizeBytes(_ dir: URL) -> Int64 {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: dir.path),
+              let enumerator = fm.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey])
+        else { return 0 }
+        var total: Int64 = 0
+        for case let fileURL as URL in enumerator {
+            if let size = try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize {
+                total += Int64(size)
+            }
+        }
+        return total
+    }
+
+    public var isLoaded: Bool {
+        loadedModels != nil
+    }
+
+    public func download(
+        source: ModelDownloadSource = .auto,
+        onProgress: @escaping @Sendable (Double, String) -> Void
+    ) async throws {
+        try store.prepareDirectory(store.nemotronModelsDirectory, excludeFromBackup: true)
+        if isInstalled {
+            onProgress(1.0, tr("Nemotron 3.5 已安装", en: "Nemotron 3.5 installed"))
+            return
+        }
+        let useMirror = ModelDownloadEndpoint.usesChinaMirror(for: source)
+        ModelRegistry.baseURL = ModelDownloadEndpoint.resolveBaseURL(for: source)
+        onProgress(
+            0.02,
+            useMirror
+                ? tr("正在从中国大陆镜像 (HF-Mirror) 下载 Nemotron 3.5…", en: "Downloading Nemotron 3.5 from China Mirror (HF-Mirror)...")
+                : tr("正在从 Hugging Face 下载 Nemotron 3.5…", en: "Downloading Nemotron 3.5 from Hugging Face...")
+        )
+        let dir = try await StreamingNemotronMultilingualAsrManager.downloadVariant(
+            languageCode: "auto",
+            chunkMs: 1120,
+            to: store.nemotronModelsDirectory,
+            progressHandler: { progress in
+                let frac = min(0.99, max(0, progress.fractionCompleted))
+                let pct = Int((frac * 100).rounded())
+                onProgress(frac, trf("正在下载 Nemotron 3.5 · {0}%", en: "Downloading Nemotron 3.5 · {0}%", "\(pct)"))
+            }
+        )
+        if let rel = relativePath(of: dir) {
+            try store.save(InstalledMarker(relativePath: rel), to: markerURL)
+        } else {
+            try store.save(dir, to: markerURL)
+        }
+        onProgress(1.0, tr("Nemotron 3.5 已安装就绪", en: "Nemotron 3.5 installed and ready"))
+    }
+
+    public func removeModel() throws {
+        release()
+        let fm = FileManager.default
+        if let dir = installedModelDirectory, fm.fileExists(atPath: dir.path) {
+            try fm.removeItem(at: dir)
+        }
+        if fm.fileExists(atPath: store.nemotronModelsDirectory.path) {
+            let items = (try? fm.contentsOfDirectory(at: store.nemotronModelsDirectory, includingPropertiesForKeys: nil)) ?? []
+            for item in items { try? fm.removeItem(at: item) }
+        }
+    }
+
+    public func preload() async throws -> SharedNemotronMultilingualModels {
+        if let loadedModels { return loadedModels }
+        if let existing = sharedLoadingTask { return try await existing.value }
+
+        guard let dir = installedModelDirectory else {
+            throw Failure(tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型。", en: "Download Nemotron 3.5 in Settings → Local Models first."))
+        }
+        if !MemoryGuard.canSafelyLoadNemotron() {
+            let availMB = MemoryGuard.snapshot().availableMB
+            throw Failure(trf(
+                "当前可用内存偏低（剩余 {0} MB），无法安全加载 Nemotron 3.5。请切换到 Apple 语音或释放内存后重试。",
+                en: "Available memory is low ({0} MB) to load Nemotron 3.5. Switch to Apple Speech or free memory.",
+                "\(availMB)"
+            ))
+        }
+
+        let task = Task {
+            try await StreamingNemotronMultilingualAsrManager.preloadShared(from: dir)
+        }
+        sharedLoadingTask = task
+        do {
+            let models = try await task.value
+            loadedModels = models
+            sharedLoadingTask = nil
+            return models
+        } catch {
+            sharedLoadingTask = nil
+            throw error
+        }
+    }
+
+    public func release() {
+        sharedLoadingTask?.cancel()
+        sharedLoadingTask = nil
+        loadedModels = nil
+    }
+
+    public func run(
+        frames: AsyncStream<AudioFrame>,
+        language: String,
+        idleFinalizeSeconds: Double = 5.0,
+        emit: @escaping TranscriptEmit
+    ) async throws {
+        let models = try await preload()
+        let manager = StreamingNemotronMultilingualAsrManager()
+        try await manager.loadFromShared(models)
+        let langCode: String? = (language == "auto" || language.clean.isEmpty) ? nil : language.baseLanguage
+        await manager.setLanguage(langCode)
+
+        let idleLimit = max(1.5, min(20.0, idleFinalizeSeconds))
+        var start: Double?
+        var quietBytes = 0
+        var lastPartial = ""
+        var lastWordChangeTime: Double = 0
+
+        for await frame in frames {
+            try Task.checkCancellation()
+            let voiced = frame.data.pcm16Level > 0.002
+            if start == nil && voiced {
+                start = frame.start
+                lastWordChangeTime = frame.start
+            }
+            guard let segmentStart = start else { continue }
+            quietBytes = voiced ? 0 : quietBytes + frame.data.count
+
+            let samples = frame.data.pcm16Floats
+            _ = try await manager.process(samples: samples)
+
+            let partial = (await manager.getPartialTranscript()).clean
+            if !partial.isEmpty && partial != lastPartial {
+                await emit(partial, segmentStart, false)
+                lastPartial = partial
+                lastWordChangeTime = frame.end
+            }
+
+            let noNewWordsTimeout = !lastPartial.isEmpty && (frame.end - lastWordChangeTime >= idleLimit)
+            if quietBytes >= 25_600 || frame.end - segmentStart >= 25.0 || noNewWordsTimeout {
+                let finalText = (try await manager.finish()).clean
+                if !finalText.isEmpty {
+                    await emit(finalText, segmentStart, true)
+                }
+                await manager.reset()
+                await manager.setLanguage(langCode)
+                start = nil
+                quietBytes = 0
+                lastPartial = ""
+                lastWordChangeTime = 0
+            }
+        }
+
+        if let segmentStart = start {
+            let finalText = (try await manager.finish()).clean
+            if !finalText.isEmpty {
+                await emit(finalText, segmentStart, true)
+            }
+        }
+    }
+}

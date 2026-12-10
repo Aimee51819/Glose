@@ -1,0 +1,2786 @@
+import Foundation
+
+public enum MicIsolationState: String, Sendable, Equatable {
+    case unavailable
+    case standard
+    case voiceIsolation
+    case wideSpectrum
+    case automatic
+
+    public func label(in lang: AppLanguage) -> String {
+        switch self {
+        case .voiceIsolation: return tr("语音突显已开启", en: "Voice Isolation On", fr: "Isolement voix actif", es: "Aislamiento de voz activo", in: lang)
+        case .automatic: return tr("麦克风：自动", en: "Mic: Auto", fr: "Micro : Auto", es: "Mic: Auto", in: lang)
+        case .wideSpectrum: return tr("麦克风：宽谱", en: "Mic: Wide", fr: "Micro : Large", es: "Mic: Amplio", in: lang)
+        case .standard: return tr("开启语音突显", en: "Voice Isolation", fr: "Isolement voix", es: "Aislamiento voz", in: lang)
+        case .unavailable: return tr("标准降噪", en: "Voice DSP", fr: "DSP Voix", es: "DSP Voz", in: lang)
+        }
+    }
+}
+
+/// Platform microphone abstraction (implemented with AVAudioSession + Voice Isolation on iOS/iPadOS).
+@MainActor
+public protocol LiveMicrophoneProvider: AnyObject {
+    var isolationState: MicIsolationState { get }
+    func startCapture(
+        enableVoiceProcessing: Bool,
+        onLevel: @escaping @MainActor (Double) -> Void,
+        onIsolationChanged: @escaping @MainActor (MicIsolationState) -> Void
+    ) async throws -> AsyncStream<AudioFrame>
+    func stopCapture()
+    func promptVoiceIsolationPicker()
+}
+
+/// Platform system-audio capture abstraction (iOS/iPadOS 27+ ScreenCaptureKit / 18-26 ReplayKit IPC).
+@MainActor
+public protocol LiveSystemAudioProvider: AnyObject {
+    var supportsNativeInProcessPicker: Bool { get }
+    var isReceivingExternalBroadcast: Bool { get }
+    func startSystemAudioCapture(
+        onLevel: @escaping @MainActor (Double) -> Void,
+        onStateChanged: @escaping @MainActor (Bool) -> Void
+    ) async throws -> AsyncStream<AudioFrame>
+    func stopSystemAudioCapture()
+    func ensureActiveIfCapturing()
+    func triggerBroadcastPickerImmediately()
+}
+
+/// High-frequency live meter state decoupled from `TranslateSession` so 10–30 Hz waveform/clock ticks
+/// NEVER trigger full view/toolbar re-renders in `LiveWorkspaceView` or block mode switching!
+@MainActor
+public final class LiveMeterState: ObservableObject {
+    @Published public var elapsedSeconds: Double = 0
+    @Published public var micLevel: Double = 0
+    private var lastLevelAt: CFAbsoluteTime = 0
+
+    public init() {}
+
+    public func updateLevel(_ level: Double) {
+        let now = CFAbsoluteTimeGetCurrent()
+        if now - lastLevelAt >= 0.09 || abs(level - micLevel) > 0.15 {
+            lastLevelAt = now
+            micLevel = level
+        }
+    }
+
+    public func reset() {
+        elapsedSeconds = 0
+        micLevel = 0
+        lastLevelAt = 0
+    }
+}
+
+/// Unified @MainActor session driving Live Captions, Cinema Subtitle Mode, Live Assistant,
+/// File Import, Re-Transcription, Text-Only Translation, History, Model Downloads, and iOS Memory Safety.
+@MainActor
+public final class TranslateSession: ObservableObject {
+    private static let nemotronLoadDurationKey = "tm.nemotron.lastLoadSeconds"
+    private static let aiLagCheckPromptShownKey = "tm.aiLagCheckPromptShown"
+
+    public let store: TranslateStore
+    public let hyMT: HyMTLocalEngine
+    public let nemotron: NemotronASREngine
+    public let appleTranslation: AppleTranslationEngine
+    public let appleTranslationBridge = AppleTranslationHostBridge()
+    public let meter = LiveMeterState()
+
+    public weak var microphone: LiveMicrophoneProvider?
+    public weak var systemAudio: LiveSystemAudioProvider?
+    /// Callback bridging live transcript/translation state into iOS Dynamic Island & Lock Screen Live Activity.
+    public var onLiveActivityUpdate: (@MainActor (
+        _ isActive: Bool,
+        _ primaryText: String,
+        _ secondaryText: String,
+        _ isTranslating: Bool,
+        _ engineBadge: String,
+        _ isBackgroundApple: Bool,
+        _ startedAt: Date
+    ) -> Void)?
+
+    @Published public private(set) var waitingForBroadcastExtension = false
+    @Published public private(set) var isBackgroundAppleTranslationActive = false
+
+    @Published public var settings: Settings {
+        didSet {
+            try? store.saveSettings(settings)
+            L10n.current = settings.resolvedLanguage
+            if isInBackground && isRecording && isBackgroundAppleTranslationActive && settings.translatorEngine == .hyMT {
+                var bgSettings = settings
+                bgSettings.translatorEngine = .apple
+                coordinator?.updateSettings(bgSettings)
+            } else {
+                coordinator?.updateSettings(settings)
+            }
+            if oldValue.translatorEngine != settings.translatorEngine || oldValue.targetLanguage != settings.targetLanguage {
+                missingAppleLanguagePack = nil
+                appleTranslationFirstSuccessAt = nil
+                appleMissingPackSlipCount = 0
+                if isRecording {
+                    pushLiveActivityUpdate()
+                }
+            }
+            if settings.translatorEngine != .off {
+                lastActiveTranslatorEngine = settings.translatorEngine
+            }
+            if !activeQAModelSupportsVision && pendingImageData != nil {
+                pendingImageData = nil
+            }
+            if let tvCoord = textVoiceCoordinator {
+                var tvSettings = settings
+                tvSettings.translatorEngine = textVoiceActiveEngine
+                tvCoord.updateSettings(tvSettings)
+            }
+            if settings.translatorEngine != .hyMT && !isTextTranslating && !isTextVoiceRecording && !isAskingLLM {
+                Task {
+                    await hyMT.unload()
+                    await refreshLoadedFlags()
+                }
+            }
+            if settings.asrEngine == .nemotron {
+                startNemotronBackgroundPreloadIfNeeded()
+            } else {
+                cancelNemotronBackgroundPreload()
+                if !isRecording && !isTextVoiceRecording && !isAssistantVoiceRecording && !isImporting && !isReTranscribing {
+                    Task {
+                        await nemotron.release()
+                        await refreshLoadedFlags()
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Live Recording / Transcription / Translation State
+    @Published public private(set) var isRecording = false
+    @Published public private(set) var isStartingOrStopping = false
+    @Published public private(set) var loadingStatus: String?
+    @Published public private(set) var nemotronLoadState: NemotronLoadState?
+    @Published public private(set) var backgroundNemotronLoadState: NemotronLoadState?
+    public var isScreenshotDemoMode: Bool = false
+    public var elapsedSeconds: Double { meter.elapsedSeconds }
+    public var micLevel: Double { meter.micLevel }
+    @Published public private(set) var micIsolation: MicIsolationState = .standard
+    @Published public private(set) var activeRecord: Record?
+    @Published public private(set) var lines = [Line]()
+    @Published public private(set) var livePartialLine: Line?
+    @Published public private(set) var translations = [Line]()
+    @Published public private(set) var livePartialTranslation: Line?
+    @Published public private(set) var pendingUntranslatedText = ""
+    @Published public var missingAppleLanguagePack: AppleTranslationMissingPack?
+    @Published public private(set) var isDownloadingApplePack = false
+    @Published public var pendingExternalImportURL: URL?
+    @Published public var isCinemaModePresented = false
+    @Published public var showAILagCheckPrompt = false
+    @Published public var nemotronNoSpeechLanguageWarning: String? = nil
+
+    // MARK: - Assistant LLM Q&A State
+    @Published public var replies = [Reply]()
+    @Published public var questionInput = ""
+    @Published public var pendingImageData: Data? = nil
+    @Published public private(set) var isAskingLLM = false
+    @Published public private(set) var isAssistantVoiceRecording = false
+    @Published public private(set) var streamingAnswer = ""
+    @Published public private(set) var streamingQuestion = ""
+
+    // MARK: - Standalone Text-Only Translation State
+    @Published public var textInput = ""
+    @Published public private(set) var textOutput = ""
+    @Published public private(set) var isTextTranslating = false
+    @Published public private(set) var isTextVoiceRecording = false
+    @Published public private(set) var textHistory = [TextTranslationEntry]()
+
+    // MARK: - History, File Import & Re-Transcription State
+    @Published public private(set) var records = [Record]()
+    @Published public private(set) var isImporting = false
+    @Published public private(set) var importProgress: Double = 0
+    @Published public private(set) var importStage = ""
+    @Published public private(set) var isReTranscribing = false
+    @Published public private(set) var reTranscribeProgress: Double = 0
+    @Published public private(set) var reTranscribeStage = ""
+    @Published public private(set) var reTranscribeRevision = 0
+
+    // MARK: - Local Models & Memory State
+    @Published public private(set) var nemotronInstalled = false
+    @Published public private(set) var nemotronSizeBytes: Int64 = 0
+    @Published public private(set) var nemotronIncompleteBytes: Int64 = 0
+    @Published public private(set) var nemotronDownloading = false
+    @Published public private(set) var nemotronProgress: Double = 0
+    @Published public private(set) var nemotronStage = ""
+    @Published public private(set) var nemotronLoaded = false
+    @Published public private(set) var isNemotronPreloading = false
+
+    @Published public private(set) var installedLocalModels: Set<LocalAIModelID> = []
+    @Published public private(set) var installedLocalVisionModels: Set<LocalAIModelID> = []
+    @Published public private(set) var localModelSizes: [LocalAIModelID: Int64] = [:]
+    @Published public private(set) var incompleteLocalModels: [LocalAIModelID: PartialDownloadProgress] = [:]
+    @Published public private(set) var downloadingLocalModel: LocalAIModelID? = nil
+    @Published public private(set) var loadedLocalModel: LocalAIModelID? = nil
+
+    @Published public private(set) var hyMTInstalled = false
+    @Published public private(set) var hyMTSizeBytes: Int64 = 0
+    @Published public private(set) var hyMTDownloading = false
+    @Published public private(set) var hyMTProgress: Double = 0
+    @Published public private(set) var hyMTStage = ""
+    @Published public private(set) var hyMTLoaded = false
+
+    @Published public private(set) var memory = MemoryGuard.snapshot()
+    @Published public var noticeMessage: String?
+
+    private var startGeneration: Int = 0
+    private var textVoiceGeneration: Int = 0
+    private var assistantVoiceGeneration: Int = 0
+    private var isInBackground = false
+    private var liveSessionStartedAt: Date = Date()
+    private var aiLiveActiveSeconds: Double = 0
+    private var hasShownNemotronNoSpeechThisSession = false
+    private var appleTranslationFirstSuccessAt: Date?
+    private var appleMissingPackSlipCount: Int = 0
+    private var lastActiveTranslatorEngine: TranslatorEngine = .apple
+    private var nemotronPreloadStartedAt: Date?
+    private var nemotronBackgroundPreloadTask: Task<Void, Never>?
+    private var nemotronBackgroundTimerTask: Task<Void, Never>?
+    private var nemotronWaitContinuation: CheckedContinuation<Result<Void, Error>, Never>?
+    private var nemotronLoadTimerTask: Task<Void, Never>?
+    private var liveTask: Task<Void, Never>?
+    private var feedTask: Task<Void, Never>?
+    private var asrContinuation: AsyncStream<AudioFrame>.Continuation?
+    private var timerTask: Task<Void, Never>?
+    private var memoryTimerTask: Task<Void, Never>?
+    private var askTask: Task<Void, Never>?
+    private var textTranslateTask: Task<Void, Never>?
+    private var textVoiceTask: Task<Void, Never>?
+    private var textVoiceFeedTask: Task<Void, Never>?
+    private var textVoiceASRContinuation: AsyncStream<AudioFrame>.Continuation?
+    private var textVoiceCoordinator: TranslationCoordinator?
+    private var textVoiceFinalLines = [String]()
+    private var textVoiceFinalTranslations = [String]()
+    private var textVoiceActiveEngine: TranslatorEngine = .apple
+    private var assistantVoiceTask: Task<Void, Never>?
+    private var assistantVoiceFeedTask: Task<Void, Never>?
+    private var assistantVoiceASRContinuation: AsyncStream<AudioFrame>.Continuation?
+    private var assistantVoicePrefixText = ""
+    private var assistantVoiceFinalChunks = [String]()
+    private var importTask: Task<Void, Never>?
+    private var reTranscribeTask: Task<Void, Never>?
+    private var nemotronDownloadTask: Task<Void, Never>?
+    private var hyMTDownloadTask: Task<Void, Never>?
+    private var modelStateRefreshTask: Task<Void, Never>?
+    private var recordsRefreshTask: Task<Void, Never>?
+    private var coordinator: TranslationCoordinator?
+    private var wavWriter: WAVTrackWriter?
+
+    public var lang: AppLanguage { settings.resolvedLanguage }
+    public var shouldPreventScreenSleep: Bool {
+        (isRecording || isTextVoiceRecording || isAssistantVoiceRecording || isImporting || isReTranscribing) && settings.keepScreenAwakeDuringSession
+    }
+
+    public var orderedInstalledLocalModels: [LocalAIModelID] {
+        LocalAIModelID.allCases.filter { installedLocalModels.contains($0) }
+    }
+
+    public var resolvedLocalTranslationModel: LocalAIModelID {
+        if installedLocalModels.contains(settings.localTranslationModel) || hyMT.isInstalled(settings.localTranslationModel) {
+            return settings.localTranslationModel
+        }
+        return orderedInstalledLocalModels.first ?? hyMT.installedModels.first ?? settings.localTranslationModel
+    }
+
+    /// True whenever live transcription is actively using Local AI translation.
+    /// During this window, AI Assistant's local model is automatically locked to the translating local model.
+    public var isLiveLocalTranslationLockActive: Bool {
+        isRecording && settings.translatorEngine == .hyMT
+    }
+
+    public var effectiveLocalQAModel: LocalAIModelID {
+        if isLiveLocalTranslationLockActive {
+            return resolvedLocalTranslationModel
+        }
+        if installedLocalModels.contains(settings.localQAModel) || hyMT.isInstalled(settings.localQAModel) {
+            return settings.localQAModel
+        }
+        return orderedInstalledLocalModels.first ?? hyMT.installedModels.first ?? settings.localQAModel
+    }
+
+    public var isASRReadyForInstantStart: Bool {
+        switch settings.asrEngine {
+        case .apple: return true
+        case .nemotron: return nemotronLoaded
+        }
+    }
+
+    /// True ONLY when the currently active AI Q&A model supports image vision inputs
+    /// (Qwen3.5-2B / Qwen3.5-0.8B with companion mmproj installed, OR a vision-capable online model).
+    public var activeQAModelSupportsVision: Bool {
+        if isUsingLocalAIForQA {
+            return installedLocalVisionModels.contains(effectiveLocalQAModel)
+        }
+        guard let profile = settings.activeLLMProfile else { return false }
+        return LLMModelCapabilities.supportsVision(provider: profile.provider, model: profile.model)
+    }
+
+    public func pushLiveActivityUpdate() {
+        guard let callback = onLiveActivityUpdate else { return }
+        guard isRecording else {
+            callback(false, "", "", false, "", false, liveSessionStartedAt)
+            return
+        }
+        let isTranslating = settings.translatorEngine != .off
+        let latestTrans = (livePartialTranslation?.text.clean ?? "").isEmpty
+            ? (translations.last?.text.clean ?? "")
+            : (livePartialTranslation?.text.clean ?? "")
+        let latestOrig = (livePartialLine?.text.clean ?? "").isEmpty
+            ? (lines.last?.text.clean ?? "")
+            : (livePartialLine?.text.clean ?? "")
+
+        let primaryText: String
+        let secondaryText: String
+        if isTranslating {
+            primaryText = !latestTrans.isEmpty ? latestTrans : latestOrig
+            secondaryText = latestOrig
+        } else {
+            primaryText = latestOrig
+            secondaryText = ""
+        }
+
+        let badge: String
+        if !isTranslating {
+            badge = settings.asrEngine == .nemotron ? "Nemotron" : "Apple"
+        } else if isBackgroundAppleTranslationActive || settings.translatorEngine == .apple {
+            badge = "Apple"
+        } else {
+            badge = "AI"
+        }
+
+        callback(
+            true,
+            primaryText,
+            secondaryText,
+            isTranslating,
+            badge,
+            isBackgroundAppleTranslationActive,
+            liveSessionStartedAt
+        )
+    }
+
+    public init(
+        store: TranslateStore = .shared,
+        hyMT: HyMTLocalEngine = .shared,
+        nemotron: NemotronASREngine = .shared,
+        appleTranslation: AppleTranslationEngine = .shared,
+        isScreenshotDemoMode: Bool = false
+    ) {
+        self.store = store
+        self.hyMT = hyMT
+        self.nemotron = nemotron
+        self.appleTranslation = appleTranslation
+        self.isScreenshotDemoMode = isScreenshotDemoMode
+        self.settings = isScreenshotDemoMode ? Settings() : ((try? store.loadSettings()) ?? Settings())
+        if self.settings.translatorEngine != .off {
+            self.lastActiveTranslatorEngine = self.settings.translatorEngine
+        }
+        L10n.current = self.settings.resolvedLanguage
+
+        if !isScreenshotDemoMode {
+            Task {
+                await appleTranslation.attachHostBridge(appleTranslationBridge)
+            }
+            let storeRef = self.store
+            Task { [weak self] in
+                let history = await Task.detached(priority: .userInitiated) {
+                    storeRef.loadTextHistory()
+                }.value
+                guard let self, self.textHistory.isEmpty else { return }
+                self.textHistory = history
+            }
+            refreshModelStates()
+            refreshRecords()
+            startMemoryMonitor()
+        }
+    }
+
+    public func toggleTranslationEnabled() {
+        if settings.translatorEngine != .off {
+            lastActiveTranslatorEngine = settings.translatorEngine
+            settings.translatorEngine = .off
+        } else {
+            let preferred: TranslatorEngine
+            if lastActiveTranslatorEngine != .off {
+                preferred = lastActiveTranslatorEngine
+            } else {
+                preferred = hyMTInstalled ? .hyMT : .apple
+            }
+            if preferred == .hyMT && !hyMT.isInstalled {
+                settings.translatorEngine = .apple
+            } else {
+                settings.translatorEngine = preferred
+            }
+        }
+    }
+
+    public func dismissAILagCheckPrompt(enableCommittedOnly: Bool) {
+        UserDefaults.standard.set(true, forKey: Self.aiLagCheckPromptShownKey)
+        if enableCommittedOnly {
+            settings.aiTranslateCommittedOnly = true
+        }
+        showAILagCheckPrompt = false
+    }
+
+    // MARK: - Apple Translation Missing Language Pack Recovery
+
+    public func requestAppleLanguagePackDownload(retranslateTextAfter: Bool = false) {
+        guard let pack = missingAppleLanguagePack, !isDownloadingApplePack else { return }
+        isDownloadingApplePack = true
+        appleTranslationBridge.requestLanguagePackDownload(
+            source: pack.sourceCode,
+            target: pack.targetCode
+        ) { [weak self] error in
+            guard let self else { return }
+            self.isDownloadingApplePack = false
+            if let error {
+                if !(error is CancellationError) && (error as NSError).code != NSUserCancelledError {
+                    self.noticeMessage = error.localizedDescription
+                }
+            } else {
+                self.missingAppleLanguagePack = nil
+                Task {
+                    await self.appleTranslation.clearCache()
+                    if retranslateTextAfter && !self.textInput.clean.isEmpty {
+                        self.translateTextNow(engineOverride: .apple)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Lifecycle (iOS Background Safety, Apple Translation Fallback & Memory Guard)
+
+    public func handleDidEnterBackground() {
+        isInBackground = true
+        if isRecording {
+            // Keep live audio capture & ASR running in background!
+            // If using Local Metal AI translation, unload GPU weights immediately and seamlessly
+            // switch live translation to Apple Translation so Dynamic Island keeps showing live translations!
+            if settings.translatorEngine == .hyMT {
+                var bgSettings = settings
+                bgSettings.translatorEngine = .apple
+                isBackgroundAppleTranslationActive = true
+                coordinator?.updateSettings(bgSettings)
+                Task {
+                    await hyMT.setBackgrounded(true, unloadImmediately: true)
+                    await refreshLoadedFlags()
+                }
+            } else if hyMTLoaded {
+                Task {
+                    await hyMT.setBackgrounded(true, unloadImmediately: true)
+                    await refreshLoadedFlags()
+                }
+            }
+            pushLiveActivityUpdate()
+            return
+        }
+
+        let usesMetalHyMT = settings.translatorEngine == .hyMT || hyMTLoaded
+        guard usesMetalHyMT else { return }
+        if settings.autoUnloadHyMTInBackground {
+            if isTextTranslating {
+                textTranslateTask?.cancel()
+            }
+            Task {
+                await hyMT.setBackgrounded(true, unloadImmediately: true)
+                await refreshLoadedFlags()
+            }
+        } else {
+            Task { await hyMT.setBackgrounded(true, unloadImmediately: false) }
+        }
+    }
+
+    public func handleDidBecomeActive() {
+        isInBackground = false
+        if isRecording && settings.audioSource == .systemAudio {
+            systemAudio?.ensureActiveIfCapturing()
+        }
+        let restoreLocalAI = isRecording && isBackgroundAppleTranslationActive
+        isBackgroundAppleTranslationActive = false
+
+        Task {
+            await hyMT.setBackgrounded(false, unloadImmediately: false)
+            if restoreLocalAI && settings.translatorEngine == .hyMT {
+                let targetModel = resolvedLocalTranslationModel
+                try? await hyMT.ensureLoaded(targetModel)
+                coordinator?.updateSettings(settings)
+            } else if isRecording {
+                coordinator?.resumeFromForeground()
+            }
+            await refreshLoadedFlags()
+            if settings.asrEngine == .nemotron && nemotronInstalled && !nemotronLoaded {
+                startNemotronBackgroundPreloadIfNeeded()
+            }
+            if isRecording {
+                pushLiveActivityUpdate()
+            } else {
+                refreshModelStates()
+            }
+        }
+        refreshMemory()
+    }
+
+    public func reconnectSystemAudioBroadcast() {
+        systemAudio?.ensureActiveIfCapturing()
+        systemAudio?.triggerBroadcastPickerImmediately()
+    }
+
+    public func handleMemoryWarning() {
+        refreshMemory()
+        Task {
+            if !isRecording && !isTextVoiceRecording && !isAssistantVoiceRecording {
+                await hyMT.unload()
+                cancelNemotronBackgroundPreload()
+                await nemotron.release()
+            } else if settings.translatorEngine != .hyMT {
+                await hyMT.unload()
+            } else if settings.asrEngine != .nemotron {
+                cancelNemotronBackgroundPreload()
+                await nemotron.release()
+            }
+            await refreshLoadedFlags()
+            refreshMemory()
+        }
+        if memory.pressure == .critical {
+            noticeMessage = tr(
+                "系统内存紧张，已自动释放闲置本地模型以防止闪退。",
+                en: "System memory is low; idle local models were unloaded to keep the app running.",
+                in: lang)
+        }
+    }
+
+    public func refreshMemory() {
+        memory = MemoryGuard.snapshot()
+    }
+
+    private func refreshLoadedFlags() async {
+        loadedLocalModel = await hyMT.loadedModelID
+        hyMTLoaded = loadedLocalModel != nil
+        nemotronLoaded = await nemotron.isLoaded
+        if nemotronLoaded {
+            isNemotronPreloading = false
+            nemotronPreloadStartedAt = nil
+            backgroundNemotronLoadState = nil
+            nemotronBackgroundTimerTask?.cancel()
+            nemotronBackgroundTimerTask = nil
+        }
+    }
+
+    private func startMemoryMonitor() {
+        memoryTimerTask?.cancel()
+        memoryTimerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(4))
+                guard let self else { break }
+                self.memory = MemoryGuard.snapshot()
+                self.loadedLocalModel = await self.hyMT.loadedModelID
+                self.hyMTLoaded = self.loadedLocalModel != nil
+                self.nemotronLoaded = await self.nemotron.isLoaded
+            }
+        }
+    }
+
+    // MARK: - Nemotron Background Auto-Preload
+
+    public var nemotronEstimatedLoadSeconds: Double {
+        let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
+        return max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+    }
+
+    public func startNemotronBackgroundPreloadIfNeeded() {
+        guard !isScreenshotDemoMode else { return }
+        guard settings.asrEngine == .nemotron else { return }
+        guard nemotron.isInstalled else {
+            nemotronLoaded = false
+            isNemotronPreloading = false
+            backgroundNemotronLoadState = nil
+            nemotronBackgroundTimerTask?.cancel()
+            nemotronBackgroundTimerTask = nil
+            return
+        }
+        guard !nemotronLoaded, nemotronBackgroundPreloadTask == nil else { return }
+
+        isNemotronPreloading = true
+        let loadStart = nemotronPreloadStartedAt ?? Date()
+        nemotronPreloadStartedAt = loadStart
+        let estimated = nemotronEstimatedLoadSeconds
+        let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
+        backgroundNemotronLoadState = NemotronLoadState(
+            startedAt: loadStart,
+            elapsedSeconds: initialElapsed,
+            estimatedSeconds: estimated
+        )
+        nemotronBackgroundTimerTask?.cancel()
+        nemotronBackgroundTimerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard let self, self.isNemotronPreloading else { break }
+                self.backgroundNemotronLoadState?.elapsedSeconds = Date().timeIntervalSince(loadStart)
+            }
+        }
+        let engine = nemotron
+
+        nemotronBackgroundPreloadTask = Task { [weak self] in
+            do {
+                _ = try await engine.preload()
+                let actualDuration = Date().timeIntervalSince(loadStart)
+                if actualDuration >= 15.0 {
+                    UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
+                }
+                await MainActor.run {
+                    guard let self else { return }
+                    self.nemotronLoaded = true
+                    self.isNemotronPreloading = false
+                    self.nemotronPreloadStartedAt = nil
+                    self.backgroundNemotronLoadState = nil
+                    self.nemotronBackgroundTimerTask?.cancel()
+                    self.nemotronBackgroundTimerTask = nil
+                    self.nemotronBackgroundPreloadTask = nil
+                }
+            } catch {
+                let loaded = await engine.isLoaded
+                await MainActor.run {
+                    guard let self else { return }
+                    self.nemotronLoaded = loaded
+                    self.isNemotronPreloading = false
+                    self.nemotronPreloadStartedAt = nil
+                    self.backgroundNemotronLoadState = nil
+                    self.nemotronBackgroundTimerTask?.cancel()
+                    self.nemotronBackgroundTimerTask = nil
+                    self.nemotronBackgroundPreloadTask = nil
+                }
+            }
+        }
+    }
+
+    private func cancelNemotronBackgroundPreload() {
+        nemotronBackgroundPreloadTask?.cancel()
+        nemotronBackgroundPreloadTask = nil
+        nemotronBackgroundTimerTask?.cancel()
+        nemotronBackgroundTimerTask = nil
+        isNemotronPreloading = false
+        nemotronPreloadStartedAt = nil
+        backgroundNemotronLoadState = nil
+    }
+
+    // MARK: - Live Microphone & System Audio Recording, Transcription & Translation
+
+    public func toggleRecording() {
+        Task {
+            if isRecording {
+                await stopRecording()
+            } else {
+                await startRecording()
+            }
+        }
+    }
+
+    /// Urgent 1-tap escape hatch when Nemotron is taking too long to load:
+    /// aborts waiting for Nemotron immediately, switches ASR to Apple Speech, and starts live recording right away!
+    public func switchToAppleSpeechImmediately() {
+        cancelNemotronBackgroundPreload()
+        guard nemotronLoadState != nil || isStartingOrStopping else {
+            settings.asrEngine = .apple
+            return
+        }
+        startGeneration += 1
+        nemotronLoadTimerTask?.cancel()
+        nemotronLoadTimerTask = nil
+        nemotronLoadState = nil
+        loadingStatus = nil
+        if let cont = nemotronWaitContinuation {
+            nemotronWaitContinuation = nil
+            cont.resume(returning: .failure(CancellationError()))
+        }
+        cleanupFailedStart()
+        isStartingOrStopping = false
+        settings.asrEngine = .apple
+        if settings.speechLocale == "auto" {
+            settings.speechLocale = "en-US"
+        }
+        Task { @MainActor in
+            await self.startRecording()
+        }
+    }
+
+    public func startRecording() async {
+        guard !isRecording, !isStartingOrStopping, !isImporting, !isReTranscribing else { return }
+        if isTextVoiceRecording {
+            await stopTextVoiceInput()
+        }
+        if isAssistantVoiceRecording {
+            await stopAssistantVoiceInput()
+        }
+        let useSystemAudio = settings.audioSource == .systemAudio
+        if useSystemAudio {
+            guard systemAudio != nil else {
+                noticeMessage = tr("当前设备不支持系统声音采集，请使用麦克风。", en: "System audio capture is unavailable on this device. Please use Microphone.", in: lang)
+                return
+            }
+        } else if microphone == nil {
+            noticeMessage = tr("麦克风模块未连接。", en: "Microphone capture is unavailable.", in: lang)
+            return
+        }
+
+        if settings.asrEngine == .nemotron && !nemotron.isInstalled {
+            noticeMessage = tr("请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.", in: lang)
+            return
+        }
+        if settings.translatorEngine == .hyMT && !hyMT.isInstalled {
+            noticeMessage = tr("请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换为 Apple 翻译 / 在线 AI。", en: "Download the local AI translation model in Settings first, or switch to Apple Translate / Online AI.", in: lang)
+            return
+        }
+        if settings.translatorEngine == .openAICompatible && settings.onlineTranslator.model.clean.isEmpty {
+            noticeMessage = tr("请先在「设置 → AI 联网 / 局域网翻译」配置并验证模型。", en: "Configure and verify a model in Settings → Online / LAN AI Translation first.", in: lang)
+            return
+        }
+
+        startGeneration += 1
+        let myGen = startGeneration
+        isStartingOrStopping = true
+        defer {
+            if myGen == startGeneration {
+                isStartingOrStopping = false
+                loadingStatus = nil
+                nemotronLoadState = nil
+                nemotronLoadTimerTask?.cancel()
+                nemotronLoadTimerTask = nil
+            }
+        }
+
+        noticeMessage = nil
+        missingAppleLanguagePack = nil
+        nemotronNoSpeechLanguageWarning = nil
+        hasShownNemotronNoSpeechThisSession = false
+        appleTranslationFirstSuccessAt = nil
+        appleMissingPackSlipCount = 0
+        lines = []
+        livePartialLine = nil
+        translations = []
+        livePartialTranslation = nil
+        pendingUntranslatedText = ""
+        replies = []
+        meter.reset()
+
+        let snapshot = settings
+        let record = Record(
+            title: "",
+            start: Date(),
+            origin: .live,
+            audioSource: snapshot.audioSource,
+            asrEngine: snapshot.asrEngine,
+            translatorEngine: snapshot.translatorEngine,
+            targetLanguage: snapshot.targetLanguage,
+            hasAudio: snapshot.saveLiveHistory && snapshot.saveLiveAudio
+        )
+
+        if snapshot.saveLiveHistory {
+            do {
+                try store.createRecord(record)
+                if snapshot.saveLiveAudio {
+                    wavWriter = try WAVTrackWriter(url: store.audioURL(for: record))
+                }
+            } catch {
+                noticeMessage = error.localizedDescription
+                return
+            }
+        }
+        activeRecord = record
+
+        // Serial local model loading with estimated-time memory & instant Apple Speech escape hatch!
+        do {
+            if snapshot.asrEngine == .nemotron {
+                let alreadyLoaded = await nemotron.isLoaded
+                if alreadyLoaded {
+                    nemotronLoaded = true
+                } else {
+                    let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
+                    let estimated = max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+                    let loadStart = nemotronPreloadStartedAt ?? Date()
+                    nemotronPreloadStartedAt = loadStart
+                    let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
+                    nemotronLoadState = NemotronLoadState(startedAt: loadStart, elapsedSeconds: initialElapsed, estimatedSeconds: estimated)
+                    loadingStatus = tr("正在加载 Nemotron 3.5 模型…", en: "Loading Nemotron 3.5 model...", in: lang)
+
+                    nemotronLoadTimerTask?.cancel()
+                    nemotronLoadTimerTask = Task { [weak self] in
+                        while !Task.isCancelled {
+                            try? await Task.sleep(for: .milliseconds(200))
+                            guard let self, self.nemotronLoadState != nil else { break }
+                            self.nemotronLoadState?.elapsedSeconds = Date().timeIntervalSince(loadStart)
+                        }
+                    }
+
+                    let loadResult: Result<Void, Error> = await withCheckedContinuation { cont in
+                        self.nemotronWaitContinuation = cont
+                        let engine = self.nemotron
+                        Task {
+                            do {
+                                _ = try await engine.preload()
+                                let actualDuration = Date().timeIntervalSince(loadStart)
+                                if actualDuration >= 15.0 {
+                                    UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
+                                }
+                                await MainActor.run {
+                                    self.nemotronLoaded = true
+                                    self.isNemotronPreloading = false
+                                    self.nemotronPreloadStartedAt = nil
+                                    if let pending = self.nemotronWaitContinuation {
+                                        self.nemotronWaitContinuation = nil
+                                        pending.resume(returning: .success(()))
+                                    }
+                                }
+                            } catch {
+                                await MainActor.run {
+                                    if let pending = self.nemotronWaitContinuation {
+                                        self.nemotronWaitContinuation = nil
+                                        pending.resume(returning: .failure(error))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    nemotronLoadTimerTask?.cancel()
+                    nemotronLoadTimerTask = nil
+                    nemotronLoadState = nil
+
+                    guard myGen == startGeneration else { return }
+                    try loadResult.get()
+                }
+            } else {
+                cancelNemotronBackgroundPreload()
+                await nemotron.release()
+                nemotronLoaded = false
+            }
+
+            guard myGen == startGeneration else { return }
+            if snapshot.translatorEngine == .hyMT {
+                let targetModel = resolvedLocalTranslationModel
+                loadingStatus = trf("正在加载 {0}…", en: "Loading {0}...", targetModel.displayName, in: lang)
+                try await hyMT.ensureLoaded(targetModel)
+                loadedLocalModel = targetModel
+                hyMTLoaded = true
+            } else {
+                await hyMT.unload()
+                loadedLocalModel = nil
+                hyMTLoaded = false
+            }
+            guard myGen == startGeneration else { return }
+            loadingStatus = nil
+        } catch is CancellationError {
+            return
+        } catch {
+            guard myGen == startGeneration else { return }
+            loadingStatus = nil
+            cleanupFailedStart()
+            noticeMessage = error.localizedDescription
+            return
+        }
+
+        let audioStream: AsyncStream<AudioFrame>
+        do {
+            if useSystemAudio, let systemAudio {
+                waitingForBroadcastExtension = !systemAudio.supportsNativeInProcessPicker
+                audioStream = try await systemAudio.startSystemAudioCapture(
+                    onLevel: { [weak self] level in self?.meter.updateLevel(level) },
+                    onStateChanged: { [weak self] receiving in
+                        self?.waitingForBroadcastExtension = !receiving
+                    }
+                )
+            } else if let microphone {
+                waitingForBroadcastExtension = false
+                audioStream = try await microphone.startCapture(
+                    enableVoiceProcessing: snapshot.enableVoiceProcessing,
+                    onLevel: { [weak self] level in self?.meter.updateLevel(level) },
+                    onIsolationChanged: { [weak self] state in self?.micIsolation = state }
+                )
+                micIsolation = microphone.isolationState
+            } else {
+                throw Failure("Audio input unavailable.")
+            }
+        } catch is CancellationError {
+            waitingForBroadcastExtension = false
+            cleanupFailedStart()
+            return
+        } catch {
+            waitingForBroadcastExtension = false
+            cleanupFailedStart()
+            noticeMessage = error.localizedDescription
+            return
+        }
+
+        guard myGen == startGeneration else {
+            microphone?.stopCapture()
+            systemAudio?.stopSystemAudioCapture()
+            return
+        }
+
+        isRecording = true
+        isBackgroundAppleTranslationActive = false
+        let startTime = Date()
+        liveSessionStartedAt = startTime
+        pushLiveActivityUpdate()
+        var lastTick = startTime
+        timerTask?.cancel()
+        timerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(250))
+                guard let self, self.isRecording else { break }
+                let now = Date()
+                let dt = now.timeIntervalSince(lastTick)
+                lastTick = now
+                self.meter.elapsedSeconds = now.timeIntervalSince(startTime)
+
+                let isLiveAI = self.settings.translatorEngine == .hyMT
+                    || self.settings.translatorEngine == .openAICompatible
+                if isLiveAI
+                    && !self.settings.aiTranslateCommittedOnly
+                    && !self.showAILagCheckPrompt
+                    && !UserDefaults.standard.bool(forKey: Self.aiLagCheckPromptShownKey)
+                {
+                    self.aiLiveActiveSeconds += dt
+                    if self.aiLiveActiveSeconds >= 60.0 {
+                        UserDefaults.standard.set(true, forKey: Self.aiLagCheckPromptShownKey)
+                        self.showAILagCheckPrompt = true
+                    }
+                }
+
+                if !self.hasShownNemotronNoSpeechThisSession
+                    && self.settings.asrEngine == .nemotron
+                    && self.settings.speechLocale != "auto"
+                    && self.elapsedSeconds >= 10.0
+                    && self.lines.isEmpty
+                    && self.livePartialLine == nil
+                {
+                    self.hasShownNemotronNoSpeechThisSession = true
+                    self.nemotronNoSpeechLanguageWarning = LanguageCatalog.speechTitle(self.settings.speechLocale, in: self.lang)
+                }
+            }
+        }
+
+        let coord = makeTranslationCoordinator(snapshot: snapshot, saveRecord: snapshot.saveLiveHistory ? record : nil)
+        coordinator = coord
+
+        let writer = wavWriter
+        let (asrFrames, continuation) = AsyncStream<AudioFrame>.makeStream()
+        self.asrContinuation = continuation
+        let ft = Task {
+            for await frame in audioStream {
+                if Task.isCancelled { break }
+                try? writer?.append(frame.data)
+                continuation.yield(frame)
+            }
+            continuation.finish()
+        }
+        self.feedTask = ft
+
+        liveTask = Task { [weak self] in
+            defer {
+                ft.cancel()
+                continuation.finish()
+            }
+            guard let self else { return }
+            let emit: TranscriptEmit = { text, time, isFinal in
+                await self.handleLiveTranscript(text: text, time: time, isFinal: isFinal)
+            }
+            do {
+                switch snapshot.asrEngine {
+                case .apple:
+                    try await AppleSpeechASR.run(frames: asrFrames, localeCode: snapshot.speechLocale, emit: emit)
+                case .nemotron:
+                    try await self.nemotron.run(
+                        frames: asrFrames,
+                        language: snapshot.speechLocale,
+                        idleFinalizeSeconds: snapshot.clampedNemotronIdleSeconds,
+                        emit: emit
+                    )
+                }
+            } catch is CancellationError {
+                // Normal stop
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func stopRecording() async {
+        guard isRecording, !isStartingOrStopping else { return }
+        isStartingOrStopping = true
+        defer { isStartingOrStopping = false }
+
+        microphone?.stopCapture()
+        systemAudio?.stopSystemAudioCapture()
+        waitingForBroadcastExtension = false
+        timerTask?.cancel()
+        timerTask = nil
+        meter.micLevel = 0
+
+        feedTask?.cancel()
+        feedTask = nil
+        asrContinuation?.finish()
+        asrContinuation = nil
+
+        if let task = liveTask {
+            task.cancel()
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask { await task.value }
+                group.addTask { try? await Task.sleep(for: .milliseconds(500)) }
+                _ = await group.next()
+                group.cancelAll()
+            }
+        }
+        liveTask = nil
+
+        if let partial = livePartialLine {
+            let finalLine = Line(id: partial.id, time: partial.time, text: partial.text, partial: false, createdAt: partial.createdAt ?? Date())
+            livePartialLine = nil
+            commitFinalTranscript(finalLine)
+        }
+
+        if lines.isEmpty && translations.isEmpty {
+            coordinator?.cancel()
+        } else {
+            await coordinator?.finish()
+        }
+        coordinator = nil
+        livePartialTranslation = nil
+        pendingUntranslatedText = ""
+
+        try? wavWriter?.close()
+        wavWriter = nil
+
+        if var rec = activeRecord, settings.saveLiveHistory {
+            rec.end = Date()
+            rec.duration = elapsedSeconds
+            rec.hasAudio = FileManager.default.fileExists(atPath: store.audioURL(for: rec).path)
+            if lines.isEmpty && translations.isEmpty && !rec.hasAudio {
+                try? store.deleteRecord(rec)
+            } else {
+                try? store.saveRecord(rec)
+            }
+        }
+        activeRecord = nil
+        isRecording = false
+        isBackgroundAppleTranslationActive = false
+        pushLiveActivityUpdate()
+        nemotronNoSpeechLanguageWarning = nil
+        appleTranslationFirstSuccessAt = nil
+        appleMissingPackSlipCount = 0
+        meter.micLevel = 0
+        refreshRecords()
+
+        await hyMT.unload()
+        loadedLocalModel = nil
+        hyMTLoaded = false
+        refreshMemory()
+    }
+
+    public func promptVoiceIsolation() {
+        microphone?.promptVoiceIsolationPicker()
+    }
+
+    private func cleanupFailedStart() {
+        try? wavWriter?.close()
+        wavWriter = nil
+        if let rec = activeRecord {
+            try? store.deleteRecord(rec)
+        }
+        activeRecord = nil
+    }
+
+    public func switchNemotronToAutoLanguage() {
+        nemotronNoSpeechLanguageWarning = nil
+        settings.speechLocale = "auto"
+        if isRecording && settings.asrEngine == .nemotron {
+            Task { [weak self] in
+                guard let self else { return }
+                await self.stopRecording()
+                await self.startRecording()
+            }
+        }
+    }
+
+    private func handleLiveTranscript(text: String, time: Double, isFinal: Bool) {
+        let cleaned = text.clean
+        guard !cleaned.isEmpty else { return }
+        if nemotronNoSpeechLanguageWarning != nil {
+            nemotronNoSpeechLanguageWarning = nil
+        }
+        let now = Date()
+        if isFinal {
+            let line = Line(id: livePartialLine?.id ?? UUID(), time: time, text: cleaned, partial: false, createdAt: livePartialLine?.createdAt ?? now)
+            livePartialLine = nil
+            commitFinalTranscript(line)
+        } else {
+            let partial = Line(id: livePartialLine?.id ?? UUID(), time: time, text: cleaned, partial: true, createdAt: livePartialLine?.createdAt ?? now)
+            livePartialLine = partial
+            coordinator?.submit(partial)
+        }
+        pushLiveActivityUpdate()
+    }
+
+    private func commitFinalTranscript(_ line: Line) {
+        lines.append(line)
+        if let rec = activeRecord, settings.saveLiveHistory {
+            try? store.appendRow(line, name: "transcript", to: rec)
+        }
+        coordinator?.submit(line)
+    }
+
+    private func makeTranslationCoordinator(snapshot: Settings, saveRecord: Record?) -> TranslationCoordinator {
+        let hyMT = self.hyMT
+        let apple = self.appleTranslation
+        return TranslationCoordinator(
+            settings: snapshot,
+            translator: { text, s in
+                switch s.translatorEngine {
+                case .off:
+                    return ""
+                case .apple:
+                    return try await apple.translate(
+                        text,
+                        sourceHint: s.appleSourceLanguage,
+                        speechLocale: s.speechLocale,
+                        target: s.targetLanguage,
+                        uiLang: s.resolvedLanguage
+                    )
+                case .hyMT:
+                    let localModel = hyMT.isInstalled(s.localTranslationModel)
+                        ? s.localTranslationModel
+                        : (hyMT.installedModels.first ?? s.localTranslationModel)
+                    return try await hyMT.translate(text, targetLanguage: s.targetLanguage, model: localModel)
+                case .openAICompatible:
+                    return try await OpenAICompatibleTranslator.translate(text, settings: s)
+                }
+            },
+            onOutput: { [weak self] text, time, isFinal in
+                guard let self else { return }
+                if self.settings.translatorEngine == .apple && !text.clean.isEmpty {
+                    if self.appleTranslationFirstSuccessAt == nil {
+                        self.appleTranslationFirstSuccessAt = Date()
+                    }
+                    self.appleMissingPackSlipCount = 0
+                }
+                self.missingAppleLanguagePack = nil
+                if isFinal {
+                    let line = Line(time: time, text: text, partial: false, createdAt: Date())
+                    self.livePartialTranslation = nil
+                    self.translations.append(line)
+                    if let saveRecord {
+                        try? self.store.appendRow(line, name: "translations", to: saveRecord)
+                    }
+                } else {
+                    self.livePartialTranslation = Line(time: time, text: text, partial: true, createdAt: Date())
+                }
+                self.pushLiveActivityUpdate()
+            },
+            onPendingUntranslated: { [weak self] pending in
+                self?.pendingUntranslatedText = pending
+            },
+            onError: { [weak self] error in
+                guard let self else { return }
+                if let missing = error as? AppleTranslationMissingPackError {
+                    if let firstOk = self.appleTranslationFirstSuccessAt,
+                       Date().timeIntervalSince(firstOk) >= 15.0 {
+                        self.appleMissingPackSlipCount += 1
+                        if self.appleMissingPackSlipCount < 5 {
+                            return
+                        }
+                    }
+                    self.missingAppleLanguagePack = missing.packInfo
+                } else {
+                    self.noticeMessage = error.localizedDescription
+                }
+            }
+        )
+    }
+
+    // MARK: - File Import & In-Place Re-Transcription
+
+    public func stageIncomingAudioFile(_ url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("TranslateMeImports", isDirectory: true)
+        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        let staged = tempDir.appendingPathComponent(url.lastPathComponent)
+        try? FileManager.default.removeItem(at: staged)
+        do {
+            try FileManager.default.copyItem(at: url, to: staged)
+            pendingExternalImportURL = staged
+        } catch {
+            pendingExternalImportURL = url
+        }
+    }
+
+    public func importAudioFile(
+        url: URL,
+        asrOverride: ASREngine? = nil,
+        speechLocaleOverride: String? = nil,
+        translatorOverride: TranslatorEngine? = nil,
+        targetLanguageOverride: String? = nil
+    ) {
+        guard !isRecording, !isImporting, !isReTranscribing else { return }
+        var snapshot = settings
+        if let asrOverride { snapshot.asrEngine = asrOverride }
+        if let speechLocaleOverride { snapshot.speechLocale = speechLocaleOverride }
+        if let translatorOverride {
+            snapshot.translatorEngine = translatorOverride
+            snapshot.translateOnImport = (translatorOverride != .off)
+        }
+        if let targetLanguageOverride { snapshot.targetLanguage = targetLanguageOverride }
+
+        if snapshot.asrEngine == .nemotron && !nemotron.isInstalled {
+            noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first or switch to Apple Speech.", in: lang)
+            return
+        }
+        if snapshot.translateOnImport && snapshot.translatorEngine == .hyMT && !hyMT.isInstalled {
+            noticeMessage = tr("请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换翻译引擎。", en: "Download the local AI translation model first or choose another translator.", in: lang)
+            return
+        }
+
+        isImporting = true
+        importProgress = 0
+        importStage = tr("正在准备导入音频…", en: "Preparing audio import...", in: lang)
+        noticeMessage = nil
+
+        importTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.isImporting = false
+                self.importProgress = 0
+                self.importStage = ""
+                self.importTask = nil
+                self.refreshRecords()
+            }
+
+            let needsSecurityScope = url.startAccessingSecurityScopedResource()
+            defer { if needsSecurityScope { url.stopAccessingSecurityScopedResource() } }
+
+            var record = Record(
+                title: url.deletingPathExtension().lastPathComponent,
+                start: Date(),
+                origin: .imported,
+                asrEngine: snapshot.asrEngine,
+                translatorEngine: snapshot.translateOnImport ? snapshot.translatorEngine : .off,
+                targetLanguage: snapshot.targetLanguage
+            )
+
+            do {
+                try store.createRecord(record)
+                let wavURL = store.audioURL(for: record)
+
+                self.importStage = tr("正在转码音频…", en: "Decoding audio...", in: lang)
+                let duration = try await AudioFileImporter.normalize(sourceURL: url, to: wavURL) { [weak self] p in
+                    Task { @MainActor in self?.importProgress = p * 0.2 }
+                }
+                record.duration = duration
+
+                let (transcribedLines, translatedLines) = try await self.runOfflineTranscriptionPipeline(
+                    wavURL: wavURL,
+                    snapshot: snapshot,
+                    progressOffset: 0.2,
+                    progressSpan: 0.8,
+                    onProgress: { [weak self] p, stage in
+                        self?.importProgress = p
+                        self?.importStage = stage
+                    }
+                )
+                try store.replaceRows(transcribedLines, name: "transcript", in: record)
+                try store.replaceRows(translatedLines, name: "translations", in: record)
+                record.end = Date()
+                try store.saveRecord(record)
+                self.importProgress = 1.0
+            } catch is CancellationError {
+                try? store.deleteRecord(record)
+            } catch {
+                try? store.deleteRecord(record)
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func cancelImport() {
+        importTask?.cancel()
+    }
+
+    /// Re-transcribe (and optionally re-translate) an existing saved archive record in place with a different model!
+    public func reTranscribeRecord(
+        _ record: Record,
+        asrEngine: ASREngine,
+        speechLocale: String,
+        translatorEngine: TranslatorEngine,
+        localModel: LocalAIModelID? = nil,
+        targetLanguage: String
+    ) {
+        guard !isRecording, !isImporting, !isReTranscribing else { return }
+        let wavURL = store.audioURL(for: record)
+        guard FileManager.default.fileExists(atPath: wavURL.path) else {
+            noticeMessage = tr("该档案未保存录音文件，无法重新转录。", en: "This record has no saved audio file to re-transcribe.", in: lang)
+            return
+        }
+        if asrEngine == .nemotron && !nemotron.isInstalled {
+            noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型。", en: "Download Nemotron 3.5 in Settings first.", in: lang)
+            return
+        }
+        if translatorEngine == .hyMT && !hyMT.isInstalled {
+            noticeMessage = tr("请先在「设置 → 本地模型」下载本地 AI 翻译模型。", en: "Download the local AI translation model in Settings first.", in: lang)
+            return
+        }
+
+        var snapshot = settings
+        snapshot.asrEngine = asrEngine
+        snapshot.speechLocale = speechLocale
+        snapshot.translatorEngine = translatorEngine
+        if let localModel { snapshot.localTranslationModel = localModel }
+        snapshot.translateOnImport = (translatorEngine != .off)
+        snapshot.targetLanguage = targetLanguage
+
+        isReTranscribing = true
+        reTranscribeProgress = 0
+        reTranscribeStage = tr("正在准备重新转录…", en: "Preparing re-transcription...", in: lang)
+        noticeMessage = nil
+
+        reTranscribeTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.isReTranscribing = false
+                self.reTranscribeProgress = 0
+                self.reTranscribeStage = ""
+                self.reTranscribeTask = nil
+                self.refreshRecords()
+            }
+
+            do {
+                let (newLines, newTranslations) = try await self.runOfflineTranscriptionPipeline(
+                    wavURL: wavURL,
+                    snapshot: snapshot,
+                    progressOffset: 0.0,
+                    progressSpan: 1.0,
+                    onProgress: { [weak self] p, stage in
+                        self?.reTranscribeProgress = p
+                        self?.reTranscribeStage = stage
+                    }
+                )
+                try store.replaceRows(newLines, name: "transcript", in: record)
+                try store.replaceRows(newTranslations, name: "translations", in: record)
+                var updated = record
+                updated.asrEngine = asrEngine
+                updated.translatorEngine = translatorEngine
+                updated.targetLanguage = targetLanguage
+                try store.saveRecord(updated)
+                self.reTranscribeRevision += 1
+            } catch is CancellationError {
+                // Keep existing record untouched on cancel
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    /// Re-translate an existing saved archive record using any translation engine (Apple / Local AI / Online AI)
+    /// without needing the audio file or re-running speech recognition!
+    public func reTranslateRecord(
+        _ record: Record,
+        translatorEngine: TranslatorEngine,
+        localModel: LocalAIModelID? = nil,
+        targetLanguage: String
+    ) {
+        guard !isRecording, !isImporting, !isReTranscribing else { return }
+        guard translatorEngine != .off else { return }
+
+        let existingLines = loadLines(for: record)
+        guard !existingLines.isEmpty else {
+            noticeMessage = tr("该档案没有可翻译的原文内容。", en: "This record has no transcript text to translate.", in: lang)
+            return
+        }
+        if translatorEngine == .hyMT {
+            let chosen = localModel ?? resolvedLocalTranslationModel
+            guard hyMT.isInstalled(chosen) || hyMT.isInstalled else {
+                noticeMessage = tr("请先在「设置 → 本地模型」下载本地 AI 翻译模型。", en: "Download the local AI translation model in Settings first.", in: lang)
+                return
+            }
+        }
+        if translatorEngine == .openAICompatible && settings.onlineTranslator.model.clean.isEmpty {
+            noticeMessage = tr("请先在「设置 → AI 联网 / 局域网翻译」配置并验证模型。", en: "Configure and verify a model in Settings → Online / LAN AI Translation first.", in: lang)
+            return
+        }
+
+        var snapshot = settings
+        snapshot.translatorEngine = translatorEngine
+        if let localModel { snapshot.localTranslationModel = localModel }
+        snapshot.targetLanguage = targetLanguage
+
+        isReTranscribing = true
+        reTranscribeProgress = 0
+        reTranscribeStage = tr("正在准备重新翻译…", en: "Preparing re-translation...", in: lang)
+        noticeMessage = nil
+
+        reTranscribeTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.isReTranscribing = false
+                self.reTranscribeProgress = 0
+                self.reTranscribeStage = ""
+                self.reTranscribeTask = nil
+                self.refreshRecords()
+            }
+
+            do {
+                var stitcher = TranslationSentenceStitcher(softClauseLimit: snapshot.softClauseLimit(for: translatorEngine))
+                var sentences = [Line]()
+                for line in existingLines {
+                    sentences.append(contentsOf: stitcher.ingest(line).filter { !$0.partial })
+                }
+                if let tail = stitcher.flush() { sentences.append(tail) }
+
+                let targetLocalModel = hyMT.isInstalled(snapshot.localTranslationModel)
+                    ? snapshot.localTranslationModel
+                    : (hyMT.installedModels.first ?? snapshot.localTranslationModel)
+
+                if translatorEngine == .hyMT && !MemoryGuard.canSafelyLoadHyMT() {
+                    self.cancelNemotronBackgroundPreload()
+                    await self.nemotron.release()
+                    self.nemotronLoaded = false
+                }
+
+                var newTranslations = [Line]()
+                for (idx, sent) in sentences.enumerated() {
+                    try Task.checkCancellation()
+                    let translated: String
+                    switch translatorEngine {
+                    case .apple:
+                        translated = try await self.appleTranslation.translate(
+                            sent.text,
+                            sourceHint: "auto",
+                            speechLocale: snapshot.speechLocale,
+                            target: targetLanguage,
+                            uiLang: snapshot.resolvedLanguage
+                        )
+                    case .hyMT:
+                        translated = try await self.hyMT.translate(sent.text, targetLanguage: targetLanguage, model: targetLocalModel)
+                    case .openAICompatible:
+                        translated = try await OpenAICompatibleTranslator.translate(sent.text, settings: snapshot)
+                    case .off:
+                        translated = ""
+                    }
+                    if !translated.clean.isEmpty {
+                        newTranslations.append(Line(time: sent.time, text: translated.clean, partial: false))
+                    }
+                    self.reTranscribeProgress = Double(idx + 1) / Double(max(1, sentences.count))
+                    self.reTranscribeStage = trf("正在翻译 ({0}/{1})…", en: "Translating ({0}/{1})...", "\(idx + 1)", "\(sentences.count)", in: self.lang)
+                }
+
+                if translatorEngine == .hyMT {
+                    await self.hyMT.unload()
+                    self.loadedLocalModel = nil
+                    self.hyMTLoaded = false
+                }
+
+                try self.store.replaceRows(newTranslations, name: "translations", in: record)
+                var updated = record
+                updated.translatorEngine = translatorEngine
+                updated.targetLanguage = targetLanguage
+                try self.store.saveRecord(updated)
+                self.reTranscribeRevision += 1
+            } catch is CancellationError {
+                // Keep existing translations untouched on cancel
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func cancelReTranscribe() {
+        reTranscribeTask?.cancel()
+    }
+
+    private func runOfflineTranscriptionPipeline(
+        wavURL: URL,
+        snapshot: Settings,
+        progressOffset: Double,
+        progressSpan: Double,
+        onProgress: @escaping @MainActor (Double, String) -> Void
+    ) async throws -> (lines: [Line], translations: [Line]) {
+        await hyMT.unload()
+        loadedLocalModel = nil
+        hyMTLoaded = false
+        let translateEnabled = snapshot.translateOnImport && snapshot.translatorEngine != .off
+        let asrWeight = translateEnabled ? 0.70 : 1.0
+
+        onProgress(progressOffset, trf("正在使用 {0} 转录…", en: "Transcribing with {0}...", snapshot.asrEngine.title(in: lang), in: lang))
+        var transcribedLines = [Line]()
+        let stream = try AudioFileImporter.makeFrameStream(wavURL: wavURL) { p in
+            Task { @MainActor in
+                onProgress(progressOffset + p * asrWeight * progressSpan, tr("正在本地转录…", en: "Transcribing locally...", in: self.lang))
+            }
+        }
+        let emit: TranscriptEmit = { text, time, isFinal in
+            guard isFinal else { return }
+            let cleaned = text.clean
+            guard !cleaned.isEmpty else { return }
+            let line = Line(time: time, text: cleaned, partial: false)
+            await MainActor.run { transcribedLines.append(line) }
+        }
+        switch snapshot.asrEngine {
+        case .apple:
+            try await AppleSpeechASR.run(frames: stream, localeCode: snapshot.speechLocale, emit: emit)
+        case .nemotron:
+            try await nemotron.run(
+                frames: stream,
+                language: snapshot.speechLocale,
+                idleFinalizeSeconds: snapshot.clampedNemotronIdleSeconds,
+                emit: emit
+            )
+            nemotronLoaded = await nemotron.isLoaded
+        }
+
+        var translatedLines = [Line]()
+        if translateEnabled && !transcribedLines.isEmpty {
+            if snapshot.translatorEngine == .hyMT && !MemoryGuard.canSafelyLoadHyMT() {
+                cancelNemotronBackgroundPreload()
+                await nemotron.release()
+                nemotronLoaded = false
+            }
+            onProgress(progressOffset + asrWeight * progressSpan, tr("正在翻译转录结果…", en: "Translating transcript...", in: lang))
+            var stitcher = TranslationSentenceStitcher(softClauseLimit: snapshot.clampedSoftClauseLimit)
+            var sentences = [Line]()
+            for line in transcribedLines {
+                sentences.append(contentsOf: stitcher.ingest(line).filter { !$0.partial })
+            }
+            if let tail = stitcher.flush() { sentences.append(tail) }
+
+            let targetLocalModel = hyMT.isInstalled(snapshot.localTranslationModel)
+                ? snapshot.localTranslationModel
+                : (hyMT.installedModels.first ?? snapshot.localTranslationModel)
+
+            for (idx, sent) in sentences.enumerated() {
+                try Task.checkCancellation()
+                let translated: String
+                switch snapshot.translatorEngine {
+                case .apple:
+                    translated = try await appleTranslation.translate(
+                        sent.text,
+                        sourceHint: snapshot.appleSourceLanguage,
+                        speechLocale: snapshot.speechLocale,
+                        target: snapshot.targetLanguage,
+                        uiLang: snapshot.resolvedLanguage
+                    )
+                case .hyMT:
+                    translated = try await hyMT.translate(sent.text, targetLanguage: snapshot.targetLanguage, model: targetLocalModel)
+                case .openAICompatible:
+                    translated = try await OpenAICompatibleTranslator.translate(sent.text, settings: snapshot)
+                case .off:
+                    translated = ""
+                }
+                if !translated.clean.isEmpty {
+                    translatedLines.append(Line(time: sent.time, text: translated.clean, partial: false))
+                }
+                let transFrac = Double(idx + 1) / Double(max(1, sentences.count))
+                onProgress(progressOffset + (asrWeight + (1 - asrWeight) * transFrac) * progressSpan, trf("正在翻译 ({0}/{1})…", en: "Translating ({0}/{1})...", "\(idx + 1)", "\(sentences.count)", in: lang))
+            }
+            await hyMT.unload()
+            loadedLocalModel = nil
+            hyMTLoaded = false
+        }
+        return (transcribedLines, translatedLines)
+    }
+
+    // MARK: - Assistant LLM Q&A (Local AI Default Fallback + Verified Online Model + Multi-Turn Context)
+
+    public var isUsingLocalAIForQA: Bool {
+        if settings.useLocalHyMTForQA {
+            return true
+        }
+        return settings.activeLLMProfile == nil && hyMTInstalled
+    }
+
+    public var hasActiveQAModel: Bool {
+        if isUsingLocalAIForQA {
+            return hyMTInstalled
+        }
+        return settings.activeLLMProfile != nil
+    }
+
+    public var activeQAModelSummary: String? {
+        if isUsingLocalAIForQA {
+            return hyMTInstalled ? "\(tr("本地 AI", en: "Local AI", in: lang)) · \(effectiveLocalQAModel.displayName)" : nil
+        }
+        guard let active = settings.activeLLMProfile else { return nil }
+        return "\(active.provider.displayName(in: lang)) · \(active.model)"
+    }
+
+    public var activeQAModelShortName: String? {
+        if isUsingLocalAIForQA {
+            return hyMTInstalled ? effectiveLocalQAModel.displayName : nil
+        }
+        return settings.activeLLMProfile?.model
+    }
+
+    /// Compact label displayed inside the AI Q&A composer bar ("AI" for Local AI, model name for Online LLM).
+    public var qaChipLabel: String? {
+        if isUsingLocalAIForQA {
+            return hyMTInstalled ? "AI" : nil
+        }
+        return settings.activeLLMProfile?.model
+    }
+
+    public func clearReplies() {
+        askTask?.cancel()
+        askTask = nil
+        isAskingLLM = false
+        streamingAnswer = ""
+        streamingQuestion = ""
+        replies = []
+    }
+
+    public func askLLM(
+        promptItem: QuickPrompt? = nil,
+        customQuestion: String? = nil,
+        imageData: Data? = nil,
+        contextLines: [Line]? = nil,
+        contextTranslations: [Line]? = nil,
+        targetRecord: Record? = nil
+    ) {
+        guard !isAskingLLM else { return }
+        if isAssistantVoiceRecording {
+            stopAssistantVoiceInputSync()
+        }
+        let attachedImage = imageData ?? (customQuestion == nil ? pendingImageData : nil)
+        var userText = (customQuestion ?? questionInput).clean
+        let isCustom = (promptItem == nil)
+        if isCustom && userText.isEmpty && attachedImage == nil { return }
+        if isCustom && userText.isEmpty && attachedImage != nil {
+            userText = tr("请描述并分析这张图片。", en: "Please describe and analyze this image.", in: lang)
+        }
+        if customQuestion == nil {
+            questionInput = ""
+            pendingImageData = nil
+        }
+
+        let displayQuestion: String
+        let instruction: String
+        if let promptItem {
+            displayQuestion = userText.isEmpty ? promptItem.title : "\(promptItem.title) · \(userText)"
+            instruction = promptItem.instruction
+        } else {
+            displayQuestion = attachedImage != nil
+                ? "📷 \(userText)"
+                : userText
+            instruction = QuickAction.custom.instruction(in: lang, targetLanguage: settings.effectiveReplyLanguage)
+        }
+
+        let effectiveLines = contextLines ?? (isRecording ? (lines + (livePartialLine.map { [$0] } ?? [])) : [])
+        let effectiveTranslations = contextTranslations ?? (isRecording ? translations : [])
+        let attachments = attachedImage.map { [ChatImageAttachment(data: $0)] } ?? []
+        let built = AssistantPrompt.build(
+            promptInstruction: instruction,
+            userQuestion: userText,
+            isCustomQuestion: isCustom,
+            lines: effectiveLines,
+            translations: effectiveTranslations,
+            priorReplies: replies,
+            settings: settings,
+            images: attachments
+        )
+
+        isAskingLLM = true
+        streamingQuestion = displayQuestion
+        streamingAnswer = ""
+        noticeMessage = nil
+
+        let snapshot = settings
+        let useLocalAI = snapshot.useLocalHyMTForQA || (snapshot.activeLLMProfile == nil && hyMT.isInstalled)
+        let selectedLocalModel = effectiveLocalQAModel
+        let showTokens = !useLocalAI && (snapshot.activeLLMProfile?.showTokenUsage ?? true)
+        let recordToSave = targetRecord ?? (settings.saveLiveHistory ? activeRecord : nil)
+
+        askTask = Task { [weak self] in
+            guard let self else { return }
+            let pausedLiveHyMT = useLocalAI && self.isRecording && self.settings.translatorEngine == .hyMT
+            if pausedLiveHyMT {
+                self.coordinator?.pauseForBackground()
+            }
+            defer {
+                if pausedLiveHyMT && self.isRecording {
+                    self.coordinator?.resumeFromForeground()
+                }
+                self.isAskingLLM = false
+                self.streamingAnswer = ""
+                self.streamingQuestion = ""
+                self.askTask = nil
+            }
+            do {
+                let answerText: String
+                let modelLabel: String
+                let usage: TokenUsage?
+
+                if useLocalAI {
+                    guard self.hyMT.isInstalled(selectedLocalModel) else {
+                        throw Failure(tr("本地 AI 模型尚未下载，请在设置中下载模型。", en: "Local AI model is not downloaded yet. Download it in Settings.", in: self.lang))
+                    }
+                    let userPrompt = built.messages.map { turn in
+                        turn.isAssistant ? "Assistant:\n\(turn.text)" : turn.text
+                    }.joined(separator: "\n\n")
+                    let generated = try await self.hyMT.generateChat(
+                        systemPrompt: built.system,
+                        userPrompt: userPrompt,
+                        model: selectedLocalModel,
+                        imageData: attachedImage,
+                        maxTokens: 512,
+                        onToken: { [weak self] delta in
+                            Task { @MainActor [weak self] in
+                                self?.streamingAnswer += delta
+                            }
+                        }
+                    )
+                    self.loadedLocalModel = selectedLocalModel
+                    self.hyMTLoaded = true
+                    answerText = generated
+                    modelLabel = selectedLocalModel.displayName
+                    usage = nil
+                } else {
+                    let result = try await LLMClient.stream(prompt: built, settings: snapshot) { delta in
+                        await MainActor.run {
+                            self.streamingAnswer += delta
+                        }
+                    }
+                    answerText = result.answer
+                    modelLabel = result.modelLabel
+                    usage = showTokens ? result.usage : nil
+                }
+
+                let reply = Reply(
+                    question: displayQuestion,
+                    answer: answerText,
+                    model: modelLabel,
+                    isSummary: promptItem?.isSummary ?? false,
+                    usage: usage,
+                    hasImageAttachment: attachedImage != nil
+                )
+                self.replies.append(reply)
+                if let recordToSave {
+                    try? self.store.appendRow(reply, name: "replies", to: recordToSave)
+                }
+            } catch is CancellationError {
+                // User cancelled
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func askLLM(
+        action: QuickAction,
+        customQuestion: String? = nil,
+        contextLines: [Line]? = nil,
+        contextTranslations: [Line]? = nil,
+        targetRecord: Record? = nil
+    ) {
+        if action == .custom {
+            askLLM(promptItem: nil, customQuestion: customQuestion, contextLines: contextLines, contextTranslations: contextTranslations, targetRecord: targetRecord)
+        } else {
+            let prompt = QuickPrompt(
+                title: action.title(in: lang),
+                symbolName: action.symbolName,
+                instruction: action.instruction(in: lang, targetLanguage: settings.effectiveReplyLanguage),
+                isSummary: action == .summarize
+            )
+            askLLM(promptItem: prompt, customQuestion: customQuestion, contextLines: contextLines, contextTranslations: contextTranslations, targetRecord: targetRecord)
+        }
+    }
+
+    public func cancelAskLLM() {
+        askTask?.cancel()
+    }
+
+    // MARK: - Single Active LLM Profile & Custom Quick Prompts Management
+
+    public func saveVerifiedLLMProfile(_ profile: LLMProfile, activate: Bool = true) {
+        var verified = profile
+        verified.isVerified = true
+        if let idx = settings.llmProfiles.firstIndex(where: { $0.id == verified.id }) {
+            settings.llmProfiles[idx] = verified
+        } else {
+            settings.llmProfiles.append(verified)
+        }
+        if activate || settings.activeLLMProfileID == nil {
+            settings.useLocalHyMTForQA = false
+            settings.activeLLMProfileID = verified.id
+        }
+    }
+
+    public func deleteLLMProfile(id: UUID) {
+        settings.llmProfiles.removeAll { $0.id == id }
+        if settings.activeLLMProfileID == id {
+            settings.activeLLMProfileID = settings.llmProfiles.first?.id
+        }
+    }
+
+    public func selectActiveLLMProfile(id: UUID) {
+        if settings.llmProfiles.contains(where: { $0.id == id }) {
+            settings.useLocalHyMTForQA = false
+            settings.activeLLMProfileID = id
+        }
+    }
+
+    public func selectLocalHyMTForQA() {
+        guard hyMT.isInstalled else { return }
+        settings.useLocalHyMTForQA = true
+    }
+
+    public func selectLocalQAModel(_ model: LocalAIModelID) {
+        guard installedLocalModels.contains(model) || hyMT.isInstalled(model) else { return }
+        if isLiveLocalTranslationLockActive && model != resolvedLocalTranslationModel {
+            return
+        }
+        settings.localQAModel = model
+        settings.useLocalHyMTForQA = true
+    }
+
+    public func resetQuickPromptsToDefault() {
+        settings.customQuickPrompts = nil
+    }
+
+    // MARK: - AI Assistant Toggle Voice Input
+
+    public func toggleAssistantVoiceInput() {
+        if isAssistantVoiceRecording {
+            Task { await stopAssistantVoiceInput() }
+        } else {
+            Task { await startAssistantVoiceInput() }
+        }
+    }
+
+    public func startAssistantVoiceInput() async {
+        guard !isAssistantVoiceRecording, !isStartingOrStopping else { return }
+        if isRecording && settings.audioSource == .microphone {
+            noticeMessage = tr("麦克风正在用于实时转录，请先暂停实时转录再使用语音输入。", en: "Microphone is currently used by live transcription. Stop recording first to dictate.", in: lang)
+            return
+        }
+        if isTextVoiceRecording {
+            await stopTextVoiceInput()
+        }
+        guard let microphone else {
+            noticeMessage = tr("麦克风模块未连接。", en: "Microphone unavailable.", in: lang)
+            return
+        }
+
+        let snapshot = settings
+        if snapshot.asrEngine == .nemotron && !nemotron.isInstalled {
+            noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings → Local Models, or switch to Apple Speech.", in: lang)
+            return
+        }
+
+        assistantVoiceGeneration += 1
+        let myGen = assistantVoiceGeneration
+        noticeMessage = nil
+        assistantVoicePrefixText = questionInput.clean
+        assistantVoiceFinalChunks = []
+
+        do {
+            if snapshot.asrEngine == .nemotron {
+                let alreadyLoaded = await nemotron.isLoaded
+                if alreadyLoaded {
+                    nemotronLoaded = true
+                } else {
+                    let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
+                    let estimated = max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+                    let loadStart = nemotronPreloadStartedAt ?? Date()
+                    nemotronPreloadStartedAt = loadStart
+                    let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
+                    nemotronLoadState = NemotronLoadState(startedAt: loadStart, elapsedSeconds: initialElapsed, estimatedSeconds: estimated)
+                    loadingStatus = tr("正在加载 Nemotron 3.5 模型…", en: "Loading Nemotron 3.5 model...", in: lang)
+
+                    nemotronLoadTimerTask?.cancel()
+                    nemotronLoadTimerTask = Task { [weak self] in
+                        while !Task.isCancelled {
+                            try? await Task.sleep(for: .milliseconds(200))
+                            guard let self, self.nemotronLoadState != nil else { break }
+                            self.nemotronLoadState?.elapsedSeconds = Date().timeIntervalSince(loadStart)
+                        }
+                    }
+
+                    _ = try await nemotron.preload()
+                    let actualDuration = Date().timeIntervalSince(loadStart)
+                    if actualDuration >= 15.0 {
+                        UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
+                    }
+                    nemotronLoaded = true
+                    isNemotronPreloading = false
+                    nemotronPreloadStartedAt = nil
+                    nemotronLoadTimerTask?.cancel()
+                    nemotronLoadTimerTask = nil
+                    nemotronLoadState = nil
+                    loadingStatus = nil
+                }
+            }
+        } catch is CancellationError {
+            nemotronLoadTimerTask?.cancel()
+            nemotronLoadTimerTask = nil
+            nemotronLoadState = nil
+            loadingStatus = nil
+            return
+        } catch {
+            nemotronLoadTimerTask?.cancel()
+            nemotronLoadTimerTask = nil
+            nemotronLoadState = nil
+            loadingStatus = nil
+            noticeMessage = error.localizedDescription
+            return
+        }
+
+        guard myGen == assistantVoiceGeneration else { return }
+
+        let audioStream: AsyncStream<AudioFrame>
+        do {
+            audioStream = try await microphone.startCapture(
+                enableVoiceProcessing: snapshot.enableVoiceProcessing,
+                onLevel: { [weak self] level in self?.meter.updateLevel(level) },
+                onIsolationChanged: { [weak self] state in self?.micIsolation = state }
+            )
+        } catch {
+            noticeMessage = error.localizedDescription
+            return
+        }
+
+        guard myGen == assistantVoiceGeneration else {
+            microphone.stopCapture()
+            if isRecording && settings.audioSource == .systemAudio {
+                systemAudio?.ensureActiveIfCapturing()
+            }
+            return
+        }
+
+        isAssistantVoiceRecording = true
+        let (asrFrames, continuation) = AsyncStream<AudioFrame>.makeStream()
+        assistantVoiceASRContinuation = continuation
+
+        assistantVoiceFeedTask = Task {
+            for await frame in audioStream {
+                if Task.isCancelled { break }
+                continuation.yield(frame)
+            }
+            continuation.finish()
+        }
+
+        let asrEngine = snapshot.asrEngine
+        let localeCode = snapshot.speechLocale
+        let idleSec = snapshot.clampedNemotronIdleSeconds
+        let nemotronRef = self.nemotron
+
+        assistantVoiceTask = Task { [weak self] in
+            let emit: TranscriptEmit = { [weak self] text, _, isFinal in
+                await self?.handleAssistantVoiceTranscript(text: text, isFinal: isFinal)
+            }
+            do {
+                switch asrEngine {
+                case .apple:
+                    try await AppleSpeechASR.run(frames: asrFrames, localeCode: localeCode, emit: emit)
+                case .nemotron:
+                    try await nemotronRef.run(frames: asrFrames, language: localeCode, idleFinalizeSeconds: idleSec, emit: emit)
+                }
+            } catch is CancellationError {
+                // Normal stop
+            } catch {
+                self?.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func stopAssistantVoiceInput() async {
+        stopAssistantVoiceInputSync()
+    }
+
+    private func stopAssistantVoiceInputSync() {
+        assistantVoiceGeneration += 1
+        nemotronLoadTimerTask?.cancel()
+        nemotronLoadTimerTask = nil
+        if !isStartingOrStopping {
+            nemotronLoadState = nil
+            loadingStatus = nil
+        }
+        guard isAssistantVoiceRecording else { return }
+        microphone?.stopCapture()
+        if isRecording && settings.audioSource == .systemAudio {
+            systemAudio?.ensureActiveIfCapturing()
+        }
+        meter.micLevel = 0
+        assistantVoiceFeedTask?.cancel()
+        assistantVoiceFeedTask = nil
+        assistantVoiceASRContinuation?.finish()
+        assistantVoiceASRContinuation = nil
+        assistantVoiceTask?.cancel()
+        assistantVoiceTask = nil
+        isAssistantVoiceRecording = false
+    }
+
+    private func handleAssistantVoiceTranscript(text: String, isFinal: Bool) {
+        let cleaned = text.clean
+        guard !cleaned.isEmpty else { return }
+        if isFinal {
+            assistantVoiceFinalChunks.append(cleaned)
+            questionInput = Self.joinSpokenParts(prefix: assistantVoicePrefixText, chunks: assistantVoiceFinalChunks, partial: nil)
+        } else {
+            questionInput = Self.joinSpokenParts(prefix: assistantVoicePrefixText, chunks: assistantVoiceFinalChunks, partial: cleaned)
+        }
+    }
+
+    private static func joinSpokenParts(prefix: String, chunks: [String], partial: String?) -> String {
+        var all = [String]()
+        if !prefix.isEmpty { all.append(prefix) }
+        all.append(contentsOf: chunks)
+        if let partial, !partial.isEmpty { all.append(partial) }
+        return all.joined(separator: " ")
+    }
+
+    // MARK: - Standalone Text Translation & Press-and-Hold Real-Time Voice Input
+
+    public func toggleTextVoiceInput(engine: TranslatorEngine) {
+        if isTextVoiceRecording {
+            Task { await stopTextVoiceInput() }
+        } else {
+            Task { await startTextVoiceInput(engine: engine) }
+        }
+    }
+
+    public func updateTextVoiceEngine(_ engine: TranslatorEngine) {
+        guard engine != .off else { return }
+        textVoiceActiveEngine = engine
+        if let coord = textVoiceCoordinator {
+            var next = settings
+            next.translatorEngine = engine
+            coord.updateSettings(next)
+        }
+    }
+
+    public func startTextVoiceInput(engine: TranslatorEngine) async {
+        guard !isTextVoiceRecording, !isStartingOrStopping else { return }
+        if isAssistantVoiceRecording {
+            stopAssistantVoiceInputSync()
+        }
+        if isRecording {
+            await stopRecording()
+        }
+        guard let microphone else {
+            noticeMessage = tr("麦克风模块未连接。", en: "Microphone unavailable.", in: lang)
+            return
+        }
+
+        let effectiveEngine: TranslatorEngine = (engine == .off) ? (hyMT.isInstalled ? .hyMT : .apple) : engine
+        let snapshot = settings
+        if snapshot.asrEngine == .nemotron && !nemotron.isInstalled {
+            noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings → Local Models, or switch to Apple Speech.", in: lang)
+            return
+        }
+        if effectiveEngine == .hyMT && !hyMT.isInstalled {
+            noticeMessage = tr("本地 AI 翻译模型尚未下载，请前往设置下载，或选择 Apple 翻译 / 在线 AI。", en: "Local AI translation model is not downloaded. Download it in Settings or pick Apple Translate / Online AI.", in: lang)
+            return
+        }
+        if effectiveEngine == .openAICompatible && snapshot.onlineTranslator.model.clean.isEmpty {
+            noticeMessage = tr("请先在「设置 → AI 联网 / 局域网翻译」配置并验证模型。", en: "Configure and verify a model in Settings → Online / LAN AI Translate first.", in: lang)
+            return
+        }
+
+        textVoiceGeneration += 1
+        let myGen = textVoiceGeneration
+        noticeMessage = nil
+        missingAppleLanguagePack = nil
+        textTranslateTask?.cancel()
+        textVoiceActiveEngine = effectiveEngine
+        textVoiceFinalLines = textInput.clean.isEmpty ? [] : [textInput.clean]
+        textVoiceFinalTranslations = textOutput.clean.isEmpty ? [] : [textOutput.clean]
+        let targetLocalModel = resolvedLocalTranslationModel
+
+        do {
+            if snapshot.asrEngine == .nemotron {
+                let alreadyLoaded = await nemotron.isLoaded
+                if alreadyLoaded {
+                    nemotronLoaded = true
+                } else {
+                    let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
+                    let estimated = max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+                    let loadStart = nemotronPreloadStartedAt ?? Date()
+                    nemotronPreloadStartedAt = loadStart
+                    let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
+                    nemotronLoadState = NemotronLoadState(startedAt: loadStart, elapsedSeconds: initialElapsed, estimatedSeconds: estimated)
+                    loadingStatus = tr("正在加载 Nemotron 3.5 模型…", en: "Loading Nemotron 3.5 model...", in: lang)
+
+                    nemotronLoadTimerTask?.cancel()
+                    nemotronLoadTimerTask = Task { [weak self] in
+                        while !Task.isCancelled {
+                            try? await Task.sleep(for: .milliseconds(200))
+                            guard let self, self.nemotronLoadState != nil else { break }
+                            self.nemotronLoadState?.elapsedSeconds = Date().timeIntervalSince(loadStart)
+                        }
+                    }
+
+                    _ = try await nemotron.preload()
+                    let actualDuration = Date().timeIntervalSince(loadStart)
+                    if actualDuration >= 15.0 {
+                        UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
+                    }
+                    nemotronLoaded = true
+                    isNemotronPreloading = false
+                    nemotronPreloadStartedAt = nil
+                    nemotronLoadTimerTask?.cancel()
+                    nemotronLoadTimerTask = nil
+                    nemotronLoadState = nil
+                    loadingStatus = nil
+                }
+            }
+            guard myGen == textVoiceGeneration else { return }
+
+            if effectiveEngine == .hyMT {
+                loadingStatus = trf("正在加载 {0}…", en: "Loading {0}...", targetLocalModel.displayName, in: lang)
+                try await hyMT.ensureLoaded(targetLocalModel)
+                loadedLocalModel = targetLocalModel
+                hyMTLoaded = true
+                loadingStatus = nil
+            }
+        } catch is CancellationError {
+            nemotronLoadTimerTask?.cancel()
+            nemotronLoadTimerTask = nil
+            nemotronLoadState = nil
+            loadingStatus = nil
+            return
+        } catch {
+            nemotronLoadTimerTask?.cancel()
+            nemotronLoadTimerTask = nil
+            nemotronLoadState = nil
+            loadingStatus = nil
+            if myGen == textVoiceGeneration {
+                noticeMessage = error.localizedDescription
+            }
+            return
+        }
+
+        guard myGen == textVoiceGeneration else { return }
+
+        let audioStream: AsyncStream<AudioFrame>
+        do {
+            audioStream = try await microphone.startCapture(
+                enableVoiceProcessing: snapshot.enableVoiceProcessing,
+                onLevel: { [weak self] level in self?.meter.updateLevel(level) },
+                onIsolationChanged: { [weak self] state in self?.micIsolation = state }
+            )
+        } catch {
+            if myGen == textVoiceGeneration {
+                noticeMessage = error.localizedDescription
+            }
+            return
+        }
+
+        guard myGen == textVoiceGeneration else {
+            microphone.stopCapture()
+            return
+        }
+
+        var tvSettings = snapshot
+        tvSettings.translatorEngine = effectiveEngine
+        let hyMTRef = self.hyMT
+        let appleRef = self.appleTranslation
+
+        // Local AI translates in real time without waiting for sentence break; Online AI follows user's committed-only setting!
+        let coord = TranslationCoordinator(
+            settings: tvSettings,
+            flushDelaySeconds: 2.0,
+            forceLiveLocalAI: true,
+            translator: { text, s in
+                switch s.translatorEngine {
+                case .off: return ""
+                case .apple:
+                    return try await appleRef.translate(
+                        text,
+                        sourceHint: s.appleSourceLanguage,
+                        speechLocale: s.speechLocale,
+                        target: s.targetLanguage,
+                        uiLang: s.resolvedLanguage
+                    )
+                case .hyMT:
+                    let model = hyMTRef.isInstalled(s.localTranslationModel)
+                        ? s.localTranslationModel
+                        : (hyMTRef.installedModels.first ?? s.localTranslationModel)
+                    return try await hyMTRef.translate(text, targetLanguage: s.targetLanguage, model: model)
+                case .openAICompatible:
+                    return try await OpenAICompatibleTranslator.translate(text, settings: s)
+                }
+            },
+            onOutput: { [weak self] translated, _, isFinal in
+                guard let self else { return }
+                let cleaned = translated.clean
+                guard !cleaned.isEmpty else { return }
+                self.missingAppleLanguagePack = nil
+                if isFinal {
+                    self.textVoiceFinalTranslations.append(cleaned)
+                    self.textOutput = self.textVoiceFinalTranslations.joined(separator: "\n")
+                } else {
+                    let parts = self.textVoiceFinalTranslations + [cleaned]
+                    self.textOutput = parts.joined(separator: "\n")
+                }
+            },
+            onError: { [weak self] error in
+                guard let self else { return }
+                if let missing = error as? AppleTranslationMissingPackError {
+                    self.missingAppleLanguagePack = missing.packInfo
+                } else {
+                    self.noticeMessage = error.localizedDescription
+                }
+            }
+        )
+        textVoiceCoordinator = coord
+        isTextVoiceRecording = true
+
+        let (asrFrames, continuation) = AsyncStream<AudioFrame>.makeStream()
+        textVoiceASRContinuation = continuation
+
+        textVoiceFeedTask = Task {
+            for await frame in audioStream {
+                if Task.isCancelled { break }
+                continuation.yield(frame)
+            }
+            continuation.finish()
+        }
+
+        let asrEngine = snapshot.asrEngine
+        let localeCode = snapshot.speechLocale
+        let idleSec = snapshot.clampedNemotronIdleSeconds
+        let nemotronRef = self.nemotron
+
+        textVoiceTask = Task { [weak self] in
+            let emit: TranscriptEmit = { [weak self] text, time, isFinal in
+                await self?.handleTextVoiceTranscript(text: text, time: time, isFinal: isFinal)
+            }
+            do {
+                switch asrEngine {
+                case .apple:
+                    try await AppleSpeechASR.run(frames: asrFrames, localeCode: localeCode, emit: emit)
+                case .nemotron:
+                    try await nemotronRef.run(frames: asrFrames, language: localeCode, idleFinalizeSeconds: idleSec, emit: emit)
+                }
+            } catch is CancellationError {
+                // Normal stop
+            } catch {
+                self?.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func stopTextVoiceInput() async {
+        textVoiceGeneration += 1
+        nemotronLoadTimerTask?.cancel()
+        nemotronLoadTimerTask = nil
+        if !isStartingOrStopping {
+            nemotronLoadState = nil
+            loadingStatus = nil
+        }
+        guard isTextVoiceRecording else { return }
+        microphone?.stopCapture()
+        meter.micLevel = 0
+        textVoiceFeedTask?.cancel()
+        textVoiceFeedTask = nil
+        textVoiceASRContinuation?.finish()
+        textVoiceASRContinuation = nil
+        textVoiceTask?.cancel()
+        textVoiceTask = nil
+        await textVoiceCoordinator?.finish()
+        textVoiceCoordinator = nil
+        isTextVoiceRecording = false
+    }
+
+    private func handleTextVoiceTranscript(text: String, time: Double, isFinal: Bool) {
+        let cleaned = text.clean
+        guard !cleaned.isEmpty else { return }
+        if isFinal {
+            textVoiceFinalLines.append(cleaned)
+            textInput = textVoiceFinalLines.joined(separator: "\n")
+            textVoiceCoordinator?.submit(Line(time: time, text: cleaned, partial: false))
+        } else {
+            textInput = (textVoiceFinalLines + [cleaned]).joined(separator: "\n")
+            textVoiceCoordinator?.submit(Line(time: time, text: cleaned, partial: true))
+        }
+    }
+
+    public func translateTextNow(engineOverride: TranslatorEngine? = nil) {
+        let input = textInput.clean
+        guard !input.isEmpty else {
+            textOutput = ""
+            return
+        }
+
+        let engine: TranslatorEngine
+        if let engineOverride, engineOverride != .off {
+            engine = engineOverride
+        } else if settings.translatorEngine != .off {
+            engine = settings.translatorEngine
+        } else {
+            engine = hyMT.isInstalled ? .hyMT : .apple
+        }
+
+        if engine == .hyMT && !hyMT.isInstalled {
+            noticeMessage = tr("本地 AI 翻译模型尚未下载，请前往设置下载，或选择 Apple 翻译 / 在线 AI。", en: "Local AI translation model is not downloaded. Download it in Settings or pick Apple Translate / Online AI.", in: lang)
+            return
+        }
+
+        textTranslateTask?.cancel()
+        isTextTranslating = true
+        textOutput = ""
+        noticeMessage = nil
+        missingAppleLanguagePack = nil
+
+        let snapshot = settings
+        textTranslateTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.isTextTranslating = false
+                self.textTranslateTask = nil
+            }
+            do {
+                if engine == .hyMT && !self.isRecording && !self.isTextVoiceRecording && !self.isAssistantVoiceRecording && !MemoryGuard.canSafelyLoadHyMT() {
+                    self.cancelNemotronBackgroundPreload()
+                    await self.nemotron.release()
+                    self.nemotronLoaded = false
+                }
+                let translated: String
+                switch engine {
+                case .apple, .off:
+                    translated = try await self.appleTranslation.translate(
+                        input,
+                        sourceHint: "auto",
+                        speechLocale: snapshot.speechLocale,
+                        target: snapshot.targetLanguage,
+                        uiLang: snapshot.resolvedLanguage
+                    )
+                    self.textOutput = translated
+                case .hyMT:
+                    let targetLocalModel = self.resolvedLocalTranslationModel
+                    let sentences = TranslationSentenceStitcher.splitSentences(input, softClauseLimit: snapshot.clampedSoftClauseLimit)
+                    var results = [String]()
+                    for sentence in sentences {
+                        try Task.checkCancellation()
+                        let basePrefix = results.isEmpty ? "" : results.joined(separator: " ") + " "
+                        self.textOutput = basePrefix
+                        let part = try await self.hyMT.translate(sentence, targetLanguage: snapshot.targetLanguage, model: targetLocalModel) { chunk in
+                            Task { @MainActor in self.textOutput += chunk }
+                        }
+                        results.append(part)
+                        self.textOutput = results.joined(separator: " ")
+                    }
+                    translated = results.joined(separator: " ")
+                    self.textOutput = translated
+                    await self.refreshLoadedFlags()
+                case .openAICompatible:
+                    let sentences = TranslationSentenceStitcher.splitSentences(input, softClauseLimit: snapshot.clampedSoftClauseLimit)
+                    var results = [String]()
+                    for sentence in sentences {
+                        try Task.checkCancellation()
+                        let part = try await OpenAICompatibleTranslator.translate(sentence, settings: snapshot)
+                        results.append(part)
+                        self.textOutput = results.joined(separator: " ")
+                    }
+                    translated = results.joined(separator: " ")
+                    self.textOutput = translated
+                }
+
+                if !translated.clean.isEmpty {
+                    let entry = TextTranslationEntry(
+                        sourceText: input,
+                        translatedText: translated.clean,
+                        targetLanguage: snapshot.targetLanguage,
+                        engine: engine
+                    )
+                    self.textHistory.insert(entry, at: 0)
+                    if self.textHistory.count > 40 {
+                        self.textHistory = Array(self.textHistory.prefix(40))
+                    }
+                    try? self.store.saveTextHistory(self.textHistory)
+                }
+            } catch is CancellationError {
+                // Cancelled
+            } catch let missing as AppleTranslationMissingPackError {
+                self.missingAppleLanguagePack = missing.packInfo
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func clearTextHistory() {
+        textHistory.removeAll()
+        try? store.saveTextHistory([])
+    }
+
+    // MARK: - History Records Management
+
+    public func refreshRecords() {
+        recordsRefreshTask?.cancel()
+        let storeRef = store
+        recordsRefreshTask = Task { [weak self] in
+            let loaded = await Task.detached(priority: .userInitiated) {
+                (try? storeRef.listRecords()) ?? []
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            self.records = loaded
+        }
+    }
+
+    public func deleteRecord(_ record: Record) {
+        try? store.deleteRecord(record)
+        refreshRecords()
+    }
+
+    public func deleteRecords(ids: Set<UUID>) {
+        for rec in records where ids.contains(rec.id) {
+            try? store.deleteRecord(rec)
+        }
+        refreshRecords()
+    }
+
+    public func toggleFlag(for record: Record) {
+        var updated = record
+        updated.isFlagged.toggle()
+        try? store.saveRecord(updated)
+        refreshRecords()
+    }
+
+    public func hasAudioFile(for record: Record) -> Bool {
+        FileManager.default.fileExists(atPath: store.audioURL(for: record).path)
+    }
+
+    public func renameRecord(_ record: Record, title: String) {
+        var updated = record
+        updated.title = title.clean
+        try? store.saveRecord(updated)
+        refreshRecords()
+    }
+
+    public func loadLines(for record: Record) -> [Line] {
+        ordered(store.readRows(Line.self, name: "transcript", from: record))
+    }
+
+    public func loadTranslations(for record: Record) -> [Line] {
+        ordered(store.readRows(Line.self, name: "translations", from: record))
+    }
+
+    public func loadReplies(for record: Record) -> [Reply] {
+        store.readRows(Reply.self, name: "replies", from: record)
+    }
+
+    // MARK: - Local Model Downloads (Zero Bundled Weights)
+
+    public func refreshModelStates() {
+        guard !isScreenshotDemoMode else { return }
+        modelStateRefreshTask?.cancel()
+        let nemotronRef = nemotron
+        let hyMTRef = hyMT
+        modelStateRefreshTask = Task { [weak self] in
+            let state = await Task.detached(priority: .userInitiated) {
+                let nInstalled = nemotronRef.isInstalled
+                let nBytes: Int64 = nInstalled ? nemotronRef.installedSizeBytes : 0
+                let nIncomplete: Int64 = nInstalled ? 0 : nemotronRef.incompleteDownloadBytes
+                var installedSet = Set<LocalAIModelID>()
+                var visionSet = Set<LocalAIModelID>()
+                var sizes = [LocalAIModelID: Int64]()
+                var incompleteMap = [LocalAIModelID: PartialDownloadProgress]()
+                for m in LocalAIModelID.allCases {
+                    if hyMTRef.isInstalled(m) {
+                        installedSet.insert(m)
+                        sizes[m] = hyMTRef.installedSizeBytes(m)
+                        if hyMTRef.isVisionInstalled(m) {
+                            visionSet.insert(m)
+                        }
+                    } else {
+                        sizes[m] = 0
+                    }
+                    if let partial = hyMTRef.incompleteDownloadProgress(for: m) {
+                        incompleteMap[m] = partial
+                    }
+                }
+                let totalBytes = sizes.values.reduce(0, +)
+                return (nInstalled, nBytes, nIncomplete, installedSet, visionSet, sizes, incompleteMap, totalBytes)
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            self.nemotronInstalled = state.0
+            self.nemotronSizeBytes = state.1
+            self.nemotronIncompleteBytes = state.2
+            self.installedLocalModels = state.3
+            self.installedLocalVisionModels = state.4
+            self.localModelSizes = state.5
+            self.incompleteLocalModels = state.6
+            self.hyMTInstalled = !state.3.isEmpty
+            self.hyMTSizeBytes = state.7
+            await self.refreshLoadedFlags()
+
+            // Auto-preload Nemotron in background on app launch / model refresh when selected!
+            if self.settings.asrEngine == .nemotron && state.0 && !self.nemotronLoaded {
+                self.startNemotronBackgroundPreloadIfNeeded()
+            }
+        }
+    }
+
+    public func downloadNemotron() {
+        guard !nemotronDownloading else { return }
+        let resuming = nemotronIncompleteBytes > 0
+        nemotronDownloading = true
+        nemotronProgress = resuming ? min(0.95, Double(nemotronIncompleteBytes) / 600_000_000.0) : 0
+        nemotronStage = resuming
+            ? tr("继续下载 Nemotron 3.5…", en: "Resuming Nemotron 3.5 download...", in: lang)
+            : tr("准备下载 Nemotron 3.5…", en: "Preparing Nemotron 3.5 download...", in: lang)
+        noticeMessage = nil
+
+        nemotronDownloadTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.nemotronDownloading = false
+                self.nemotronDownloadTask = nil
+                self.refreshModelStates()
+            }
+            do {
+                let source = self.settings.modelDownloadSource
+                try await self.nemotron.download(source: source) { [weak self] frac, msg in
+                    Task { @MainActor in
+                        self?.nemotronProgress = frac
+                        self?.nemotronStage = msg
+                    }
+                }
+            } catch is CancellationError {
+                self.nemotronStage = tr("已暂停下载", en: "Download paused", in: self.lang)
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func cancelNemotronDownload() {
+        nemotronDownloadTask?.cancel()
+    }
+
+    public func deleteNemotron() {
+        guard !isRecording, !isImporting, !isReTranscribing else { return }
+        let activeTask = nemotronDownloadTask
+        activeTask?.cancel()
+        cancelNemotronBackgroundPreload()
+        Task {
+            _ = await activeTask?.value
+            try? await nemotron.removeModel()
+            nemotronLoaded = false
+            nemotronIncompleteBytes = 0
+            refreshModelStates()
+            refreshMemory()
+        }
+    }
+
+    public func downloadLocalModel(_ model: LocalAIModelID) {
+        guard downloadingLocalModel == nil else { return }
+        let existingPartial = incompleteLocalModels[model]
+        downloadingLocalModel = model
+        hyMTDownloading = true
+        hyMTProgress = existingPartial?.fraction ?? 0
+        hyMTStage = existingPartial != nil
+            ? trf("继续下载 {0}…", en: "Resuming {0} download...", model.displayName, in: lang)
+            : trf("准备下载 {0}…", en: "Preparing {0} download...", model.displayName, in: lang)
+        noticeMessage = nil
+
+        hyMTDownloadTask = Task { [weak self] in
+            guard let self else { return }
+            var succeeded = false
+            defer {
+                self.downloadingLocalModel = nil
+                self.hyMTDownloading = false
+                self.hyMTDownloadTask = nil
+                if succeeded {
+                    if !self.installedLocalModels.contains(self.settings.localTranslationModel) {
+                        self.settings.localTranslationModel = model
+                    }
+                    if !self.installedLocalModels.contains(self.settings.localQAModel) {
+                        self.settings.localQAModel = model
+                    }
+                }
+                self.refreshModelStates()
+            }
+            do {
+                let source = self.settings.modelDownloadSource
+                try await self.hyMT.download(model, source: source) { [weak self] frac, msg in
+                    Task { @MainActor in
+                        self?.hyMTProgress = frac
+                        self?.hyMTStage = msg
+                    }
+                }
+                succeeded = true
+            } catch is CancellationError {
+                self.hyMTStage = tr("已暂停下载", en: "Download paused", in: self.lang)
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func cancelLocalModelDownload() {
+        hyMTDownloadTask?.cancel()
+        Task { await hyMT.cancelDownload(discardPartial: false) }
+    }
+
+    public func deleteLocalModel(_ model: LocalAIModelID) {
+        guard !isRecording, !isImporting, !isReTranscribing, !isTextTranslating, !isAskingLLM else { return }
+        let wasDownloadingThis = (downloadingLocalModel == model)
+        let activeTask = wasDownloadingThis ? hyMTDownloadTask : nil
+        Task {
+            if wasDownloadingThis {
+                await hyMT.cancelDownload(discardPartial: true)
+                activeTask?.cancel()
+                _ = await activeTask?.value
+            }
+            try? await hyMT.removeModel(model)
+            let remaining = hyMT.installedModels
+            if settings.localTranslationModel == model {
+                settings.localTranslationModel = remaining.first ?? .hyMT3
+            }
+            if settings.localQAModel == model {
+                settings.localQAModel = remaining.first ?? .hyMT3
+            }
+            if remaining.isEmpty && settings.useLocalHyMTForQA {
+                settings.useLocalHyMTForQA = false
+            }
+            refreshModelStates()
+            refreshMemory()
+        }
+    }
+
+    public func downloadHyMT() {
+        downloadLocalModel(.hyMT3)
+    }
+
+    public func cancelHyMTDownload() {
+        cancelLocalModelDownload()
+    }
+
+    public func deleteHyMT() {
+        deleteLocalModel(.hyMT3)
+    }
+
+    public func unloadHyMTNow() {
+        Task {
+            await hyMT.unload()
+            await refreshLoadedFlags()
+            refreshMemory()
+        }
+    }
+}
+
+#if DEBUG
+public struct ScreenshotDemoState {
+    public var settings: Settings
+    public var isRecording: Bool
+    public var elapsedSeconds: Double
+    public var nemotronInstalled: Bool
+    public var nemotronLoaded: Bool
+    public var installedLocalModels: Set<LocalAIModelID>
+    public var installedLocalVisionModels: Set<LocalAIModelID>
+    public var localModelSizes: [LocalAIModelID: Int64]
+    public var loadedLocalModel: LocalAIModelID?
+    public var lines: [Line]
+    public var translations: [Line]
+    public var replies: [Reply]
+    public var pendingImageData: Data?
+    public var records: [Record]
+    public var detailRecordLines: [Line]
+    public var detailRecordTranslations: [Line]
+
+    public init(
+        settings: Settings,
+        isRecording: Bool = false,
+        elapsedSeconds: Double = 0,
+        nemotronInstalled: Bool = true,
+        nemotronLoaded: Bool = true,
+        installedLocalModels: Set<LocalAIModelID> = [.hyMT3, .qwen35_2b, .qwen35_08b],
+        installedLocalVisionModels: Set<LocalAIModelID> = [.qwen35_2b, .qwen35_08b],
+        localModelSizes: [LocalAIModelID: Int64] = [
+            .hyMT3: 1_348_432_160,
+            .qwen35_2b: 1_949_063_104,
+            .qwen35_08b: 737_504_352,
+        ],
+        loadedLocalModel: LocalAIModelID? = .qwen35_2b,
+        lines: [Line] = [],
+        translations: [Line] = [],
+        replies: [Reply] = [],
+        pendingImageData: Data? = nil,
+        records: [Record] = [],
+        detailRecordLines: [Line] = [],
+        detailRecordTranslations: [Line] = []
+    ) {
+        self.settings = settings
+        self.isRecording = isRecording
+        self.elapsedSeconds = elapsedSeconds
+        self.nemotronInstalled = nemotronInstalled
+        self.nemotronLoaded = nemotronLoaded
+        self.installedLocalModels = installedLocalModels
+        self.installedLocalVisionModels = installedLocalVisionModels
+        self.localModelSizes = localModelSizes
+        self.loadedLocalModel = loadedLocalModel
+        self.lines = lines
+        self.translations = translations
+        self.replies = replies
+        self.pendingImageData = pendingImageData
+        self.records = records
+        self.detailRecordLines = detailRecordLines
+        self.detailRecordTranslations = detailRecordTranslations
+    }
+}
+
+public extension TranslateSession {
+    func applyScreenshotDemo(_ state: ScreenshotDemoState) {
+        isScreenshotDemoMode = true
+        modelStateRefreshTask?.cancel()
+        recordsRefreshTask?.cancel()
+        nemotronBackgroundTimerTask?.cancel()
+        nemotronBackgroundPreloadTask?.cancel()
+
+        settings = state.settings
+        L10n.current = state.settings.resolvedLanguage
+
+        isRecording = state.isRecording
+        meter.elapsedSeconds = state.elapsedSeconds
+        meter.micLevel = state.isRecording ? 0.52 : 0.0
+
+        nemotronInstalled = state.nemotronInstalled
+        nemotronSizeBytes = state.nemotronInstalled ? 612_400_000 : 0
+        nemotronLoaded = state.nemotronLoaded
+        isNemotronPreloading = false
+
+        installedLocalModels = state.installedLocalModels
+        installedLocalVisionModels = state.installedLocalVisionModels
+        localModelSizes = state.localModelSizes
+        loadedLocalModel = state.loadedLocalModel
+        hyMTInstalled = !state.installedLocalModels.isEmpty
+        hyMTSizeBytes = state.localModelSizes.values.reduce(0, +)
+        hyMTLoaded = state.loadedLocalModel != nil
+
+        lines = state.lines
+        livePartialLine = nil
+        translations = state.translations
+        livePartialTranslation = nil
+        pendingUntranslatedText = ""
+        replies = state.replies
+        pendingImageData = state.pendingImageData
+
+        if let first = state.records.first {
+            try? store.createRecord(first)
+            if !state.detailRecordLines.isEmpty {
+                try? store.replaceRows(state.detailRecordLines, name: "transcript", in: first)
+            }
+            if !state.detailRecordTranslations.isEmpty {
+                try? store.replaceRows(state.detailRecordTranslations, name: "translations", in: first)
+            }
+            for rec in state.records.dropFirst() {
+                try? store.createRecord(rec)
+            }
+        }
+        records = state.records
+    }
+}
+#endif

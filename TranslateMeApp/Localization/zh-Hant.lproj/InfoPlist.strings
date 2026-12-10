@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose 需要存取麥克風以進行本機即時語音轉錄與翻譯。";
+"NSSpeechRecognitionUsageDescription" = "Glose 使用 Apple 裝置端語音辨識在本機轉錄音訊內容。";
+"NSLocalNetworkUsageDescription" = "Glose 僅在您連線區域網內的 Ollama 或 OpenAI 相容服務時存取區域網路。";
+"NSCameraUsageDescription" = "Glose 僅在您拍照向支援視覺能力的 AI 模型提問時使用相機。";
+"NSPhotoLibraryUsageDescription" = "Glose 僅在您選擇圖片向支援視覺能力的 AI 模型提問時存取相簿。";

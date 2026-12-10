@@ -1,0 +1,15 @@
+.DS_Store
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+dist/
+build/
+Vendor/
+*.gguf
+*.mlmodelc
+AppStoreAssets/Posters/
+AppStoreAssets/RawScreenshots/
+__pycache__/
+*.pyc
