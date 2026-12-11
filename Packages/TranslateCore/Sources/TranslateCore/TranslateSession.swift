@@ -2690,6 +2690,7 @@ public struct ScreenshotDemoState {
     public var records: [Record]
     public var detailRecordLines: [Line]
     public var detailRecordTranslations: [Line]
+    public var detailRecordReplies: [Reply]
 
     public init(
         settings: Settings,
@@ -2711,7 +2712,8 @@ public struct ScreenshotDemoState {
         pendingImageData: Data? = nil,
         records: [Record] = [],
         detailRecordLines: [Line] = [],
-        detailRecordTranslations: [Line] = []
+        detailRecordTranslations: [Line] = [],
+        detailRecordReplies: [Reply] = []
     ) {
         self.settings = settings
         self.isRecording = isRecording
@@ -2729,6 +2731,7 @@ public struct ScreenshotDemoState {
         self.records = records
         self.detailRecordLines = detailRecordLines
         self.detailRecordTranslations = detailRecordTranslations
+        self.detailRecordReplies = detailRecordReplies
     }
 }
 
@@ -2775,6 +2778,9 @@ public extension TranslateSession {
             }
             if !state.detailRecordTranslations.isEmpty {
                 try? store.replaceRows(state.detailRecordTranslations, name: "translations", in: first)
+            }
+            if !state.detailRecordReplies.isEmpty {
+                try? store.replaceRows(state.detailRecordReplies, name: "replies", in: first)
             }
             for rec in state.records.dropFirst() {
                 try? store.createRecord(rec)

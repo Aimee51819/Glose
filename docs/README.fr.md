@@ -4,7 +4,7 @@
 
 # Glose : Transcrire et Traduire
 
-### Sous-titres bilingues en direct, Mode Cinéma et Assistant IA 100 % hors ligne sur iPhone et iPad
+### Sous-titres bilingues en direct, Mode Cinéma et Assistant LLM local 100 % hors ligne sur iPhone et iPad
 
 <p>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/Licence-MIT-057D66.svg?style=flat-square" alt="Licence MIT" /></a>
@@ -24,22 +24,36 @@
 
 ---
 
-**Glose** transforme votre iPhone et votre iPad en transcripteur vocal local, en barre de sous-titres bilingues et en espace de travail IA totalement hors ligne — sans compte, sans abonnement, sans traceur et sans envoi vers le cloud.
+**Glose** transforme votre iPhone et votre iPad en transcripteur vocal local à faible latence, en panneau physique de sous-titres bilingues et en espace de travail IA totalement hors ligne — sans compte, sans abonnement, sans télémétrie ni envoi vers le cloud.
 
-Que vous regardiez un film sans sous-titres, suiviez une conférence via l'audio système, résumiez une réunion confidentielle sans connexion ou preniez un menu en photo pour le traduire instantanément hors ligne, tout reste strictement sur votre appareil.
+Conçu spécialement pour les contraintes mobiles d'Apple Silicon, **Glose** combine la fluidité d'**Apple Speech / Apple Translate** avec des modèles open-source exécutés sur appareil (**NVIDIA Nemotron**, **Tencent Hy-MT** et **Alibaba Qwen**).
 
 > **Vous utilisez aussi un Mac ?** Découvrez notre projet sœur desktop [**Meeting Me (macOS)**](https://github.com/Zonghang-FU/Meeting-Me), pensé pour l'assistance de réunion sur Mac avec fenêtre discrète et base RAG locale.
 
 ---
 
-## Atouts principaux
+## Fonctionnalités clés
 
-- **Voix & Audio Système (`Glose Audio`)** : captez le microphone ou le son interne de vos vidéos, podcasts et appels en temps réel.
-- **Mode Cinéma — Panneau physique de sous-titres** : posez l'iPhone à l'horizontale devant votre ordinateur, placez l'iPad sur la table basse devant le téléviseur, ou utilisez **Split View** (3/4 lecteur vidéo + 1/4 sous-titres Glose).
-- **Dynamic Island en direct** : gardez la traduction fluide en haut de l'écran et sur l'écran verrouillé pendant que vous regardez une vidéo ou changez d'app.
-- **Assistant de réunion & Vision OCR hors ligne** : résumez vos échanges hors ligne pendant la session, ou utilisez **Qwen** Vision en chat autonome pour traduire menus, supports et notes par appareil photo.
-- **Apple natif + IA locale optimisée** : prêt à l'emploi avec Apple Speech et Apple Translate, ou téléchargez **NVIDIA Nemotron**, **Tencent Hy-MT** et **Alibaba Qwen** à la demande.
-- **Confidentialité absolue** : aucune télémétrie, aucun serveur développeur. Vos clés API personnelles optionnelles (OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter, Ollama) restent chiffrées dans le Trousseau Apple.
+- **Micro & Audio Système (`Glose Audio`)** : captez le microphone avec isolation vocale ou capturez directement l'audio interne de vos vidéos, cours, podcasts et visioconférences via l'extension ReplayKit **`Glose Audio`**.
+- **Mode Cinéma & Multitâche iPad** : posez l'iPhone à l'horizontale sous un écran ou l'iPad devant la télévision pour afficher de grands sous-titres contrastés (clair/sombre), ou utilisez **Split View** sur iPad (3/4 vidéo + 1/4 Glose). En plein écran iPad, profitez d'un espace 3 colonnes avec séparation ajustable et repli automatique sur fenêtre étroite.
+- **Dynamic Island en direct** : en arrière-plan ou lors du changement d'application, la traduction continue de défiler dans une bulle Dynamic Island à hauteur fixe et sur l'écran verrouillé.
+- **Assistant de réunion & LLM local autonome** : résumez vos réunions, extrayez les actions clés et posez des questions 100 % hors ligne pendant la session. Hors capture, discutez librement avec **Qwen** (incluant l'analyse d'images/photos) ou connectez vos propres clés API (OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter, Ollama) stockées exclusivement dans le Trousseau Apple.
+- **Bibliothèque & import audio/vidéo** : importez des fichiers (`MP3`, `M4A`, `WAV`, `MP4`) ou envoyez depuis le menu Partager d'iOS, organisez par date, ajoutez aux favoris et retraduisez à tout moment avec un autre modèle.
+- **11 langues d'interface** incluant le support complet RTL pour l'arabe.
+
+---
+
+## Sous le capot : Optimisations Vocales & LLM Local
+
+- **Pipeline vocal hybride & découpage intelligent des phrases :**
+  - Exécute **NVIDIA Nemotron** sur l'Apple Neural Engine via [FluidAudio](https://github.com/FluidInference/FluidAudio) avec préchargement en arrière-plan et bascule instantanée vers Apple Speech.
+  - Combine `NaturalLanguage.NLTokenizer(unit: .sentence)`, protection des abréviations anglaises/françaises, fusion des fragments courts (`< 20` caractères), découpage doux aux virgules pour les longs passages sans ponctuation et finalisation automatique après silence.
+  - Verrouille les phrases terminées et conserve une hauteur monotone sans sauts visuels pour un confort de lecture maximal.
+- **Inférence LLM sur Metal GPU (`llama.cpp`) & gestion mémoire iOS :**
+  - Exécute **Tencent Hy-MT3 1.8B** (102 langues) et **Alibaba Qwen3.5-2B / 0.8B** en processus sur Metal GPU via `LlamaBridge`.
+  - Mode optionnel **« Traduire uniquement les phrases finalisées »** pour éviter de surcharger le GPU pendant une élocution rapide.
+  - Garde mémoire iOS active : décharge automatiquement les poids GPU lors du passage en arrière-plan et bascule en douceur la Dynamic Island vers Apple Translate afin d'éviter toute interruption Jetsam, tout en verrouillant un modèle unique pendant la traduction + Q&A simultanées.
+  - Téléchargements avec reprise HTTP `Range` (Hugging Face / HF-Mirror) et vérification **SHA-256** complète des poids GGUF et `mmproj`.
 
 ---
 
@@ -52,13 +66,13 @@ Que vous regardiez un film sans sous-titres, suiviez une conférence via l'audio
 <table>
   <tr>
     <th width="25%">Réunion hors ligne & Qwen</th>
-    <th width="25%">IA locale & Vision OCR</th>
+    <th width="25%">IA locale & Vision</th>
     <th width="25%">Modèles sur appareil</th>
     <th width="25%">Archives & Retraduction</th>
   </tr>
   <tr>
     <td><img src="screenshots/fr/iphone_meeting.png" width="100%" alt="Assistant réunion hors ligne" /></td>
-    <td><img src="screenshots/fr/iphone_vision.png" width="100%" alt="Traduction photo Vision OCR" /></td>
+    <td><img src="screenshots/fr/iphone_vision.png" width="100%" alt="Assistant multimodal Qwen" /></td>
     <td><img src="screenshots/fr/iphone_models.png" width="100%" alt="Modèles locaux sur iPhone" /></td>
     <td><img src="screenshots/fr/iphone_archive.png" width="100%" alt="Détail des archives" /></td>
   </tr>
@@ -81,10 +95,10 @@ Que vous regardiez un film sans sous-titres, suiviez une conférence via l'audio
 
 | Comparatif | Glose (iOS / iPadOS) | Meeting Me (macOS) |
 | --- | --- | --- |
-| Appareils | iPhone & iPad | Mac Apple Silicon |
+| Appareils | iPhone & iPad (8 Go+ de RAM recommandés pour LLM locaux) | Mac Apple Silicon |
 | Reconnaissance vocale | Apple Speech · **NVIDIA Nemotron** | Apple Speech · **NVIDIA Nemotron** · Qwen ASR |
 | Traduction | Apple Translate · **Hy-MT** · **Qwen** · Clés API | Apple Translate · **Hy-MT** · Ollama / llama-server · Cloud |
-| Points forts | **Mode Cinéma**, **Split View iPad**, **Dynamic Island**, **Vision OCR** | **Fenêtre discrète**, **RAG local**, Assistant bureau |
+| Points forts | **Mode Cinéma**, **Split View iPad**, **Dynamic Island**, **Vision Qwen** | **Fenêtre discrète**, **RAG local**, Assistant bureau |
 
 👉 Dépôt macOS : [**https://github.com/Zonghang-FU/Meeting-Me**](https://github.com/Zonghang-FU/Meeting-Me)
 
@@ -98,7 +112,7 @@ cd Glose
 swift test --package-path Packages/TranslateCore
 ```
 
-Ouvrez `TranslateMe.xcodeproj` dans **Xcode 16+**, sélectionnez votre équipe de signature pour les trois cibles (`TranslateMe`, `TranslateMeBroadcast`, `TranslateMeLiveActivity`) et lancez sur iPhone ou iPad (8 Go+ de RAM recommandés pour les grands modèles locaux optionnels).
+Ouvrez `TranslateMe.xcodeproj` dans **Xcode 16+**, sélectionnez votre équipe de signature pour `TranslateMe`, `TranslateMeBroadcast` et `TranslateMeLiveActivity`, puis compilez sur iPhone ou iPad. Aucun poids de modèle n'est inclus dans le dépôt.
 
 ---
 

@@ -38,75 +38,56 @@ struct AssistantStageView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if isSideBySide {
                 GeometryReader { geo in
-                    let totalW = max(320, geo.size.width)
-                    let handleW: CGFloat = 14
-                    let leftW = min(max(totalW * horizontalSplitRatio, 200), totalW - 240)
-                    HStack(spacing: 0) {
-                        liveStreamPanel(isSplit: true)
-                            .frame(width: leftW)
+                    if geo.size.width < 680 {
+                        verticalSplitLayout
+                    } else {
+                        let handleW: CGFloat = 14
+                        let usableW = max(1, geo.size.width - handleW)
+                        let minLeftW: CGFloat = 300
+                        let minRightW: CGFloat = 360
+                        let minRatio = max(0.36, Double(minLeftW / usableW))
+                        let maxRatio = min(0.58, Double(1.0 - minRightW / usableW))
+                        let safeMaxRatio = max(minRatio, maxRatio)
+                        let clampedRatio = min(max(horizontalSplitRatio, minRatio), safeMaxRatio)
+                        let leftW = usableW * clampedRatio
+                        HStack(spacing: 0) {
+                            liveStreamPanel(isSplit: true)
+                                .frame(width: leftW)
+                                .frame(maxHeight: .infinity)
+                                .clipped()
+
+                            // Interactive horizontal drag handle for iPad side-by-side layout
+                            ZStack {
+                                Color.clear
+                                Divider()
+                                Capsule()
+                                    .fill(Color.secondary.opacity(0.35))
+                                    .frame(width: 4, height: 36)
+                            }
+                            .frame(width: handleW)
                             .frame(maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                            .gesture(
+                                DragGesture(coordinateSpace: .global)
+                                    .onChanged { value in
+                                        let base = dragStartRatio ?? clampedRatio
+                                        if dragStartRatio == nil { dragStartRatio = base }
+                                        let delta = Double(value.translation.width) / Double(usableW)
+                                        horizontalSplitRatio = min(max(base + delta, minRatio), safeMaxRatio)
+                                    }
+                                    .onEnded { _ in
+                                        dragStartRatio = nil
+                                    }
+                            )
 
-                        // Interactive horizontal drag handle for iPad side-by-side layout
-                        ZStack {
-                            Color.clear
-                            Divider()
-                            Capsule()
-                                .fill(Color.secondary.opacity(0.35))
-                                .frame(width: 4, height: 36)
+                            assistantChatPanel(includeQuickPrompts: true)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .clipped()
                         }
-                        .frame(width: handleW)
-                        .frame(maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                        .gesture(
-                            DragGesture(coordinateSpace: .global)
-                                .onChanged { value in
-                                    let base = dragStartRatio ?? horizontalSplitRatio
-                                    if dragStartRatio == nil { dragStartRatio = base }
-                                    let delta = Double(value.translation.width) / Double(totalW)
-                                    horizontalSplitRatio = min(max(base + delta, 0.25), 0.70)
-                                }
-                                .onEnded { _ in
-                                    dragStartRatio = nil
-                                }
-                        )
-
-                        assistantChatPanel(includeQuickPrompts: true)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
             } else {
-                VStack(spacing: 0) {
-                    let clampedH = min(max(verticalTranscriptHeight, 90), 420)
-                    liveStreamPanel(isSplit: false)
-                        .frame(height: composerFocused ? 86 : clampedH)
-                        .animation(.snappy(duration: 0.18), value: composerFocused)
-
-                    // Interactive vertical drag handle to resize Transcript/Translation vs AI Q&A
-                    ZStack {
-                        Color.appBackground
-                        Divider()
-                        Capsule()
-                            .fill(Color.secondary.opacity(0.38))
-                            .frame(width: 40, height: 4)
-                    }
-                    .frame(height: 18)
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(coordinateSpace: .global)
-                            .onChanged { value in
-                                guard !composerFocused else { return }
-                                let base = dragStartHeight ?? verticalTranscriptHeight
-                                if dragStartHeight == nil { dragStartHeight = base }
-                                verticalTranscriptHeight = min(max(base + Double(value.translation.height), 90), 420)
-                            }
-                            .onEnded { _ in
-                                dragStartHeight = nil
-                            }
-                    )
-
-                    assistantChatPanel(includeQuickPrompts: true)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                verticalSplitLayout
             }
         }
         .background(Color.appBackground)
@@ -175,6 +156,43 @@ struct AssistantStageView: View {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
+    private var verticalSplitLayout: some View {
+        VStack(spacing: 0) {
+            let clampedH = min(max(verticalTranscriptHeight, 90), 420)
+            liveStreamPanel(isSplit: false)
+                .frame(height: composerFocused ? 86 : clampedH)
+                .animation(.snappy(duration: 0.18), value: composerFocused)
+                .clipped()
+
+            // Interactive vertical drag handle to resize Transcript/Translation vs AI Q&A
+            ZStack {
+                Color.appBackground
+                Divider()
+                Capsule()
+                    .fill(Color.secondary.opacity(0.38))
+                    .frame(width: 40, height: 4)
+            }
+            .frame(height: 18)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(coordinateSpace: .global)
+                    .onChanged { value in
+                        guard !composerFocused else { return }
+                        let base = dragStartHeight ?? verticalTranscriptHeight
+                        if dragStartHeight == nil { dragStartHeight = base }
+                        verticalTranscriptHeight = min(max(base + Double(value.translation.height), 90), 420)
+                    }
+                    .onEnded { _ in
+                        dragStartHeight = nil
+                    }
+            )
+
+            assistantChatPanel(includeQuickPrompts: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+        }
+    }
+
     private func liveStreamPanel(isSplit: Bool) -> some View {
         let l = session.lang
         return VStack(spacing: 0) {
@@ -209,7 +227,7 @@ struct AssistantStageView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(Color.cardBackground.opacity(0.6))
+            Divider()
 
             ScrollViewReader { proxy in
                 ScrollView {

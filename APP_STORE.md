@@ -42,18 +42,18 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 
 ## 3. Localized Store Listing Copy (All 11 Supported Languages)
 
-> All 11 locales below have full, equivalent Descriptions and strictly respect App Store Connect limits: **Name ≤ 30 chars**, **Subtitle ≤ 30 chars**, **Promotional Text ≤ 170 chars**, **Keywords ≤ 100 chars**.
+> All 11 locales below have full, equivalent Descriptions and strictly respect App Store Connect limits: **Name ≤ 30 chars**, **Subtitle ≤ 30 chars**, **Promotional Text ≤ 170 chars**, **Keywords ≤ 100 chars**. Additional regional App Store Connect locales (`fr-CA` reusing `fr-FR`, `pt-PT` reusing `pt-BR`, and `es-MX` reusing `es-ES` — 14 ASC locales total) inherit the exact same localized copy and poster assets.
 
 ### 3.1 English (U.S.) — `en-US` *(UI Screenshots: `en`)*
 - **App Name:** `Glose: Transcribe & Translate`
 - **Subtitle:** `Local AI Live Translator`
 - **Promotional Text:**
   ```
-  On-device live transcription, bilingual subtitles & Cinema Mode for iPhone and iPad. Summarize meetings offline, translate photos with local AI, 100% private.
+  On-device live transcription, bilingual subtitles & Cinema Mode, plus a locally deployed AI assistant for offline meetings and private Q&A. Zero accounts.
   ```
 - **Keywords:**
   ```
-  live subtitles,transcribe,offline translator,local ai,captions,meeting notes,ocr,speech,cinema
+  live subtitles,transcribe,offline translator,local llm,on prem,qwen,nvidia,captions,meeting notes
   ```
 - **Description:**
   ```
@@ -89,11 +89,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `离线本地大模型双语字幕`
 - **Promotional Text:**
   ```
-  端侧实时语音转录、本地大模型双语字幕与离线会议 AI 助手。支持物理电影外挂字幕板、灵动岛视频翻译与拍照视觉 OCR，零账号零联网绝对隐私。
+  端侧实时语音转录、本地大模型双语字幕与本地部署离线 AI 助手。随时离线总结会议、深度问答，支持物理电影字幕板与灵动岛实时翻译，零账号零联网绝对隐私。
   ```
 - **Keywords:**
   ```
-  实时字幕,语音转录,离线翻译,本地大模型,会议纪要,电影字幕,同声传译,系统录音,视觉OCR,隐私
+  实时字幕,语音转录,离线翻译,本地LLM,本地大模型,on prem,qwen,nvidia,会议纪要,电影字幕,同声传译,系统录音
   ```
 - **Description:**
   ```
@@ -129,11 +129,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `離線本地大模型雙語字幕`
 - **Promotional Text:**
   ```
-  端側即時語音轉錄、本機 AI 雙語字幕與離線會議助手。支援實體電影外掛字幕板、動態島影片翻譯與拍照視覺 OCR，免帳號零聯網絕對隱私。
+  端側即時語音轉錄、本機大模型雙語字幕與本地部署離線 AI 助手。隨時離線總結會議、深度問答，支援實體電影字幕板與動態島即時翻譯，零帳號零聯網絕對隱私。
   ```
 - **Keywords:**
   ```
-  即時字幕,語音轉錄,離線翻譯,本地大模型,會議記錄,電影字幕,同步口譯,系統錄音,視覺OCR,隱私
+  即時字幕,語音轉錄,離線翻譯,本機LLM,本地大模型,on prem,qwen,nvidia,會議記錄,電影字幕,同步口譯,系統錄音
   ```
 - **Description:**
   ```
@@ -168,11 +168,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `Sous-titres IA hors ligne`
 - **Promotional Text:**
   ```
-  Transcription vocale en direct, sous-titres bilingues par IA locale, mode Cinéma physique, Dynamic Island vidéo et assistant réunion avec Vision OCR 100 % hors ligne.
+  Transcription en direct, sous-titres bilingues, mode Cinéma et assistant IA déployé en local pour vos réunions et questions hors ligne. Sans compte, 100 % privé.
   ```
 - **Keywords:**
   ```
-  sous-titres,transcription,traducteur hors ligne,ia locale,notes réunion,ocr photo,cinéma,ipad
+  sous-titres,transcription,traducteur,llm local,on prem,qwen,nvidia,ia locale,réunion,hors ligne
   ```
 - **Description:**
   ```
@@ -207,11 +207,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `مترجم ذكاء اصطناعي محلي`
 - **Promotional Text:**
   ```
-  نسخ صوتي مباشر وترجمة ثنائية اللغة محليًا، وضع السينما كشاشة خارجية، ترجمة الفيديو في Dynamic Island، ومساعد اجتماعات ورؤية OCR دون إنترنت وبخصوصية تامة.
+  نسخ صوتي مباشر وترجمة ثنائية فورية مع وضع السينما، ومساعد ذكاء اصطناعي محلي بالكامل لتلخيص الاجتماعات والأسئلة دون إنترنت. بلا حسابات وبخصوصية مطلقة.
   ```
 - **Keywords:**
   ```
-  ترجمة فورية,نسخ صوتي,ذكاء اصطناعي محلي,ترجمة بدون نت,ملخص اجتماعات,ترجمة الصور,سينما,خصوصية
+  ترجمة فورية,نسخ صوتي,مترجم محلي,local llm,on prem,qwen,nvidia,بدون نت,ملخص اجتماعات,سينما
   ```
 - **Description:**
   ```
@@ -246,11 +246,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `完全オフライン・ローカルAI字幕`
 - **Promotional Text:**
   ```
-  オンデバイス音声文字起こし・二言語リアルタイム字幕・物理シネマ字幕ボード・Dynamic Island動画翻訳・ローカルAI会議要約＆カメラOCR翻訳まで完全無料・完全オフライン。
+  オンデバイス音声文字起こし・二言語リアルタイム字幕・シネマ字幕モードに加え、端末内に完全ローカル展開するオフライン AI アシスタントを搭載。会議要約も質問も完全オフライン・登録不要。
   ```
 - **Keywords:**
   ```
-  文字起こし,リアルタイム翻訳,オフライン翻訳,ローカルAI,字幕,議事録,カメラ翻訳,システム音声,無料
+  文字起こし,リアルタイム翻訳,オフライン翻訳,ローカルLLM,on prem,qwen,nvidia,字幕,議事録,システム音声
   ```
 - **Description:**
   ```
@@ -285,11 +285,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `오프라인 로컬 AI 실시간 자막`
 - **Promotional Text:**
   ```
-  온디바이스 실시간 음성 전사, 이중 자막, 시네마 외장 자막 보드, Dynamic Island 영상 번역, 오프라인 AI 회의 요약과 카메라 OCR 번역까지 완벽한 프라이버시로 무료 제공.
+  온디바이스 실시간 음성 전사·이중 자막·시네마 자막 모드와 기기 내 로컬 배포 오프라인 AI 어시스턴트를 하나로. 회의 요약과 자유로운 AI 질문까지 계정 없이 100% 프라이버시로.
   ```
 - **Keywords:**
   ```
-  실시간자막,음성전사,오프라인번역,로컬AI,회의요약,영화자막,사진번역,시스템오디오,무료앱
+  실시간자막,음성전사,오프라인번역,로컬LLM,on prem,qwen,nvidia,회의요약,영화자막,시스템오디오
   ```
 - **Description:**
   ```
@@ -324,11 +324,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `Lokale KI-Live-Untertitel`
 - **Promotional Text:**
   ```
-  Live-Transkription, zweisprachige Untertitel, Kino-Display, Dynamic Island für Videos und Offline-Meeting-KI mit Vision-OCR. Kein Konto, kein Tracking, völlig kostenlos.
+  Live-Transkription, zweisprachige Untertitel, Kino-Modus und ein lokal betriebener Offline-KI-Assistent für Meetings und Fragen. Ohne Konto, 100 % privat.
   ```
 - **Keywords:**
   ```
-  live untertitel,transkribieren,offline übersetzer,lokale ki,besprechungsnotizen,vision ocr,kino
+  live untertitel,transkribieren,offline übersetzer,lokales llm,on prem,qwen,nvidia,lokale ki,notizen
   ```
 - **Description:**
   ```
@@ -363,11 +363,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `Subtítulos IA locales offline`
 - **Promotional Text:**
   ```
-  Transcripción en vivo, subtítulos bilingües locales, modo Cine físico, Dynamic Island para vídeos e IA offline de reuniones y OCR por foto. Sin cuentas ni red.
+  Transcripción en vivo, subtítulos bilingües, modo Cine y asistente de IA desplegado en local para reuniones y consultas sin conexión. Sin cuentas, 100 % privado.
   ```
 - **Keywords:**
   ```
-  subtítulos en vivo,transcribir,traductor offline,ia local,actas reunión,ocr foto,cine,gratis
+  subtítulos,transcribir,traductor offline,llm local,on prem,qwen,nvidia,ia local,actas reunión,cine
   ```
 - **Description:**
   ```
@@ -402,11 +402,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `Sottotitoli IA locali offline`
 - **Promotional Text:**
   ```
-  Trascrizione vocale dal vivo, sottotitoli bilingue, modalità Cinema fisica, Dynamic Island per video e IA riunioni con Vision OCR offline. Zero rete.
+  Trascrizione live, sottotitoli bilingue, modalità Cinema e assistente IA locale sul dispositivo per riunioni e domande offline. Zero account, 100% privato.
   ```
 - **Keywords:**
   ```
-  sottotitoli live,trascrivi,traduttore offline,ia locale,note riunioni,ocr foto,cinema,gratis
+  sottotitoli,trascrivi,traduttore offline,llm local,on prem,qwen,nvidia,ia locale,note riunioni
   ```
 - **Description:**
   ```
@@ -441,11 +441,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `Legendas IA locais offline`
 - **Promotional Text:**
   ```
-  Transcrição ao vivo, legendas bilíngues com IA local, Modo Cinema físico, Dynamic Island para vídeos e assistente offline de reuniões com Vision OCR. Zero rede, grátis.
+  Transcrição ao vivo, legendas bilíngues, Modo Cinema e assistente de IA implantado localmente para resumir reuniões e tirar dúvidas offline. Sem conta, 100% privado.
   ```
 - **Keywords:**
   ```
-  legendas ao vivo,transcrever,tradutor offline,ia local,notas reunião,ocr foto,cinema,grátis
+  legendas,transcrever,tradutor offline,llm local,on prem,qwen,nvidia,ia local,notas reunião,cinema
   ```
 - **Description:**
   ```

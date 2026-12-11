@@ -29,6 +29,18 @@ enum ScreenshotCaptureRunner {
         }
     }
 
+    private struct ArchiveItemSpec {
+        let title: String
+        let origin: RecordOrigin
+        let audioSource: AudioInputSource
+        let asrEngine: ASREngine
+        let translatorEngine: TranslatorEngine
+        let duration: Double
+        let isFlagged: Bool
+        let hasAudio: Bool
+        let offsetFromStartOfToday: TimeInterval
+    }
+
     private struct ScenarioCopy {
         let speechLocale: String
         let targetLang: String
@@ -41,20 +53,24 @@ enum ScreenshotCaptureRunner {
         let splitTrans1: String
         let splitTrans2: String
         let islandTrans: String
-        let meetOrig1: String
-        let meetOrig2: String
-        let meetTrans1: String
-        let meetQ: String
-        let meetA: String
-        let visionQ: String
-        let visionA: String
-        let recTitle1: String
-        let recTitle2: String
-        let recTitle3: String
-        let recLine1: String
-        let recLine2: String
-        let recLine3: String
+        let meetOrigLines: [String]
+        let meetTransLines: [String]
+        let meetQAs: [(q: String, a: String)]
+        let visionQAs: [(q: String, a: String)]
+        let detailOrigLines: [String]
+        let detailTransLines: [String]
+        let archiveItems: [ArchiveItemSpec]
     }
+
+    private static let sharedMeetOrig = [
+        "Let's lock the European flagship launch across Paris and Milan for November 18 at 10:00 AM.",
+        "Custom pop-up display fixtures for Le Marais clear warehouse inspection and arrive Tuesday morning.",
+        "Lucas will circulate final FSC-certified acoustic packaging samples for sign-off by Friday noon.",
+        "Press desk already confirmed 42 Tier-1 design editors for Thursday's private showroom preview.",
+        "Our acoustic engineering lead will calibrate offline demo stations before doors open Monday.",
+        "We must hold Q4 European retail spend strictly within the approved €180,000 budget cap.",
+        "Milan customs paperwork needs a 48-hour buffer so regional stock reaches stores cleanly.",
+    ]
 
     private static let scenarios: [String: ScenarioCopy] = [
         "en": ScenarioCopy(
@@ -69,19 +85,79 @@ enum ScreenshotCaptureRunner {
             splitTrans1: "L'architecture ne consiste pas à remplir une pièce.",
             splitTrans2: "C'est la façon dont la lumière du matin glisse sur le chêne.",
             islandTrans: "Good architecture is how morning light moves across the oak floor.",
-            meetOrig1: "Let's lock the European collection launch for November 18.",
-            meetOrig2: "Paris pop-up fixtures arrive Tuesday, and Lucas will finalize packaging samples by Friday.",
-            meetTrans1: "Fixons le lancement européen au 18 novembre. Les présentoirs arrivent mardi à Paris.",
-            meetQ: "Summarize key decisions & next steps",
-            meetA: "• **Launch Date:** European rollout confirmed for **Nov 18**\n• **Paris Pop-Up:** Display fixtures arrive **Tuesday**\n• **Action Item:** Lucas delivers packaging samples by **Friday**",
-            visionQ: "Translate this French menu & total for Onion Soup + Tarte Tatin",
-            visionA: "**Today's Menu (French → English)**\n• Onion Soup — **€9.00**\n• Butter Croissant — **€3.50**\n• Tarte Tatin — **€7.50**\n• Café Crème — **€4.50**\n\nOnion Soup + Tarte Tatin = **€16.50**",
-            recTitle1: "European Launch Sync — Paris",
-            recTitle2: "Tokyo Client Design Review",
-            recTitle3: "Paris Fireside Talk",
-            recLine1: "Let's lock the European collection launch for November 18 across Paris and Milan.",
-            recLine2: "Display fixtures for the Marais pop-up arrive next Tuesday afternoon.",
-            recLine3: "Lucas will share the final sustainable packaging samples with everyone by Friday."
+            meetOrigLines: sharedMeetOrig,
+            meetTransLines: [
+                "Fixons le lancement européen à Paris et Milan le 18 novembre à 10 h.",
+                "Les présentoirs du pop-up du Marais arrivent mardi matin après contrôle.",
+                "Lucas transmettra vendredi midi les derniers échantillons d'emballage certifié FSC.",
+                "La presse a confirmé 42 rédacteurs design pour l'avant-première de jeudi.",
+                "L'ingénieur acoustique calibrera les bornes hors ligne avant lundi.",
+                "Nous maintenons le budget retail Q4 strictement sous le plafond de 180 000 €.",
+                "Prévoyons 48 h de marge douanière à Milan pour sécuriser les stocks.",
+            ],
+            meetQAs: [
+                (
+                    q: "Summarize key decisions, owners & timeline",
+                    a: "• **Launch Lock:** Paris & Milan rollout confirmed for **Nov 18, 10:00 AM**\n• **Marais Pop-Up:** Display fixtures arrive **Tuesday morning** post-inspection\n• **Packaging Sign-Off:** Lucas delivers FSC samples by **Friday 12:00**\n• **Press Preview:** **42 editors** confirmed for Thursday showroom walk-through\n• **Budget Guardrail:** Total Q4 EU spend capped strictly at **€180,000**"
+                ),
+                (
+                    q: "Highlight top operational risks & mitigations",
+                    a: "• **Milan Customs Buffer:** Build a mandatory **48-hour clearance cushion** ahead of store allocation\n• **Acoustic Setup:** Run full offline station calibration on **Sunday evening** before Monday handoff\n• **Contingency:** Keep backup packaging die-lines ready in Paris until Friday QA sign-off"
+                ),
+                (
+                    q: "Draft a concise team recap message",
+                    a: "Team — European flagship launch is locked for **Nov 18**. Marais fixtures arrive **Tue AM**, Lucas shares final FSC packaging **Fri 12:00**, and Thursday hosts **42 press editors**. Please keep EU spend within **€180K** and add a **48h Milan customs buffer**."
+                ),
+            ],
+            visionQAs: [
+                (
+                    q: "Translate this French menu & total for Onion Soup + Tarte Tatin",
+                    a: "**Today's Café Menu (French → English)**\n• **Soupe à l'oignon** — *Caramelized onion soup, Gruyère toast* — **€9.00**\n• **Croissant au beurre** — *Charentes-Poitou AOP butter pastry* — **€3.50**\n• **Tarte Tatin** — *Warm upside-down caramelized apple tart* — **€7.50**\n• **Café Crème** — *Double espresso with steamed milk* — **€4.50**\n\n**Total (Onion Soup + Tarte Tatin):** **€16.50**"
+                ),
+                (
+                    q: "Which items are vegetarian, and what drink pairs best?",
+                    a: "• **Vegetarian picks:** **Soupe à l'oignon** *(check broth in traditional bistros)*, **Croissant au beurre**, and **Tarte Tatin**.\n• **Recommended pairing:** Order a crisp **Café Crème (€4.50)** or Normandy cider alongside the warm **Tarte Tatin** to balance the caramel sweetness."
+                ),
+                (
+                    q: "Write two natural French phrases I can say to order & pay",
+                    a: "• **Ordering:** *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Asking for the bill:** *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+                ),
+            ],
+            detailOrigLines: [
+                "Good morning everyone — let's lock the European flagship launch across Paris and Milan for November 18.",
+                "Display fixtures for our Le Marais pop-up cleared warehouse inspection overnight and arrive Tuesday morning.",
+                "Lucas is reviewing final FSC-certified acoustic packaging proofs and will circulate samples by Friday noon.",
+                "PR confirmed 42 Tier-1 design and tech editors for Thursday's private showroom acoustic preview.",
+                "All live demonstration kiosks will run completely offline on-device without showroom Wi-Fi dependencies.",
+                "Please hold Q4 European pop-up fabrication strictly inside the €180,000 approved cap.",
+                "For Milan deliveries, reserve a 48-hour customs clearance buffer ahead of retail staging.",
+                "Claire will coordinate French, German, and Italian showroom printed placards before Monday morning.",
+                "Final readiness sign-off across Paris, Milan, and Zurich teams takes place Monday at 9:30 AM CET.",
+            ],
+            detailTransLines: [
+                "Bonjour à tous — confirmons le lancement européen à Paris et Milan pour le 18 novembre.",
+                "Les présentoirs du pop-up du Marais ont passé l'inspection et arrivent mardi matin.",
+                "Lucas finalise les prototypes d'emballage certifié FSC d'ici vendredi midi.",
+                "Les relations presse ont confirmé 42 rédacteurs pour l'avant-première acoustique de jeudi.",
+                "Toutes les bornes de démonstration tourneront 100 % hors ligne sur l'appareil.",
+                "Maintenons le budget de production du T4 strictement sous le plafond de 180 000 €.",
+                "Pour Milan, prévoyons une marge douanière de 48 heures avant la mise en boutique.",
+                "Claire coordonnera les supports trilingues français, allemand et italien avant lundi.",
+                "La validation finale Paris–Milan–Zurich aura lieu lundi matin à 9 h 30.",
+            ],
+            archiveItems: [
+                ArchiveItemSpec(title: "European Launch Sync — Paris & Milan", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 2324, isFlagged: true, hasAudio: true, offsetFromStartOfToday: 3000),
+                ArchiveItemSpec(title: "Tokyo Design System Review", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1458, isFlagged: true, hasAudio: false, offsetFromStartOfToday: 1800),
+                ArchiveItemSpec(title: "Marais Showroom Acoustic Check", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 942, isFlagged: false, hasAudio: true, offsetFromStartOfToday: 600),
+                ArchiveItemSpec(title: "Q4 European Retail Budget Committee", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3180, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -18000),
+                ArchiveItemSpec(title: "Milan Customs & Logistics Briefing", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .openAICompatible, duration: 1685, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -28800),
+                ArchiveItemSpec(title: "FSC Sustainable Packaging Supplier Call", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1920, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -43200),
+                ArchiveItemSpec(title: "Press Preview Guestlist & Embargo Sync", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1110, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -57600),
+                ArchiveItemSpec(title: "Zurich Retail Partner Keynote", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3260, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -115200),
+                ArchiveItemSpec(title: "On-Device Speech Latency Benchmark", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1540, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -198000),
+                ArchiveItemSpec(title: "Industrial Design Critique — Studio 4", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .apple, duration: 2745, isFlagged: false, hasAudio: true, offsetFromStartOfToday: -284400),
+                ArchiveItemSpec(title: "Paris Fireside Architecture Talk", origin: .imported, audioSource: .systemAudio, asrEngine: .apple, translatorEngine: .hyMT, duration: 2520, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -370800),
+            ]
         ),
         "zh-Hans": ScenarioCopy(
             speechLocale: "en-US",
@@ -95,19 +171,79 @@ enum ScreenshotCaptureRunner {
             splitTrans1: "好的建筑从不在于塞满房间，而在于清晨的阳光如何轻轻掠过橡木地板。",
             splitTrans2: "当空间安静下来，人们才会真正开始倾听彼此。",
             islandTrans: "好的建筑，在于清晨的阳光如何轻轻掠过橡木地板。",
-            meetOrig1: "Let's lock the European launch for November 18 in Paris.",
-            meetOrig2: "Pop-up fixtures arrive Tuesday, and Lucas will finalize packaging samples by Friday.",
-            meetTrans1: "我们将巴黎与欧洲新品发布定在 11 月 18 日，展陈道具周二运抵，包装定稿周五交付。",
-            meetQ: "总结本次会议核心结论与后续待办",
-            meetA: "• **发布时间**：欧洲区上线日定于 **11 月 18 日**\n• **巴黎快闪店**：定制展陈道具将于 **下周二** 到货\n• **后续待办**：Lucas 须于 **本周五前** 交付最终环保包装样品",
-            visionQ: "翻译这份法语菜单，如果点洋葱汤和苹果塔一共多少钱？",
-            visionA: "**今日菜单翻译**\n• 法式洋葱汤 — **9,00€**\n• 黄油可颂 — **3,50€**\n• 焦糖翻转苹果塔 — **7,50€**\n• 法式奶咖 — **4,50€**\n\n洋葱汤 + 苹果塔合计：**16,50€**",
-            recTitle1: "欧洲新品发布同步会 · 巴黎",
-            recTitle2: "东京客户设计评审",
-            recTitle3: "巴黎炉边设计对谈",
-            recLine1: "我们确定将欧洲区新品发布时间锁定在 11 月 18 日。",
-            recLine2: "巴黎玛黑区快闪店的定制展陈道具预计将在下周二下午运抵。",
-            recLine3: "Lucas 会在本周五前把最终版环保包装样品分发给团队确认。"
+            meetOrigLines: sharedMeetOrig,
+            meetTransLines: [
+                "我们锁定 11 月 18 日上午 10 点在巴黎和米兰同步发布欧洲区旗舰新品。",
+                "玛黑区快闪店定制展陈道具已通过质检，将于周二上午运抵。",
+                "Lucas 会在周五中午前分发最终版 FSC 环保声学包装样品以供签字。",
+                "媒体部已确认 42 位一线设计与科技主编出席周四闭门预展。",
+                "声学团队需在周一开馆前完成所有离线演示工位的本地校准。",
+                "第四季度欧洲零售布展总预算严格控制在已批复的 18 万欧元以内。",
+                "米兰清关文件请预留 48 小时缓冲期，确保各门店库存准时上架。",
+            ],
+            meetQAs: [
+                (
+                    q: "总结本次会议核心决策、负责人与时间节点",
+                    a: "• **发布定档**：巴黎与米兰欧洲旗舰发布锁定 **11 月 18 日 10:00**\n• **快闪店道具**：玛黑区定制展柜通过质检，**下周二上午** 到货\n• **包装定稿**：Lucas 须于 **本周五 12:00 前** 交付 FSC 环保包装终样\n• **媒体预展**：已有 **42 位主编** 确认参加周四闭门体验\n• **预算红线**：Q4 欧洲零售物料严格控制在 **180,000€** 上限内"
+                ),
+                (
+                    q: "梳理当前执行风险与应对建议",
+                    a: "• **米兰清关缓冲**：提前 **48 小时** 提交跨境报关清单，避免门店上架延误\n• **离线设备联调**：建议周日晚完成声学与离线 AI 演示机压测，周一开馆零风险\n• **备份方案**：周六前在巴黎保留一版应急包装刀模图"
+                ),
+                (
+                    q: "起草一段可直接发给团队的会议纪要同步",
+                    a: "各位：欧洲区新品发布最终定档 **11 月 18 日**。玛黑区展陈道具 **周二上午** 进场，Lucas **周五中午** 提交环保包装终样，周四接待 **42 位媒体主编**。请各组守住 **18 万欧元** 预算并预留 **48 小时米兰清关缓冲**。"
+                ),
+            ],
+            visionQAs: [
+                (
+                    q: "翻译这份法语菜单，如果点洋葱汤和苹果塔一共多少钱？",
+                    a: "**今日巴黎咖啡馆菜单（法语 → 中文）**\n• **法式洋葱汤** *Soupe à l'oignon* — 焦糖洋葱熬制，配格鲁耶尔芝士脆片 — **9,00€**\n• **黄油可颂** *Croissant au beurre* — 夏朗德 AOP 发酵黄油手工酥皮 — **3,50€**\n• **焦糖翻转苹果塔** *Tarte Tatin* — 现烤温热焦糖苹果挞 — **7,50€**\n• **法式奶咖** *Café Crème* — 双份浓缩搭配绵密热奶 — **4,50€**\n\n**洋葱汤 + 苹果塔合计：16,50€**"
+                ),
+                (
+                    q: "哪些菜适合素食，搭配什么饮品口感最好？",
+                    a: "• **蛋奶素可选**：**黄油可颂**、**焦糖苹果塔**（传统洋葱汤若用牛骨高汤建议提前向侍应生确认）。\n• **搭配推荐**：点一份 **法式奶咖 (4,50€)** 或诺曼底苹果酒搭配热苹果塔，可以刚好中和焦糖的微甜口感。"
+                ),
+                (
+                    q: "给我两句自然地道的法语点单和结账用语",
+                    a: "• **礼貌点单**：*« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **买单结账**：*« L'addition, s'il vous plaît — tout était délicieux ! »*"
+                ),
+            ],
+            detailOrigLines: [
+                "Good morning everyone — let's lock the European flagship launch across Paris and Milan for November 18.",
+                "Display fixtures for our Le Marais pop-up cleared warehouse inspection overnight and arrive Tuesday morning.",
+                "Lucas is reviewing final FSC-certified acoustic packaging proofs and will circulate samples by Friday noon.",
+                "PR confirmed 42 Tier-1 design and tech editors for Thursday's private showroom acoustic preview.",
+                "All live demonstration kiosks will run completely offline on-device without showroom Wi-Fi dependencies.",
+                "Please hold Q4 European pop-up fabrication strictly inside the €180,000 approved cap.",
+                "For Milan deliveries, reserve a 48-hour customs clearance buffer ahead of retail staging.",
+                "Claire will coordinate French, German, and Italian showroom printed placards before Monday morning.",
+                "Final readiness sign-off across Paris, Milan, and Zurich teams takes place Monday at 9:30 AM CET.",
+            ],
+            detailTransLines: [
+                "各位早安——我们锁定 11 月 18 日在巴黎和米兰同步开启欧洲旗舰新品发布。",
+                "玛黑区快闪店的定制展陈道具已连夜通过仓库质检，将于周二上午运抵。",
+                "Lucas 正在复核最终版 FSC 环保声学包装打样，周五中午前分发样品确认。",
+                "公关团队已确认 42 位一线设计与科技主编出席周四的展厅闭门声学预展。",
+                "现场所有演示机将全程完全离线端侧运行，不依赖任何展厅 Wi-Fi 网络。",
+                "请大家务必将第四季度欧洲快闪物料制作费用严格控制在 18 万欧元预算上限内。",
+                "发往米兰的展柜与备货请统一预留 48 小时清关缓冲，再安排门店陈列。",
+                "Claire 将在周一上午前统筹完成法语、德语及意大利语三语展厅导览卡片。",
+                "巴黎、米兰与苏黎世团队最终上线放行会定于下周一欧洲时间 9:30 举行。",
+            ],
+            archiveItems: [
+                ArchiveItemSpec(title: "欧洲旗舰发布同步会 · 巴黎与米兰", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 2324, isFlagged: true, hasAudio: true, offsetFromStartOfToday: 3000),
+                ArchiveItemSpec(title: "东京设计系统走查评审", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1458, isFlagged: true, hasAudio: false, offsetFromStartOfToday: 1800),
+                ArchiveItemSpec(title: "玛黑区展厅声学环境测试", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 942, isFlagged: false, hasAudio: true, offsetFromStartOfToday: 600),
+                ArchiveItemSpec(title: "Q4 欧洲零售预算专项审核会", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3180, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -18000),
+                ArchiveItemSpec(title: "米兰跨境清关与物流排期录音", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .openAICompatible, duration: 1685, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -28800),
+                ArchiveItemSpec(title: "FSC 环保声学包装供应商沟通", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1920, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -43200),
+                ArchiveItemSpec(title: "周四媒体闭门预展名单核对", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1110, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -57600),
+                ArchiveItemSpec(title: "苏黎世零售伙伴新品闭门演讲", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3260, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -115200),
+                ArchiveItemSpec(title: "端侧语音识别延迟基准测试记录", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1540, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -198000),
+                ArchiveItemSpec(title: "4 号工作室工业设计方案复盘", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .apple, duration: 2745, isFlagged: false, hasAudio: true, offsetFromStartOfToday: -284400),
+                ArchiveItemSpec(title: "巴黎炉边建筑与声学设计对谈", origin: .imported, audioSource: .systemAudio, asrEngine: .apple, translatorEngine: .hyMT, duration: 2520, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -370800),
+            ]
         ),
         "fr": ScenarioCopy(
             speechLocale: "en-US",
@@ -121,19 +257,79 @@ enum ScreenshotCaptureRunner {
             splitTrans1: "Une belle architecture ne remplit pas une pièce ; elle laisse glisser la lumière du matin sur le chêne.",
             splitTrans2: "Quand un lieu s'apaise, on recommence enfin à s'écouter.",
             islandTrans: "La belle architecture, c'est la lumière du matin glissant sur le chêne.",
-            meetOrig1: "Let's lock the European launch for November 18 in Paris.",
-            meetOrig2: "Pop-up fixtures arrive Tuesday, and Lucas will deliver final packaging by Friday.",
-            meetTrans1: "Lancement européen fixé au 18 novembre à Paris ; mobilier mardi et packaging vendredi.",
-            meetQ: "Résumer les décisions et prochaines étapes",
-            meetA: "• **Lancement :** Déploiement européen confirmé le **18 novembre**\n• **Pop-up Paris :** Le mobilier arrive **mardi**\n• **Action :** Lucas remet les échantillons de packaging **vendredi**",
-            visionQ: "Traduis ce menu et calcule le total Soupe + Tarte Tatin.",
-            visionA: "**Menu du jour**\n• Soupe à l'oignon — **9,00 €**\n• Croissant au beurre — **3,50 €**\n• Tarte Tatin — **7,50 €**\n• Café Crème — **4,50 €**\n\nSoupe à l'oignon + Tarte Tatin = **16,50 €**",
-            recTitle1: "Point Lancement Europe — Paris",
-            recTitle2: "Revue Design Client Tokyo",
-            recTitle3: "Entretien Design à Paris",
-            recLine1: "Lancement de la collection européenne confirmé pour le 18 novembre à Paris et Milan.",
-            recLine2: "Les présentoirs du pop-up du Marais arrivent mardi après-midi.",
-            recLine3: "Lucas finalisera et partagera les échantillons de packaging d'ici vendredi."
+            meetOrigLines: sharedMeetOrig,
+            meetTransLines: [
+                "Fixons le lancement européen à Paris et Milan le 18 novembre à 10 h.",
+                "Les présentoirs du pop-up du Marais arrivent mardi matin après contrôle.",
+                "Lucas partagera d'ici vendredi midi les derniers emballages certifiés FSC.",
+                "42 journalistes design et tech ont confirmé l'avant-première de jeudi.",
+                "L'équipe acoustique calibrera les bornes hors ligne avant lundi matin.",
+                "Le budget retail Q4 reste strictement plafonné à 180 000 €.",
+                "Prévoyons 48 h de marge douanière à Milan pour sécuriser la mise en rayon.",
+            ],
+            meetQAs: [
+                (
+                    q: "Résumer les décisions, responsables et échéances",
+                    a: "• **Lancement :** Paris & Milan confirmés le **18 novembre à 10 h**\n• **Pop-up Marais :** Présentoirs livrés **mardi matin**\n• **Packaging :** Lucas remet les épreuves FSC **vendredi midi**\n• **Presse :** **42 rédacteurs** inscrits pour l'avant-première de jeudi\n• **Budget Q4 :** Enveloppe strictement maintenue sous **180 000 €**"
+                ),
+                (
+                    q: "Quels sont les points de vigilance opérationnels ?",
+                    a: "• **Douane Milan :** Prévoir **48 h de tampon** avant l'allocation magasin.\n• **Bornes hors ligne :** Calibrage acoustique finalisé **dimanche soir** avant l'ouverture de lundi."
+                ),
+                (
+                    q: "Rédiger un court récapitulatif pour l'équipe",
+                    a: "Équipe — Lancement confirmé le **18 nov.** Mobilier Marais livré **mardi matin**, épreuves FSC de Lucas **vendredi midi**, **42 journalistes** jeudi. Cap maintenu sur **180 k€** et **48 h** de marge douanière à Milan."
+                ),
+            ],
+            visionQAs: [
+                (
+                    q: "Traduis ce menu et calcule Soupe à l'oignon + Tarte Tatin",
+                    a: "**Menu du jour (Bistrot parisien)**\n• **Soupe à l'oignon** — *Gratinée au comté, croûtons dorés* — **9,00 €**\n• **Croissant au beurre** — *Beurre AOP Charentes-Poitou* — **3,50 €**\n• **Tarte Tatin** — *Tarte tiède aux pommes caramélisées* — **7,50 €**\n• **Café Crème** — *Double espresso & lait moussé* — **4,50 €**\n\n**Total (Soupe + Tarte Tatin) : 16,50 €**"
+                ),
+                (
+                    q: "Quels choix conviennent sans viande et avec quelle boisson ?",
+                    a: "• **Sans viande :** **Croissant au beurre** et **Tarte Tatin** (vérifier le bouillon de la soupe à l'oignon).\n• **Accord conseillé :** Un **Café Crème (4,50 €)** équilibre parfaitement le caramel de la Tarte Tatin."
+                ),
+                (
+                    q: "Donne deux phrases naturelles pour commander et régler",
+                    a: "• **Commander :** *« Bonjour, nous allons prendre une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **L'addition :** *« L'addition, s'il vous plaît — tout était parfait ! »*"
+                ),
+            ],
+            detailOrigLines: [
+                "Good morning everyone — let's lock the European flagship launch across Paris and Milan for November 18.",
+                "Display fixtures for our Le Marais pop-up cleared warehouse inspection overnight and arrive Tuesday morning.",
+                "Lucas is reviewing final FSC-certified acoustic packaging proofs and will circulate samples by Friday noon.",
+                "PR confirmed 42 Tier-1 design and tech editors for Thursday's private showroom acoustic preview.",
+                "All live demonstration kiosks will run completely offline on-device without showroom Wi-Fi dependencies.",
+                "Please hold Q4 European pop-up fabrication strictly inside the €180,000 approved cap.",
+                "For Milan deliveries, reserve a 48-hour customs clearance buffer ahead of retail staging.",
+                "Claire will coordinate French, German, and Italian showroom printed placards before Monday morning.",
+                "Final readiness sign-off across Paris, Milan, and Zurich teams takes place Monday at 9:30 AM CET.",
+            ],
+            detailTransLines: [
+                "Bonjour à tous — confirmons le lancement européen à Paris et Milan le 18 novembre.",
+                "Les présentoirs du Marais ont passé le contrôle qualité et arrivent mardi matin.",
+                "Lucas remettra les épreuves finales d'emballage certifié FSC vendredi midi.",
+                "Les relations presse confirment 42 rédacteurs pour l'avant-première de jeudi.",
+                "Toutes les bornes fonctionneront intégralement hors ligne, sans Wi-Fi.",
+                "Maintenons les dépenses de fabrication du T4 strictement sous 180 000 €.",
+                "Prévoyons 48 heures de marge douanière à Milan avant la mise en rayon.",
+                "Claire coordonne la signalétique trilingue français, allemand et italien avant lundi.",
+                "La validation finale Paris–Milan–Zurich se tiendra lundi à 9 h 30 CET.",
+            ],
+            archiveItems: [
+                ArchiveItemSpec(title: "Point Lancement Europe — Paris & Milan", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 2324, isFlagged: true, hasAudio: true, offsetFromStartOfToday: 3000),
+                ArchiveItemSpec(title: "Revue Design Client Tokyo", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1458, isFlagged: true, hasAudio: false, offsetFromStartOfToday: 1800),
+                ArchiveItemSpec(title: "Calibration Acoustique Showroom Marais", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 942, isFlagged: false, hasAudio: true, offsetFromStartOfToday: 600),
+                ArchiveItemSpec(title: "Comité Budget Retail Europe T4", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3180, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -18000),
+                ArchiveItemSpec(title: "Logistique & Douanes Milan", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .openAICompatible, duration: 1685, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -28800),
+                ArchiveItemSpec(title: "Fournisseur Packaging Certifié FSC", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1920, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -43200),
+                ArchiveItemSpec(title: "Point Embargo Presse & Invités", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1110, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -57600),
+                ArchiveItemSpec(title: "Conférence Partenaire Retail Zurich", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3260, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -115200),
+                ArchiveItemSpec(title: "Mesure Latence Transcription Locale", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1540, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -198000),
+                ArchiveItemSpec(title: "Critique Design Industriel — Studio 4", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .apple, duration: 2745, isFlagged: false, hasAudio: true, offsetFromStartOfToday: -284400),
+                ArchiveItemSpec(title: "Entretien Architecture & Son à Paris", origin: .imported, audioSource: .systemAudio, asrEngine: .apple, translatorEngine: .hyMT, duration: 2520, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -370800),
+            ]
         ),
         "ar": ScenarioCopy(
             speechLocale: "en-US",
@@ -147,19 +343,79 @@ enum ScreenshotCaptureRunner {
             splitTrans1: "العمارة الجميلة لا تعني ملء الغرفة، بل كيف يتحرك ضوء الصباح بهدوء فوق خشب البلوط.",
             splitTrans2: "عندما يصبح المكان هادئًا، يبدأ الناس بالإنصات حقًا.",
             islandTrans: "العمارة الجميلة هي حركة ضوء الصباح بهدوء فوق أرضية البلوط.",
-            meetOrig1: "Let's lock the European launch for November 18 in Paris.",
-            meetOrig2: "Pop-up fixtures arrive Tuesday, and Lucas will deliver packaging samples by Friday.",
-            meetTrans1: "تم اعتماد الإطلاق الأوروبي في ١٨ نوفمبر بباريس، وتصل التجهيزات الثلاثاء والعيّنات الجمعة.",
-            meetQ: "لخّص أهم القرارات والخطوات القادمة",
-            meetA: "• **موعد الإطلاق:** تأكيد الطرح الأوروبي يوم **١٨ نوفمبر**\n• **معرض باريس:** وصول تجهيزات العرض يوم **الثلاثاء**\n• **المهام:** يسلم لوكاس عينات التغليف النهائية يوم **الجمعة**",
-            visionQ: "ترجم قائمة المقهى واحسب مجموع حساء البصل + تارت تاتان",
-            visionA: "**قائمة اليوم (الفرنسية ← العربية)**\n• حساء البصل الفرنسي — **9,00€**\n• كرواسان بالزبدة — **3,50€**\n• تارت تاتان بالتفاح — **7,50€**\n• قهوة بالحليب — **4,50€**\n\nالمجموع لحساء البصل + تارت تاتان: **16,50€**",
-            recTitle1: "اجتماع الإطلاق الأوروبي — باريس",
-            recTitle2: "مراجعة التصميم مع فريق طوكيو",
-            recTitle3: "حوار التصميم في باريس",
-            recLine1: "تم الاتفاق على إطلاق المجموعة الأوروبية في ١٨ نوفمبر عبر باريس وميلانو.",
-            recLine2: "تصل تجهيزات المتجر المؤقت في حي ماريه بعد ظهر الثلاثاء القادم.",
-            recLine3: "سيسلّم لوكاس العينات النهائية للتغليف المستدام بحلول يوم الجمعة."
+            meetOrigLines: sharedMeetOrig,
+            meetTransLines: [
+                "لنعتمد الإطلاق الأوروبي الرئيسي في باريس وميلانو يوم ١٨ نوفمبر الساعة ١٠ صباحًا.",
+                "وصلت تجهيزات العرض المؤقت لحي ماريه من الفحص وتُسلَّم صباح الثلاثاء.",
+                "سيشارك لوكاس عينات التغليف الصوتية النهائية المعتمدة من FSC بحلول ظهر الجمعة.",
+                "أكدت العلاقات العامة حضور ٤٢ محررًا للتصميم والتقنية لمعاينة الخميس الخاصة.",
+                "سيقوم مهندس الصوتيات بمعايرة منصات العرض المحلية بالكامل قبل صباح الاثنين.",
+                "يجب أن تبقى تكلفة التجهيز الأوروبية للربع الرابع ضمن سقف ١٨٠٬٠٠٠ يورو.",
+                "نحتاج مهلة ٤٨ ساعة للتخليص الجمركي في ميلانو لضمان وصول المخزون بالموعد.",
+            ],
+            meetQAs: [
+                (
+                    q: "لخّص أهم القرارات والمسؤولين والمواعيد",
+                    a: "• **موعد الإطلاق:** تأكيد الطرح في باريس وميلانو يوم **١٨ نوفمبر ١٠:٠٠**\n• **معرض ماريه:** وصول تجهيزات العرض صباح **الثلاثاء**\n• **التغليف:** يسلم لوكاس عينات FSC النهائية ظهر **الجمعة**\n• **معاينة الصحافة:** تأكيد **٤٢ محررًا** لجلسة الخميس الخاصة\n• **سقف الميزانية:** الالتزام بحد **١٨٠٬٠٠٠ يورو** للربع الرابع"
+                ),
+                (
+                    q: "ما أبرز المخاطر التشغيلية وخطة التفادي؟",
+                    a: "• **جمرك ميلانو:** تخصيص هامش **٤٨ ساعة** للتخليص قبل التوزيع.\n• **المنصات المحلية:** اختبار المعايرة الصوتية مساء **الأحد** لضمان عمل كل الأجهزة بلا إنترنت."
+                ),
+                (
+                    q: "اكتب ملخصًا سريعًا لإرساله للفريق",
+                    a: "تم تأكيد الإطلاق الأوروبي يوم **١٨ نوفمبر**. تجهيزات باريس تصل **الثلاثاء صباحًا**، وعينات لوكاس **الجمعة ظهرًا**، ومعاينة الصحافة لـ **٤٢ محررًا** الخميس ضمن ميزانية **١٨٠ ألف يورو**."
+                ),
+            ],
+            visionQAs: [
+                (
+                    q: "ترجم قائمة المقهى واحسب مجموع حساء البصل + تارت تاتان",
+                    a: "**قائمة المقهى اليومية (الفرنسية ← العربية)**\n• **حساء البصل الفرنسي** — *بالجبن والخبز المحمص* — **9,00€**\n• **كرواسان بالزبدة** — *زبدة فرنسية فاخرة* — **3,50€**\n• **تارت تاتان بالتفاح** — *فطيرة تفاح مكرملة دافئة* — **7,50€**\n• **قهوة بالحليب** — *إسبريسو مزدوج مع حليب مبخر* — **4,50€**\n\n**المجموع لحساء البصل + تارت تاتان: 16,50€**"
+                ),
+                (
+                    q: "ما الخيارات النباتية وأفضل مشروب مع الحلوى؟",
+                    a: "• **خيارات نباتية:** **كرواسان بالزبدة** و**تارت تاتان**.\n• **التوصية:** كوب **قهوة بالحليب (4,50€)** يوازن حلاوة الكراميل في التارت الدافئ."
+                ),
+                (
+                    q: "أعطني عبارتين بالفرنسية للطلب ودفع الحساب",
+                    a: "• **الطلب:** *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **الحساب:** *« L'addition, s'il vous plaît — merci beaucoup ! »*"
+                ),
+            ],
+            detailOrigLines: [
+                "Good morning everyone — let's lock the European flagship launch across Paris and Milan for November 18.",
+                "Display fixtures for our Le Marais pop-up cleared warehouse inspection overnight and arrive Tuesday morning.",
+                "Lucas is reviewing final FSC-certified acoustic packaging proofs and will circulate samples by Friday noon.",
+                "PR confirmed 42 Tier-1 design and tech editors for Thursday's private showroom acoustic preview.",
+                "All live demonstration kiosks will run completely offline on-device without showroom Wi-Fi dependencies.",
+                "Please hold Q4 European pop-up fabrication strictly inside the €180,000 approved cap.",
+                "For Milan deliveries, reserve a 48-hour customs clearance buffer ahead of retail staging.",
+                "Claire will coordinate French, German, and Italian showroom printed placards before Monday morning.",
+                "Final readiness sign-off across Paris, Milan, and Zurich teams takes place Monday at 9:30 AM CET.",
+            ],
+            detailTransLines: [
+                "صباح الخير جميعًا — نعتمد إطلاق المجموعة الأوروبية في باريس وميلانو يوم ١٨ نوفمبر.",
+                "اجتازت تجهيزات العرض في حي ماريه الفحص الليلي وتصل صباح الثلاثاء.",
+                "يراجع لوكاس نماذج التغليف النهائية المعتمدة من FSC وسيوزعها ظهر الجمعة.",
+                "أكد فريق العلاقات العامة حضور ٤٢ محررًا لمعاينة العرض الصوتي يوم الخميس.",
+                "ستعمل جميع منصات العرض على الجهاز دون اتصال وبلا اعتماد على شبكة Wi-Fi.",
+                "يرجى إبقاء تكلفة تجهيزات الربع الرابع ضمن السقف المعتمد البالغ ١٨٠٬٠٠٠ يورو.",
+                "لشحنات ميلانو، نخصص مهلة ٤٨ ساعة للتخليص الجمركي قبل التجهيز.",
+                "ستنسق كلير اللوحات المطبوعة بالفرنسية والألمانية والإيطالية قبل صباح الاثنين.",
+                "الاجتماع النهائي للاعتماد بين باريس وميلانو وزيورخ سيكون الاثنين ٩:٣٠ صباحًا.",
+            ],
+            archiveItems: [
+                ArchiveItemSpec(title: "اجتماع الإطلاق الأوروبي — باريس وميلانو", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 2324, isFlagged: true, hasAudio: true, offsetFromStartOfToday: 3000),
+                ArchiveItemSpec(title: "مراجعة التصميم مع فريق طوكيو", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1458, isFlagged: true, hasAudio: false, offsetFromStartOfToday: 1800),
+                ArchiveItemSpec(title: "اختبار الصوتيات في صالة ماريه", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 942, isFlagged: false, hasAudio: true, offsetFromStartOfToday: 600),
+                ArchiveItemSpec(title: "لجنة ميزانية التجزئة للربع الرابع", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3180, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -18000),
+                ArchiveItemSpec(title: "موجز الجمارك والخدمات اللوجستية — ميلانو", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .openAICompatible, duration: 1685, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -28800),
+                ArchiveItemSpec(title: "مكالمة مورد التغليف المستدام FSC", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1920, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -43200),
+                ArchiveItemSpec(title: "مراجعة قائمة الصحافة والحظر الإعلامي", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1110, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -57600),
+                ArchiveItemSpec(title: "الكلمة الرئيسية لشركاء زيورخ", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3260, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -115200),
+                ArchiveItemSpec(title: "قياس زمن استجابة النسخ المحلي", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1540, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -198000),
+                ArchiveItemSpec(title: "نقد التصميم الصناعي — استوديو ٤", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .apple, duration: 2745, isFlagged: false, hasAudio: true, offsetFromStartOfToday: -284400),
+                ArchiveItemSpec(title: "حوار العمارة والصوتيات في باريس", origin: .imported, audioSource: .systemAudio, asrEngine: .apple, translatorEngine: .hyMT, duration: 2520, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -370800),
+            ]
         ),
         "ja": ScenarioCopy(
             speechLocale: "en-US",
@@ -173,19 +429,79 @@ enum ScreenshotCaptureRunner {
             splitTrans1: "優れた建築は部屋をモノで満たすことではなく、朝の光がオーク材の床をどう渡るかに宿ります。",
             splitTrans2: "空間が穏やかになると、人は初めて互いの声に耳を傾けられるのです。",
             islandTrans: "優れた建築とは、朝の光がオーク材の床を静かに渡ることです。",
-            meetOrig1: "Let's lock the European launch for November 18 in Paris.",
-            meetOrig2: "Pop-up fixtures arrive Tuesday, and Lucas will finalize packaging samples by Friday.",
-            meetTrans1: "欧州発売は 11 月 18 日に決定。パリの什器は火曜着、パッケージ試作は金曜締切です。",
-            meetQ: "会議の主な決定事項と次のアクションを要約して",
-            meetA: "• **発売日決定**：欧州ローンチは **11 月 18 日** に確定\n• **パリポップアップ**：展示什器は **火曜日** に搬入予定\n• **担当タスク**：ルーカスが **金曜日** までに最終パッケージ見本を提出",
-            visionQ: "このフランス語メニューを翻訳して、スープとタルトの合計金額を教えて",
-            visionA: "**本日のメニュー**\n• オニオングラタンスープ — **9,00€**\n• バタークロワッサン — **3,50€**\n• タルト・タタン — **7,50€**\n• カフェ・クレーム — **4,50€**\n\nスープ＋タルト・タタン合計：**16,50€**",
-            recTitle1: "欧州ローンチ定例会・パリ",
-            recTitle2: "東京クライアントデザイン確認",
-            recTitle3: "パリ・デザイン対談",
-            recLine1: "パリとミラノでの欧州コレクション発売日は 11 月 18 日で確定しました。",
-            recLine2: "マレ地区ポップアップ用の展示什器は来週火曜の午後に到着予定です。",
-            recLine3: "ルーカスが金曜日までにサステナブルパッケージの最終見本を共有します。"
+            meetOrigLines: sharedMeetOrig,
+            meetTransLines: [
+                "パリとミラノの欧州フラッグシップ発売を 11 月 18 日午前 10 時に確定します。",
+                "マレ地区ポップアップ用の展示什器は倉庫検品を通過し、火曜朝に到着予定です。",
+                "ルーカスが金曜正午までに FSC 認証パッケージの最終見本を共有します。",
+                "広報より木曜の非公開プレスプレビューに主要誌エディター 42 名の参加が確認済みです。",
+                "音響エンジニアが月曜の開場前にオフライン体験端末のキャリブレーションを完了します。",
+                "第 4 四半期の欧州店舗制作費は承認済み上限 180,000 ユーロ以内に厳守してください。",
+                "ミラノ向け貨物は店舗展開に遅れないよう 48 時間の通関バッファを確保します。",
+            ],
+            meetQAs: [
+                (
+                    q: "主要な決定事項・担当者・スケジュールを要約して",
+                    a: "• **発売日確定**：パリ＆ミラノ欧州展開 **11 月 18 日 10:00** に決定\n• **マレ地区什器**：検品完了済み、**火曜朝** 搬入\n• **パッケージ最終承認**：ルーカスが **金曜正午** に FSC 見本提出\n• **プレスプレビュー**：木曜に **42 名のエディター** が来場予定\n• **予算上限**：Q4 欧州予算は **180,000€** 以内を厳守"
+                ),
+                (
+                    q: "想定されるリスクと対策ポイントを整理して",
+                    a: "• **ミラノ通関**：店頭納品前に **48 時間の予備日程** を設定。\n• **オフライン機調整**：月曜開場前の **日曜夜** に完全オフライン環境での音響テストを実施。"
+                ),
+                (
+                    q: "チーム共有用の簡潔なまとめ文を作成して",
+                    a: "欧州ローンチは **11 月 18 日** で確定。マレ什器は **火曜朝** 着、パッケージ見本は **金曜正午**、木曜は **42 名のプレス対応** です。予算上限 **18 万ユーロ** と **ミラノ通関 48h バッファ** を順守しましょう。"
+                ),
+            ],
+            visionQAs: [
+                (
+                    q: "このフランス語メニューを翻訳し、スープとタルトの合計金額を教えて",
+                    a: "**本日のカフェメニュー（仏 → 日）**\n• **オニオングラタンスープ** — *グリュイエールチーズ乗せ* — **9,00€**\n• **バタークロワッサン** — *AOP 発酵バター使用* — **3,50€**\n• **タルト・タタン** — *キャラメリゼした温かいりんごタルト* — **7,50€**\n• **カフェ・クレーム** — *ダブルエスプレッソ＋スチームミルク* — **4,50€**\n\n**スープ＋タルト・タタン合計：16,50€**"
+                ),
+                (
+                    q: "お肉を使わないメニューとおすすめのペアリングは？",
+                    a: "• **ベジタリアン向け**：**バタークロワッサン** と **タルト・タタン**。\n• **おすすめの組み合わせ**：温かいタルト・タタンの甘みに、ほろ苦い **カフェ・クレーム (4,50€)** がよく合います。"
+                ),
+                (
+                    q: "フランス語で注文とお会計をする自然なフレーズを教えて",
+                    a: "• **注文**：*« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **お会計**：*« L'addition, s'il vous plaît — c'était délicieux ! »*"
+                ),
+            ],
+            detailOrigLines: [
+                "Good morning everyone — let's lock the European flagship launch across Paris and Milan for November 18.",
+                "Display fixtures for our Le Marais pop-up cleared warehouse inspection overnight and arrive Tuesday morning.",
+                "Lucas is reviewing final FSC-certified acoustic packaging proofs and will circulate samples by Friday noon.",
+                "PR confirmed 42 Tier-1 design and tech editors for Thursday's private showroom acoustic preview.",
+                "All live demonstration kiosks will run completely offline on-device without showroom Wi-Fi dependencies.",
+                "Please hold Q4 European pop-up fabrication strictly inside the €180,000 approved cap.",
+                "For Milan deliveries, reserve a 48-hour customs clearance buffer ahead of retail staging.",
+                "Claire will coordinate French, German, and Italian showroom printed placards before Monday morning.",
+                "Final readiness sign-off across Paris, Milan, and Zurich teams takes place Monday at 9:30 AM CET.",
+            ],
+            detailTransLines: [
+                "おはようございます。11 月 18 日のパリ＆ミラノ欧州フラッグシップ発売を確定しましょう。",
+                "マレ地区ポップアップの展示什器は倉庫検品を終え、火曜朝に到着します。",
+                "ルーカスが金曜正午までに FSC 認証パッケージの最終見本を回覧します。",
+                "木曜の非公開音響プレビューには主要デザイン・テック誌 42 名が参加予定です。",
+                "展示デモ機はすべてショールーム Wi-Fi 不要の完全オフライン端末として稼働します。",
+                "第 4 四半期の欧州制作費は承認上限 180,000 ユーロ内に厳格に抑えてください。",
+                "ミラノ便は店頭展開に先立ち 48 時間の通関バッファを確保します。",
+                "クレアが月曜朝までに仏・独・伊 3 言語の展示プレートを統括します。",
+                "パリ・ミラノ・チューリッヒの最終承認会議は月曜 9:30 CET に実施します。",
+            ],
+            archiveItems: [
+                ArchiveItemSpec(title: "欧州ローンチ定例会・パリ＆ミラノ", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 2324, isFlagged: true, hasAudio: true, offsetFromStartOfToday: 3000),
+                ArchiveItemSpec(title: "東京デザインシステム確認会", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1458, isFlagged: true, hasAudio: false, offsetFromStartOfToday: 1800),
+                ArchiveItemSpec(title: "マレ地区ショールーム音響チェック", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 942, isFlagged: false, hasAudio: true, offsetFromStartOfToday: 600),
+                ArchiveItemSpec(title: "Q4 欧州リテール予算審議会", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3180, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -18000),
+                ArchiveItemSpec(title: "ミラノ通関・物流ブリーフィング", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .openAICompatible, duration: 1685, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -28800),
+                ArchiveItemSpec(title: "FSC 環境パッケージ取引先ミーティング", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1920, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -43200),
+                ArchiveItemSpec(title: "プレス内覧会 招待リスト最終確認", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1110, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -57600),
+                ArchiveItemSpec(title: "チューリッヒ販売パートナー基調講演", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3260, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -115200),
+                ArchiveItemSpec(title: "オンデバイス音声認識レイテンシ検証", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1540, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -198000),
+                ArchiveItemSpec(title: "第 4 スタジオ インダストリアルデザイン講評", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .apple, duration: 2745, isFlagged: false, hasAudio: true, offsetFromStartOfToday: -284400),
+                ArchiveItemSpec(title: "パリ 建築と音響デザイン対談", origin: .imported, audioSource: .systemAudio, asrEngine: .apple, translatorEngine: .hyMT, duration: 2520, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -370800),
+            ]
         ),
         "ko": ScenarioCopy(
             speechLocale: "en-US",
@@ -199,23 +515,81 @@ enum ScreenshotCaptureRunner {
             splitTrans1: "좋은 건축은 공간을 채우는 것이 아니라 아침 햇살이 참나무 마루 위를 어떻게 스쳐 가는지에 달려 있습니다.",
             splitTrans2: "공간이 고요해질 때 비로소 사람들은 서로의 이야기에 귀 기울이게 됩니다.",
             islandTrans: "좋은 건축이란 아침 빛이 참나무 마루 위를 조용히 스쳐 가는 것입니다.",
-            meetOrig1: "Let's lock the European launch for November 18 in Paris.",
-            meetOrig2: "Pop-up fixtures arrive Tuesday, and Lucas will deliver packaging samples by Friday.",
-            meetTrans1: "유럽 론칭일은 11월 18일로 확정하며 파리 팝업 집기는 화요일 도착, 패키징 시안은 금요일 마감입니다.",
-            meetQ: "주요 결정 사항과 다음 일정을 요약해 줘",
-            meetA: "• **출시 일정**: 유럽 컬렉션 론칭일 **11월 18일** 확정\n• **파리 팝업**: 매장 전시 집기 **화요일** 도착 예정\n• **담당 작업**: 루카스가 **금요일**까지 최종 패키징 샘플 전달",
-            visionQ: "이 프랑스어 메뉴를 번역하고 양파 수프 + 타르트 합계를 알려줘",
-            visionA: "**오늘의 메뉴**\n• 양파 수프 — **9,00€**\n• 버터 크루아상 — **3,50€**\n• 타르트 타탱 — **7,50€**\n• 카페 크렘 — **4,50€**\n\n양파 수프 + 타르트 타탱 합계: **16,50€**",
-            recTitle1: "유럽 론칭 싱크 · 파리",
-            recTitle2: "도쿄 클라이언트 디자인 리뷰",
-            recTitle3: "파리 디자인 대담",
-            recLine1: "파리와 밀라노 유럽 컬렉션 출시일을 11월 18일로 최종 확정했습니다.",
-            recLine2: "마레 지구 팝업 스토어 집기는 다음 주 화요일 오후에 도착합니다.",
-            recLine3: "루카스가 금요일까지 최종 친환경 패키징 샘플을 공유할 예정입니다."
+            meetOrigLines: sharedMeetOrig,
+            meetTransLines: [
+                "파리와 밀라노 유럽 플래그십 출시일을 11월 18일 오전 10시로 최종 확정합니다.",
+                "마레 지구 팝업 전시 집기는 창고 검수를 통과해 화요일 오전에 도착합니다.",
+                "루카스가 금요일 정오까지 최종 FSC 인증 친환경 패키징 샘플을 공유할 예정입니다.",
+                "홍보팀이 목요일 비공개 쇼룸 프리뷰에 주요 디자인·테크 에디터 42명을 확정했습니다.",
+                "음향 엔지니어가 월요일 오픈 전 모든 오프라인 데모 기기 보정을 마무리합니다.",
+                "4분기 유럽 리테일 제작 비용은 승인 한도 180,000유로 이내로 엄격히 관리해야 합니다.",
+                "밀라노 매장 적기 입고가 지연되지 않도록 통관 48시간 여유를 반드시 확보하세요.",
+            ],
+            meetQAs: [
+                (
+                    q: "핵심 결정 사항, 담당자 및 일정을 요약해 줘",
+                    a: "• **출시 확정:** 파리·밀라노 유럽 론칭 **11월 18일 10:00**\n• **마레 팝업:** 매장 전시 집기 **화요일 오전** 도착\n• **패키징 마감:** 루카스가 **금요일 정오**까지 FSC 최종 샘플 전달\n• **프레스 프리뷰:** 목요일 비공개 세션 **에디터 42명** 참석 확정\n• **예산 상한:** Q4 유럽 예산 **180,000€** 이내 엄수"
+                ),
+                (
+                    q: "주요 운영 리스크와 대응 방안을 정리해 줘",
+                    a: "• **밀라노 통관 버퍼:** 매장 배정 전 **48시간 여유 일정** 확보 필요.\n• **오프라인 데모 검증:** 월요일 개장 전 **일요일 저녁** 완전 오프라인 환경 사전 테스트 진행."
+                ),
+                (
+                    q: "팀 공유용 짧은 요약 메시지를 작성해 줘",
+                    a: "유럽 론칭일이 **11월 18일**로 확정되었습니다. 마레 집기는 **화요일 오전** 도착, 루카스 FSC 패키징 **금요일 정오** 마감, 목요일 **프레스 42명** 방문 예정입니다. **18만 유로** 예산과 **밀라노 통관 48시간** 버퍼를 꼭 지켜 주세요."
+                ),
+            ],
+            visionQAs: [
+                (
+                    q: "이 프랑스어 메뉴를 번역하고 양파 수프 + 타르트 타탱 합계를 알려줘",
+                    a: "**오늘의 카페 메뉴 (프랑스어 → 한국어)**\n• **양파 수프** — *그뤼예르 치즈 바게트 토스트 곁들임* — **9,00€**\n• **버터 크루아상** — *샤랑트-푸아투 AOP 발효 버터* — **3,50€**\n• **타르트 타탱** — *따뜻한 캐러멜 사과 타르트* — **7,50€**\n• **카페 크렘** — *더블 에스프레소와 스팀 밀크* — **4,50€**\n\n**양파 수프 + 타르트 타탱 합계: 16,50€**"
+                ),
+                (
+                    q: "채식 메뉴 선택지와 잘 어울리는 음료를 추천해 줘",
+                    a: "• **채식 가능:** **버터 크루아상**, **타르트 타탱**.\n• **추천 페어링:** 따뜻한 타르트 타탱의 달콤함에 부드러운 **카페 크렘 (4,50€)** 이 잘 어울립니다."
+                ),
+                (
+                    q: "프랑스어로 자연스럽게 주문하고 계산하는 표현 두 가지만 알려줘",
+                    a: "• **주문하기:** *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **계산 요청:** *« L'addition, s'il vous plaît — c'était délicieux ! »*"
+                ),
+            ],
+            detailOrigLines: [
+                "Good morning everyone — let's lock the European flagship launch across Paris and Milan for November 18.",
+                "Display fixtures for our Le Marais pop-up cleared warehouse inspection overnight and arrive Tuesday morning.",
+                "Lucas is reviewing final FSC-certified acoustic packaging proofs and will circulate samples by Friday noon.",
+                "PR confirmed 42 Tier-1 design and tech editors for Thursday's private showroom acoustic preview.",
+                "All live demonstration kiosks will run completely offline on-device without showroom Wi-Fi dependencies.",
+                "Please hold Q4 European pop-up fabrication strictly inside the €180,000 approved cap.",
+                "For Milan deliveries, reserve a 48-hour customs clearance buffer ahead of retail staging.",
+                "Claire will coordinate French, German, and Italian showroom printed placards before Monday morning.",
+                "Final readiness sign-off across Paris, Milan, and Zurich teams takes place Monday at 9:30 AM CET.",
+            ],
+            detailTransLines: [
+                "모두 안녕하세요. 파리와 밀라노 유럽 플래그십 출시일을 11월 18일로 확정합시다.",
+                "마레 지구 팝업 집기는 야간 검수를 마치고 화요일 오전 현장에 도착합니다.",
+                "루카스가 금요일 정오까지 FSC 인증 음향 패키징 최종 샘플을 공유할 예정입니다.",
+                "목요일 비공개 쇼룸 음향 프리뷰에 디자인·테크 매체 에디터 42명이 확정되었습니다.",
+                "모든 현장 데모 기기는 쇼룸 Wi-Fi 없이 완전한 온디바이스 오프라인으로 구동됩니다.",
+                "4분기 유럽 팝업 제작 비용은 승인된 상한선인 180,000유로 이내로 유지해 주세요.",
+                "밀라노 물량은 매장 진열 전에 48시간 통관 여유 기간을 확보하겠습니다.",
+                "클레어가 월요일 오전 전까지 불어·독어·이탈리아어 3개 국어 안내 카드를 준비합니다.",
+                "파리·밀라노·취리히 최종 점검 회의는 월요일 오전 9시 30분(CET)에 열립니다.",
+            ],
+            archiveItems: [
+                ArchiveItemSpec(title: "유럽 론칭 싱크 · 파리 & 밀라노", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 2324, isFlagged: true, hasAudio: true, offsetFromStartOfToday: 3000),
+                ArchiveItemSpec(title: "도쿄 디자인 시스템 리뷰", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1458, isFlagged: true, hasAudio: false, offsetFromStartOfToday: 1800),
+                ArchiveItemSpec(title: "마레 쇼룸 음향 환경 점검", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 942, isFlagged: false, hasAudio: true, offsetFromStartOfToday: 600),
+                ArchiveItemSpec(title: "Q4 유럽 리테일 예산 위원회", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3180, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -18000),
+                ArchiveItemSpec(title: "밀라노 통관 및 물류 브리핑", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .openAICompatible, duration: 1685, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -28800),
+                ArchiveItemSpec(title: "FSC 친환경 패키징 공급사 미팅", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1920, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -43200),
+                ArchiveItemSpec(title: "목요일 프레스 프리뷰 명단 점검", origin: .live, audioSource: .microphone, asrEngine: .apple, translatorEngine: .apple, duration: 1110, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -57600),
+                ArchiveItemSpec(title: "취리히 리테일 파트너 키노트", origin: .imported, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 3260, isFlagged: true, hasAudio: true, offsetFromStartOfToday: -115200),
+                ArchiveItemSpec(title: "온디바이스 음성 인식 지연 벤치마크", origin: .live, audioSource: .systemAudio, asrEngine: .nemotron, translatorEngine: .hyMT, duration: 1540, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -198000),
+                ArchiveItemSpec(title: "스튜디오 4 산업 디자인 크리틱", origin: .live, audioSource: .microphone, asrEngine: .nemotron, translatorEngine: .apple, duration: 2745, isFlagged: false, hasAudio: true, offsetFromStartOfToday: -284400),
+                ArchiveItemSpec(title: "파리 건축과 음향 디자인 대담", origin: .imported, audioSource: .systemAudio, asrEngine: .apple, translatorEngine: .hyMT, duration: 2520, isFlagged: false, hasAudio: false, offsetFromStartOfToday: -370800),
+            ]
         ),
     ]
-
-    private static let uiLanguages: [AppLanguage] = [.en, .zhHansCompat, .fr, .ar, .ja, .ko]
 
     private static func appLanguage(for code: String) -> AppLanguage {
         switch code {
@@ -489,6 +863,9 @@ enum ScreenshotCaptureRunner {
     }
 
     private static func configureMeetingAssistant(session: TranslateSession, lang: AppLanguage, sc: ScenarioCopy) {
+        UserDefaults.standard.set(0.46, forKey: "assistantHorizontalSplitRatio")
+        UserDefaults.standard.set(220.0, forKey: "assistantVerticalSplitHeight")
+
         var s = Settings()
         s.uiLanguage = lang
         s.audioSource = .microphone
@@ -501,24 +878,24 @@ enum ScreenshotCaptureRunner {
         s.useLocalHyMTForQA = true
         s.targetLanguage = sc.targetLang
 
-        let reply = Reply(
-            question: sc.meetQ,
-            answer: sc.meetA,
-            model: "Qwen3.5-2B"
-        )
+        let lines = sc.meetOrigLines.enumerated().map { idx, text in
+            Line(time: Double(40 + idx * 14), text: text)
+        }
+        let trans = sc.meetTransLines.enumerated().map { idx, text in
+            Line(time: Double(40 + idx * 14), text: text)
+        }
+        let replies = sc.meetQAs.map { qa in
+            Reply(question: qa.q, answer: qa.a, model: "Qwen3.5-2B")
+        }
+
         session.applyScreenshotDemo(ScreenshotDemoState(
             settings: s,
             isRecording: true,
-            elapsedSeconds: 1124,
+            elapsedSeconds: 1844,
             loadedLocalModel: .qwen35_2b,
-            lines: [
-                Line(time: 40, text: sc.meetOrig1),
-                Line(time: 52, text: sc.meetOrig2),
-            ],
-            translations: [
-                Line(time: 40, text: sc.meetTrans1),
-            ],
-            replies: [reply]
+            lines: lines,
+            translations: trans,
+            replies: replies
         ))
     }
 
@@ -533,17 +910,19 @@ enum ScreenshotCaptureRunner {
         s.useLocalHyMTForQA = true
         s.targetLanguage = sc.targetLang
 
-        let reply = Reply(
-            question: sc.visionQ,
-            answer: sc.visionA,
-            model: "Qwen3.5-2B",
-            hasImageAttachment: true
-        )
+        let replies = sc.visionQAs.enumerated().map { idx, qa in
+            Reply(
+                question: qa.q,
+                answer: qa.a,
+                model: "Qwen3.5-2B",
+                hasImageAttachment: idx == 0
+            )
+        }
         session.applyScreenshotDemo(ScreenshotDemoState(
             settings: s,
             isRecording: false,
             loadedLocalModel: .qwen35_2b,
-            replies: [reply],
+            replies: replies,
             pendingImageData: visionData
         ))
     }
@@ -574,59 +953,44 @@ enum ScreenshotCaptureRunner {
         s.aiTranslationBackend = .localHyMT
         s.targetLanguage = sc.targetLang
 
-        let now = Date()
-        let rec1 = Record(
-            title: sc.recTitle1,
-            start: now.addingTimeInterval(-3600),
-            duration: 665,
-            origin: .live,
-            audioSource: .microphone,
-            asrEngine: .nemotron,
-            translatorEngine: .hyMT,
-            targetLanguage: sc.targetLang,
-            isFlagged: true,
-            hasAudio: false
-        )
-        let rec2 = Record(
-            title: sc.recTitle2,
-            start: now.addingTimeInterval(-7200),
-            duration: 1458,
-            origin: .live,
-            audioSource: .microphone,
-            asrEngine: .apple,
-            translatorEngine: .apple,
-            targetLanguage: sc.targetLang,
-            isFlagged: true,
-            hasAudio: false
-        )
-        let rec3 = Record(
-            title: sc.recTitle3,
-            start: now.addingTimeInterval(-14400),
-            duration: 2520,
-            origin: .live,
-            audioSource: .systemAudio,
-            asrEngine: .nemotron,
-            translatorEngine: .hyMT,
-            targetLanguage: sc.targetLang,
-            isFlagged: false,
-            hasAudio: false
-        )
-        let demoLines = [
-            Line(time: 80, text: sc.recLine1, createdAt: rec1.start.addingTimeInterval(80)),
-            Line(time: 160, text: sc.recLine2, createdAt: rec1.start.addingTimeInterval(160)),
-            Line(time: 240, text: sc.recLine3, createdAt: rec1.start.addingTimeInterval(240)),
-        ]
-        let demoTrans = [
-            Line(time: 80, text: sc.meetTrans1, createdAt: rec1.start.addingTimeInterval(80)),
-        ]
+        let startOfToday = Calendar.current.startOfDay(for: Date())
+        let builtRecords = sc.archiveItems.map { item in
+            Record(
+                title: item.title,
+                start: startOfToday.addingTimeInterval(item.offsetFromStartOfToday),
+                duration: item.duration,
+                origin: item.origin,
+                audioSource: item.audioSource,
+                asrEngine: item.asrEngine,
+                translatorEngine: item.translatorEngine,
+                targetLanguage: sc.targetLang,
+                isFlagged: item.isFlagged,
+                hasAudio: item.hasAudio
+            )
+        }
+
+        let baseStart = builtRecords.first?.start ?? Date()
+        let demoLines = sc.detailOrigLines.enumerated().map { idx, text in
+            let offset = Double(70 + idx * 75)
+            return Line(time: offset, text: text, createdAt: baseStart.addingTimeInterval(offset))
+        }
+        let demoTrans = sc.detailTransLines.enumerated().map { idx, text in
+            let offset = Double(70 + idx * 75)
+            return Line(time: offset, text: text, createdAt: baseStart.addingTimeInterval(offset))
+        }
+        let demoReplies = Array(sc.meetQAs.prefix(2)).map { qa in
+            Reply(question: qa.q, answer: qa.a, model: "Qwen3.5-2B")
+        }
+
         session.applyScreenshotDemo(ScreenshotDemoState(
             settings: s,
             isRecording: false,
-            records: [rec1, rec2, rec3],
+            records: builtRecords,
             detailRecordLines: demoLines,
-            detailRecordTranslations: demoTrans
+            detailRecordTranslations: demoTrans,
+            detailRecordReplies: demoReplies
         ))
-        return [rec1, rec2, rec3]
+        return builtRecords
     }
 
     private static func captureLiveWindow(to url: URL) async {

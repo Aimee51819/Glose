@@ -101,7 +101,7 @@ final class IOSMicrophoneCapture: NSObject, LiveMicrophoneProvider {
         try session.setCategory(
             .playAndRecord,
             mode: mode,
-            options: [.allowBluetooth, .defaultToSpeaker, .mixWithOthers]
+            options: [.allowBluetoothHFP, .defaultToSpeaker, .mixWithOthers]
         )
         try? session.setPreferredSampleRate(16_000)
         try? session.setPreferredIOBufferDuration(0.02)

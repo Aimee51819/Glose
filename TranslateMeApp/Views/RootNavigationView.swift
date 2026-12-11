@@ -130,6 +130,7 @@ struct RootNavigationView: View {
             }
             .navigationTitle("Glose")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 248, max: 280)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 6) {
                     Divider()

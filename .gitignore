@@ -11,5 +11,6 @@ Vendor/
 *.mlmodelc
 AppStoreAssets/Posters/
 AppStoreAssets/RawScreenshots/
+AppStoreAssets/CreativeAssets/
 __pycache__/
 *.pyc

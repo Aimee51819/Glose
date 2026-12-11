@@ -222,55 +222,58 @@ html, body {
   top: 0;
   left: 0;
   right: 0;
-  height: 51px;
-  padding: 13px 16px 0 16px;
+  height: 58px;
+  padding: 14px 18px 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   z-index: 5;
 }
 .iphone-shell.compact .ios-statusbar-overlay {
-  height: 48px;
-  padding: 12px 15px 0 15px;
-  font-size: 14.5px;
+  height: 55px;
+  padding: 13px 16px 0 16px;
+  font-size: 18px;
 }
 .sb-ear-left {
-  width: 128px;
+  width: 124px;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
 }
 .sb-ear-right {
-  width: 128px;
+  width: 124px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 7px;
 }
 .iphone-shell.compact .sb-ear-left,
 .iphone-shell.compact .sb-ear-right {
-  width: 120px;
+  width: 116px;
+}
+.iphone-shell.compact .sb-ear-right {
+  gap: 6px;
 }
 .di-pill {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 11px;
-  width: 118px;
-  height: 33px;
+  top: 12px;
+  width: 126px;
+  height: 37px;
   border-radius: 999px;
   background: #000000;
 }
 .iphone-shell.compact .di-pill {
-  top: 10px;
-  width: 112px;
-  height: 31px;
+  top: 11px;
+  width: 120px;
+  height: 35px;
 }
 .home-indicator {
   position: absolute;
@@ -473,15 +476,16 @@ def shot(device: str, ui_lang: str, filename: str) -> pathlib.Path:
 
 def status_overlay(airplane: bool = False, dark: bool = False, ipad: bool = False, compact: bool = False) -> str:
     fg = "#FFFFFF" if dark else "#000000"
+    cell_w, cell_h = ("20", "13") if compact else ("21.5", "14")
     cell_svg = (
-        '<svg width="17" height="11.5" viewBox="0 0 17 11.5" fill="currentColor" aria-hidden="true">'
+        f'<svg width="{cell_w}" height="{cell_h}" viewBox="0 0 17 11.5" fill="currentColor" aria-hidden="true">'
         '<rect x="0" y="7.3" width="3" height="4.2" rx="1"/>'
         '<rect x="4.5" y="5.1" width="3" height="6.4" rx="1"/>'
         '<rect x="9" y="2.7" width="3" height="8.8" rx="1"/>'
         '<rect x="13.5" y="0.3" width="3" height="11.2" rx="1"/>'
         '</svg>'
     )
-    wifi_w, wifi_h = ("14", "10") if ipad else ("16", "11.5")
+    wifi_w, wifi_h = ("14", "10") if ipad else (("18.5", "13") if compact else ("20", "14"))
     wifi_svg = (
         f'<svg width="{wifi_w}" height="{wifi_h}" viewBox="0 0 16 12" fill="none" aria-hidden="true">'
         '<path d="M8 9.6a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z" fill="currentColor"/>'
@@ -490,16 +494,16 @@ def status_overlay(airplane: bool = False, dark: bool = False, ipad: bool = Fals
         '<path d="M0.6 2.5a10.9 10.9 0 0 1 14.8 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
         '</svg>'
     )
-    plane_sz = "12" if ipad else "14"
+    plane_sz = "12" if ipad else ("19" if compact else "20.5")
     airplane_svg = (
         f'<svg width="{plane_sz}" height="{plane_sz}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
         '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/>'
         '</svg>'
     )
-    bat_w, bat_h = ("23", "11") if ipad else ("26", "12.5")
+    bat_w, bat_h = ("23", "11") if ipad else (("30", "14.5") if compact else ("32", "15.5"))
     battery_svg = (
         f'<svg width="{bat_w}" height="{bat_h}" viewBox="0 0 27 13" fill="none" aria-hidden="true">'
-        '<rect x="0.7" y="0.9" width="22.5" height="11.2" rx="3.2" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.15"/>'
+        '<rect x="0.7" y="0.9" width="22.5" height="11.2" rx="3.2" stroke="currentColor" stroke-opacity="0.48" stroke-width="1.25"/>'
         '<rect x="2.3" y="2.5" width="18.2" height="8" rx="1.8" fill="currentColor"/>'
         '<path d="M24.6 4.5v4a1.6 1.6 0 0 0 0-4Z" fill="currentColor" fill-opacity="0.48"/>'
         '</svg>'
