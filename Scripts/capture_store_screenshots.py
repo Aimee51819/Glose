@@ -40,8 +40,10 @@ SIMULATORS = {k: v for k, v in {
     "iPhoneDuo": os.environ.get("GLOSE_DUO_SIM", ""),
     # Same simulator folded (outer screen): put it in the closed posture before running this family.
     "iPhoneDuoOuter": os.environ.get("GLOSE_DUO_OUTER_SIM", ""),
+    # Unfolded and held in portrait (rotate the simulator first); portrait shots only.
+    "iPhoneDuoPortrait": os.environ.get("GLOSE_DUO_PORTRAIT_SIM", ""),
 }.items() if v}
-APP_FOLDER = {"iPad": "iPad", "iPhone": "iPhone", "iPhoneDuo": "iPhone", "iPhoneDuoOuter": "iPhone"}
+APP_FOLDER = {"iPad": "iPad", "iPhone": "iPhone", "iPhoneDuo": "iPhone", "iPhoneDuoOuter": "iPhone", "iPhoneDuoPortrait": "iPhone"}
 FILES = {
     "iPad": ["cinema_livingroom", "cinema_split_quarter", "offline_meeting", "vision_chat",
              "settings_models", "archive_library"],
@@ -49,6 +51,7 @@ FILES = {
                "settings_models", "archive_detail"],
 }
 FILES["iPhoneDuo"] = FILES["iPhoneDuoOuter"] = FILES["iPhone"]
+FILES["iPhoneDuoPortrait"] = ["offline_meeting", "vision_chat", "settings_models", "archive_detail"]
 BUILT_IN = {"en", "zh-Hans", "fr", "ar", "ja", "ko"}
 
 

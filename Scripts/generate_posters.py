@@ -795,12 +795,13 @@ def build_duo_frame(pill: str, title: str, sub: str, shot_path: pathlib.Path, ou
     from PIL import Image as _I
     w, h = _I.open(shot_path).size
     landscape = w > h  # the unfolded inner screen is landscape, like an iPad
-    shell_w = 600 if outer else (940 if landscape else 612)
+    shell_w = 500 if outer else (940 if landscape else 612)
     if chips and not landscape:
         shell_w -= 20
     screen_w = shell_w - 2 * 9 - 5
     shell_h = round(screen_w * h / w) + 2 * 9 + 5
-    extras = '<div class="duo-camera"></div>' if outer else '<div class="duo-crease"></div>'
+    extras = ('<div class="duo-camera"></div>' if outer
+              else ('<div class="duo-crease"></div>' if w > h else ''))
     if outer:  # button positions from the device chrome (514 px wide composite)
         k = shell_w / 514
         body_parts = (f'<div class="duo-spine"></div>'
@@ -843,6 +844,7 @@ def _duo_specs(folder: str, outer: bool):
 
 DUO_SPECS = _duo_specs("iPhoneDuo", outer=False)
 DUO_OUTER_SPECS = _duo_specs("iPhoneDuoOuter", outer=True)
+DUO_PORTRAIT_SPECS = _duo_specs("iPhoneDuoPortrait", outer=False)  # unfolded, held in portrait
 
 
 # ==============================================================================
@@ -1004,7 +1006,8 @@ def render_one(task: tuple[str, str, str, pathlib.Path, int, int]) -> tuple[path
     lang, family, filename, out_path, css_w, css_h = task
     ui_lang = UI_LANG_FOR_POSTER[lang]
     c = POSTER_COPY[lang]["iphone" if family.startswith("duo") else family]
-    specs = {"iphone": IPHONE_SPECS, "ipad": IPAD_SPECS, "duo": DUO_SPECS, "duo_outer": DUO_OUTER_SPECS}[family]
+    specs = {"iphone": IPHONE_SPECS, "ipad": IPAD_SPECS, "duo": DUO_SPECS, "duo_outer": DUO_OUTER_SPECS,
+             "duo_portrait": DUO_PORTRAIT_SPECS}[family]
     builder = dict(specs)[filename]
     html_str = wrap_html(builder(c, ui_lang), is_rtl=(lang in RTL_LANGS), lang_code=lang)
 
@@ -1046,12 +1049,13 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--families", nargs="*", default=["iphone", "ipad"],
-                        help="iphone ipad duo duo_outer (duo = iPhone Duo inner screen)")
+                        help="iphone ipad duo duo_outer duo_portrait (duo = iPhone Duo inner screen, landscape)")
     args = parser.parse_args()
 
     tasks = []
     fams = {"iphone": (IPHONE_SPECS, "iPhone", 660, 1434), "ipad": (IPAD_SPECS, "iPad", 1376, 1032),
-            "duo": (DUO_SPECS, "iPhoneDuo", 1376, 1032), "duo_outer": (DUO_OUTER_SPECS, "iPhoneDuoOuter", 660, 1434)}
+            "duo": (DUO_SPECS, "iPhoneDuo", 1376, 1032), "duo_outer": (DUO_OUTER_SPECS, "iPhoneDuoOuter", 660, 1434),
+            "duo_portrait": (DUO_PORTRAIT_SPECS, "iPhoneDuoPortrait", 660, 1434)}
     for lang in args.langs:
         for fam in args.families:
             specs, folder, w, h = fams[fam]
