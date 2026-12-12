@@ -10,7 +10,9 @@ public actor NemotronASREngine {
         let relativePath: String
     }
 
-    private static let requiredModelFiles = ["metadata.json", "tokenizer.json", "encoder.mlmodelc"]
+    /// Core ML models every variant needs. Each compiled model must be complete (see `isCompleteCompiledModel`).
+    private static let requiredCompiledModels = ["preprocessor", "encoder", "decoder", "joint"]
+    private static let requiredPlainFiles = ["metadata.json", "tokenizer.json"]
 
     public let store: TranslateStore
     private var sharedLoadingTask: Task<SharedNemotronMultilingualModels, Error>?
@@ -24,9 +26,55 @@ public actor NemotronASREngine {
         store.nemotronModelsDirectory.appendingPathComponent("installed_dir.json")
     }
 
+    /// A variant counts as installed only when every file is in place. FluidAudio downloads file by file and
+    /// renames each one into place when it finishes, so an interrupted download leaves a folder that *looks*
+    /// installed (e.g. `encoder.mlmodelc/model.mil` present, 540 MB `weights/weight.bin` still missing).
+    /// Loading such a folder crashes inside Core ML (EXC_BAD_ACCESS), which Swift cannot catch — so be strict.
     private nonisolated static func isValidModelDirectory(_ dir: URL) -> Bool {
-        requiredModelFiles.allSatisfy {
-            FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path)
+        let fm = FileManager.default
+        guard requiredPlainFiles.allSatisfy({ fm.fileExists(atPath: dir.appendingPathComponent($0).path) }) else {
+            return false
+        }
+        guard requiredCompiledModels.allSatisfy({
+            isCompleteCompiledModel(dir.appendingPathComponent("\($0).mlmodelc", isDirectory: true))
+        }) else { return false }
+        let items = (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []
+        // Every other compiled model in the folder (e.g. decoder_joint) must be complete too,
+        // and no in-flight download may be left over.
+        for name in items {
+            if name.hasSuffix(".partial") || name.hasSuffix(".etag") { return false }
+            if name.hasSuffix(".mlmodelc"), !isCompleteCompiledModel(dir.appendingPathComponent(name, isDirectory: true)) {
+                return false
+            }
+        }
+        return true
+    }
+
+    private nonisolated static func isCompleteCompiledModel(_ modelc: URL) -> Bool {
+        let fm = FileManager.default
+        for part in ["coremldata.bin", "model.mil", "weights/weight.bin"] {
+            let url = modelc.appendingPathComponent(part)
+            guard fm.fileExists(atPath: url.path) else { return false }
+            let size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
+            if size <= 0 { return false }
+        }
+        // Any `.partial` left inside the model folder means a file was still downloading.
+        if let e = fm.enumerator(atPath: modelc.path) {
+            for case let p as String in e where p.hasSuffix(".partial") { return false }
+        }
+        return true
+    }
+
+    /// Folders that started downloading but are incomplete. FluidAudio treats a variant as cached as soon as
+    /// `metadata.json` exists, so remove it there; the next download then fetches only the missing files.
+    private nonisolated func prepareIncompleteVariantsForResume() {
+        let fm = FileManager.default
+        guard let e = fm.enumerator(at: store.nemotronModelsDirectory, includingPropertiesForKeys: nil) else { return }
+        for case let url as URL in e where url.lastPathComponent == "metadata.json" {
+            let dir = url.deletingLastPathComponent()
+            if !Self.isValidModelDirectory(dir) {
+                try? fm.removeItem(at: url)
+            }
         }
     }
 
@@ -133,6 +181,7 @@ public actor NemotronASREngine {
             onProgress(1.0, tr("Nemotron 3.5 已安装", en: "Nemotron 3.5 installed"))
             return
         }
+        prepareIncompleteVariantsForResume()
         let bases = await ModelDownloadEndpoint.candidateBaseURLs(for: source)
         for (idx, baseURL) in bases.enumerated() {
             do {
@@ -168,6 +217,9 @@ public actor NemotronASREngine {
                 onProgress(frac, trf("正在下载 Nemotron 3.5 · {0}%", en: "Downloading Nemotron 3.5 · {0}%", "\(pct)"))
             }
         )
+        guard Self.isValidModelDirectory(dir) else {
+            throw Failure(tr("Nemotron 3.5 下载不完整，请重试。", en: "The Nemotron 3.5 download is incomplete. Please try again."))
+        }
         if let rel = relativePath(of: dir) {
             try store.save(InstalledMarker(relativePath: rel), to: markerURL)
         } else {

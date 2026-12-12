@@ -16,10 +16,34 @@ struct TranslateMeApp: App {
     private let microphone = IOSMicrophoneCapture()
     private let systemAudio = IOSSystemAudioCapture()
     private let liveActivity = LiveActivityManager()
+
+    #if DEBUG
+    /// `--debug-break-nemotron`: rename the encoder weights to `.partial`, i.e. the state an interrupted download
+    /// leaves behind. `--debug-restore-nemotron` puts the file back.
+    private static func debugSimulateInterruptedNemotronDownload() {
+        let args = ProcessInfo.processInfo.arguments
+        let breakIt = args.contains("--debug-break-nemotron"), restore = args.contains("--debug-restore-nemotron")
+        guard breakIt || restore else { return }
+        let fm = FileManager.default
+        guard let e = fm.enumerator(at: TranslateStore.shared.nemotronModelsDirectory, includingPropertiesForKeys: nil) else { return }
+        for case let url as URL in e where url.path.contains("encoder.mlmodelc/weights/") {
+            if breakIt, url.lastPathComponent == "weight.bin" {
+                try? fm.moveItem(at: url, to: url.appendingPathExtension("partial"))
+                print("DEBUG_NEMOTRON_BROKEN")
+            } else if restore, url.lastPathComponent == "weight.bin.partial" {
+                try? fm.moveItem(at: url, to: url.deletingPathExtension())
+                print("DEBUG_NEMOTRON_RESTORED")
+            }
+        }
+        let engine = NemotronASREngine.shared
+        print("DEBUG_NEMOTRON_STATE installed=\(engine.isInstalled) incompleteBytes=\(engine.incompleteDownloadBytes)")
+    }
+    #endif
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         #if DEBUG
+        Self.debugSimulateInterruptedNemotronDownload()
         if ScreenshotCaptureRunner.isEnabled && !ProcessInfo.processInfo.arguments.contains("--debug-record-playback") {
             let demoRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ScreenshotDemoStore", isDirectory: true)
             let s = TranslateSession(store: TranslateStore(rootURL: demoRoot), isScreenshotDemoMode: true)

@@ -549,14 +549,20 @@ public actor HyMTLocalEngine {
         let url = modelURL(for: model)
         guard FileManager.default.fileExists(atPath: url.path) else { return false }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
-        return size >= 100_000_000
+        // Downloads are SHA-256-verified before being moved into place, so a complete file has exactly the
+        // published size. Anything else (truncated / left by an older build) must never reach llama.cpp.
+        return Self.sizeMatches(size, expected: HyMTSpec.spec(for: model).expectedBytes, floor: 100_000_000)
+    }
+
+    private nonisolated static func sizeMatches(_ size: Int64, expected: Int64, floor: Int64) -> Bool {
+        expected > 0 ? size == expected : size >= floor
     }
 
     public nonisolated func isVisionInstalled(_ model: LocalAIModelID) -> Bool {
         guard isInstalled(model), let url = mmprojURL(for: model) else { return false }
         guard FileManager.default.fileExists(atPath: url.path) else { return false }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
-        return size >= 50_000_000
+        return Self.sizeMatches(size, expected: HyMTSpec.spec(for: model).mmprojExpectedBytes, floor: 50_000_000)
     }
 
     public nonisolated func incompleteDownloadProgress(for model: LocalAIModelID) -> PartialDownloadProgress? {
