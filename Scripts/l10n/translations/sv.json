@@ -454,5 +454,7 @@
  "e2d53a6d": "Försök igen",
  "e4223134": "Nemotron känner igen många språk; att välja ett förbättrar noggrannheten.",
  "e4e45201": "Alla språk",
- "f24ddc2b": "Valda"
+ "f24ddc2b": "Valda",
+ "0eb3d570": "Transkriberar ljud som spelas upp i videospelare",
+ "a8380ea2": "Systemets sändnings-/skärmdelningsark öppnas direkt. Välj Glose Audio eller skärmen för att fånga ljud från andra appar. Inspelningen stoppas automatiskt när du är klar.\n\nPå grund av iOS-begränsningar går det inte att fånga samtalsljud från Telefon, FaceTime och mötesappar — använd mikrofonen på möten. (Visas en gång)"
 }

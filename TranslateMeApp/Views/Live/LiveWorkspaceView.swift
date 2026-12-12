@@ -188,8 +188,8 @@ struct LiveWorkspaceView: View {
             }
         } message: {
             Text(tr(
-                "点击继续后将立即弹出系统录屏/共享窗口，选择「Glose Audio」或要共享的屏幕即可实时采集其他 App 的声音；停止转录后系统录屏会自动结束。（此提示仅显示一次）",
-                en: "The system broadcast / screen-sharing sheet will open immediately. Choose Glose Audio or the screen to capture other apps' audio. Recording stops automatically when you finish. (Shown once)",
+                "点击继续后将立即弹出系统录屏/共享窗口，选择「Glose Audio」或要共享的屏幕即可实时采集其他 App 的声音；停止转录后系统录屏会自动结束。\n\n由于 iOS 系统限制，无法获取电话、FaceTime 及会议软件的通话音频，开会时请改用麦克风转录。（此提示仅显示一次）",
+                en: "The system broadcast / screen-sharing sheet will open immediately. Choose Glose Audio or the screen to capture other apps' audio. Recording stops automatically when you finish.\n\nDue to iOS restrictions, call audio from Phone, FaceTime and meeting apps can't be captured — use the microphone for meetings. (Shown once)",
                 in: l
             ))
         }

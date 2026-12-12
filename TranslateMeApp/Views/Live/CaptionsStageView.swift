@@ -392,7 +392,7 @@ struct CaptionsStageView: View {
                         .font(isPad ? .largeTitle.weight(.bold) : .title2.weight(.bold))
                         .multilineTextAlignment(.center)
                     if isSystem {
-                        Text(tr("转录播放器或会议软件中正在播放的音频", en: "Transcribes audio playing in video players or meeting apps", in: l))
+                        Text(tr("转录播放器中正在播放的音频", en: "Transcribes audio playing in video players", in: l))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)

@@ -454,5 +454,7 @@
  "e2d53a6d": "Prøv igen",
  "e4223134": "Nemotron genkender mange sprog; at vælge ét forbedrer nøjagtigheden.",
  "e4e45201": "Alle sprog",
- "f24ddc2b": "Valgt"
+ "f24ddc2b": "Valgt",
+ "0eb3d570": "Transskriberer lyd, der afspilles i videoafspillere",
+ "a8380ea2": "Systemets udsendelses-/skærmdelingsark åbnes med det samme. Vælg Glose Audio eller skærmen for at optage andre apps' lyd. Optagelsen stopper automatisk, når du er færdig.\n\nPå grund af iOS-begrænsninger kan opkaldslyd fra Telefon, FaceTime og møde-apps ikke optages — brug mikrofonen til møder. (Vises én gang)"
 }

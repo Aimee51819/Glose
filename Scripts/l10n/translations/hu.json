@@ -454,5 +454,7 @@
  "e2d53a6d": "Újra",
  "e4223134": "A Nemotron sok nyelvet felismer; egy nyelv kiválasztása javítja a pontosságot.",
  "e4e45201": "Minden nyelv",
- "f24ddc2b": "Kiválasztva"
+ "f24ddc2b": "Kiválasztva",
+ "0eb3d570": "Átírja a videólejátszókban lejátszott hangot",
+ "a8380ea2": "A rendszer közvetítési / képernyőmegosztási lapja azonnal megnyílik. Válaszd a Glose Audio lehetőséget vagy a képernyőt más appok hangjának rögzítéséhez. A felvétel automatikusan leáll, amikor végzel.\n\nAz iOS korlátozásai miatt a Telefon, a FaceTime és a megbeszélés-appok híváshangja nem rögzíthető — megbeszéléseken használd a mikrofont. (Egyszer jelenik meg)"
 }

@@ -454,5 +454,7 @@
  "e2d53a6d": "Erneut versuchen",
  "e4223134": "Nemotron erkennt viele Sprachen; die Wahl einer Sprache verbessert die Genauigkeit.",
  "e4e45201": "Alle Sprachen",
- "f24ddc2b": "Ausgewählt"
+ "f24ddc2b": "Ausgewählt",
+ "0eb3d570": "Transkribiert Audio, das in Videoplayern abgespielt wird",
+ "a8380ea2": "Das System-Übertragungs-/Bildschirmfreigabe-Fenster öffnet sich sofort. Wähle Glose Audio oder den Bildschirm, um den Ton anderer Apps aufzunehmen. Die Aufnahme endet automatisch, wenn du fertig bist.\n\nAufgrund von iOS-Einschränkungen kann der Anrufton von Telefon, FaceTime und Meeting-Apps nicht aufgenommen werden – verwende für Meetings das Mikrofon. (Wird einmal angezeigt)"
 }

@@ -454,5 +454,7 @@
  "e2d53a6d": "Yritä uudelleen",
  "e4223134": "Nemotron tunnistaa monia kieliä; yhden valitseminen parantaa tarkkuutta.",
  "e4e45201": "Kaikki kielet",
- "f24ddc2b": "Valittu"
+ "f24ddc2b": "Valittu",
+ "0eb3d570": "Litteroi videosoittimissa toistuvan äänen",
+ "a8380ea2": "Järjestelmän lähetys- / näytönjakoikkuna avautuu heti. Valitse Glose Audio tai näyttö tallentaaksesi muiden sovellusten ääntä. Tallennus loppuu automaattisesti, kun olet valmis.\n\niOS-rajoitusten vuoksi Puhelin-, FaceTime- ja kokoussovellusten puheluääntä ei voi tallentaa — käytä kokouksissa mikrofonia. (Näytetään kerran)"
 }

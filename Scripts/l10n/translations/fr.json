@@ -454,5 +454,7 @@
  "e2d53a6d": "Réessayer",
  "e4223134": "Nemotron reconnaît de nombreuses langues ; en choisir une améliore la précision.",
  "e4e45201": "Toutes les langues",
- "f24ddc2b": "Sélectionné"
+ "f24ddc2b": "Sélectionné",
+ "0eb3d570": "Transcrit l'audio lu dans les lecteurs vidéo",
+ "a8380ea2": "La feuille de diffusion / partage d'écran du système s'ouvrira immédiatement. Choisissez Glose Audio ou l'écran pour capturer le son des autres apps. L'enregistrement s'arrête automatiquement lorsque vous avez terminé.\n\nEn raison des restrictions d'iOS, le son des appels Téléphone, FaceTime et des apps de réunion ne peut pas être capturé — utilisez le microphone pour les réunions. (Affiché une seule fois)"
 }

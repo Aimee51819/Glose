@@ -454,5 +454,7 @@
  "e2d53a6d": "Reîncearcă",
  "e4223134": "Nemotron recunoaște multe limbi; alegerea uneia îmbunătățește acuratețea.",
  "e4e45201": "Toate limbile",
- "f24ddc2b": "Selectate"
+ "f24ddc2b": "Selectate",
+ "0eb3d570": "Transcrie sunetul redat în playerele video",
+ "a8380ea2": "Foaia de difuzare / partajare a ecranului din sistem se va deschide imediat. Alege Glose Audio sau ecranul pentru a captura sunetul altor aplicații. Înregistrarea se oprește automat când termini.\n\nDin cauza restricțiilor iOS, sunetul apelurilor din Telefon, FaceTime și aplicațiile de întâlniri nu poate fi captat — folosește microfonul pentru întâlniri. (Se afișează o singură dată)"
 }

@@ -342,10 +342,10 @@
   "id": "c5d55ceb"
  },
  {
-  "zh": "转录播放器或会议软件中正在播放的音频",
-  "en": "Transcribes audio playing in video players or meeting apps",
+  "zh": "转录播放器中正在播放的音频",
+  "en": "Transcribes audio playing in video players",
   "where": "CaptionsStageView.swift:395",
-  "id": "9088a7c9"
+  "id": "0eb3d570"
  },
  {
   "zh": "切为仅转录",
@@ -1554,10 +1554,10 @@
   "id": "4181dd27"
  },
  {
-  "zh": "点击继续后将立即弹出系统录屏/共享窗口，选择「Glose Audio」或要共享的屏幕即可实时采集其他 App 的声音；停止转录后系统录屏会自动结束。（此提示仅显示一次）",
-  "en": "The system broadcast / screen-sharing sheet will open immediately. Choose Glose Audio or the screen to capture other apps' audio. Recording stops automatically when you finish. (Shown once)",
+  "zh": "点击继续后将立即弹出系统录屏/共享窗口，选择「Glose Audio」或要共享的屏幕即可实时采集其他 App 的声音；停止转录后系统录屏会自动结束。\n\n由于 iOS 系统限制，无法获取电话、FaceTime 及会议软件的通话音频，开会时请改用麦克风转录。（此提示仅显示一次）",
+  "en": "The system broadcast / screen-sharing sheet will open immediately. Choose Glose Audio or the screen to capture other apps' audio. Recording stops automatically when you finish.\n\nDue to iOS restrictions, call audio from Phone, FaceTime and meeting apps can't be captured — use the microphone for meetings. (Shown once)",
   "where": "LiveWorkspaceView.swift:190",
-  "id": "a4022877"
+  "id": "a8380ea2"
  },
  {
   "zh": "你经常需要翻译吗？",

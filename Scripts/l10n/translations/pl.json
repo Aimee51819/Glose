@@ -454,5 +454,7 @@
  "e2d53a6d": "Spróbuj ponownie",
  "e4223134": "Nemotron rozpoznaje wiele języków; wybranie jednego zwiększa dokładność.",
  "e4e45201": "Wszystkie języki",
- "f24ddc2b": "Wybrane"
+ "f24ddc2b": "Wybrane",
+ "0eb3d570": "Transkrybuje dźwięk odtwarzany w odtwarzaczach wideo",
+ "a8380ea2": "Systemowy arkusz transmisji / udostępniania ekranu otworzy się od razu. Wybierz Glose Audio lub ekran, aby przechwytywać dźwięk innych aplikacji. Nagrywanie zatrzyma się automatycznie po zakończeniu.\n\nZ powodu ograniczeń iOS nie można przechwycić dźwięku rozmów z aplikacji Telefon, FaceTime i aplikacji do spotkań — na spotkaniach używaj mikrofonu. (Wyświetlane raz)"
 }

@@ -454,5 +454,7 @@
  "e2d53a6d": "Mēģināt vēlreiz",
  "e4223134": "Nemotron atpazīst daudzas valodas; izvēloties vienu, precizitāte uzlabojas.",
  "e4e45201": "Visas valodas",
- "f24ddc2b": "Atlasītās"
+ "f24ddc2b": "Atlasītās",
+ "0eb3d570": "Atpazīst skaņu, kas tiek atskaņota video atskaņotājos",
+ "a8380ea2": "Sistēmas pārraides / ekrāna kopīgošanas lapa atvērsies uzreiz. Izvēlieties Glose Audio vai ekrānu, lai ierakstītu citu lietotņu skaņu. Ieraksts apstāsies automātiski, kad beigsiet.\n\niOS ierobežojumu dēļ nav iespējams ierakstīt zvanu skaņu no lietotnēm Tālrunis, FaceTime un sanāksmju lietotnēm — sanāksmēs izmantojiet mikrofonu. (Tiek rādīts vienu reizi)"
 }

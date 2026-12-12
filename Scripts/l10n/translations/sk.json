@@ -454,5 +454,7 @@
  "e2d53a6d": "Skúsiť znova",
  "e4223134": "Nemotron rozpoznáva mnoho jazykov; výber jedného zvyšuje presnosť.",
  "e4e45201": "Všetky jazyky",
- "f24ddc2b": "Vybrané"
+ "f24ddc2b": "Vybrané",
+ "0eb3d570": "Prepisuje zvuk prehrávaný vo video prehrávačoch",
+ "a8380ea2": "Systémový panel vysielania / zdieľania obrazovky sa otvorí okamžite. Vyberte Glose Audio alebo obrazovku a zachytíte zvuk iných aplikácií. Nahrávanie sa po dokončení automaticky zastaví.\n\nKvôli obmedzeniam iOS nie je možné zachytiť zvuk hovorov z aplikácií Telefón, FaceTime a aplikácií na schôdzky — na schôdzkach používajte mikrofón. (Zobrazí sa raz)"
 }

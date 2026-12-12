@@ -454,5 +454,7 @@
  "e2d53a6d": "Pokušaj ponovno",
  "e4223134": "Nemotron prepoznaje mnogo jezika; odabir jednog poboljšava točnost.",
  "e4e45201": "Svi jezici",
- "f24ddc2b": "Odabrano"
+ "f24ddc2b": "Odabrano",
+ "0eb3d570": "Transkribira zvuk koji se reproducira u video playerima",
+ "a8380ea2": "Sistemski list za emitiranje / dijeljenje zaslona otvorit će se odmah. Odaberite Glose Audio ili zaslon za snimanje zvuka drugih aplikacija. Snimanje se automatski zaustavlja kad završite.\n\nZbog ograničenja sustava iOS zvuk poziva iz aplikacija Telefon, FaceTime i aplikacija za sastanke ne može se snimiti — za sastanke koristite mikrofon. (Prikazuje se jednom)"
 }
