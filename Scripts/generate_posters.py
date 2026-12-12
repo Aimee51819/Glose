@@ -152,6 +152,39 @@ html, body {
   color: #056653;
 }
 
+
+/* iPhone Duo: book-style foldable. Inner = nearly square portrait panel with a hinge crease;
+   outer = tall cover screen with a corner punch-hole camera. No Dynamic Island. */
+.duo-shell {
+  border-radius: 44px;
+  padding: 9px;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(#050506, #050506) padding-box,
+    linear-gradient(145deg, #8E9196 0%, #3A3C40 30%, #1F2023 55%, #5E6166 80%, #2A2B2E 100%) border-box;
+  box-shadow: 0 30px 64px rgba(30, 22, 14, 0.26), 0 8px 18px rgba(30, 22, 14, 0.14);
+  position: relative;
+}
+.duo-screen {
+  width: 100%; height: 100%;
+  border-radius: 34px;
+  overflow: hidden;
+  position: relative;
+  background: #F2F2F7;
+}
+.duo-crease {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.055) 45%, rgba(255,255,255,0.10) 55%, rgba(0,0,0,0) 100%);
+  pointer-events: none;
+}
+.duo-hinge {
+  position: absolute; top: 18%; bottom: 18%; left: -6px; width: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, #2A2B2E 0%, #7A7D82 60%, #3A3C40 100%);
+}
+.duo-camera {
+  position: absolute; top: 16px; right: 18px; width: 15px; height: 15px; border-radius: 50%;
+  background: #050506; box-shadow: inset 0 0 0 2px #1C1D20; z-index: 4;
+}
 /* Exact iPhone 15 Pro Max Portrait Proportions (430:932 -> 448x971 standard, 424x919 compact) */
 .stage-center {
   position: relative;
@@ -736,6 +769,57 @@ def build_iphone_p6(c: dict, ui_lang: str) -> str:
 
 
 # ==============================================================================
+# iPhone Duo posters (same canvas and copy as iPhone; Duo screenshots in a Duo frame)
+# ==============================================================================
+
+def build_duo_frame(pill: str, title: str, sub: str, shot_path: pathlib.Path, outer: bool,
+                    chips: list[str] | None = None) -> str:
+    from PIL import Image as _I
+    w, h = _I.open(shot_path).size
+    landscape = w > h  # the unfolded inner screen is landscape, like an iPad
+    shell_w = 600 if outer else (940 if landscape else 612)
+    if chips and not landscape:
+        shell_w -= 20
+    screen_w = shell_w - 2 * 9 - 5
+    shell_h = round(screen_w * h / w) + 2 * 9 + 5
+    extras = '<div class="duo-camera"></div>' if outer else '<div class="duo-crease"></div>'
+    header = (hero_header_html(pill, title, sub, is_ipad=True) if landscape
+              else hero_header_html(pill, title, sub, chips=chips, phone_stage=True))
+    return f"""
+    {header}
+    <div class="{'ipad-stage' if landscape else 'stage-center'}">
+      <div class="duo-shell" style="width:{shell_w}px;height:{shell_h}px;">
+        <div class="duo-hinge"></div>
+        <div class="duo-screen">
+          <img class="real-shot" src="{uri(shot_path)}">
+          {extras}
+        </div>
+      </div>
+    </div>"""
+
+
+def _duo_specs(folder: str, outer: bool):
+    def p3(c, ui):
+        return build_duo_frame(c["p3_pill"], c["p3_title"], c["p3_sub"], shot(folder, ui, "offline_meeting.png"), outer)
+
+    def p4(c, ui):
+        return build_duo_frame(c["p4_pill"], c["p4_title"], c["p4_sub"], shot(folder, ui, "vision_chat.png"), outer)
+
+    def p5(c, ui):
+        return build_duo_frame(c["p5_pill"], c["p5_title"], c["p5_sub"], shot(folder, ui, "settings_models.png"), outer, chips=c["p5_chips"])
+
+    def p6(c, ui):
+        return build_duo_frame(c["p6_pill"], c["p6_title"], c["p6_sub"], shot(folder, ui, "archive_detail.png"), outer, chips=c["p6_chips"])
+
+    return [("03_offline_meeting_ai.png", p3), ("04_local_llm_vision.png", p4),
+            ("05_ondevice_models.png", p5), ("06_privacy_archive.png", p6)]
+
+
+DUO_SPECS = _duo_specs("iPhoneDuo", outer=False)
+DUO_OUTER_SPECS = _duo_specs("iPhoneDuoOuter", outer=True)
+
+
+# ==============================================================================
 # 6 iPad Posters (2752 x 2064)
 # ==============================================================================
 
@@ -893,8 +977,8 @@ def wrap_html(body: str, is_rtl: bool, lang_code: str) -> str:
 def render_one(task: tuple[str, str, str, pathlib.Path, int, int]) -> tuple[pathlib.Path, tuple[int, int], str]:
     lang, family, filename, out_path, css_w, css_h = task
     ui_lang = UI_LANG_FOR_POSTER[lang]
-    c = POSTER_COPY[lang][family]
-    specs = IPHONE_SPECS if family == "iphone" else IPAD_SPECS
+    c = POSTER_COPY[lang]["iphone" if family.startswith("duo") else family]
+    specs = {"iphone": IPHONE_SPECS, "ipad": IPAD_SPECS, "duo": DUO_SPECS, "duo_outer": DUO_OUTER_SPECS}[family]
     builder = dict(specs)[filename]
     html_str = wrap_html(builder(c, ui_lang), is_rtl=(lang in RTL_LANGS), lang_code=lang)
 
@@ -935,18 +1019,20 @@ def main() -> None:
     parser.add_argument("--langs", nargs="*", default=POSTER_LANGS)
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--families", nargs="*", default=["iphone", "ipad"],
+                        help="iphone ipad duo duo_outer (duo = iPhone Duo inner screen)")
     args = parser.parse_args()
 
     tasks = []
+    fams = {"iphone": (IPHONE_SPECS, "iPhone", 660, 1434), "ipad": (IPAD_SPECS, "iPad", 1376, 1032),
+            "duo": (DUO_SPECS, "iPhoneDuo", 1376, 1032), "duo_outer": (DUO_OUTER_SPECS, "iPhoneDuoOuter", 660, 1434)}
     for lang in args.langs:
-        for fn, _ in IPHONE_SPECS:
-            if args.only and fn not in args.only:
-                continue
-            tasks.append((lang, "iphone", fn, OUT_ROOT / lang / "iPhone" / fn, 660, 1434))
-        for fn, _ in IPAD_SPECS:
-            if args.only and fn not in args.only:
-                continue
-            tasks.append((lang, "ipad", fn, OUT_ROOT / lang / "iPad" / fn, 1376, 1032))
+        for fam in args.families:
+            specs, folder, w, h = fams[fam]
+            for fn, _ in specs:
+                if args.only and fn not in args.only:
+                    continue
+                tasks.append((lang, fam, fn, OUT_ROOT / lang / folder / fn, w, h))
 
     print(f"Compositing {len(tasks)} real-device App Store posters with {args.workers} workers...")
     done = 0
