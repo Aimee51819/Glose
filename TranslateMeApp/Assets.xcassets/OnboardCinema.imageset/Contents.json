@@ -9,6 +9,11 @@
       "filename": "OnboardCinema-ipad.jpg",
       "idiom": "ipad",
       "scale": "2x"
+    },
+    {
+      "filename": "OnboardCinema-ipad.jpg",
+      "idiom": "universal",
+      "scale": "2x"
     }
   ],
   "info": {

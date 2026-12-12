@@ -35,12 +35,20 @@ DEVICES = {k: v for k, v in {
     "iPad": os.environ.get("GLOSE_IPAD_UDID", ""),
     "iPhone": os.environ.get("GLOSE_IPHONE_UDID", ""),
 }.items() if v}
+# Simulators (name or UDID), captured through `simctl`; the app writes them like an iPhone.
+SIMULATORS = {k: v for k, v in {
+    "iPhoneDuo": os.environ.get("GLOSE_DUO_SIM", ""),
+    # Same simulator folded (outer screen): put it in the closed posture before running this family.
+    "iPhoneDuoOuter": os.environ.get("GLOSE_DUO_OUTER_SIM", ""),
+}.items() if v}
+APP_FOLDER = {"iPad": "iPad", "iPhone": "iPhone", "iPhoneDuo": "iPhone", "iPhoneDuoOuter": "iPhone"}
 FILES = {
     "iPad": ["cinema_livingroom", "cinema_split_quarter", "offline_meeting", "vision_chat",
              "settings_models", "archive_library"],
     "iPhone": ["cinema_landscape", "dynamic_island", "offline_meeting", "vision_chat",
                "settings_models", "archive_detail"],
 }
+FILES["iPhoneDuo"] = FILES["iPhoneDuoOuter"] = FILES["iPhone"]
 BUILT_IN = {"en", "zh-Hans", "fr", "ar", "ja", "ko"}
 
 
@@ -59,6 +67,42 @@ def pull(device: str, src: str, dest: pathlib.Path) -> bool:
     r = devicectl("copy", "from", "--device", device, "--domain-type", "appDataContainer",
                   "--domain-identifier", BUNDLE, "--source", src, "--destination", str(dest))
     return r.returncode == 0
+
+
+def sim_container(sim: str) -> pathlib.Path:
+    r = subprocess.run(["xcrun", "simctl", "get_app_container", sim, BUNDLE, "data"], capture_output=True, text=True)
+    return pathlib.Path(r.stdout.strip())
+
+
+def run_simulator(family: str, langs: list[str], batch: int, log: list[str], only: list[str] | None = None) -> None:
+    import shutil
+    sim = SIMULATORS[family]
+    data = sim_container(sim)
+    files = [f for f in FILES[family] if not only or f in only]
+    for i in range(0, len(langs), batch):
+        chunk = langs[i:i + batch]
+        (data / "tmp/Scenarios").mkdir(parents=True, exist_ok=True)
+        for code in chunk:
+            if code not in BUILT_IN:
+                shutil.copy(SCENARIOS / f"{code}.json", data / "tmp/Scenarios" / f"{code}.json")
+        out = data / "tmp/Screenshots" / APP_FOLDER[family]
+        subprocess.run(["xcrun", "simctl", "launch", "--terminate-running-process", sim, BUNDLE,
+                        "--capture-screenshots", "--capture-langs", ",".join(chunk),
+                        *(["--capture-only", ",".join(only)] if only else [])], capture_output=True)
+        marker = out / chunk[-1] / f"{files[-1]}.png"
+        deadline = time.time() + 240 * len(chunk)
+        while time.time() < deadline and not marker.exists():
+            time.sleep(5)
+        time.sleep(3)
+        for code in chunk:
+            for name in files:
+                src = out / code / f"{name}.png"
+                if src.exists():
+                    (RAW / family / code).mkdir(parents=True, exist_ok=True)
+                    shutil.copy(src, RAW / family / code / f"{name}.png")
+                else:
+                    log.append(f"{family}: missing {code}/{name}")
+        print(f"[{family}] done {chunk}", flush=True)
 
 
 def run_device(family: str, langs: list[str], batch: int, log: list[str], only: list[str] | None = None) -> None:
@@ -101,12 +145,13 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--langs", nargs="*", default=STORE_LANGS)
     ap.add_argument("--batch", type=int, default=6)
-    ap.add_argument("--families", nargs="*", default=list(DEVICES),
-                    help="iPhone / iPad; set GLOSE_IPHONE_UDID / GLOSE_IPAD_UDID first")
+    ap.add_argument("--families", nargs="*", default=list(DEVICES) + list(SIMULATORS),
+                    help="iPhone / iPad / iPhoneDuo; set GLOSE_IPHONE_UDID / GLOSE_IPAD_UDID / GLOSE_DUO_SIM first")
     ap.add_argument("--only", nargs="*", default=None, help="re-capture only these screenshot names")
     args = ap.parse_args()
     log: list[str] = []
-    threads = [threading.Thread(target=run_device, args=(f, args.langs, args.batch, log, args.only)) for f in args.families]
+    threads = [threading.Thread(target=run_simulator if f in SIMULATORS else run_device,
+                                args=(f, args.langs, args.batch, log, args.only)) for f in args.families]
     for t in threads:
         t.start()
     for t in threads:

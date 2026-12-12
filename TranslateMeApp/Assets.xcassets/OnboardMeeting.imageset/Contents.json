@@ -9,6 +9,11 @@
       "filename": "OnboardMeeting-ipad.jpg",
       "idiom": "ipad",
       "scale": "2x"
+    },
+    {
+      "filename": "OnboardMeeting-ipad.jpg",
+      "idiom": "universal",
+      "scale": "2x"
     }
   ],
   "info": {
