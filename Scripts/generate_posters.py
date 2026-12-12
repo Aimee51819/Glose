@@ -181,6 +181,24 @@ html, body {
   position: absolute; top: 18%; bottom: 18%; left: -6px; width: 4px; border-radius: 2px;
   background: linear-gradient(90deg, #2A2B2E 0%, #7A7D82 60%, #3A3C40 100%);
 }
+/* Folded (outer) iPhone Duo, traced from Xcode's iPhone Duo device chrome: hinge barrel on the left,
+   nearly square left corners, rounded right corners, volume buttons on the top edge, power on the right. */
+.duo-shell.outer { border-radius: 16px 50px 50px 16px; }
+.duo-shell.outer .duo-screen { border-radius: 9px 40px 40px 9px; }
+.duo-spine {
+  position: absolute; left: -17px; top: 0.6%; bottom: 0.6%; width: 13px;
+  border-radius: 10px 3px 3px 10px;
+  background: linear-gradient(90deg, #5E6166 0%, #2A2B2E 45%, #1A1B1E 80%, #3A3C40 100%);
+  box-shadow: 0 10px 24px rgba(30, 22, 14, 0.18);
+}
+.duo-top-btn {
+  position: absolute; top: -6px; height: 4px; border-radius: 2px;
+  background: linear-gradient(180deg, #7A7D82 0%, #2A2B2E 100%);
+}
+.duo-side-btn {
+  position: absolute; right: -6px; width: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, #2A2B2E 0%, #7A7D82 100%);
+}
 .duo-camera {
   position: absolute; top: 16px; right: 18px; width: 15px; height: 15px; border-radius: 50%;
   background: #050506; box-shadow: inset 0 0 0 2px #1C1D20; z-index: 4;
@@ -783,13 +801,21 @@ def build_duo_frame(pill: str, title: str, sub: str, shot_path: pathlib.Path, ou
     screen_w = shell_w - 2 * 9 - 5
     shell_h = round(screen_w * h / w) + 2 * 9 + 5
     extras = '<div class="duo-camera"></div>' if outer else '<div class="duo-crease"></div>'
+    if outer:  # button positions from the device chrome (514 px wide composite)
+        k = shell_w / 514
+        body_parts = (f'<div class="duo-spine"></div>'
+                      f'<div class="duo-top-btn" style="left:{236 * k:.0f}px;width:{62 * k:.0f}px;"></div>'
+                      f'<div class="duo-top-btn" style="left:{316 * k:.0f}px;width:{62 * k:.0f}px;"></div>'
+                      f'<div class="duo-side-btn" style="top:{202 / 706 * 100:.1f}%;height:{90 * k:.0f}px;"></div>')
+    else:
+        body_parts = '<div class="duo-hinge"></div>'
     header = (hero_header_html(pill, title, sub, is_ipad=True) if landscape
               else hero_header_html(pill, title, sub, chips=chips, phone_stage=True))
     return f"""
     {header}
     <div class="{'ipad-stage' if landscape else 'stage-center'}">
-      <div class="duo-shell" style="width:{shell_w}px;height:{shell_h}px;">
-        <div class="duo-hinge"></div>
+      <div class="duo-shell{' outer' if outer else ''}" style="width:{shell_w}px;height:{shell_h}px;">
+        {body_parts}
         <div class="duo-screen">
           <img class="real-shot" src="{uri(shot_path)}">
           {extras}
