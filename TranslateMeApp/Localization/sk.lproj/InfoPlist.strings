@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose potrebuje prístup k mikrofónu na prepis a preklad reči v reálnom čase priamo v zariadení.";
+"NSSpeechRecognitionUsageDescription" = "Glose používa rozpoznávanie reči od Apple priamo v zariadení na lokálny prepis zvuku.";
+"NSLocalNetworkUsageDescription" = "Glose pristupuje k lokálnej sieti, len keď sa pripojíte k vlastnému serveru Ollama alebo serveru kompatibilnému s OpenAI.";
+"NSCameraUsageDescription" = "Glose používa fotoaparát, len keď nasnímate fotku, aby ste sa opýtali modelu AI s podporou spracovania obrazu.";
+"NSPhotoLibraryUsageDescription" = "Glose pristupuje k Fotkám, len keď vyberiete obrázok, aby ste sa opýtali modelu AI s podporou spracovania obrazu.";

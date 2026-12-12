@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "ଡିଭାଇସରେ ରିଅଲ୍-ଟାଇମ୍ ସ୍ପିଚ୍ ଟ୍ରାନ୍ସକ୍ରିପସନ ଏବଂ ଅନୁବାଦ ପାଇଁ Glose କୁ ମାଇକ୍ରୋଫୋନ୍ ଆକ୍ସେସ୍ ଆବଶ୍ୟକ।";
+"NSSpeechRecognitionUsageDescription" = "ଆପଣଙ୍କ ଡିଭାଇସରେ ଅଡିଓକୁ ସ୍ଥାନୀୟ ଭାବେ ଟ୍ରାନ୍ସକ୍ରାଇବ୍ କରିବା ପାଇଁ Glose, Apple ର ଅନ୍-ଡିଭାଇସ୍ ସ୍ପିଚ୍ ରିକଗ୍ନିସନ୍ ବ୍ୟବହାର କରେ।";
+"NSLocalNetworkUsageDescription" = "ଆପଣ ସ୍ୱ-ହୋଷ୍ଟ କରିଥିବା Ollama କିମ୍ବା OpenAI-ସୁସଙ୍ଗତ ସର୍ଭରକୁ ସଂଯୋଗ କଲେ ହିଁ Glose ଆପଣଙ୍କ ଲୋକାଲ୍ ନେଟୱାର୍କକୁ ଆକ୍ସେସ୍ କରେ।";
+"NSCameraUsageDescription" = "ଭିଜନ୍-ସକ୍ଷମ AI ମଡେଲକୁ ପଚାରିବା ପାଇଁ ଆପଣ ଫଟୋ ଉଠାଇଲେ ହିଁ Glose କ୍ୟାମେରା ବ୍ୟବହାର କରେ।";
+"NSPhotoLibraryUsageDescription" = "ଭିଜନ୍-ସକ୍ଷମ AI ମଡେଲକୁ ପଚାରିବା ପାଇଁ ଆପଣ କୌଣସି ଛବି ବାଛିଲେ ହିଁ Glose ଆପଣଙ୍କ ଫଟୋକୁ ଆକ୍ସେସ୍ କରେ।";

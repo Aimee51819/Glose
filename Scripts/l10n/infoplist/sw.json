@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose inahitaji ufikiaji wa maikrofoni ili kunukuu na kutafsiri usemi papo hapo kwenye kifaa.",
+ "NSSpeechRecognitionUsageDescription": "Glose hutumia utambuzi wa usemi wa Apple kwenye kifaa ili kunukuu sauti ndani ya kifaa chako.",
+ "NSLocalNetworkUsageDescription": "Glose hufikia mtandao wako wa karibu tu unapounganisha kwenye seva ya Ollama unayoipangisha mwenyewe au seva inayooana na OpenAI.",
+ "NSCameraUsageDescription": "Glose hutumia kamera tu unapopiga picha ili kuuliza muundo wa AI wenye uwezo wa kuona.",
+ "NSPhotoLibraryUsageDescription": "Glose hufikia picha zako tu unapochagua picha ili kuuliza muundo wa AI wenye uwezo wa kuona."
+}

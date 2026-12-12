@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose potrebuje dostop do mikrofona za sprotni prepis in prevajanje govora v napravi.",
+ "NSSpeechRecognitionUsageDescription": "Glose uporablja prepoznavanje govora Apple v napravi za lokalni prepis zvoka.",
+ "NSLocalNetworkUsageDescription": "Glose dostopa do lokalnega omrežja le, ko se povežete z lastnim strežnikom Ollama ali strežnikom, združljivim z OpenAI.",
+ "NSCameraUsageDescription": "Glose uporablja kamero le, ko posnamete fotografijo, da bi vprašali model UI, ki podpira prepoznavanje slik.",
+ "NSPhotoLibraryUsageDescription": "Glose dostopa do vaših fotografij le, ko izberete sliko, da bi vprašali model UI, ki podpira prepoznavanje slik."
+}

@@ -1,0 +1,77 @@
+{
+ "targetLang": "ca",
+ "cinemaTrans": [
+  "Em vas prometre que tornaríem a aquesta costa abans que acabés la tardor.",
+  "Mira l'horitzó — he complert la meva paraula, oi?",
+  "La marea puja, i el far s'acaba d'encendre.",
+  "Quedem-nos fins que l'última barca surti del port.",
+  "Recordaré aquest vespre durant molt de temps.",
+  "La tardor que ve, tornarem aquí."
+ ],
+ "splitTrans": [
+  "La bona arquitectura no consisteix a omplir una sala, sinó en com la llum del matí llisca en silenci pel parquet de roure.",
+  "Quan l'espai calla, la gent comença a escoltar-se de veritat."
+ ],
+ "islandTrans": "La bona arquitectura és com la llum del matí llisca pel parquet de roure.",
+ "meetTrans": [
+  "Fixem el llançament insígnia europeu simultani a Paris i Milan el 18 de novembre a les 10.",
+  "El mobiliari expositiu de la botiga efímera de Le Marais ha passat el control i arriba dimarts al matí.",
+  "Lucas enviarà les mostres finals de l'embalatge acústic FSC abans de divendres a migdia per aprovar-les.",
+  "Premsa ha confirmat 42 editors de primer nivell per a la preestrena privada de dijous.",
+  "L'equip d'acústica ha de calibrar tots els punts de demo sense connexió abans d'obrir dilluns.",
+  "El pressupost de muntatge de botigues europees del Q4 no pot superar el límit aprovat de €180,000.",
+  "Per a la documentació duanera de Milan, preveieu un marge de 48 hores perquè l'estoc arribi a temps."
+ ],
+ "meetQAs": [
+  {
+   "q": "Resumeix les decisions clau, els responsables i els terminis de la reunió",
+   "a": "• **Data de llançament**: llançament insígnia a Paris i Milan fixat el **18 de novembre a les 10:00**\n• **Mobiliari efímer**: les vitrines de Le Marais han passat el control, arriben **dimarts vinent al matí**\n• **Embalatge**: Lucas lliura la mostra final FSC **abans de divendres a les 12:00**\n• **Preestrena de premsa**: **42 editors** confirmats per a dijous\n• **Límit de pressupost**: material de botigues europees Q4 fins a **€180,000**"
+  },
+  {
+   "q": "Enumera els riscos actuals i les accions recomanades",
+   "a": "• **Duanes de Milan**: presentar la documentació amb **48 hores** d'antelació per evitar retards\n• **Proves dels equips sense connexió**: acabar les proves dels terminals de demo d'IA diumenge al vespre, per obrir dilluns sense riscos\n• **Pla B**: guardar a Paris una plantilla d'embalatge d'emergència abans de dissabte"
+  },
+  {
+   "q": "Redacta un resum de la reunió per enviar directament a l'equip",
+   "a": "Hola a tothom: el llançament europeu queda fixat el **18 de novembre**. El mobiliari de Le Marais entra **dimarts al matí**, Lucas lliura la mostra d'embalatge **divendres a migdia** i dijous rebem **42 editors**. Mantingueu el pressupost de **€180,000** i reserveu el **marge duaner de 48 hores per a Milan**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Tradueix aquest menú francès. Quant costen la sopa de ceba i el pastís de poma?",
+   "a": "**Menú del cafè parisenc d'avui (francès → català)**\n• **Sopa de ceba francesa** *Soupe à l'oignon* — ceba caramel·litzada amb cruixent de gruyère — **9,00€**\n• **Croissant de mantega** *Croissant au beurre* — full artesà amb mantega AOP de Charente — **3,50€**\n• **Pastís de poma invertit** *Tarte Tatin* — pastís calent de poma caramel·litzada — **7,50€**\n• **Cafè amb llet** *Café Crème* — doble espresso amb llet calenta i cremosa — **4,50€**\n\n**Sopa de ceba + pastís de poma: 16,50€**"
+  },
+  {
+   "q": "Quins plats són vegetarians i quina beguda hi va millor?",
+   "a": "• **Ovolactovegetarians**: **croissant de mantega**, **pastís de poma caramel·litzada** (la sopa de ceba tradicional pot dur brou de vedella; pregunteu-ho al cambrer).\n• **Maridatge**: un **cafè amb llet (4,50€)** o una sidra de Normandia amb el pastís calent equilibra la dolçor del caramel."
+  },
+  {
+   "q": "Dona'm dues frases naturals en francès per demanar i per pagar",
+   "a": "• **Per demanar**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Per pagar**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Bon dia a tothom — fixem el llançament insígnia europeu a Paris i Milan per al 18 de novembre.",
+  "El mobiliari expositiu de la botiga efímera de Le Marais ha superat aquesta nit la inspecció del magatzem i arriba dimarts al matí.",
+  "Lucas revisa les proves finals de l'embalatge acústic amb certificat FSC i farà circular mostres abans de divendres a migdia.",
+  "Relacions públiques ha confirmat 42 editors de disseny i tecnologia de primer nivell per a la preestrena acústica privada de dijous.",
+  "Tots els terminals de demostració funcionaran completament sense connexió al dispositiu, sense dependre de la Wi-Fi del showroom.",
+  "Si us plau, mantingueu la fabricació de les botigues efímeres europees del Q4 dins del límit aprovat de €180,000.",
+  "Per als lliuraments a Milan, reserveu un marge de 48 hores per al despatx de duanes abans del muntatge.",
+  "Claire coordinarà els cartells impresos del showroom en francès, alemany i italià abans de dilluns al matí.",
+  "La validació final dels equips de Paris, Milan i Zurich serà dilluns a les 9:30 CET."
+ ],
+ "archiveTitles": [
+  "Llançament insígnia · Paris i Milan",
+  "Revisió del sistema de disseny Tòquio",
+  "Prova acústica showroom Le Marais",
+  "Revisió del pressupost Q4",
+  "Duanes i logística de Milan",
+  "Proveïdor d'embalatge FSC",
+  "Llista de premsa de dijous",
+  "Presentació socis de Zurich",
+  "Latència de l'ASR al dispositiu",
+  "Revisió de disseny Estudi 4",
+  "Xerrada d'arquitectura a Paris"
+ ]
+}

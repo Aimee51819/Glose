@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "多語種本地串流語音辨識（ANE 加速，~600 MB）",
+ "asr.apple.subtitle": "系統原生離線辨識，幾乎不佔應用記憶體",
+ "asr.nemotron.subtitle": "Core ML / ANE 多語種串流辨識（需下載 ~600 MB）",
+ "model.hymt3.subtitle": "102 語種高精度本地翻譯（Metal GPU，~1.35 GB）",
+ "model.qwen35_2b.subtitle": "全能本機翻譯、問答與視覺模型（Metal GPU，~1.95 GB）",
+ "model.qwen35_08b.subtitle": "超輕量本機翻譯、問答與視覺模型（Metal GPU，~735 MB）",
+ "translator.hymt.subtitle": "本地 AI 模型高精度翻譯（Hy-MT3 1.8B，Metal GPU）"
+}

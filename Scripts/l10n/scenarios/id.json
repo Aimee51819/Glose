@@ -1,0 +1,77 @@
+{
+ "targetLang": "id",
+ "cinemaTrans": [
+  "Kau pernah berjanji kita akan kembali ke pantai ini sebelum musim gugur berakhir.",
+  "Lihat cakrawala itu — aku menepati janjiku, bukan?",
+  "Air mulai pasang, dan mercusuar baru saja menyala.",
+  "Mari tinggal sampai perahu terakhir meninggalkan pelabuhan.",
+  "Aku akan mengingat malam ini untuk waktu yang sangat lama.",
+  "Musim gugur depan, kita kembali ke sini lagi."
+ ],
+ "splitTrans": [
+  "Arsitektur yang baik bukan soal mengisi ruangan, melainkan bagaimana cahaya pagi bergerak pelan di atas lantai kayu ek.",
+  "Saat ruang menjadi tenang, orang mulai benar-benar saling mendengarkan."
+ ],
+ "islandTrans": "Arsitektur yang baik adalah cahaya pagi yang bergerak pelan di lantai kayu ek.",
+ "meetTrans": [
+  "Kita tetapkan peluncuran unggulan Eropa pada 18 November pukul 10.00, serentak di Paris dan Milan.",
+  "Perlengkapan display khusus untuk toko pop-up Le Marais lolos pemeriksaan mutu dan tiba Selasa pagi.",
+  "Lucas akan membagikan sampel final kemasan akustik FSC untuk disetujui paling lambat Jumat siang.",
+  "Tim media memastikan 42 editor desain dan teknologi papan atas hadir di pratinjau tertutup hari Kamis.",
+  "Tim akustik harus menuntaskan kalibrasi lokal semua stasiun demo offline sebelum pembukaan Senin.",
+  "Anggaran instalasi ritel Eropa Q4 dijaga ketat dalam batas €180,000 yang telah disetujui.",
+  "Sediakan jeda 48 jam untuk dokumen bea cukai Milan agar stok toko terpajang tepat waktu."
+ ],
+ "meetQAs": [
+  {
+   "q": "Rangkum keputusan utama, penanggung jawab, dan tenggat rapat ini",
+   "a": "• **Tanggal peluncuran**: Peluncuran Eropa di Paris dan Milan ditetapkan **18 November, 10.00**\n• **Perlengkapan pop-up**: Vitrin Le Marais lolos QC, tiba **Selasa pagi**\n• **Persetujuan kemasan**: Lucas menyerahkan sampel final kemasan FSC **paling lambat Jumat 12.00**\n• **Pratinjau media**: **42 editor** memastikan hadir Kamis\n• **Batas anggaran**: Materi ritel Eropa Q4 maksimal **€180,000**"
+  },
+  {
+   "q": "Uraikan risiko pelaksanaan saat ini dan sarannya",
+   "a": "• **Jeda bea cukai Milan**: Ajukan daftar bea cukai **48 jam** lebih awal agar tidak terlambat\n• **Uji perangkat offline**: Selesaikan uji beban perangkat demo akustik dan AI offline Minggu malam\n• **Rencana cadangan**: Siapkan satu cetakan kemasan darurat di Paris sebelum Sabtu"
+  },
+  {
+   "q": "Buat draf notulen rapat yang bisa langsung dikirim ke tim",
+   "a": "Halo tim: peluncuran Eropa resmi pada **18 November**. Perlengkapan Le Marais tiba **Selasa pagi**, Lucas menyerahkan sampel final kemasan **Jumat siang**, dan Kamis kita menjamu **42 editor**. Mohon jaga anggaran **€180,000** dan sediakan **jeda 48 jam untuk bea cukai Milan**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Terjemahkan menu Prancis ini; berapa total sup bawang dan tart apel?",
+   "a": "**Menu kafe Paris hari ini (Prancis → Indonesia)**\n• **Sup bawang Prancis** *Soupe à l'oignon* — bawang karamel dengan crouton keju Gruyère — **9,00€**\n• **Croissant mentega** *Croissant au beurre* — buatan tangan dengan mentega Charentes AOP — **3,50€**\n• **Tart apel terbalik** *Tarte Tatin* — tart apel karamel hangat — **7,50€**\n• **Kopi susu** *Café Crème* — espreso ganda dengan susu panas berbusa — **4,50€**\n\n**Total sup bawang + tart apel: 16,50€**"
+  },
+  {
+   "q": "Hidangan mana yang vegetarian, dan minuman apa yang paling cocok?",
+   "a": "• **Pilihan vegetarian**: **Croissant mentega**, **Tarte Tatin** (sup bawang tradisional mungkin memakai kaldu sapi, tanyakan pelayan).\n• **Padanan**: **Café Crème (4,50€)** atau sider apel Normandia menyeimbangkan manisnya karamel tart hangat."
+  },
+  {
+   "q": "Beri dua kalimat Prancis alami untuk memesan dan meminta tagihan",
+   "a": "• **Memesan dengan sopan**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Meminta tagihan**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Selamat pagi semua — mari tetapkan peluncuran unggulan Eropa di Paris dan Milan pada 18 November.",
+  "Perlengkapan display pop-up Le Marais lolos pemeriksaan gudang semalam dan tiba Selasa pagi.",
+  "Lucas sedang meninjau proof final kemasan akustik bersertifikat FSC dan membagikan sampel paling lambat Jumat siang.",
+  "Tim PR memastikan 42 editor desain dan teknologi papan atas untuk pratinjau akustik privat hari Kamis.",
+  "Semua kios demo langsung berjalan sepenuhnya offline di perangkat tanpa bergantung pada Wi-Fi showroom.",
+  "Mohon jaga produksi pop-up Eropa Q4 tetap dalam batas €180,000 yang disetujui.",
+  "Untuk pengiriman ke Milan, sisihkan jeda bea cukai 48 jam sebelum penataan toko.",
+  "Claire akan mengoordinasikan papan informasi showroom berbahasa Prancis, Jerman, dan Italia sebelum Senin pagi.",
+  "Persetujuan kesiapan akhir tim Paris, Milan, dan Zurich digelar Senin pukul 9.30 CET."
+ ],
+ "archiveTitles": [
+  "Peluncuran Eropa · Paris & Milan",
+  "Tinjauan Sistem Desain Tokyo",
+  "Uji Akustik Le Marais",
+  "Rapat Anggaran Ritel Q4",
+  "Bea Cukai & Logistik Milan",
+  "Panggilan Pemasok Kemasan FSC",
+  "Cek Daftar Media Kamis",
+  "Presentasi Mitra Zurich",
+  "Uji Latensi ASR di Perangkat",
+  "Ulasan Desain Studio 4",
+  "Bincang Arsitektur Paris"
+ ]
+}

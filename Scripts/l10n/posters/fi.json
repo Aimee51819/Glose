@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Elokuvatekstitys",
+  "p1_title": "Oma ulkoinen\ntekstitysnäyttö",
+  "p1_sub": "Aseta iPhone vaakaan näytön alle, niin saat terävät kaksikieliset tekstitykset.",
+  "p2_pill": "Livekäännös Dynamic Islandissa",
+  "p2_title": "Katso mitä tahansa\nvideota tekstitettynä",
+  "p2_sub": "Käännökset näkyvät reaaliajassa Dynamic Islandissa, kun video pysyy koko näytöllä.",
+  "p2_vid_title": "Hiljaisten tilojen suunnittelu · Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "100 % offline kokous-AI",
+  "p3_title": "Litteroi ja tiivistä\nilman internetiä",
+  "p3_sub": "Puheen litterointi livenä ja paikalliset Qwen-tiivistelmät yksityisesti laitteellasi.",
+  "p4_pill": "Paikallinen LLM · Kuva-OCR",
+  "p4_title": "Paikallinen AI-chat\nja kuvien käännös",
+  "p4_sub": "Keskustele offline milloin vain tai kuvaa ruokalista, dia tai sivu ja käännä se heti Qwen Visionilla.",
+  "p5_pill": "Apple + paikallinen AI",
+  "p5_title": "Valitse Apple tai\nlaitteen AI-mallit",
+  "p5_sub": "Toimii heti Applen puheentunnistuksella, lisäksi NVIDIA Nemotron, Hy-MT ja Qwen.",
+  "p5_chips": [
+   "Apple",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Ei tiliä · Ilmainen ja avoin",
+  "p6_title": "Ei seurantaa. Yksityinen.\nÄlykäs arkisto.",
+  "p6_sub": "Ei verkkoliikennettä, ellet lisää omaa avainta. Merkitse muistiinpanot tähdellä ja vie ääni tai tekstitys.",
+  "p6_chips": [
+   "Ei tiliä",
+   "100 % offline",
+   "Ei seurantaa",
+   "Avoin lähdekoodi"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Elokuvatekstitystaulu",
+  "p1_title": "Muuta mikä tahansa TV kaksikieliseksi teatteriksi",
+  "p1_sub": "Aseta iPad sohvapöydälle, niin saat suuret, selkeät kaksikieliset tekstitykset huoneen äänen tahdissa.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Katso ja ymmärrä rinnakkain",
+  "p2_sub": "Toista videota 3/4-näkymässä, kun Glose näyttää kaksikieliset livetekstitykset 1/4-näkymässä.",
+  "p2_vid_title": "Hiljaisten tilojen suunnittelu · Paris",
+  "p3_pill": "100 % offline AI rinnakkain",
+  "p3_title": "Yksityinen offline-kokousstudio",
+  "p3_sub": "Vasemmalla litterointi ja käännös livenä, oikealla heti Qwen-tiivistelmä laitteella.",
+  "p4_pill": "Paikallinen AI-chat · Kuva-OCR",
+  "p4_title": "Offline-AI ja kuva-OCR samassa paikassa",
+  "p4_sub": "Keskustele offline Qwenin kanssa ja käännä ruokalistat tai diat suoraan kuvasta.",
+  "p5_pill": "Apple + paikallinen AI",
+  "p5_title": "Suunniteltu nopeuteen ja tarkkuuteen",
+  "p5_sub": "Aloita heti Applen omilla moottoreilla tai lataa NVIDIA Nemotron, Hy-MT ja Qwen.",
+  "p6_pill": "Ei tiliä · Älykäs arkisto",
+  "p6_title": "Täysi yksityisyys, älykäs arkisto",
+  "p6_sub": "Merkitse tärkeät istunnot tähdellä, käännä uudelleen toisella moottorilla ja vie vaivatta."
+ },
+ "creative": {
+  "header_sub": "Kaksikieliset livetekstit · AI",
+  "search_title": "Kaksikieliset\nlivetekstit & AI",
+  "search_desc": "Litterointi laitteella, elokuva-\ntekstitys ja paikallinen AI offline."
+ }
+}

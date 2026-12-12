@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Biografundertekster",
+  "p1_title": "Din egen eksterne\nundertekstskærm",
+  "p1_sub": "Stil din iPhone på højkant under en skærm for skarpe tosprogede undertekster.",
+  "p2_pill": "Live oversættelse i Dynamic Island",
+  "p2_title": "Se enhver video med\nlive undertekster",
+  "p2_sub": "Oversættelser vises live i Dynamic Island, mens videoen fortsætter i fuld skærm.",
+  "p2_vid_title": "Design af stille rum · Samtale i Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "100 % offline møde-AI",
+  "p3_title": "Transskribér og opsum-\nmér uden internet",
+  "p3_sub": "Live taletransskription og lokale Qwen-resuméer, privat på din enhed.",
+  "p4_pill": "Lokal LLM · Foto-OCR",
+  "p4_title": "Lokal AI-chat og\noversættelse af fotos",
+  "p4_sub": "Chat offline når som helst, eller tag et foto af en menu, slide eller side for straks-oversættelse med Qwen Vision.",
+  "p5_pill": "Apple + lokal AI",
+  "p5_title": "Vælg Apple eller AI-\nmodeller på enheden",
+  "p5_sub": "Virker med det samme med Apples tale, plus NVIDIA Nemotron, Hy-MT og Qwen.",
+  "p5_chips": [
+   "Apple",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Ingen konto · Gratis og open source",
+  "p6_title": "Ingen sporing. Privat.\nSmart arkiv.",
+  "p6_sub": "Ingen netværkstrafik, medmindre du tilføjer din egen nøgle. Stjernemarkér noter og eksportér lyd eller tekster.",
+  "p6_chips": [
+   "Ingen konto",
+   "100 % offline",
+   "Ingen sporing",
+   "Open source"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Biograf-undertekstskærm",
+  "p1_title": "Gør ethvert tv til en tosproget biograf",
+  "p1_sub": "Stil din iPad på sofabordet for store tosprogede undertekster i høj kontrast, synkroniseret med lyden.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Se og forstå side om side",
+  "p2_sub": "Afspil video i 3/4, mens Glose viser live tosprogede biografundertekster i 1/4.",
+  "p2_vid_title": "Design af stille rum · Samtale i Paris",
+  "p3_pill": "100 % offline AI side om side",
+  "p3_title": "Dit private offline mødestudie",
+  "p3_sub": "Live transskription og oversættelse til venstre, øjeblikkeligt Qwen-resumé på enheden til højre.",
+  "p4_pill": "Lokal AI-chat · Foto-OCR",
+  "p4_title": "Offline AI og foto-OCR samlet ét sted",
+  "p4_sub": "Chat offline med Qwen, og oversæt menuer eller slides direkte fra et foto.",
+  "p5_pill": "Apple + lokal AI",
+  "p5_title": "Bygget til hastighed og præcision",
+  "p5_sub": "Kom i gang straks med Apples egne motorer, eller hent NVIDIA Nemotron, Hy-MT og Qwen.",
+  "p6_pill": "Ingen konto · Smart arkiv",
+  "p6_title": "Fuldt privatliv møder smart arkiv",
+  "p6_sub": "Stjernemarkér vigtige sessioner, oversæt igen med en anden motor, og eksportér ubesværet."
+ },
+ "creative": {
+  "header_sub": "Live tosprogede undertekster · Lokal AI",
+  "search_title": "Live tosprogede\nundertekster & AI",
+  "search_desc": "Transskription på enheden, biograf-\nundertekster og offline lokal AI."
+ }
+}

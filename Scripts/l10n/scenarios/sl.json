@@ -1,0 +1,77 @@
+{
+ "targetLang": "sl",
+ "cinemaTrans": [
+  "Obljubil si, da se vrneva na to obalo, preden se jesen konča.",
+  "Poglej obzorje — držal sem besedo, kajne?",
+  "Plima prihaja in svetilnik se je pravkar prižgal.",
+  "Ostaniva, dokler zadnja ladja ne izpluje iz pristanišča.",
+  "Ta večer si bom zapomnil še zelo dolgo.",
+  "Prihodnjo jesen se spet vrneva sem."
+ ],
+ "splitTrans": [
+  "Dobra arhitektura ni v tem, da napolniš prostor, ampak v tem, kako jutranja svetloba tiho drsi po hrastovem parketu.",
+  "Šele ko prostor utihne, se ljudje začnejo zares poslušati."
+ ],
+ "islandTrans": "Dobra arhitektura je v tem, kako jutranja svetloba drsi po hrastovem parketu.",
+ "meetTrans": [
+  "Evropsko predstavitev vodilnega izdelka v Parizu in Milanu določamo za 18. november ob 10:00.",
+  "Razstavni elementi za pop-up v Le Maraisu so prestali pregled in prispejo v torek zjutraj.",
+  "Lucas bo do petka opoldne razposlal končne vzorce akustične embalaže s certifikatom FSC.",
+  "PR je potrdil udeležbo 42 vodilnih urednikov za dizajn in tehnologijo na četrtkovi predstavitvi.",
+  "Akustična ekipa bo pred ponedeljkovim odprtjem umerila vsa demo mesta brez povezave.",
+  "Proračun evropskih postavitev za Q4 ne sme preseči odobrenih €180,000.",
+  "Za carinjenje v Milanu predvidite 48 ur rezerve, da bo blago pravočasno na policah."
+ ],
+ "meetQAs": [
+  {
+   "q": "Povzemi ključne odločitve, odgovorne osebe in roke",
+   "a": "• **Datum predstavitve**: evropska predstavitev v Parizu in Milanu — **18. november, 10:00**\n• **Oprema pop-upa**: elementi za Le Marais so prestali pregled, dostava **v torek zjutraj**\n• **Embalaža**: Lucas dostavi končne vzorce FSC **do petka do 12:00**\n• **Predogled za medije**: **42 urednikov** je potrdilo četrtkov dogodek\n• **Proračunska meja**: materiali za Q4 v Evropi do **€180,000**"
+  },
+  {
+   "q": "Navedi trenutna tveganja in priporočene ukrepe",
+   "a": "• **Carinska rezerva v Milanu**: dokumente oddajte **48 ur** prej, da se izognete zamudam\n• **Testi naprav brez povezave**: akustiko in demo AI preizkusite v nedeljo zvečer\n• **Rezervni načrt**: do sobote imejte v Parizu rezervno izsekovalno orodje za embalažo"
+  },
+  {
+   "q": "Napiši kratek zapisnik sestanka za ekipo",
+   "a": "Pozdravljeni, evropska predstavitev bo dokončno **18. novembra**. Oprema za Le Marais prispe **v torek zjutraj**, Lucas odda vzorce embalaže **v petek opoldne**, v četrtek pa gostimo **42 urednikov**. Držimo se proračuna **€180,000** in **48-urne carinske rezerve** za Milano."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Prevedi ta francoski jedilnik. Koliko plačam za čebulno juho in jabolčno torto?",
+   "a": "**Jedilnik pariške kavarne (francoščina → slovenščina)**\n• **Čebulna juha** *Soupe à l'oignon* — iz karamelizirane čebule, s krutonom in sirom gruyère — **9,00€**\n• **Maslen rogljiček** *Croissant au beurre* — ročno listnato testo z maslom AOP iz Charente — **3,50€**\n• **Obrnjena jabolčna torta** *Tarte Tatin* — topla, s karameliziranimi jabolki — **7,50€**\n• **Kava z mlekom** *Café Crème* — dvojni espresso s penastim mlekom — **4,50€**\n\n**Čebulna juha + torta skupaj: 16,50€**"
+  },
+  {
+   "q": "Katere jedi so vegetarijanske in katera pijača se najbolj poda?",
+   "a": "• **Vegetarijansko**: **maslen rogljiček** in **Tarte Tatin** (tradicionalna čebulna juha je pogosto na govejo osnovo — vprašajte natakarja).\n• **Pijača**: **Café Crème (4,50€)** ali normandijski jabolčnik k topli torti — uravnoteži sladkobo karamele."
+  },
+  {
+   "q": "Daj mi dve naravni francoski frazi za naročilo in plačilo",
+   "a": "• **Naročilo**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Račun**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Dobro jutro vsem — evropsko predstavitev vodilnega izdelka v Parizu in Milanu določamo za 18. november.",
+  "Razstavni elementi za pop-up v Le Maraisu so čez noč prestali skladiščni pregled in prispejo v torek zjutraj.",
+  "Lucas pregleduje končne osnutke akustične embalaže s certifikatom FSC in bo vzorce razposlal do petka opoldne.",
+  "PR je potrdil 42 vodilnih urednikov za dizajn in tehnologijo za četrtkovo zaprto akustično predstavitev.",
+  "Vsa demo mesta bodo delovala povsem brez povezave v napravi, brez odvisnosti od Wi-Fi v razstavnem salonu.",
+  "Prosimo, da izdelavo evropskih pop-upov za Q4 strogo omejite na odobrenih €180,000.",
+  "Za dostave v Milano predvidite 48 ur za carinjenje pred pripravo trgovin.",
+  "Claire bo do ponedeljka zjutraj uskladila tiskane napise v francoščini, nemščini in italijanščini.",
+  "Končna potrditev pripravljenosti ekip iz Pariza, Milana in Züricha bo v ponedeljek ob 9:30 CET."
+ ],
+ "archiveTitles": [
+  "Evropska predstavitev · Pariz in Milano",
+  "Pregled sistema dizajna Tokio",
+  "Test akustike salona Le Marais",
+  "Pregled proračuna Q4 Evropa",
+  "Carinjenje in logistika Milano",
+  "Pogovor z dobaviteljem embalaže FSC",
+  "Seznam medijev za četrtek",
+  "Predstavitev za partnerje iz Züricha",
+  "Test zakasnitve ASR v napravi",
+  "Pregled projekta Studio 4",
+  "Pogovor o arhitekturi · Pariz"
+ ]
+}

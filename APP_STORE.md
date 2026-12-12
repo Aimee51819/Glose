@@ -16,7 +16,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   - Live Activity & Dynamic Island (`Glose Live`): `com.zonghangfu.translateme.liveactivity`
   - App Group: `group.com.zonghangfu.translateme.shared`
 - **SKU:** `com.zonghangfu.translateme.ios`
-- **Version / Build:** `1.0` (`MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 1`)
+- **Version / Build:** `2.0` (`MARKETING_VERSION = 2.0`, `CURRENT_PROJECT_VERSION = 3`)
 - **Primary Category:** `Utilities` *(or `Productivity`)*
 - **Secondary Category:** `Productivity` *(or `Reference`)*
 - **Pricing:** `Free ($0.00)` — 100% free, zero subscriptions, zero in-app purchases
@@ -549,7 +549,7 @@ All App Store posters are generated in warm modern editorial style by `Scripts/g
 - **Localized Poster Copy + English (`en`) UI (`5` locales):** `zh-Hant`, `de`, `es`, `it`, `pt`.
 
 ### Pre-Upload Xcode Checklist
-1. Verify `MARKETING_VERSION = 1.0`, increment `CURRENT_PROJECT_VERSION` if re-uploading builds.
+1. Verify `MARKETING_VERSION = 2.0`, increment `CURRENT_PROJECT_VERSION` if re-uploading builds.
 2. In Xcode: select **Any iOS Device (arm64)** → **Product → Archive**.
 3. In Organizer: **Distribute App → App Store Connect → Upload**.
 4. Upload all 11 locale folders from `AppStoreAssets/Posters/` into the **6.9" Display** (iPhone) and **13" Display** (iPad) media slots in App Store Connect.

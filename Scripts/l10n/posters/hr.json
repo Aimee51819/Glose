@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Način kino titlova",
+  "p1_title": "Vaš vanjski\nzaslon s titlovima",
+  "p1_sub": "Postavite iPhone vodoravno ispod bilo kojeg monitora za oštre dvojezične titlove.",
+  "p2_pill": "Prijevod uživo u Dynamic Islandu",
+  "p2_title": "Bilo koji video s\ntitlovima u Dynamic Islandu",
+  "p2_sub": "Prijevodi u stvarnom vremenu teku u Dynamic Islandu dok se video reproducira preko cijelog zaslona.",
+  "p2_vid_title": "Oblikovanje tihih prostora · Razgovor u Parizu",
+  "p2_vid_meta": "Design Atelier · Pariz",
+  "p3_pill": "AI za sastanke 100 % offline",
+  "p3_title": "Transkribirajte i sažmite\nbez interneta",
+  "p3_sub": "Transkripcija govora uživo i lokalni sažeci Qwen — privatno, na vašem uređaju.",
+  "p4_pill": "Lokalni LLM · OCR fotografija",
+  "p4_title": "Lokalni AI chat i\nprijevod fotografija",
+  "p4_sub": "Razgovarajte offline ili snimite jelovnik, slajd ili stranicu za trenutačni prijevod s Qwen Vision.",
+  "p5_pill": "Apple + podešeni lokalni AI",
+  "p5_title": "Odaberite Apple ili\nAI modele na uređaju",
+  "p5_sub": "Radi odmah s Apple Speech, ali i s NVIDIA Nemotron, Hy-MT i Qwen.",
+  "p5_chips": [
+   "Apple",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Bez računa · Besplatno i otvoreno",
+  "p6_title": "Bez praćenja. Potpuna\nprivatnost. Arhiva.",
+  "p6_sub": "Bez mrežnih poziva osim ako dodate svoj ključ. Označite bilješke, izvezite zvuk ili titlove.",
+  "p6_chips": [
+   "Bez računa",
+   "100 % offline",
+   "Bez praćenja",
+   "Otvoreni kod"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Ploča kino titlova",
+  "p1_title": "Pretvorite TV u dvojezično kino",
+  "p1_sub": "Stavite iPad na stolić za goleme, kontrastne dvojezične titlove usklađene sa zvukom u sobi.",
+  "p2_pill": "Split View na iPadu · 3/4 + 1/4",
+  "p2_title": "Gledajte i razumijte usporedo",
+  "p2_sub": "Video u 3/4 zaslona, a Glose u 1/4 prikazuje dvojezične kino titlove uživo.",
+  "p2_vid_title": "Oblikovanje tihih prostora · Razgovor u Parizu",
+  "p3_pill": "AI usporedo, 100 % offline",
+  "p3_title": "Privatni offline studio za sastanke",
+  "p3_sub": "Transkript i prijevod uživo lijevo, trenutačni sažetak Qwen na uređaju desno.",
+  "p4_pill": "Lokalni AI chat · OCR fotografija",
+  "p4_title": "Offline lokalni AI i OCR fotografija",
+  "p4_sub": "Razgovarajte offline s Qwen i prevodite jelovnike ili slajdove izravno s fotografije.",
+  "p5_pill": "Apple + podešeni lokalni AI",
+  "p5_title": "Brzina i točnost na uređaju",
+  "p5_sub": "Počnite odmah s Appleovim alatima ili preuzmite NVIDIA Nemotron, Hy-MT i Qwen.",
+  "p6_pill": "Bez računa · Pametna knjižnica",
+  "p6_title": "Potpuna privatnost, pametna arhiva",
+  "p6_sub": "Označite važne sesije, prevodite drugim alatom bilo kada i jednostavno izvozite."
+ },
+ "creative": {
+  "header_sub": "Dvojezični titlovi uživo · Lokalni AI",
+  "search_title": "Titlovi uživo\ni lokalni AI",
+  "search_desc": "Transkripcija na uređaju, kino\ntitlovi i lokalni AI offline."
+ }
+}

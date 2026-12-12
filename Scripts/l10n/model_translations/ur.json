@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "کثیر لسانی مقامی اسٹریمنگ ASR (ANE، ~600 MB)",
+ "asr.apple.subtitle": "کم سے کم ایپ RAM کے ساتھ مقامی آن ڈیوائس شناخت",
+ "asr.nemotron.subtitle": "Core ML / ANE کثیر لسانی اسٹریمنگ (~600 MB ڈاؤن لوڈ)",
+ "model.hymt3.subtitle": "102 زبانوں کا ترجمہ ماہر (Metal GPU، ~1.35 GB)",
+ "model.qwen35_2b.subtitle": "ہمہ جہت مقامی ترجمہ، سوال و جواب اور وژن (Metal GPU، ~1.95 GB)",
+ "model.qwen35_08b.subtitle": "انتہائی ہلکا مقامی ترجمہ، سوال و جواب اور وژن (Metal GPU، ~735 MB)",
+ "translator.hymt.subtitle": "مقامی AI سے اعلیٰ درستی کا ترجمہ (Hy-MT3 1.8B، Metal GPU)"
+}

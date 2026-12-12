@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "多言語ローカル音声認識（ANE 高速化・約 600 MB）",
+ "asr.apple.subtitle": "OS 標準オフライン音声認識（省メモリ）",
+ "asr.nemotron.subtitle": "Core ML / ANE 多言語ストリーミング認識（~600 MB）",
+ "model.hymt3.subtitle": "102 言語対応ローカル高精度翻訳（Metal GPU・約 1.35 GB）",
+ "model.qwen35_2b.subtitle": "翻訳・チャット・視覚対応ローカルモデル（Metal GPU・約 1.95 GB）",
+ "model.qwen35_08b.subtitle": "超軽量・視覚対応ローカルモデル（Metal GPU・約 735 MB）",
+ "translator.hymt.subtitle": "ローカル AI 高精度翻訳 (Hy-MT3 1.8B, Metal GPU)"
+}

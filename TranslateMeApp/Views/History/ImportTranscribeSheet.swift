@@ -68,13 +68,7 @@ struct ImportTranscribeSheet: View {
                         .foregroundStyle(.orange)
                     }
 
-                    Picker(tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale) {
-                        ForEach(LanguageCatalog.speechLocales, id: \.code) { item in
-                            if item.code != "auto" || chosenASR == .nemotron {
-                                Text(LanguageCatalog.speechTitle(item.code, in: l)).tag(item.code)
-                            }
-                        }
-                    }
+                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, nemotron: chosenASR == .nemotron, lang: l)
                 }
 
                 Section(tr("转录后自动翻译（可选）", en: "Auto-Translate After Transcription (Optional)", in: l)) {

@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Mode Subtitle Bioskop",
+  "p1_title": "Layar Subtitle\nEksternal Milik Anda",
+  "p1_sub": "Letakkan iPhone menyamping di bawah monitor apa pun untuk subtitle dwibahasa yang tajam.",
+  "p2_pill": "Terjemahan Langsung Dynamic Island",
+  "p2_title": "Tonton Video Apa Pun\ndengan Teks di Island",
+  "p2_sub": "Terjemahan real-time mengalir di Dynamic Island sementara video tetap layar penuh.",
+  "p2_vid_title": "Merancang Ruang Tenang · Bincang Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "AI Rapat 100% Offline",
+  "p3_title": "Transkripsi & Ringkas\nTanpa Internet",
+  "p3_sub": "Transkripsi ucapan langsung dan ringkasan Qwen lokal, privat di perangkat Anda.",
+  "p4_pill": "LLM Lokal · OCR Visual",
+  "p4_title": "Obrolan AI Lokal &\nTerjemahan OCR Foto",
+  "p4_sub": "Mengobrol offline kapan saja, atau potret menu, slide, atau halaman untuk terjemahan instan Qwen Vision.",
+  "p5_pill": "Apple Bawaan + AI Lokal",
+  "p5_title": "Pilih Apple Bawaan\natau AI di Perangkat",
+  "p5_sub": "Langsung jalan dengan Apple Speech, plus NVIDIA Nemotron, Hy-MT & Qwen.",
+  "p5_chips": [
+   "Apple Bawaan",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Tanpa Akun · Gratis & Sumber Terbuka",
+  "p6_title": "Tanpa Pelacakan. Privasi\nOffline. Arsip Cerdas.",
+  "p6_sub": "Tanpa koneksi jaringan kecuali Anda menambah kunci sendiri. Beri bintang dan ekspor audio atau subtitle.",
+  "p6_chips": [
+   "Tanpa Akun",
+   "100% Offline",
+   "Tanpa Pelacakan",
+   "Sumber Terbuka"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Papan Subtitle Bioskop",
+  "p1_title": "Ubah TV Jadi Bioskop Dwibahasa",
+  "p1_sub": "Taruh iPad di meja untuk subtitle dwibahasa raksasa berkontras tinggi yang selaras dengan audio ruangan.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Tonton & Pahami Berdampingan",
+  "p2_sub": "Putar video di 3/4 layar sementara Glose menampilkan subtitle Bioskop dwibahasa langsung di 1/4.",
+  "p2_vid_title": "Merancang Ruang Tenang · Bincang Paris",
+  "p3_pill": "AI Berdampingan 100% Offline",
+  "p3_title": "Studio Rapat Offline yang Privat",
+  "p3_sub": "Transkrip & terjemahan langsung di kiri, ringkasan Qwen instan di perangkat di kanan.",
+  "p4_pill": "Obrolan AI Lokal · OCR Visual",
+  "p4_title": "Ruang Kerja AI Lokal & OCR Foto",
+  "p4_sub": "Saat senggang pun, mengobrol offline dengan Qwen dan terjemahkan menu atau slide langsung dari foto.",
+  "p5_pill": "Apple Bawaan + AI Lokal",
+  "p5_title": "Cepat & Akurat di Perangkat",
+  "p5_sub": "Mulai langsung dengan mesin bawaan Apple, atau unduh NVIDIA Nemotron, Hy-MT & Qwen.",
+  "p6_pill": "Tanpa Akun · Pustaka Cerdas",
+  "p6_title": "Privasi Total, Arsip Cerdas",
+  "p6_sub": "Beri bintang sesi penting, terjemahkan ulang dengan mesin lain kapan saja, dan ekspor dengan mudah."
+ },
+ "creative": {
+  "header_sub": "Subtitle Dwibahasa Langsung · AI Lokal",
+  "search_title": "Subtitle Dwibahasa\nLangsung & AI",
+  "search_desc": "Transkripsi di perangkat, subtitle\nbioskop & AI lokal offline."
+ }
+}

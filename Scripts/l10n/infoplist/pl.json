@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose potrzebuje dostępu do mikrofonu, aby transkrybować i tłumaczyć mowę w czasie rzeczywistym na urządzeniu.",
+ "NSSpeechRecognitionUsageDescription": "Glose używa rozpoznawania mowy Apple na urządzeniu, aby transkrybować dźwięk lokalnie.",
+ "NSLocalNetworkUsageDescription": "Glose uzyskuje dostęp do sieci lokalnej tylko wtedy, gdy łączysz się z własnym serwerem Ollama lub zgodnym z OpenAI.",
+ "NSCameraUsageDescription": "Glose używa aparatu tylko wtedy, gdy robisz zdjęcie, aby zadać pytanie modelowi AI obsługującemu analizę obrazu.",
+ "NSPhotoLibraryUsageDescription": "Glose uzyskuje dostęp do Zdjęć tylko wtedy, gdy wybierasz obraz, aby zadać pytanie modelowi AI obsługującemu analizę obrazu."
+}

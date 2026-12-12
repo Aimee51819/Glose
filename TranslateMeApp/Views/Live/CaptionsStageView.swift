@@ -16,6 +16,7 @@ struct CaptionsStageView: View {
 
     @ObservedObject var session: TranslateSession
     let isTeleprompter: Bool
+    var onOpenSettings: (() -> Void)? = nil
 
     @State private var paneMode: CaptionsPaneMode = .split
     @State private var translationContentMinHeight: CGFloat = 0
@@ -54,19 +55,28 @@ struct CaptionsStageView: View {
             } else {
                 GeometryReader { geo in
                     let availableH = max(160, geo.size.height - dockClearance - (isTeleprompter ? 12 : 16))
+                    // Wide iPad canvases read best as two columns: source on the leading side, translation trailing.
+                    let sideBySide = !isTeleprompter && geo.size.width >= 820
 
-                    VStack(spacing: 10) {
+                    Group {
                         if !hasTranslation || paneMode == .originalOnly {
                             unifiedOriginalPane(lang: l, fullHeight: availableH, isExpanded: true)
                         } else if paneMode == .translationOnly {
                             unifiedTranslationPane(lang: l, fullHeight: availableH)
+                        } else if sideBySide {
+                            HStack(spacing: 14) {
+                                unifiedOriginalPane(lang: l, fullHeight: availableH, isExpanded: false)
+                                unifiedTranslationPane(lang: l, fullHeight: availableH)
+                            }
                         } else {
-                            let halfH = max(80, (availableH - 10) / 2)
-                            unifiedOriginalPane(lang: l, fullHeight: halfH, isExpanded: false)
-                            unifiedTranslationPane(lang: l, fullHeight: halfH)
+                            let halfH = max(80, (availableH - 12) / 2)
+                            VStack(spacing: 12) {
+                                unifiedOriginalPane(lang: l, fullHeight: halfH, isExpanded: false)
+                                unifiedTranslationPane(lang: l, fullHeight: halfH)
+                            }
                         }
                     }
-                    .padding(.horizontal, isTeleprompter ? 20 : 14)
+                    .padding(.horizontal, isTeleprompter ? 20 : (sideBySide ? 24 : 14))
                     .padding(.top, 4)
                 }
             }
@@ -107,11 +117,10 @@ struct CaptionsStageView: View {
         let speechLangLabel = LanguageCatalog.speechTitle(session.settings.speechLocale, in: l).uppercased()
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text("\(tr("原文", en: "ORIGINAL", fr: "ORIGINAL", es: "ORIGINAL", in: l)) · \(speechLangLabel)")
-                    .font(.caption2.weight(.bold))
-                    .tracking(0.6)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                Circle()
+                    .fill(session.isRecording ? Color.red : Color.secondary.opacity(0.5))
+                    .frame(width: 6, height: 6)
+                EyebrowLabel(text: "\(tr("原文", en: "ORIGINAL", fr: "ORIGINAL", es: "ORIGINAL", in: l)) · \(speechLangLabel)")
 
                 if let lastTime = session.livePartialLine?.createdAt ?? session.lines.last?.createdAt {
                     Text(wallClockText(lastTime))
@@ -144,9 +153,8 @@ struct CaptionsStageView: View {
                                     .font(.callout)
                                     .foregroundStyle(.tertiary)
                             } else {
-                                let fontSize = isExpanded
-                                    ? session.settings.captionsFontSize
-                                    : max(16, session.settings.captionsFontSize * 0.80)
+                                // Same type scale as the translation card so both panes read as one system.
+                                let fontSize = session.settings.captionsFontSize
 
                                 if !session.lines.isEmpty {
                                     let joined = session.lines.map { line -> String in
@@ -157,8 +165,8 @@ struct CaptionsStageView: View {
                                     }.joined(separator: "\n")
 
                                     Text(joined)
-                                        .font(.system(size: fontSize, weight: isExpanded ? .medium : .regular))
-                                        .foregroundStyle(isExpanded ? .primary : .secondary)
+                                        .font(.system(size: fontSize, weight: .medium))
+                                        .foregroundStyle(.primary)
                                         .lineSpacing(5)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .textSelection(.enabled)
@@ -185,6 +193,7 @@ struct CaptionsStageView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
+                .hideScrollEdgeShade()
                 .onChange(of: originalContentMinHeight) { oldH, newH in
                     if newH > oldH {
                         proxy.scrollTo("orig-bottom", anchor: .bottom)
@@ -192,11 +201,11 @@ struct CaptionsStageView: View {
                 }
             }
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity)
         .frame(height: fullHeight)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .glassCard(cornerRadius: 22)
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .onTapGesture(count: 2) {
             guard hasTranslation else { return }
             withAnimation(.snappy(duration: 0.22)) {
@@ -223,10 +232,10 @@ struct CaptionsStageView: View {
 
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l).uppercased())
-                    .font(.caption2.weight(.bold))
-                    .tracking(0.8)
-                    .foregroundStyle(Color.jade)
+                Circle()
+                    .fill(session.isRecording ? Color.red : Color.secondary.opacity(0.5))
+                    .frame(width: 6, height: 6)
+                EyebrowLabel(text: "\(tr("译文", en: "TRANSLATION", in: l)) · \(LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l).uppercased())")
 
                 if let lastTime = session.livePartialTranslation?.createdAt ?? session.translations.last?.createdAt {
                     Text(wallClockText(lastTime))
@@ -237,16 +246,20 @@ struct CaptionsStageView: View {
                 Spacer()
 
                 Text(session.settings.translatorEngine.title(in: l))
-                    .font(.caption2.weight(.medium))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Color.primary.opacity(0.05), in: Capsule())
+                    .lineLimit(1)
 
                 if !session.translations.isEmpty {
                     Button {
                         UIPasteboard.general.string = session.translations.map(\.text).joined(separator: "\n")
                         flashCopied()
                     } label: {
-                        Image(systemName: copiedToast ? "checkmark" : "doc.on.doc")
-                            .font(.caption2)
+                        Label(copiedToast ? tr("已复制", en: "Copied", in: l) : tr("复制", en: "Copy", in: l), systemImage: copiedToast ? "checkmark" : "doc.on.doc")
+                            .font(.caption2.weight(.medium))
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
@@ -288,14 +301,14 @@ struct CaptionsStageView: View {
                                     return base
                                 }()
                                 combined
-                                    .font(.system(size: session.settings.captionsFontSize, weight: .semibold))
+                                    .font(.system(size: session.settings.captionsFontSize, weight: .medium))
                                     .lineSpacing(6)
                                     .frame(maxWidth: .infinity, alignment: .topLeading)
                                     .textSelection(.enabled)
                             } else {
                                 if !allFinal.isEmpty {
                                     Text(allFinal.map(\.text).joined(separator: "\n"))
-                                        .font(.system(size: session.settings.captionsFontSize, weight: .semibold))
+                                        .font(.system(size: session.settings.captionsFontSize, weight: .medium))
                                         .foregroundStyle(.primary)
                                         .lineSpacing(7)
                                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -303,7 +316,7 @@ struct CaptionsStageView: View {
                                 }
                                 if !liveSlot.isEmpty {
                                     Text(liveSlot)
-                                        .font(.system(size: session.settings.captionsFontSize, weight: liveSlotIsMuted ? .regular : .semibold))
+                                        .font(.system(size: session.settings.captionsFontSize, weight: liveSlotIsMuted ? .regular : .medium))
                                         .foregroundStyle(liveSlotIsMuted ? Color.secondary.opacity(0.65) : Color.jade)
                                         .lineSpacing(7)
                                         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -324,6 +337,7 @@ struct CaptionsStageView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
+                .hideScrollEdgeShade()
                 .onChange(of: translationContentMinHeight) { oldH, newH in
                     if newH > oldH {
                         proxy.scrollTo("trans-bottom", anchor: .bottom)
@@ -331,15 +345,11 @@ struct CaptionsStageView: View {
                 }
             }
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity)
         .frame(height: fullHeight)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color.jade.opacity(0.22), lineWidth: 1)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .glassCard(cornerRadius: 22)
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .onTapGesture(count: 2) {
             withAnimation(.snappy(duration: 0.22)) {
                 if paneMode == .translationOnly {
@@ -363,32 +373,74 @@ struct CaptionsStageView: View {
 
     private func emptyHero(lang l: AppLanguage) -> some View {
         let isSystem = session.settings.audioSource == .systemAudio
-        return VStack(spacing: 18) {
-            Spacer()
-            ZStack {
-                Circle()
-                    .fill(Color.jade.opacity(0.12))
-                    .frame(width: 80, height: 80)
-                Image(systemName: hasTranslation ? "captions.bubble.fill" : (isSystem ? "speaker.wave.2.circle.fill" : "waveform.circle.fill"))
-                    .font(.system(size: 36))
-                    .foregroundStyle(Color.jade)
-            }
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        // Centered vertically in the space above the floating control dock; scrolls if it doesn't fit.
+        return GeometryReader { geo in
+        ScrollView {
+            VStack(spacing: isPad ? 28 : 22) {
+                AuroraOrb(
+                    symbol: hasTranslation ? "captions.bubble.fill" : (isSystem ? "speaker.wave.2.fill" : "waveform"),
+                    size: isPad ? 168 : 136
+                )
 
-            VStack(spacing: 6) {
-                Text(hasTranslation
-                     ? tr("本地实时双语字幕", en: "Local Real-Time Subtitles", in: l)
-                     : tr("本地实时语音与系统声音转录", en: "Local Mic & System Audio Transcription", in: l))
-                    .font(.title3.weight(.semibold))
-                Text(hasTranslation
-                     ? tr("支持麦克风与系统声音 · 上下双栏对照 · 电影外挂字幕模式", en: "Mic & System Audio · Split View · Cinema Subtitle Mode", in: l)
-                     : tr("支持麦克风与系统声音 · 全程设备端识别并自动归档", en: "Mic & System Audio · On-Device ASR with Archiving", in: l))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 28)
-            }
+                VStack(spacing: 8) {
+                    Text(hasTranslation
+                         ? tr("实时双语字幕", en: "Live Bilingual Subtitles", in: l)
+                         : (isSystem
+                            ? tr("系统声音转录", en: "System Audio Transcription", in: l)
+                            : tr("实时语音转录", en: "Live Speech Transcription", in: l)))
+                        .font(isPad ? .largeTitle.weight(.bold) : .title2.weight(.bold))
+                        .multilineTextAlignment(.center)
+                    if isSystem {
+                        Text(tr("转录播放器或会议软件中正在播放的音频", en: "Transcribes audio playing in video players or meeting apps", in: l))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .padding(.horizontal, 28)
 
-            VStack(spacing: 12) {
+                languageRouteCard(lang: l)
+                    .padding(.horizontal, 20)
+
+                // Audio source: segmented glass control
+                HStack(spacing: 4) {
+                    ForEach(AudioInputSource.allCases) { src in
+                        let selected = session.settings.audioSource == src
+                        Button {
+                            withAnimation(.snappy(duration: 0.18)) {
+                                session.settings.audioSource = src
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: src.symbolName)
+                                    .font(.subheadline.weight(.semibold))
+                                Text(src.title(in: l))
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .frame(maxWidth: .infinity)
+                            .background {
+                                if selected {
+                                    Capsule().fill(Aurora.linear)
+                                        .shadow(color: Color.auroraJade.opacity(0.3), radius: 8, y: 3)
+                                }
+                            }
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(4)
+                .glassCard(cornerRadius: 30)
+                .frame(maxWidth: 420)
+                .padding(.horizontal, 20)
+
+                if session.settings.showHomeTranslationToggle {
                 Button {
                     if hasTranslation {
                         session.settings.translatorCategory = .off
@@ -402,45 +454,70 @@ struct CaptionsStageView: View {
                             : tr("开启实时翻译", en: "Enable Translation", in: l),
                         systemImage: hasTranslation ? "waveform" : "translate"
                     )
-                    .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 9)
-                    .background(Color.cardBackground, in: Capsule())
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Color.primary.opacity(0.05), in: Capsule())
                 }
                 .buttonStyle(.plain)
-
-                // Direct Audio Source selector on main idle screen right below Transcribe/Translate toggle
-                HStack(spacing: 6) {
-                    ForEach(AudioInputSource.allCases) { src in
-                        let selected = session.settings.audioSource == src
-                        Button {
-                            withAnimation(.snappy(duration: 0.18)) {
-                                session.settings.audioSource = src
-                            }
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: src.symbolName)
-                                    .font(.caption.weight(.semibold))
-                                Text(src.title(in: l))
-                                    .font(.caption.weight(.semibold))
-                            }
-                            .foregroundStyle(selected ? .white : .secondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(selected ? Color.jade : Color.clear, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
                 }
-                .padding(3)
-                .background(Color.cardBackground, in: Capsule())
-                .overlay(
-                    Capsule().stroke(Color.primary.opacity(0.06), lineWidth: 1)
-                )
+
             }
-            Spacer()
-            Spacer().frame(height: 84)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: max(0, geo.size.height - dockClearance), alignment: .center)
+            .padding(.bottom, dockClearance)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollIndicators(.hidden)
+        .hideScrollEdgeShade()
+        }
+    }
+
+    /// "English → 中文 · AI" route summary. Tapping opens Live settings.
+    private func languageRouteCard(lang l: AppLanguage) -> some View {
+        let speech = LanguageCatalog.speechTitle(session.settings.speechLocale, in: l)
+        return Button {
+            onOpenSettings?()
+        } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    EyebrowLabel(text: tr("原文", en: "ORIGINAL", in: l))
+                    Text(speech)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: hasTranslation ? "arrow.right" : "text.alignleft")
+                    .font(.headline.weight(.bold))
+                    .auroraForeground()
+                    .frame(width: 36, height: 36)
+                    .background(Color.primary.opacity(0.05), in: Circle())
+                    .flipsForRightToLeftLayoutDirection(true)
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    EyebrowLabel(text: hasTranslation
+                                 ? tr("译文", en: "TRANSLATION", in: l)
+                                 : tr("仅转录", en: "Off", in: l))
+                    Text(hasTranslation
+                         ? LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l)
+                         : session.settings.asrEngine.title(in: l))
+                        .font(.headline)
+                        .auroraForeground()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .glassCard(cornerRadius: 22, highlighted: hasTranslation)
+            .frame(maxWidth: 520)
+        }
+        .buttonStyle(.plain)
+        .disabled(onOpenSettings == nil)
     }
 }

@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose को डिवाइस पर रीयल-टाइम स्पीच ट्रांसक्रिप्शन और अनुवाद के लिए माइक्रोफ़ोन एक्सेस चाहिए।";
+"NSSpeechRecognitionUsageDescription" = "Glose आपके डिवाइस पर ऑडियो को स्थानीय रूप से ट्रांसक्राइब करने के लिए Apple की ऑन-डिवाइस स्पीच रिकग्निशन का उपयोग करता है।";
+"NSLocalNetworkUsageDescription" = "Glose आपके लोकल नेटवर्क को केवल तब एक्सेस करता है जब आप सेल्फ़-होस्टेड Ollama या OpenAI-संगत सर्वर से कनेक्ट करते हैं।";
+"NSCameraUsageDescription" = "Glose कैमरा का उपयोग केवल तब करता है जब आप विज़न-सक्षम AI मॉडल से पूछने के लिए फ़ोटो लेते हैं।";
+"NSPhotoLibraryUsageDescription" = "Glose आपकी तस्वीरों को केवल तब एक्सेस करता है जब आप विज़न-सक्षम AI मॉडल से पूछने के लिए कोई इमेज चुनते हैं।";

@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Tryb napisów kinowych",
+  "p1_title": "Twój zewnętrzny\nekran z napisami",
+  "p1_sub": "Postaw iPhone’a poziomo pod dowolnym monitorem i ciesz się wyraźnymi napisami w dwóch językach.",
+  "p2_pill": "Tłumaczenie w Dynamic Island",
+  "p2_title": "Każde wideo z napisami\nna żywo w Dynamic Island",
+  "p2_sub": "Tłumaczenia na żywo płyną w Dynamic Island, a wideo gra dalej na pełnym ekranie.",
+  "p2_vid_title": "Projektowanie cichych przestrzeni · Rozmowa w Paryżu",
+  "p2_vid_meta": "Design Atelier · Paryż",
+  "p3_pill": "AI spotkań w 100% offline",
+  "p3_title": "Transkrybuj i streszczaj\nbez internetu",
+  "p3_sub": "Transkrypcja mowy na żywo i lokalne streszczenia Qwen — prywatnie, na Twoim urządzeniu.",
+  "p4_pill": "Lokalny LLM · OCR zdjęć",
+  "p4_title": "Lokalny czat AI\ni tłumaczenie zdjęć",
+  "p4_sub": "Czatuj offline albo zrób zdjęcie menu, slajdu czy strony i od razu tłumacz z Qwen Vision.",
+  "p5_pill": "Apple + dopracowane lokalne AI",
+  "p5_title": "Wybierz Apple lub\nmodele AI na urządzeniu",
+  "p5_sub": "Działa od razu z Apple Speech, a także z NVIDIA Nemotron, Hy-MT i Qwen.",
+  "p5_chips": [
+   "Apple",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Bez kont · Darmowe i otwarte",
+  "p6_title": "Zero śledzenia. Pełna\nprywatność. Archiwum.",
+  "p6_sub": "Żadnych połączeń sieciowych bez Twojego klucza. Oznaczaj notatki, eksportuj audio i napisy.",
+  "p6_chips": [
+   "Bez kont",
+   "100% offline",
+   "Bez śledzenia",
+   "Open source"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Tablica napisów kinowych",
+  "p1_title": "Zmień telewizor w dwujęzyczne kino",
+  "p1_sub": "Postaw iPada na stoliku i ciesz się ogromnymi, kontrastowymi napisami w dwóch językach.",
+  "p2_pill": "Split View na iPadzie · 3/4 + 1/4",
+  "p2_title": "Oglądaj i rozumiej obok siebie",
+  "p2_sub": "Wideo w 3/4 ekranu, a w 1/4 Glose wyświetla dwujęzyczne napisy kinowe na żywo.",
+  "p2_vid_title": "Projektowanie cichych przestrzeni · Rozmowa w Paryżu",
+  "p3_pill": "AI obok siebie, w 100% offline",
+  "p3_title": "Prywatne studio spotkań offline",
+  "p3_sub": "Transkrypcja i tłumaczenie na żywo po lewej, natychmiastowe streszczenie Qwen po prawej.",
+  "p4_pill": "Lokalny czat AI · OCR zdjęć",
+  "p4_title": "Lokalne AI i OCR zdjęć offline",
+  "p4_sub": "Czatuj offline z Qwen i tłumacz menu czy slajdy prosto ze zdjęcia.",
+  "p5_pill": "Apple + dopracowane lokalne AI",
+  "p5_title": "Szybkość i precyzja na urządzeniu",
+  "p5_sub": "Zacznij od razu z silnikami Apple lub pobierz NVIDIA Nemotron, Hy-MT i Qwen.",
+  "p6_pill": "Bez kont · Inteligentna biblioteka",
+  "p6_title": "Pełna prywatność, mądre archiwum",
+  "p6_sub": "Oznaczaj ważne sesje, tłumacz innym silnikiem w każdej chwili i łatwo eksportuj."
+ },
+ "creative": {
+  "header_sub": "Napisy dwujęzyczne na żywo · Lokalne AI",
+  "search_title": "Napisy na żywo\ni lokalne AI",
+  "search_desc": "Transkrypcja na urządzeniu, napisy\nkinowe i lokalne AI offline."
+ }
+}

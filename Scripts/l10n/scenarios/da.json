@@ -1,0 +1,77 @@
+{
+ "targetLang": "da",
+ "cinemaTrans": [
+  "Du lovede, at vi ville vende tilbage til denne kyst, før efteråret var forbi.",
+  "Se horisonten — jeg holdt mit ord, ikke?",
+  "Tidevandet stiger, og fyrtårnet er lige blevet tændt.",
+  "Lad os blive, til den sidste båd forlader havnen.",
+  "Den her aften vil jeg huske i meget lang tid.",
+  "Næste efterår kommer vi her igen."
+ ],
+ "splitTrans": [
+  "God arkitektur handler ikke om at fylde et rum, men om hvordan morgenlyset stille glider hen over egetræsgulvet.",
+  "Først når rummet bliver stille, begynder folk virkelig at lytte til hinanden."
+ ],
+ "islandTrans": "God arkitektur handler om, hvordan morgenlyset stille glider hen over egetræsgulvet.",
+ "meetTrans": [
+  "Vi fastlægger den europæiske lancering af flagskibet til 18. november kl. 10 samtidig i Paris og Milan.",
+  "De specialbyggede displays til pop-up-butikken i Le Marais er godkendt og ankommer tirsdag formiddag.",
+  "Lucas sender de endelige FSC-emballageprøver til godkendelse inden fredag middag.",
+  "PR har bekræftet 42 førende design- og tech-redaktører til torsdagens lukkede forpremiere.",
+  "Akustikteamet kalibrerer alle offline demostationer inden åbningen mandag.",
+  "Det samlede Q4-budget for europæisk retail holdes strengt inden for det godkendte loft på €180.000.",
+  "Afsæt 48 timers buffer til tolden i Milan, så varerne kommer rettidigt på hylderne."
+ ],
+ "meetQAs": [
+  {
+   "q": "Opsummer mødets vigtigste beslutninger, ansvarlige og deadlines",
+   "a": "• **Lanceringsdato**: europæisk flagskibslancering i Paris og Milan **18. november kl. 10:00**\n• **Pop-up-displays**: specialmontrer til Le Marais godkendt, levering **tirsdag formiddag**\n• **Emballage**: Lucas leverer den endelige FSC-prøve **inden fredag kl. 12:00**\n• **Presseforpremiere**: **42 redaktører** bekræftet til torsdagens lukkede event\n• **Budgetloft**: Q4-materialer til europæisk retail holdes inden for **€180.000**"
+  },
+  {
+   "q": "Gennemgå de aktuelle risici og anbefalinger",
+   "a": "• **Toldbuffer i Milan**: indsend tolddokumenter **48 timer** før for at undgå forsinkelser i butikkerne\n• **Test af offline enheder**: stresstest akustik og offline AI-demoer søndag aften, så mandagen går glat\n• **Plan B**: hav en reserve-stanseform til emballagen klar i Paris inden lørdag"
+  },
+  {
+   "q": "Skriv et kort referat, jeg kan sende direkte til teamet",
+   "a": "Hej alle: den europæiske lancering ligger fast **18. november**. Displays til Le Marais kommer **tirsdag formiddag**, Lucas leverer FSC-prøven **fredag middag**, og torsdag modtager vi **42 redaktører**. Hold budgettet på **€180.000**, og afsæt **48 timers toldbuffer til Milan**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Oversæt dette franske menukort. Hvad koster løgsuppe og æbletærte tilsammen?",
+   "a": "**Dagens menu på en parisisk café (fransk → dansk)**\n• **Fransk løgsuppe** *Soupe à l'oignon* — karamelliserede løg med sprød gruyère — **9,00€**\n• **Smørcroissant** *Croissant au beurre* — med AOP-smør fra Charente — **3,50€**\n• **Omvendt æbletærte** *Tarte Tatin* — lun, med karamelliserede æbler — **7,50€**\n• **Kaffe med mælk** *Café Crème* — dobbelt espresso med cremet varm mælk — **4,50€**\n\n**Løgsuppe + æbletærte i alt: 16,50€**"
+  },
+  {
+   "q": "Hvilke retter er vegetariske, og hvilken drik passer bedst til?",
+   "a": "• **Vegetarisk (med mælk og æg)**: **smørcroissant** og **tarte Tatin** (spørg tjeneren, om løgsuppen er lavet på oksebouillon).\n• **Anbefaling**: tag en **café crème (4,50€)** eller en normandisk cider til den lune æbletærte — det balancerer karamellens sødme."
+  },
+  {
+   "q": "Giv mig to naturlige franske sætninger til at bestille og betale",
+   "a": "• **Høflig bestilling**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Betaling**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Godmorgen alle sammen — vi fastlægger den europæiske flagskibslancering i Paris og Milan til 18. november.",
+  "Displays til vores pop-up i Le Marais bestod lagerinspektionen i nat og ankommer tirsdag morgen.",
+  "Lucas gennemgår de endelige FSC-certificerede akustiske emballageprøver og sender eksempler rundt inden fredag middag.",
+  "PR har bekræftet 42 førende design- og tech-redaktører til torsdagens lukkede akustiske forpremiere i showroomet.",
+  "Alle live demokiosker kører helt offline på enheden uden at være afhængige af showroomets Wi-Fi.",
+  "Hold produktionen af de europæiske Q4-pop-ups strengt inden for det godkendte loft på €180.000.",
+  "Til leverancer til Milan skal der afsættes 48 timers toldbuffer før indretningen af butikkerne.",
+  "Claire koordinerer de trykte showroomskilte på fransk, tysk og italiensk inden mandag morgen.",
+  "Den endelige godkendelse på tværs af teamene i Paris, Milan og Zurich finder sted mandag kl. 9.30 CET."
+ ],
+ "archiveTitles": [
+  "Lancering · Paris & Milan",
+  "Review af designsystem i Tokyo",
+  "Akustiktest i Le Marais",
+  "Q4-budgetgennemgang, retail",
+  "Told og logistik til Milan",
+  "Møde om FSC-emballage",
+  "Gæsteliste til presseforpremiere",
+  "Partnermøde i Zurich",
+  "Benchmark af talegenkendelse",
+  "Evaluering af design i studie 4",
+  "Samtale om arkitektur i Paris"
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "targetLang": "ro",
+ "cinemaTrans": [
+  "Mi-ai promis că ne vom întoarce pe coasta asta înainte să se termine toamna.",
+  "Privește orizontul — mi-am ținut cuvântul, nu-i așa?",
+  "Vine fluxul, iar farul tocmai s-a aprins.",
+  "Hai să rămânem până pleacă ultima barcă din port.",
+  "Seara asta o voi ține minte foarte mult timp.",
+  "Toamna viitoare ne vom întoarce din nou aici."
+ ],
+ "splitTrans": [
+  "Arhitectura bună nu înseamnă să umpli o cameră, ci felul în care lumina dimineții alunecă liniștit pe podeaua de stejar.",
+  "Când spațiul tace, oamenii încep cu adevărat să se asculte."
+ ],
+ "islandTrans": "Arhitectura bună e felul în care lumina dimineții alunecă liniștit pe podeaua de stejar.",
+ "meetTrans": [
+  "Stabilim lansarea simultană a flagship-ului european la Paris și Milano pe 18 noiembrie, ora 10:00.",
+  "Recuzita pentru pop-up-ul din Le Marais a trecut controlul de calitate și sosește marți dimineață.",
+  "Lucas va trimite mostrele finale de ambalaj ecologic FSC spre aprobare până vineri la prânz.",
+  "PR-ul a confirmat 42 de editori de top la previzualizarea privată de joi.",
+  "Echipa de acustică trebuie să calibreze toate standurile offline înainte de deschiderea de luni.",
+  "Bugetul de retail european pentru Q4 rămâne strict în limita aprobată de €180,000.",
+  "Pentru vama din Milano, rezervați 48 de ore tampon ca stocul să ajungă la timp în magazine."
+ ],
+ "meetQAs": [
+  {
+   "q": "Rezumă deciziile cheie, responsabilii și termenele",
+   "a": "• **Data lansării**: lansarea flagship la Paris și Milano — **18 noiembrie, 10:00**\n• **Pop-up**: vitrinele pentru Le Marais au trecut inspecția, sosesc **marți dimineață**\n• **Ambalaj**: Lucas livrează mostra finală FSC **până vineri, 12:00**\n• **Previzualizare presă**: **42 de editori** confirmați pentru joi\n• **Buget**: Q4 retail european plafonat la **€180,000**"
+  },
+  {
+   "q": "Care sunt riscurile actuale și ce recomanzi?",
+   "a": "• **Vama din Milano**: depuneți declarațiile cu **48 de ore** înainte, ca să nu întârzie expunerea\n• **Standuri offline**: testați acustica și demo-urile AI duminică seara\n• **Plan de rezervă**: păstrați la Paris o matriță de ambalaj de rezervă până sâmbătă"
+  },
+  {
+   "q": "Scrie un rezumat al ședinței de trimis echipei",
+   "a": "Bună tuturor, lansarea europeană e stabilită definitiv pe **18 noiembrie**. Recuzita pentru Le Marais sosește **marți dimineață**, Lucas trimite mostra de ambalaj **vineri la prânz**, iar joi primim **42 de editori**. Respectăm bugetul de **€180,000** și cele **48 de ore tampon pentru vama din Milano**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Tradu acest meniu francez. Cât costă supa de ceapă și tarta?",
+   "a": "**Meniul unei cafenele pariziene (franceză → română)**\n• **Supă de ceapă** *Soupe à l'oignon* — ceapă caramelizată, crutoane cu Gruyère — **9,00€**\n• **Croissant cu unt** *Croissant au beurre* — foietaj cu unt AOP Charentes — **3,50€**\n• **Tartă Tatin** *Tarte Tatin* — tartă caldă cu mere caramelizate — **7,50€**\n• **Cafea cu lapte** *Café Crème* — espresso dublu cu lapte cald — **4,50€**\n\n**Supă + tartă: 16,50€**"
+  },
+  {
+   "q": "Ce e potrivit pentru vegetarieni și cu ce băutură?",
+   "a": "• **Vegetarian**: **croissantul** și **tarta Tatin** (supa de ceapă se face des cu supă de vită — întreabă ospătarul).\n• **Băutură**: un **Café Crème (4,50€)** sau cidru normand lângă tarta caldă echilibrează dulceața caramelului."
+  },
+  {
+   "q": "Dă-mi două fraze naturale în franceză pentru comandă și notă",
+   "a": "• **Comandă**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Nota**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Bună dimineața tuturor — stabilim lansarea flagship-ului european la Paris și Milano pe 18 noiembrie.",
+  "Recuzita pentru pop-up-ul din Le Marais a trecut peste noapte inspecția din depozit și sosește marți dimineață.",
+  "Lucas verifică probele finale de ambalaj acustic FSC și trimite mostrele până vineri la prânz.",
+  "PR-ul a confirmat 42 de editori de top de design și tehnologie pentru previzualizarea privată de joi.",
+  "Toate standurile demo vor rula complet offline pe dispozitiv, fără Wi-Fi-ul showroomului.",
+  "Vă rog să țineți costurile pop-up-urilor europene din Q4 strict în limita de €180,000.",
+  "Pentru livrările spre Milano, rezervați 48 de ore pentru vamă înainte de amenajare.",
+  "Claire coordonează plăcuțele showroomului în franceză, germană și italiană până luni dimineață.",
+  "Aprobarea finală a echipelor din Paris, Milano și Zurich are loc luni la 9:30 CET."
+ ],
+ "archiveTitles": [
+  "Lansare Europa · Paris și Milano",
+  "Review design system Tokyo",
+  "Test acustic showroom Le Marais",
+  "Buget retail Q4 Europa",
+  "Vamă și logistică Milano",
+  "Furnizor ambalaj FSC",
+  "Listă invitați presă joi",
+  "Prezentare parteneri Zurich",
+  "Latență ASR pe dispozitiv",
+  "Analiză design, Studio 4",
+  "Discuție arhitectură, Paris"
+ ]
+}

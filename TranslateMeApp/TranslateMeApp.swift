@@ -10,6 +10,9 @@ struct TranslateMeApp: App {
     @ObservedObject private var orientation = AppOrientationController.shared
     @State private var selectedTab: AppTab = .live
     @State private var backgroundDownloadTaskID: UIBackgroundTaskIdentifier = .invalid
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage("hasShownFirstTranscribeSetup") private var hasShownFirstTranscribeSetup = false
+    @State private var showOnboarding = false
     private let microphone = IOSMicrophoneCapture()
     private let systemAudio = IOSSystemAudioCapture()
     private let liveActivity = LiveActivityManager()
@@ -17,7 +20,7 @@ struct TranslateMeApp: App {
 
     init() {
         #if DEBUG
-        if ScreenshotCaptureRunner.isEnabled {
+        if ScreenshotCaptureRunner.isEnabled && !ProcessInfo.processInfo.arguments.contains("--debug-record-playback") {
             let demoRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ScreenshotDemoStore", isDirectory: true)
             let s = TranslateSession(store: TranslateStore(rootURL: demoRoot), isScreenshotDemoMode: true)
             _session = StateObject(wrappedValue: s)
@@ -30,6 +33,9 @@ struct TranslateMeApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // Apply the theme before any view reads a brand color.
+            let theme = session.settings.appTheme
+            let _ = { ThemeStore.current = theme }()
             ZStack {
                 // Hidden ReplayKit picker host enables 1-tap system broadcast sheet on iOS/iPadOS 18-26.
                 HiddenBroadcastPickerHost(capture: systemAudio)
@@ -38,13 +44,29 @@ struct TranslateMeApp: App {
                     .opacity(0.001)
 
                 RootNavigationView(session: session, selectedTab: $selectedTab)
-                    .id(session.lang.isRTL)
+                    // Rebuild on RTL flips and theme changes so every view re-reads its colors.
+                    .id("\(session.lang.isRTL)-\(theme.rawValue)")
 
                 if !session.isCinemaModePresented {
                     AppleTranslationBridgeHostView(bridge: session.appleTranslationBridge)
                 }
+
+                // Onboarding lives above the root (which is re-identified on theme changes), so
+                // previewing a theme color inside it never resets the flow.
+                if showOnboarding {
+                    OnboardingView(session: session) {
+                        hasCompletedOnboarding = true
+                        hasShownFirstTranscribeSetup = true
+                        selectedTab = .live
+                        withAnimation(.easeOut(duration: 0.35)) { showOnboarding = false }
+                        applyAppIcon(for: session.settings.appTheme)
+                    }
+                    .transition(.opacity)
+                    .zIndex(10)
+                }
             }
             .tint(.jade)
+            .downloadGateAlert(lang: session.lang)
             .environment(\.locale, Locale(identifier: session.lang.localeIdentifier))
             .environment(\.layoutDirection, session.lang.isRTL ? .rightToLeft : .leftToRight)
             .onAppear {
@@ -62,8 +84,13 @@ struct TranslateMeApp: App {
                         startedAt: startedAt
                     )
                 }
+                SpeechLanguageList.shared.loadIfNeeded()
+                TranslationLanguageList.shared.loadIfNeeded()
+                if shouldOfferOnboarding { showOnboarding = true }
                 configureStageManagerWindowLimits()
                 updateIdleTimer()
+                // Re-sync the Home Screen icon with the saved theme (reinstalls/updates reset it to green).
+                applyAppIcon(for: session.settings.appTheme)
                 DispatchQueue.main.async {
                     WindowKeyboardDismissController.shared.installOnAllWindows()
                 }
@@ -80,6 +107,12 @@ struct TranslateMeApp: App {
                     applyLayoutDirection(isRTL: isRTL)
                     WindowKeyboardDismissController.shared.installOnAllWindows()
                 }
+            }
+            .onChange(of: session.settings.appTheme) { _, newTheme in
+                ThemeStore.current = newTheme
+                applyLayoutDirection(isRTL: session.lang.isRTL)
+                // While onboarding previews colors, wait: the icon is applied once it finishes.
+                if !showOnboarding { applyAppIcon(for: newTheme) }
             }
             .onChange(of: session.shouldPreventScreenSleep) { _, _ in
                 updateIdleTimer()
@@ -107,9 +140,33 @@ struct TranslateMeApp: App {
                     break
                 }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .gloseReplayOnboarding)) { _ in
+                withAnimation(.easeInOut(duration: 0.3)) { showOnboarding = true }
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
                 session.handleMemoryWarning()
             }
+        }
+    }
+
+    /// First launch only: people who already transcribed (pre-onboarding versions) never see it.
+    private var shouldOfferOnboarding: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--show-onboarding") { return true }
+        if ScreenshotCaptureRunner.isEnabled { return false }
+        #endif
+        return !hasCompletedOnboarding && !hasShownFirstTranscribeSetup
+    }
+
+    /// Switches the Home Screen icon to the theme's variant. iOS shows its own confirmation alert.
+    private func applyAppIcon(for theme: AppTheme) {
+        #if DEBUG
+        if ScreenshotCaptureRunner.isEnabled { return }
+        #endif
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons, app.alternateIconName != theme.alternateIconName else { return }
+        app.setAlternateIconName(theme.alternateIconName) { error in
+            if let error { print("Alternate icon change failed: \(error)") }
         }
     }
 
@@ -127,6 +184,9 @@ struct TranslateMeApp: App {
         for scene in UIApplication.shared.connectedScenes {
             guard let windowScene = scene as? UIWindowScene else { continue }
             for window in windowScene.windows {
+                // UIKit-backed controls (nav bar buttons, pickers…) read the window tint, which
+                // otherwise falls back to the green AccentColor asset after an RTL rebuild.
+                window.tintColor = UIColor(ThemeStore.palette.tint)
                 window.semanticContentAttribute = attr
                 window.rootViewController?.view.semanticContentAttribute = attr
                 window.setNeedsLayout()

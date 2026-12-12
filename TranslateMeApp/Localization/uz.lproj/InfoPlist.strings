@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose qurilmada nutqni real vaqtda transkripsiya qilish va tarjima qilish uchun mikrofonga ruxsat talab qiladi.";
+"NSSpeechRecognitionUsageDescription" = "Glose audioni qurilmangizda lokal transkripsiya qilish uchun Apple kompaniyasining qurilmadagi nutqni aniqlash funksiyasidan foydalanadi.";
+"NSLocalNetworkUsageDescription" = "Glose mahalliy tarmoqqa faqat oʻzingiz joylashtirgan Ollama yoki OpenAI bilan mos serverga ulanganingizda kiradi.";
+"NSCameraUsageDescription" = "Glose kameradan faqat vizual imkoniyatli AI modeliga savol berish uchun surat olganingizda foydalanadi.";
+"NSPhotoLibraryUsageDescription" = "Glose suratlaringizga faqat vizual imkoniyatli AI modeliga savol berish uchun rasm tanlaganingizda kiradi.";

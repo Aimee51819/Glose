@@ -14,3 +14,4 @@ AppStoreAssets/RawScreenshots/
 AppStoreAssets/CreativeAssets/
 __pycache__/
 *.pyc
+AppStoreAssets/poster_samples_*.png

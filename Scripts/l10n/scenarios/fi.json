@@ -1,0 +1,77 @@
+{
+ "targetLang": "fi",
+ "cinemaTrans": [
+  "Lupasit, että palaamme tälle rannikolle ennen syksyn loppua.",
+  "Katso horisonttia — pidin lupaukseni, eikö niin?",
+  "Vuorovesi nousee, ja majakka syttyi juuri.",
+  "Jäädään, kunnes viimeinen vene lähtee satamasta.",
+  "Tämän illan muistan vielä pitkään.",
+  "Ensi syksynä palaamme tänne taas."
+ ],
+ "splitTrans": [
+  "Hyvä arkkitehtuuri ei tarkoita huoneen täyttämistä, vaan sitä, miten aamuvalo liukuu hiljaa tammilattian yli.",
+  "Vasta kun tila hiljenee, ihmiset alkavat todella kuunnella toisiaan."
+ ],
+ "islandTrans": "Hyvä arkkitehtuuri on sitä, miten aamuvalo liukuu hiljaa tammilattian yli.",
+ "meetTrans": [
+  "Lukitsemme lippulaivatuotteen Euroopan-julkaisun 18. marraskuuta klo 10 samanaikaisesti Paris- ja Milan-kaupungeissa.",
+  "Le Marais'n pop-up-myymälän mittatilausnäyttelytelineet on hyväksytty, ja ne saapuvat tiistaiaamupäivänä.",
+  "Lucas lähettää lopulliset FSC-pakkausnäytteet hyväksyttäviksi ennen perjantain puoltapäivää.",
+  "Viestintä on vahvistanut 42 johtavaa design- ja teknologiatoimittajaa torstain suljettuun ennakkoesittelyyn.",
+  "Akustiikkatiimi kalibroi kaikki offline-demopisteet ennen maanantain avajaisia.",
+  "Euroopan vähittäiskaupan Q4-kokonaisbudjetti pidetään tiukasti hyväksytyn €180 000:n katon sisällä.",
+  "Varatkaa Milan-tullaukselle 48 tunnin puskuri, jotta varasto ehtii myymälöihin ajoissa."
+ ],
+ "meetQAs": [
+  {
+   "q": "Tiivistä kokouksen tärkeimmät päätökset, vastuuhenkilöt ja aikataulut",
+   "a": "• **Julkaisupäivä**: Euroopan lippulaivajulkaisu Paris- ja Milan-kaupungeissa **18. marraskuuta klo 10:00**\n• **Pop-up-telineet**: Le Marais'n mittatilausvitriinit hyväksytty, toimitus **tiistaiaamupäivänä**\n• **Pakkaus**: Lucas toimittaa lopullisen FSC-näytteen **ennen perjantaita klo 12:00**\n• **Lehdistöesittely**: **42 toimittajaa** vahvistettu torstain suljettuun tilaisuuteen\n• **Budjettikatto**: Euroopan vähittäiskaupan Q4-materiaalit tiukasti **€180 000:n** sisällä"
+  },
+  {
+   "q": "Käy läpi nykyiset riskit ja suositukset",
+   "a": "• **Milan-tullipuskuri**: toimita tulliasiakirjat **48 tuntia** etukäteen, jotta myymälät eivät viivästy\n• **Offline-laitteiden testaus**: kuormitustestaa akustiikka ja offline-AI-demot sunnuntai-iltana, niin maanantai sujuu\n• **Varasuunnitelma**: pidä Pariisissa varalla pakkauksen stanssimuotti ennen lauantaita"
+  },
+  {
+   "q": "Kirjoita lyhyt muistio, jonka voin lähettää suoraan tiimille",
+   "a": "Hei kaikki: Euroopan-julkaisu on lyöty lukkoon **18. marraskuuta**. Le Marais'n telineet saapuvat **tiistaiaamupäivänä**, Lucas toimittaa FSC-näytteen **perjantaina puoliltapäivin**, ja torstaina vastaanotamme **42 toimittajaa**. Pysykää **€180 000:n** budjetissa ja varatkaa **48 tunnin tullipuskuri Milan-toimituksille**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Käännä tämä ranskalainen ruokalista. Paljonko sipulikeitto ja omenapiirakka maksavat yhteensä?",
+   "a": "**Pariisilaisen kahvilan päivän lista (ranska → suomi)**\n• **Ranskalainen sipulikeitto** *Soupe à l'oignon* — karamellisoitua sipulia ja rapeaa gruyèrea — **9,00€**\n• **Voicroissant** *Croissant au beurre* — Charenten AOP-voista — **3,50€**\n• **Ylösalainen omenapiirakka** *Tarte Tatin* — lämmin, karamellisoiduilla omenoilla — **7,50€**\n• **Maitokahvi** *Café Crème* — tupla-espresso ja kermainen lämmin maito — **4,50€**\n\n**Sipulikeitto + omenapiirakka yhteensä: 16,50€**"
+  },
+  {
+   "q": "Mitkä ruoat ovat kasvisruokia, ja mikä juoma sopii parhaiten?",
+   "a": "• **Kasvis (sisältää maitoa ja munaa)**: **voicroissant** ja **tarte Tatin** (kysy tarjoilijalta, onko sipulikeitto tehty naudanlihaliemeen).\n• **Suositus**: ota **café crème (4,50€)** tai normandialainen siideri lämpimän omenapiirakan kanssa — se tasapainottaa karamellin makeutta."
+  },
+  {
+   "q": "Anna kaksi luontevaa ranskankielistä lausetta tilaamiseen ja maksamiseen",
+   "a": "• **Kohtelias tilaus**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Maksaminen**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Hyvää huomenta kaikille — lukitaan lippulaivan Euroopan-julkaisu Paris- ja Milan-kaupungeissa 18. marraskuuta.",
+  "Le Marais'n pop-upin näyttelytelineet läpäisivät varastotarkastuksen yöllä ja saapuvat tiistaiaamuna.",
+  "Lucas tarkistaa lopulliset FSC-sertifioidut akustiset pakkausvedokset ja jakaa näytteet ennen perjantain puoltapäivää.",
+  "Viestintä on vahvistanut 42 johtavaa design- ja teknologiatoimittajaa torstain suljettuun akustiseen ennakkoesittelyyn.",
+  "Kaikki demokioskit toimivat täysin offline laitteella, eivätkä ne ole riippuvaisia näyttelytilan Wi-Fistä.",
+  "Pitäkää Euroopan Q4-pop-upien valmistus tiukasti hyväksytyn €180 000:n katon sisällä.",
+  "Milan-toimituksille on varattava 48 tunnin tullipuskuri ennen myymälöiden somistusta.",
+  "Claire koordinoi ranskan-, saksan- ja italiankieliset painetut esittelykyltit ennen maanantaiaamua.",
+  "Paris-, Milan- ja Zurich-tiimien lopullinen hyväksyntä pidetään maanantaina klo 9.30 CET."
+ ],
+ "archiveTitles": [
+  "Julkaisu · Paris & Milan",
+  "Tokion designkatselmus",
+  "Le Marais'n akustiikkatesti",
+  "Q4-budjettikatselmus, myynti",
+  "Milan: tulli ja logistiikka",
+  "FSC-pakkauspalaveri",
+  "Lehdistön vieraslista",
+  "Zurich: kumppaniesitys",
+  "Puheentunnistuksen testi",
+  "Studio 4:n muotoilukatselmus",
+  "Arkkitehtuurikeskustelu, Paris"
+ ]
+}

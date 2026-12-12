@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "ASR ສະຕຣີມຫຼາຍພາສາເທິງອຸປະກອນ (ANE, ~600 MB)",
+ "asr.apple.subtitle": "ການຮັບຮູ້ເທິງອຸປະກອນແບບເນທີຟ ໃຊ້ RAM ແອັບໜ້ອຍທີ່ສຸດ",
+ "asr.nemotron.subtitle": "Core ML / ANE ສະຕຣີມຫຼາຍພາສາ (ດາວໂຫຼດ ~600 MB)",
+ "model.hymt3.subtitle": "ຜູ້ຊ່ຽວຊານການແປ 102 ພາສາ (Metal GPU, ~1.35 GB)",
+ "model.qwen35_2b.subtitle": "ການແປ, Q&A ແລະ ວິໄສທັດເທິງອຸປະກອນແບບຮອບດ້ານ (Metal GPU, ~1.95 GB)",
+ "model.qwen35_08b.subtitle": "ການແປ, Q&A ແລະ ວິໄສທັດເທິງອຸປະກອນແບບເບົາພິເສດ (Metal GPU, ~735 MB)",
+ "translator.hymt.subtitle": "ການແປ AI ເທິງອຸປະກອນຄວາມແມ່ນຍຳສູງ (Hy-MT3 1.8B, Metal GPU)"
+}

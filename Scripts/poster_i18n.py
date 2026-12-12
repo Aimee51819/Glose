@@ -539,3 +539,35 @@ POSTER_COPY = {
         },
     },
 }
+
+
+# ---------------------------------------------------------------------------
+# All App Store Connect languages (one asset set per distinct UI language; regional variants
+# such as en-GB/en-AU/en-CA, fr-CA and es-MX reuse en/fr/es). Copy for languages beyond the
+# built-in table above comes from Scripts/l10n/posters/<code>.json; creative copy is the
+# "creative" key of the same file.
+# ---------------------------------------------------------------------------
+import json as _json
+import pathlib as _pathlib
+
+STORE_LANGS = [
+    "en", "zh-Hans", "zh-Hant", "ja", "ko", "fr", "de", "es", "it", "pt", "pt-PT", "ar",
+    "ru", "uk", "pl", "nl", "sv", "da", "nb", "fi", "cs", "sk", "sl", "hr", "ro", "hu", "el",
+    "tr", "he", "ur", "hi", "bn", "pa", "gu", "mr", "ta", "te", "kn", "ml", "or", "th", "vi",
+    "id", "ms", "ca",
+]
+RTL_LANGS = {"ar", "he", "ur", "fa", "ps", "ug"}
+CREATIVE_COPY_EXTRA: dict = {}
+
+_POSTER_DIR = _pathlib.Path(__file__).resolve().parent / "l10n" / "posters"
+for _p in sorted(_POSTER_DIR.glob("*.json")):
+    _code = _p.stem
+    _data = _json.loads(_p.read_text(encoding="utf-8"))
+    if "creative" in _data:
+        CREATIVE_COPY_EXTRA[_code] = _data.pop("creative")
+    if _code not in POSTER_COPY:
+        POSTER_COPY[_code] = _data
+
+POSTER_LANGS = [code for code in STORE_LANGS if code in POSTER_COPY]
+# Every language now has its own real screenshots.
+UI_LANG_FOR_POSTER = {code: code for code in STORE_LANGS}

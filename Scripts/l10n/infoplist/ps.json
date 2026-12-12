@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose په وسیله کې د خبرو د ریښتیني وخت لیکنې او ژباړې لپاره مایکروفون ته لاسرسي ته اړتیا لري.",
+ "NSSpeechRecognitionUsageDescription": "Glose ستاسو په وسیله کې د غږ د محلي لیکنې لپاره د Apple د وسیلې د خبرو پېژندنه کاروي.",
+ "NSLocalNetworkUsageDescription": "Glose ستاسو محلي شبکې ته یوازې هغه وخت لاسرسی کوي چې تاسو د خپل کوربه شوي Ollama یا د OpenAI سره مطابقت لرونکي سرور سره وصل شئ.",
+ "NSCameraUsageDescription": "Glose کمره یوازې هغه وخت کاروي چې تاسو د لید وړتیا لرونکي AI ماډل څخه د پوښتنې لپاره عکس واخلئ.",
+ "NSPhotoLibraryUsageDescription": "Glose ستاسو عکسونو ته یوازې هغه وخت لاسرسی کوي چې تاسو د لید وړتیا لرونکي AI ماډل څخه د پوښتنې لپاره یو انځور وټاکئ."
+}

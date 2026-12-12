@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose ຕ້ອງການເຂົ້າເຖິງໄມໂຄຣໂຟນ ເພື່ອຖອດຂໍ້ຄວາມ ແລະ ແປສຽງເວົ້າແບບທັນທີເທິງອຸປະກອນ.",
+ "NSSpeechRecognitionUsageDescription": "Glose ໃຊ້ການຈຳແນກສຽງເວົ້າເທິງອຸປະກອນຂອງ Apple ເພື່ອຖອດຂໍ້ຄວາມຈາກສຽງພາຍໃນອຸປະກອນຂອງທ່ານ.",
+ "NSLocalNetworkUsageDescription": "Glose ຈະເຂົ້າເຖິງເຄືອຂ່າຍທ້ອງຖິ່ນ ສະເພາະເມື່ອທ່ານເຊື່ອມຕໍ່ກັບເຊີບເວີ Ollama ຫຼື ເຊີບເວີທີ່ຮອງຮັບ OpenAI ທີ່ທ່ານໂຮສເອງ.",
+ "NSCameraUsageDescription": "Glose ຈະໃຊ້ກ້ອງ ສະເພາະເມື່ອທ່ານຖ່າຍຮູບເພື່ອຖາມໂມເດວ AI ທີ່ຮອງຮັບການເບິ່ງເຫັນ.",
+ "NSPhotoLibraryUsageDescription": "Glose ຈະເຂົ້າເຖິງຮູບພາບຂອງທ່ານ ສະເພາະເມື່ອທ່ານເລືອກຮູບເພື່ອຖາມໂມເດວ AI ທີ່ຮອງຮັບການເບິ່ງເຫັນ."
+}

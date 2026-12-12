@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose cihazda nitqin real vaxtda transkripsiyası və tərcüməsi üçün mikrofona giriş tələb edir.";
+"NSSpeechRecognitionUsageDescription" = "Glose audionu cihazınızda lokal olaraq transkripsiya etmək üçün Apple-ın cihazdaxili nitq tanıma funksiyasından istifadə edir.";
+"NSLocalNetworkUsageDescription" = "Glose lokal şəbəkənizə yalnız özünüzün yerləşdirdiyi Ollama və ya OpenAI ilə uyğun serverə qoşulduqda daxil olur.";
+"NSCameraUsageDescription" = "Glose kameradan yalnız görmə qabiliyyətli AI modelinə sual vermək üçün foto çəkdikdə istifadə edir.";
+"NSPhotoLibraryUsageDescription" = "Glose fotolarınıza yalnız görmə qabiliyyətli AI modelinə sual vermək üçün şəkil seçdikdə daxil olur.";

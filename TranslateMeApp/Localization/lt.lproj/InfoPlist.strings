@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose reikia prieigos prie mikrofono, kad galėtų realiuoju laiku įrenginyje transkribuoti ir versti kalbą.";
+"NSSpeechRecognitionUsageDescription" = "Glose naudoja Apple kalbos atpažinimą įrenginyje, kad garsą transkribuotų vietoje jūsų įrenginyje.";
+"NSLocalNetworkUsageDescription" = "Glose naudoja vietinį tinklą tik tada, kai jungiatės prie savo prieglobos Ollama ar su OpenAI suderinamo serverio.";
+"NSCameraUsageDescription" = "Glose naudoja kamerą tik tada, kai fotografuojate, kad užduotumėte klausimą vaizdus suprantančiam DI modeliui.";
+"NSPhotoLibraryUsageDescription" = "Glose pasiekia jūsų nuotraukas tik tada, kai pasirenkate vaizdą, kad užduotumėte klausimą vaizdus suprantančiam DI modeliui.";

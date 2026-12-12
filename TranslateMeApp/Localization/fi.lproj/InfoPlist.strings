@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose tarvitsee pääsyn mikrofoniin puheen reaaliaikaista litterointia ja kääntämistä varten laitteella.";
+"NSSpeechRecognitionUsageDescription" = "Glose käyttää Applen laitteella toimivaa puheentunnistusta äänen litterointiin paikallisesti.";
+"NSLocalNetworkUsageDescription" = "Glose käyttää paikallisverkkoa vain, kun muodostat yhteyden omaan Ollama- tai OpenAI-yhteensopivaan palvelimeen.";
+"NSCameraUsageDescription" = "Glose käyttää kameraa vain, kun otat kuvan kysyäksesi tekoälymallilta, joka tukee kuvien tulkintaa.";
+"NSPhotoLibraryUsageDescription" = "Glose käyttää kuviasi vain, kun valitset kuvan kysyäksesi tekoälymallilta, joka tukee kuvien tulkintaa.";

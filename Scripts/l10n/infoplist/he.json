@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose זקוקה לגישה למיקרופון לצורך תמלול ותרגום דיבור בזמן אמת במכשיר.",
+ "NSSpeechRecognitionUsageDescription": "Glose משתמשת בזיהוי הדיבור של Apple במכשיר כדי לתמלל שמע באופן מקומי.",
+ "NSLocalNetworkUsageDescription": "Glose ניגשת לרשת המקומית רק בעת התחברות לשרת Ollama או לשרת תואם OpenAI באירוח עצמי.",
+ "NSCameraUsageDescription": "Glose משתמשת במצלמה רק בעת צילום תמונה כדי לשאול מודל בינה מלאכותית בעל יכולות ראייה.",
+ "NSPhotoLibraryUsageDescription": "Glose ניגשת לתמונות רק בעת בחירת תמונה כדי לשאול מודל בינה מלאכותית בעל יכולות ראייה."
+}

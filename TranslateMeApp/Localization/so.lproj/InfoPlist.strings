@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose waxay u baahan tahay helitaanka makarafoonka si ay hadalka ugu qorto ugana turjunto waqtiga dhabta ah qalabka dushiisa.";
+"NSSpeechRecognitionUsageDescription" = "Glose waxay isticmaashaa aqoonsiga hadalka ee Apple ee qalabka si ay codka ugu qorto si maxalli ah qalabkaaga.";
+"NSLocalNetworkUsageDescription" = "Glose waxay gashaa shabakaddaada maxalliga ah oo keliya marka aad ku xidhanto server Ollama ah oo aad adigu martigelisay ama server la jaanqaada OpenAI.";
+"NSCameraUsageDescription" = "Glose waxay isticmaashaa kamarada oo keliya marka aad sawir qaadato si aad wax u weydiiso nooc AI ah oo awood u leh aragga.";
+"NSPhotoLibraryUsageDescription" = "Glose waxay gashaa sawiradaada oo keliya marka aad doorato sawir si aad wax u weydiiso nooc AI ah oo awood u leh aragga.";

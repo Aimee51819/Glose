@@ -1,0 +1,77 @@
+{
+ "targetLang": "ms",
+ "cinemaTrans": [
+  "Awak pernah berjanji kita akan kembali ke pantai ini sebelum musim luruh berakhir.",
+  "Lihat ufuk itu — saya tunaikan janji, bukan?",
+  "Air semakin pasang, dan rumah api baru sahaja menyala.",
+  "Mari kita tunggu sehingga bot terakhir meninggalkan pelabuhan.",
+  "Saya akan ingat malam ini untuk masa yang sangat lama.",
+  "Musim luruh depan, kita datang ke sini lagi."
+ ],
+ "splitTrans": [
+  "Seni bina yang baik bukan tentang mengisi ruang, tetapi tentang cahaya pagi yang bergerak perlahan di atas lantai kayu oak.",
+  "Apabila ruang menjadi tenang, orang mula benar-benar mendengar antara satu sama lain."
+ ],
+ "islandTrans": "Seni bina yang baik ialah cahaya pagi yang bergerak perlahan di atas lantai kayu oak.",
+ "meetTrans": [
+  "Kita tetapkan pelancaran utama di Eropah pada 18 November, jam 10.00 pagi, serentak di Paris dan Milan.",
+  "Kelengkapan paparan khas untuk kedai pop-up Le Marais telah lulus pemeriksaan kualiti dan akan tiba pagi Selasa.",
+  "Lucas akan mengedarkan sampel akhir pembungkusan akustik FSC untuk kelulusan selewat-lewatnya tengah hari Jumaat.",
+  "Pasukan media mengesahkan 42 editor reka bentuk dan teknologi terkemuka akan hadir ke pratonton tertutup pada hari Khamis.",
+  "Pasukan akustik perlu menyiapkan penentukuran semua stesen demo luar talian sebelum pembukaan pada hari Isnin.",
+  "Bajet pemasangan runcit Eropah bagi Q4 dikawal ketat dalam had €180,000 yang telah diluluskan.",
+  "Peruntukkan tempoh penimbal 48 jam untuk dokumen kastam di Milan supaya stok kedai dapat dipamerkan tepat pada masanya."
+ ],
+ "meetQAs": [
+  {
+   "q": "Ringkaskan keputusan utama, pihak yang bertanggungjawab dan tarikh akhir mesyuarat ini",
+   "a": "• **Tarikh pelancaran**: Pelancaran Eropah di Paris dan Milan ditetapkan pada **18 November, 10.00 pagi**\n• **Kelengkapan pop-up**: Rak pameran Le Marais lulus QC, tiba **pagi Selasa**\n• **Kelulusan pembungkusan**: Lucas menyerahkan sampel akhir pembungkusan FSC **selewat-lewatnya Jumaat, 12.00 tengah hari**\n• **Pratonton media**: **42 editor** sahkan hadir pada hari Khamis\n• **Had bajet**: Bahan runcit Eropah Q4 tidak melebihi **€180,000**"
+  },
+  {
+   "q": "Senaraikan risiko pelaksanaan semasa dan cadangan tindakan",
+   "a": "• **Tempoh kastam Milan**: Hantar dokumen kastam **48 jam** lebih awal untuk mengelakkan kelewatan\n• **Ujian peranti luar talian**: Siapkan ujian tekanan peranti demo akustik dan AI luar talian pada malam Ahad\n• **Pelan sandaran**: Sediakan satu set cetakan pembungkusan kecemasan di Paris sebelum hari Sabtu"
+  },
+  {
+   "q": "Sediakan draf minit mesyuarat yang boleh terus dihantar kepada pasukan",
+   "a": "Hai semua: pelancaran Eropah dimuktamadkan pada **18 November**. Kelengkapan Le Marais tiba **pagi Selasa**, Lucas akan menyerahkan sampel akhir pembungkusan pada **tengah hari Jumaat**, dan pada hari Khamis kita akan menyambut **42 editor**. Sila pastikan bajet kekal dalam **€180,000** dan peruntukkan **tempoh penimbal 48 jam untuk kastam Milan**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Terjemahkan menu Perancis ini; berapakah jumlah sup bawang dan tart epal?",
+   "a": "**Menu kafe Paris hari ini (Perancis → Melayu)**\n• **Sup bawang Perancis** *Soupe à l'oignon* — bawang karamel dengan crouton keju Gruyère — **9,00€**\n• **Croissant mentega** *Croissant au beurre* — buatan tangan dengan mentega Charentes AOP — **3,50€**\n• **Tart epal terbalik** *Tarte Tatin* — tart epal karamel yang dihidang suam — **7,50€**\n• **Kopi susu** *Café Crème* — espreso dua syot dengan susu panas berbuih — **4,50€**\n\n**Jumlah sup bawang + tart epal: 16,50€**"
+  },
+  {
+   "q": "Hidangan manakah yang sesuai untuk vegetarian, dan minuman apakah yang paling sepadan?",
+   "a": "• **Pilihan vegetarian**: **Croissant mentega**, **Tarte Tatin** (sup bawang tradisional mungkin menggunakan stok daging lembu, sila tanya pelayan).\n• **Padanan**: **Café Crème (4,50€)** atau sider epal Normandy mengimbangi rasa manis karamel tart suam."
+  },
+  {
+   "q": "Berikan dua ayat Perancis yang biasa digunakan untuk memesan dan meminta bil",
+   "a": "• **Memesan dengan sopan**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Meminta bil**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Selamat pagi semua — mari kita muktamadkan pelancaran utama Eropah di Paris dan Milan pada 18 November.",
+  "Kelengkapan paparan pop-up Le Marais telah lulus pemeriksaan gudang semalam dan akan tiba pagi Selasa.",
+  "Lucas sedang menyemak pruf akhir pembungkusan akustik berpensijilan FSC dan akan mengedarkan sampel selewat-lewatnya tengah hari Jumaat.",
+  "Pasukan PR telah mengesahkan 42 editor reka bentuk dan teknologi terkemuka untuk pratonton akustik tertutup di bilik pameran pada hari Khamis.",
+  "Semua kios demo langsung akan berjalan sepenuhnya di luar talian pada peranti tanpa bergantung pada Wi-Fi bilik pameran.",
+  "Sila pastikan kos fabrikasi pop-up Eropah Q4 kekal dalam had €180,000 yang telah diluluskan.",
+  "Untuk penghantaran ke Milan, peruntukkan tempoh penimbal 48 jam bagi pelepasan kastam sebelum persediaan kedai.",
+  "Claire akan menyelaras papan tanda bercetak bilik pameran dalam bahasa Perancis, Jerman dan Itali sebelum pagi Isnin.",
+  "Pengesahan kesediaan akhir pasukan Paris, Milan dan Zurich akan diadakan pada hari Isnin, jam 9.30 pagi CET."
+ ],
+ "archiveTitles": [
+  "Pelancaran Eropah · Paris & Milan",
+  "Semakan Sistem Reka Bentuk Tokyo",
+  "Ujian Akustik Le Marais",
+  "Mesyuarat Bajet Runcit Q4",
+  "Kastam & Logistik Milan",
+  "Panggilan Pembekal Pembungkusan FSC",
+  "Semakan Senarai Media Khamis",
+  "Pembentangan Rakan Kongsi Zurich",
+  "Ujian Kependaman ASR Peranti",
+  "Ulasan Reka Bentuk Studio 4",
+  "Bual Seni Bina Paris"
+ ]
+}

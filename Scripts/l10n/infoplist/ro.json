@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose are nevoie de acces la microfon pentru transcrierea și traducerea vorbirii în timp real pe dispozitiv.",
+ "NSSpeechRecognitionUsageDescription": "Glose folosește recunoașterea vorbirii Apple pe dispozitiv pentru a transcrie local conținutul audio.",
+ "NSLocalNetworkUsageDescription": "Glose accesează rețeaua locală doar când vă conectați la un server Ollama propriu sau compatibil cu OpenAI.",
+ "NSCameraUsageDescription": "Glose folosește camera doar când faceți o poză pentru a întreba un model AI cu capabilități de viziune.",
+ "NSPhotoLibraryUsageDescription": "Glose accesează pozele dvs. doar când alegeți o imagine pentru a întreba un model AI cu capabilități de viziune."
+}

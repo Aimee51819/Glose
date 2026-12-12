@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose cần quyền truy cập micrô để chép lời và dịch giọng nói theo thời gian thực trên thiết bị.",
+ "NSSpeechRecognitionUsageDescription": "Glose sử dụng tính năng nhận dạng giọng nói trên thiết bị của Apple để chép lời âm thanh ngay trên thiết bị của bạn.",
+ "NSLocalNetworkUsageDescription": "Glose chỉ truy cập mạng cục bộ khi bạn kết nối với máy chủ Ollama tự lưu trữ hoặc máy chủ tương thích OpenAI.",
+ "NSCameraUsageDescription": "Glose chỉ sử dụng camera khi bạn chụp ảnh để hỏi một mô hình AI có khả năng thị giác.",
+ "NSPhotoLibraryUsageDescription": "Glose chỉ truy cập Ảnh khi bạn chọn một hình ảnh để hỏi mô hình AI có khả năng thị giác."
+}

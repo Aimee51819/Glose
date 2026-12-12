@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose-k mikrofonorako sarbidea behar du hizketa denbora errealean gailuan transkribatu eta itzultzeko.",
+ "NSSpeechRecognitionUsageDescription": "Glose-k Appleren gailuko ahots-ezagutza erabiltzen du audioa zure gailuan lokalki transkribatzeko.",
+ "NSLocalNetworkUsageDescription": "Glose sare lokalera soilik sartzen da zuk zeuk ostatatutako Ollama zerbitzari batera edo OpenAI-rekin bateragarria den zerbitzari batera konektatzen zarenean.",
+ "NSCameraUsageDescription": "Glose-k kamera soilik erabiltzen du ikusmen-gaitasuna duen AA eredu bati galdetzeko argazki bat ateratzen duzunean.",
+ "NSPhotoLibraryUsageDescription": "Glose zure argazkietara soilik sartzen da ikusmen-gaitasuna duen AA eredu bati galdetzeko irudi bat aukeratzen duzunean."
+}

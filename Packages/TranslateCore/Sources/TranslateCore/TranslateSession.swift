@@ -427,6 +427,27 @@ public final class TranslateSession: ObservableObject {
 
     // MARK: - Apple Translation Missing Language Pack Recovery
 
+    /// Presents Apple's download sheet for a specific language pair (used by settings screens).
+    public func downloadAppleTranslationPack(source: String, target: String, completion: @escaping (Bool) -> Void) {
+        guard !isDownloadingApplePack else { return }
+        isDownloadingApplePack = true
+        appleTranslationBridge.requestLanguagePackDownload(source: source, target: target) { [weak self] error in
+            guard let self else { return }
+            self.isDownloadingApplePack = false
+            if error == nil {
+                self.missingAppleLanguagePack = nil
+                Task { await self.appleTranslation.clearCache() }
+            }
+            completion(error == nil)
+        }
+    }
+
+    /// Clears a stuck Apple pack download (see `AppleTranslationHostBridge.cancelPendingDownload`).
+    public func cancelAppleTranslationPackDownload() {
+        appleTranslationBridge.cancelPendingDownload()
+        isDownloadingApplePack = false
+    }
+
     public func requestAppleLanguagePackDownload(retranslateTextAfter: Bool = false) {
         guard let pack = missingAppleLanguagePack, !isDownloadingApplePack else { return }
         isDownloadingApplePack = true
@@ -729,6 +750,19 @@ public final class TranslateSession: ObservableObject {
         if settings.asrEngine == .nemotron && !nemotron.isInstalled {
             noticeMessage = tr("请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.", in: lang)
             return
+        }
+        if settings.asrEngine == .apple {
+            // Never start (and silently download for minutes) without the on-device speech pack.
+            switch await AppleSpeechASR.packState(for: settings.speechLocale) {
+            case .installed:
+                break
+            case .downloadable:
+                noticeMessage = tr("该语言的 Apple 语音识别包还没有下载。请在「语音识别设置」中下载后再开始。", en: "The Apple Speech pack for this language isn't downloaded yet. Download it in Speech Settings, then start again.", in: lang)
+                return
+            case .unsupported:
+                noticeMessage = tr("Apple 语音不支持这种语言的设备端识别，请换一种语言或使用 Nemotron。", en: "Apple Speech can't recognize this language on-device. Pick another language or use Nemotron.", in: lang)
+                return
+            }
         }
         if settings.translatorEngine == .hyMT && !hyMT.isInstalled {
             noticeMessage = tr("请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换为 Apple 翻译 / 在线 AI。", en: "Download the local AI translation model in Settings first, or switch to Apple Translate / Online AI.", in: lang)
@@ -1306,7 +1340,9 @@ public final class TranslateSession: ObservableObject {
     }
 
     public func cancelImport() {
-        importTask?.cancel()
+        guard let importTask else { return }
+        importStage = tr("正在取消…", en: "Cancelling...", in: lang)
+        importTask.cancel()
     }
 
     /// Re-transcribe (and optionally re-translate) an existing saved archive record in place with a different model!
@@ -2736,6 +2772,13 @@ public struct ScreenshotDemoState {
 }
 
 public extension TranslateSession {
+    /// Screenshot/design-review only: fills the manual Translate tab.
+    func applyScreenshotTextDemo(input: String, output: String) {
+        guard isScreenshotDemoMode else { return }
+        textInput = input
+        textOutput = output
+    }
+
     func applyScreenshotDemo(_ state: ScreenshotDemoState) {
         isScreenshotDemoMode = true
         modelStateRefreshTask?.cancel()

@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Sinema Altyazı Modu",
+  "p1_title": "Kendi Harici\nAltyazı Ekranınız",
+  "p1_sub": "iPhone'u herhangi bir monitörün altına yan koyun, net iki dilli altyazılar görün.",
+  "p2_pill": "Dynamic Island Canlı Çeviri",
+  "p2_title": "Her Videoyu Canlı\nAda Altyazısıyla İzleyin",
+  "p2_sub": "Video tam ekran oynarken anlık çeviriler Dynamic Island içinde akar.",
+  "p2_vid_title": "Sessiz Mekânlar Tasarlamak · Paris Sohbeti",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "%100 Çevrimdışı Toplantı AI",
+  "p3_title": "İnternetsiz Yazıya\nDökün ve Özetleyin",
+  "p3_sub": "Canlı konuşma dökümü ve yerel Qwen özetleri, gizlice aygıtınızda.",
+  "p4_pill": "Yerel LLM · Görsel OCR",
+  "p4_title": "Yerel AI Sohbet ve\nFotoğraf OCR Çevirisi",
+  "p4_sub": "İstediğiniz an çevrimdışı sohbet edin ya da menü, slayt veya sayfayı çekip Qwen Vision ile çevirin.",
+  "p5_pill": "Apple Yerel + Ayarlı Yerel AI",
+  "p5_title": "Apple Yerel ya da\nAygıt İçi AI Seçin",
+  "p5_sub": "Apple Konuşma ile hemen çalışır; NVIDIA Nemotron, Hy-MT ve Qwen de hazır.",
+  "p5_chips": [
+   "Apple Yerel",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Hesap Yok · Ücretsiz ve Açık Kaynak",
+  "p6_title": "Takip Yok. Çevrimdışı\nGizlilik. Akıllı Arşiv.",
+  "p6_sub": "Kendi anahtarınızı eklemedikçe ağ çağrısı yok. Notlara yıldız verin, ses veya altyazı dışa aktarın.",
+  "p6_chips": [
+   "Hesap Yok",
+   "%100 Çevrimdışı",
+   "Takip Yok",
+   "Açık Kaynak"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Sinema Altyazı Panosu",
+  "p1_title": "Her TV'yi İki Dilli Sinemaya Çevirin",
+  "p1_sub": "iPad'i sehpaya koyun; oda sesine senkron, dev ve yüksek kontrastlı iki dilli altyazılar.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Yan Yana İzleyin ve Anlayın",
+  "p2_sub": "Videoyu 3/4 alanda oynatın, Glose 1/4 alanda canlı iki dilli Sinema altyazısı akıtsın.",
+  "p2_vid_title": "Sessiz Mekânlar Tasarlamak · Paris Sohbeti",
+  "p3_pill": "%100 Çevrimdışı Yan Yana AI",
+  "p3_title": "Gizli Çevrimdışı Toplantı Stüdyosu",
+  "p3_sub": "Solda canlı döküm ve çeviri, sağda aygıt üzerinde anında Qwen özeti.",
+  "p4_pill": "Yerel AI Sohbet · Görsel OCR",
+  "p4_title": "Çevrimdışı Yerel AI ve Fotoğraf OCR",
+  "p4_sub": "Boştayken bile Qwen ile çevrimdışı sohbet edin, menüleri veya slaytları fotoğraftan çevirin.",
+  "p5_pill": "Apple Yerel + Ayarlı Yerel AI",
+  "p5_title": "Aygıt İçi Hız ve Doğruluk İçin",
+  "p5_sub": "Apple yerel motorlarıyla hemen başlayın ya da NVIDIA Nemotron, Hy-MT ve Qwen indirin.",
+  "p6_pill": "Hesap Yok · Akıllı Arşiv",
+  "p6_title": "Tam Gizlilik, Akıllı Arşiv",
+  "p6_sub": "Önemli oturumlara yıldız verin, istediğiniz motorla yeniden çevirin, zahmetsizce dışa aktarın."
+ },
+ "creative": {
+  "header_sub": "Canlı İki Dilli Altyazı · Yerel AI",
+  "search_title": "Canlı İki Dilli\nAltyazı ve AI",
+  "search_desc": "Aygıtta yazıya dökme, sinema\naltyazıları ve çevrimdışı yerel AI."
+ }
+}

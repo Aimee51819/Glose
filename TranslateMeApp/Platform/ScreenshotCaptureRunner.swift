@@ -8,6 +8,10 @@ import UIKit
 final class ScreenshotCaptureDriver: ObservableObject {
     static let shared = ScreenshotCaptureDriver()
     @Published var pushedRecord: Record?
+    /// iPad: push a record onto RootNavigationView's detail path (verifies sidebar tab switching).
+    @Published var padPushRecord: Record?
+    /// Push Settings → AI Q&A Model (theme / RTL regression check).
+    @Published var showLLMSettings = false
 }
 
 /// Captures 100% real native SwiftUI + UIKit screenshots directly on connected iPhone / iPad
@@ -592,15 +596,63 @@ enum ScreenshotCaptureRunner {
     ]
 
     private static func appLanguage(for code: String) -> AppLanguage {
-        switch code {
-        case "zh-Hans": return .zh
-        case "fr": return .fr
-        case "ar": return .ar
-        case "ja": return .ja
-        case "ko": return .ko
-        default: return .en
-        }
+        AppLanguage.allCases.first { $0 != .system && $0.localeIdentifier == code } ?? .en
     }
+
+    // MARK: - JSON scenarios (pushed to tmp/Scenarios/<code>.json before capture; never bundled)
+
+    private struct ScenarioJSON: Decodable {
+        struct QA: Decodable { let q: String; let a: String }
+        let targetLang: String
+        let cinemaTrans: [String]
+        let splitTrans: [String]
+        let islandTrans: String
+        let meetTrans: [String]
+        let meetQAs: [QA]
+        let visionQAs: [QA]
+        let detailTrans: [String]
+        let archiveTitles: [String]
+    }
+
+    /// Built-in scenario, or one built from tmp/Scenarios/<code>.json on the zh-Hans template
+    /// (English source → target language; archive metadata reused).
+    private static func scenario(for code: String) -> ScenarioCopy? {
+        if let builtIn = scenarios[code] { return builtIn }
+        guard let template = scenarios["zh-Hans"] else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Scenarios/\(code).json")
+        guard let data = try? Data(contentsOf: url),
+              let j = try? JSONDecoder().decode(ScenarioJSON.self, from: data),
+              j.cinemaTrans.count >= 2, j.splitTrans.count >= 2, j.meetTrans.count >= 7,
+              j.detailTrans.count >= 9, j.archiveTitles.count >= template.archiveItems.count
+        else { return nil }
+        if j.cinemaTrans.count > 2, let english = cinemaMoreLines["zh-Hans"]?.orig {
+            jsonCinemaMore[code] = (orig: english, trans: Array(j.cinemaTrans.dropFirst(2)))
+        }
+        let items = template.archiveItems.enumerated().map { idx, item in
+            ArchiveItemSpec(title: j.archiveTitles[idx], origin: item.origin, audioSource: item.audioSource,
+                            asrEngine: item.asrEngine, translatorEngine: item.translatorEngine, duration: item.duration,
+                            isFlagged: item.isFlagged, hasAudio: item.hasAudio, offsetFromStartOfToday: item.offsetFromStartOfToday)
+        }
+        return ScenarioCopy(
+            speechLocale: template.speechLocale,
+            targetLang: j.targetLang,
+            cinemaOrig1: template.cinemaOrig1, cinemaOrig2: template.cinemaOrig2,
+            cinemaTrans1: j.cinemaTrans[0], cinemaTrans2: j.cinemaTrans[1],
+            splitOrig1: template.splitOrig1, splitOrig2: template.splitOrig2,
+            splitTrans1: j.splitTrans[0], splitTrans2: j.splitTrans[1],
+            islandTrans: j.islandTrans,
+            meetOrigLines: template.meetOrigLines,
+            meetTransLines: Array(j.meetTrans.prefix(7)),
+            meetQAs: j.meetQAs.map { (q: $0.q, a: $0.a) },
+            visionQAs: j.visionQAs.map { (q: $0.q, a: $0.a) },
+            detailOrigLines: template.detailOrigLines,
+            detailTransLines: Array(j.detailTrans.prefix(9)),
+            archiveItems: items
+        )
+    }
+
+    /// Extra Cinema lines for JSON scenarios, keyed by code.
+    private static var jsonCinemaMore: [String: (orig: [String], trans: [String])] = [:]
 
     private static func captureAll(session: TranslateSession, setTab: @escaping (AppTab) -> Void) async {
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
@@ -609,6 +661,28 @@ enum ScreenshotCaptureRunner {
             .appendingPathComponent("Screenshots/\(deviceFolder)", isDirectory: true)
         try? FileManager.default.removeItem(at: outBase)
         try? FileManager.default.createDirectory(at: outBase, withIntermediateDirectories: true)
+
+        // Marketing screenshots are always light mode, regardless of the device's appearance.
+        if let window = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first {
+            window.overrideUserInterfaceStyle = .light
+        }
+
+        // `--debug-record-playback <t>`: open the newest record with audio, capture the window while it plays.
+        if ProcessInfo.processInfo.arguments.contains("--debug-record-playback") {
+            let recs = ((try? session.store.listRecords()) ?? [])
+                .filter { $0.hasAudio && FileManager.default.fileExists(atPath: session.store.audioURL(for: $0).path) }
+                .sorted { $0.start > $1.start }
+            guard let rec = recs.first else { print("NO_AUDIO_RECORD"); return }
+            setTab(.history)
+            try? await Task.sleep(for: .milliseconds(400))
+            ScreenshotCaptureDriver.shared.pushedRecord = rec
+            for k in 0..<4 {
+                try? await Task.sleep(for: .seconds(k == 0 ? 2 : 4))
+                await captureLiveWindow(to: outBase.appendingPathComponent("playback_\(k).png"))
+            }
+            print("SCREENSHOT_CAPTURE_DONE")
+            return
+        }
 
         let visionURL = FileManager.default.temporaryDirectory.appendingPathComponent("vision_demo.png")
         let visionData = try? Data(contentsOf: visionURL)
@@ -626,10 +700,77 @@ enum ScreenshotCaptureRunner {
             }
         }
 
-        let langs: [String] = ["en", "zh-Hans", "fr", "ar", "ja", "ko"]
+        var langs: [String] = ["en", "zh-Hans", "fr", "ar", "ja", "ko"]
+        // `--capture-langs en,zh-Hans` limits the run; `--capture-review` adds Live home/captions shots for design review.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "--capture-langs"), i + 1 < args.count {
+            langs = args[i + 1].split(separator: ",").map(String.init)
+        }
+        let includeReview = args.contains("--capture-review")
+        // `--capture-only offline_meeting,vision_chat`: re-capture just these iPhone/iPad shots.
+        let onlyShots: Set<String>? = args.firstIndex(of: "--capture-only").flatMap { i in
+            i + 1 < args.count ? Set(args[i + 1].split(separator: ",").map(String.init)) : nil
+        }
+        func want(_ name: String) -> Bool { onlyShots?.contains(name) ?? true }
+        // `--capture-rtl-theme`: blue theme, open AI Models, switch to Arabic and back, capture each state.
+        if args.contains("--capture-rtl-theme") {
+            let dir = outBase.appendingPathComponent("rtl-theme", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            var s = Settings()
+            s.appTheme = .blue
+            s.uiLanguage = .en
+            session.applyScreenshotDemo(ScreenshotDemoState(settings: s, isRecording: false))
+            for (idx, lang) in [AppLanguage.en, .ar, .en].enumerated() {
+                ScreenshotCaptureDriver.shared.showLLMSettings = false
+                session.settings.uiLanguage = lang
+                try? await Task.sleep(for: .milliseconds(900))
+                setTab(.settings)
+                try? await Task.sleep(for: .milliseconds(500))
+                ScreenshotCaptureDriver.shared.showLLMSettings = true
+                try? await Task.sleep(for: .milliseconds(900))
+                await captureLiveWindow(to: dir.appendingPathComponent("\(idx + 1)_\(lang.rawValue).png"))
+            }
+            return
+        }
+        // `--capture-pack-rows`: Live Settings with an Apple language pack that's likely missing.
+        if args.contains("--capture-pack-rows") {
+            guard let window = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first else { return }
+            var s = Settings()
+            s.uiLanguage = .zh
+            s.asrEngine = .apple
+            s.speechLocale = "ru-RU"
+            s.translatorCategory = .apple
+            s.targetLanguage = "ja"
+            session.applyScreenshotDemo(ScreenshotDemoState(settings: s, isRecording: false))
+            let dir = outBase.appendingPathComponent("packs", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            for idx in 0..<2 {
+                await snapshot(view: LiveQuickConfigSheet(session: session), size: window.bounds.size,
+                               safeArea: window.safeAreaInsets, sizeClass: .compact, lang: .zh,
+                               to: dir.appendingPathComponent("live_settings_\(idx).png"))
+                try? await Task.sleep(for: .seconds(2))
+            }
+            return
+        }
+        // `--capture-intro-shots`: light-mode English screenshots used inside the onboarding pages.
+        if args.contains("--capture-intro-shots") {
+            await captureIntroShots(session: session, setTab: setTab, outBase: outBase)
+            return
+        }
+        // `--capture-onboarding`: render every onboarding step (first language of --capture-langs).
+        if args.contains("--capture-onboarding") {
+            await captureOnboarding(lang: langs.first ?? "zh-Hans", session: session, outBase: outBase)
+            return
+        }
+        // `--capture-themes green,blue,gold`: only capture Live/Settings review shots per theme.
+        if let i = args.firstIndex(of: "--capture-themes"), i + 1 < args.count {
+            let themes = args[i + 1].split(separator: ",").compactMap { AppTheme(rawValue: String($0)) }
+            await captureThemes(themes, langs: langs, session: session, setTab: setTab, outBase: outBase)
+            return
+        }
         var prevRTL = session.lang.isRTL
         for code in langs {
-            guard let sc = scenarios[code] else { continue }
+            guard let sc = scenario(for: code) else { print("NO_SCENARIO \(code)"); continue }
             let appLang = appLanguage(for: code)
             let langDir = outBase.appendingPathComponent(code, isDirectory: true)
             try? FileManager.default.createDirectory(at: langDir, withIntermediateDirectories: true)
@@ -642,10 +783,41 @@ enum ScreenshotCaptureRunner {
                 try? await Task.sleep(for: .milliseconds(150))
             }
 
+            if includeReview {
+                ScreenshotCaptureDriver.shared.pushedRecord = nil
+                var idle = Settings()
+                idle.uiLanguage = appLang
+                idle.asrEngine = .nemotron
+                idle.audioSource = .systemAudio
+                idle.translatorCategory = .ai
+                idle.aiTranslationBackend = .localHyMT
+                idle.speechLocale = sc.speechLocale
+                idle.targetLanguage = sc.targetLang
+                session.applyScreenshotDemo(ScreenshotDemoState(settings: idle, isRecording: false))
+                setTab(.live)
+                await captureLiveWindow(to: langDir.appendingPathComponent("review_live_idle.png"))
+
+                configureMeetingAssistant(session: session, lang: appLang, sc: sc)
+                setTab(.live)
+                await captureLiveWindow(to: langDir.appendingPathComponent("review_live_captions.png"))
+
+                session.applyScreenshotDemo(ScreenshotDemoState(settings: idle, isRecording: false))
+                setTab(.assistant)
+                await captureLiveWindow(to: langDir.appendingPathComponent("review_ai_idle.png"))
+
+                var textMode = idle
+                textMode.liveViewMode = .translate
+                session.applyScreenshotDemo(ScreenshotDemoState(settings: textMode, isRecording: false))
+                session.applyScreenshotTextDemo(input: sc.meetOrigLines.prefix(2).joined(separator: " "),
+                                                output: sc.meetTransLines.prefix(2).joined(separator: " "))
+                setTab(.live)
+                await captureLiveWindow(to: langDir.appendingPathComponent("review_text_translate.png"))
+            }
+
             if isPad {
                 if useLivePadWindow {
                     // 1. Cinema Living Room (real fullScreenCover in live landscape iPad window)
-                    configureCinema(session: session, lang: appLang, sc: sc, fontSize: 38, elapsed: 1450)
+                    configureCinema(session: session, lang: appLang, sc: sc, fontSize: 44, elapsed: 1450, extended: true)
                     session.isCinemaModePresented = true
                     try? await Task.sleep(for: .milliseconds(500))
                     await captureLiveWindow(to: langDir.appendingPathComponent("cinema_livingroom.png"))
@@ -682,10 +854,22 @@ enum ScreenshotCaptureRunner {
                     _ = configureArchive(session: session, lang: appLang, sc: sc)
                     setTab(.history)
                     await captureLiveWindow(to: langDir.appendingPathComponent("archive_library.png"))
+
+                    if includeReview {
+                        // Navigation check: open a record, then pick another sidebar tab.
+                        let recs = configureArchive(session: session, lang: appLang, sc: sc)
+                        ScreenshotCaptureDriver.shared.padPushRecord = recs[0]
+                        try? await Task.sleep(for: .milliseconds(600))
+                        await captureLiveWindow(to: langDir.appendingPathComponent("review_pad_record_detail.png"))
+                        setTab(.settings)
+                        try? await Task.sleep(for: .milliseconds(500))
+                        await captureLiveWindow(to: langDir.appendingPathComponent("review_pad_after_tab_switch.png"))
+                        ScreenshotCaptureDriver.shared.padPushRecord = nil
+                    }
                 } else {
                     // Fallback when physical iPad is locked in portrait (zero manual safeArea to avoid double-insets)
                     // 1. Cinema Living Room (1366 x 1024 landscape iPad)
-                    configureCinema(session: session, lang: appLang, sc: sc, fontSize: 38, elapsed: 1450)
+                    configureCinema(session: session, lang: appLang, sc: sc, fontSize: 44, elapsed: 1450, extended: true)
                     await snapshot(
                         view: CinemaSubtitleView(session: session, onStartRequested: {}),
                         size: CGSize(width: 1366, height: 1024),
@@ -751,6 +935,7 @@ enum ScreenshotCaptureRunner {
                     )
                 }
             } else {
+                if want("cinema_landscape") {
                 // 1. iPhone Cinema Landscape (932 x 430)
                 configureCinema(session: session, lang: appLang, sc: sc, fontSize: 28, elapsed: 768)
                 await snapshot(
@@ -761,7 +946,9 @@ enum ScreenshotCaptureRunner {
                     lang: appLang,
                     to: langDir.appendingPathComponent("cinema_landscape.png")
                 )
+                }
 
+                if want("dynamic_island") {
                 // 2. Real SwiftUI Dynamic Island Expanded Pill (transparent outside black capsule)
                 await snapshot(
                     view: DemoDynamicIslandBanner(translatedText: sc.islandTrans, isRTL: appLang.isRTL),
@@ -772,23 +959,31 @@ enum ScreenshotCaptureRunner {
                     opaque: false,
                     to: langDir.appendingPathComponent("dynamic_island.png")
                 )
+                }
 
+                if want("offline_meeting") {
                 // 3. Offline Meeting AI (real live portrait iPhone window)
                 ScreenshotCaptureDriver.shared.pushedRecord = nil
                 setTab(.assistant)
                 configureMeetingAssistant(session: session, lang: appLang, sc: sc)
                 await captureLiveWindow(to: langDir.appendingPathComponent("offline_meeting.png"))
+                }
 
+                if want("vision_chat") {
                 // 4. Local Vision OCR Chat (real live portrait iPhone window)
                 setTab(.assistant)
                 configureVisionChat(session: session, lang: appLang, sc: sc, visionData: visionData)
                 await captureLiveWindow(to: langDir.appendingPathComponent("vision_chat.png"))
+                }
 
+                if want("settings_models") {
                 // 5. Settings Local Models (real live portrait iPhone window)
                 setTab(.settings)
                 configureSettingsModels(session: session, lang: appLang, sc: sc)
                 await captureLiveWindow(to: langDir.appendingPathComponent("settings_models.png"))
+                }
 
+                if want("archive_detail") {
                 // 6. Archive Detail via real NavigationStack inside TabView
                 let recs = configureArchive(session: session, lang: appLang, sc: sc)
                 setTab(.history)
@@ -797,12 +992,212 @@ enum ScreenshotCaptureRunner {
                 try? await Task.sleep(for: .milliseconds(550))
                 await captureLiveWindow(to: langDir.appendingPathComponent("archive_detail.png"))
                 ScreenshotCaptureDriver.shared.pushedRecord = nil
+                }
             }
         }
         print("SCREENSHOT_CAPTURE_DONE")
     }
 
-    private static func configureCinema(session: TranslateSession, lang: AppLanguage, sc: ScenarioCopy, fontSize: Double, elapsed: Double) {
+    private static func captureIntroShots(session: TranslateSession, setTab: @escaping (AppTab) -> Void, outBase: URL) async {
+        guard let sc = scenarios["en"],
+              let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = scene.windows.first else { return }
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let dir = outBase.appendingPathComponent("intro-en", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        window.overrideUserInterfaceStyle = .light
+
+        // Cinema in its light (black-on-white) style so the intro page isn't a black rectangle.
+        configureCinema(session: session, lang: .en, sc: sc, fontSize: isPad ? 38 : 28, elapsed: 768)
+        session.settings.cinemaDarkTheme = false
+        await snapshot(
+            view: CinemaSubtitleView(session: session, onStartRequested: {}),
+            size: isPad ? CGSize(width: 1366, height: 1024) : CGSize(width: 932, height: 430),
+            safeArea: isPad ? .zero : UIEdgeInsets(top: 12, left: 54, bottom: 20, right: 54),
+            sizeClass: isPad ? .regular : .compact,
+            lang: .en,
+            to: dir.appendingPathComponent("cinema.png")
+        )
+
+        configureMeetingAssistant(session: session, lang: .en, sc: sc)
+        setTab(.assistant)
+        try? await Task.sleep(for: .milliseconds(500))
+        await captureLiveWindow(to: dir.appendingPathComponent("meeting.png"))
+    }
+
+    private static func captureOnboarding(lang code: String, session: TranslateSession, outBase: URL) async {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = scene.windows.first else { return }
+        let appLang = appLanguage(for: code)
+        let dir = outBase.appendingPathComponent("onboarding-\(code)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var s = Settings()
+        s.uiLanguage = appLang
+        s.asrEngine = .apple
+        s.speechLocale = "en-US"
+        s.translatorCategory = .apple
+        s.targetLanguage = code == "en" ? "zh-Hans" : code
+        session.applyScreenshotDemo(ScreenshotDemoState(settings: s, isRecording: false))
+        for step in OnboardingView.Step.allCases {
+            await snapshot(
+                view: OnboardingView(session: session, onFinish: {}, initialStep: step),
+                size: window.bounds.size,
+                safeArea: window.safeAreaInsets,
+                sizeClass: UIDevice.current.userInterfaceIdiom == .pad ? .regular : .compact,
+                lang: appLang,
+                to: dir.appendingPathComponent(String(format: "%02d_step.png", step.rawValue + 1))
+            )
+            if step == .models {
+                // The Apple-support check is async; give it a moment and capture again.
+                try? await Task.sleep(for: .seconds(1.5))
+                await snapshot(
+                    view: OnboardingView(session: session, onFinish: {}, initialStep: step),
+                    size: window.bounds.size,
+                    safeArea: window.safeAreaInsets,
+                    sizeClass: UIDevice.current.userInterfaceIdiom == .pad ? .regular : .compact,
+                    lang: appLang,
+                    to: dir.appendingPathComponent("02_step_late.png")
+                )
+                // "Other" speech language: Nemotron + Hy-MT3 become required.
+                session.settings.speechLocale = "auto"
+                await snapshot(
+                    view: OnboardingView(session: session, onFinish: {}, initialStep: step),
+                    size: window.bounds.size,
+                    safeArea: window.safeAreaInsets,
+                    sizeClass: UIDevice.current.userInterfaceIdiom == .pad ? .regular : .compact,
+                    lang: appLang,
+                    to: dir.appendingPathComponent("02_step_other.png")
+                )
+                session.settings.speechLocale = "en-US"
+            }
+        }
+    }
+
+    private static func captureThemes(_ themes: [AppTheme], langs: [String], session: TranslateSession,
+                                      setTab: @escaping (AppTab) -> Void, outBase: URL) async {
+        guard let code = langs.first, let sc = scenario(for: code) else { return }
+        let appLang = appLanguage(for: code)
+        for theme in themes {
+            let dir = outBase.appendingPathComponent("theme-\(theme.rawValue)", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            var idle = Settings()
+            idle.uiLanguage = appLang
+            idle.appTheme = theme
+            idle.asrEngine = .apple
+            idle.audioSource = .systemAudio
+            idle.translatorCategory = .ai
+            idle.aiTranslationBackend = .localHyMT
+            idle.speechLocale = sc.speechLocale
+            idle.targetLanguage = sc.targetLang
+            session.applyScreenshotDemo(ScreenshotDemoState(settings: idle, isRecording: false))
+            setTab(.live)
+            try? await Task.sleep(for: .milliseconds(600))
+            await captureLiveWindow(to: dir.appendingPathComponent("live_idle.png"))
+
+            configureMeetingAssistant(session: session, lang: appLang, sc: sc)
+            session.settings.appTheme = theme
+            setTab(.live)
+            try? await Task.sleep(for: .milliseconds(400))
+            await captureLiveWindow(to: dir.appendingPathComponent("live_captions.png"))
+
+            configureSettingsModels(session: session, lang: appLang, sc: sc)
+            session.settings.appTheme = theme
+            setTab(.settings)
+            try? await Task.sleep(for: .milliseconds(400))
+            await captureLiveWindow(to: dir.appendingPathComponent("settings.png"))
+        }
+    }
+
+    /// Extra lines that continue the Cinema dialogue, so large canvases (iPad) are filled.
+    /// Keyed by scenario code: (original, translation).
+    private static let cinemaMoreLines: [String: (orig: [String], trans: [String])] = [
+        "zh-Hans": (
+            orig: [
+                "The tide is coming in, and the lighthouse just switched on.",
+                "Let's stay until the last boat leaves the harbor.",
+                "I'll remember this evening for a very long time.",
+                "Next autumn, we'll come back here again.",
+            ],
+            trans: [
+                "潮水正在上涨，灯塔也刚刚亮了起来。",
+                "我们待到最后一班船离开港口再走吧。",
+                "这个傍晚，我会记很久很久。",
+                "明年秋天，我们再一起回到这里。",
+            ]
+        ),
+        "fr": (
+            orig: [
+                "The tide is coming in, and the lighthouse just switched on.",
+                "Let's stay until the last boat leaves the harbor.",
+                "I'll remember this evening for a very long time.",
+                "Next autumn, we'll come back here again.",
+            ],
+            trans: [
+                "La marée monte, et le phare vient de s'allumer.",
+                "Restons jusqu'à ce que le dernier bateau quitte le port.",
+                "Je me souviendrai de cette soirée très longtemps.",
+                "L'automne prochain, on reviendra ici.",
+            ]
+        ),
+        "ar": (
+            orig: [
+                "The tide is coming in, and the lighthouse just switched on.",
+                "Let's stay until the last boat leaves the harbor.",
+                "I'll remember this evening for a very long time.",
+                "Next autumn, we'll come back here again.",
+            ],
+            trans: [
+                "المدّ يرتفع، وقد أُضيءَ المنار للتوّ.",
+                "لنبقَ حتى يغادر آخر قارب الميناء.",
+                "سأتذكّر هذا المساء لوقت طويل جدًا.",
+                "في الخريف القادم، سنعود إلى هنا مجددًا.",
+            ]
+        ),
+        "ja": (
+            orig: [
+                "The tide is coming in, and the lighthouse just switched on.",
+                "Let's stay until the last boat leaves the harbor.",
+                "I'll remember this evening for a very long time.",
+                "Next autumn, we'll come back here again.",
+            ],
+            trans: [
+                "潮が満ちてきて、灯台にも明かりがともった。",
+                "最後の船が港を出るまで、ここにいよう。",
+                "今日の夕暮れは、きっとずっと忘れない。",
+                "来年の秋も、またここへ来よう。",
+            ]
+        ),
+        "ko": (
+            orig: [
+                "The tide is coming in, and the lighthouse just switched on.",
+                "Let's stay until the last boat leaves the harbor.",
+                "I'll remember this evening for a very long time.",
+                "Next autumn, we'll come back here again.",
+            ],
+            trans: [
+                "물이 차오르고, 등대에도 막 불이 켜졌어.",
+                "마지막 배가 항구를 떠날 때까지 여기 있자.",
+                "오늘 저녁은 아주 오래 기억할 거야.",
+                "내년 가을에도 우리 다시 여기 오자.",
+            ]
+        ),
+        "en": (
+            orig: [
+                "La marée monte, et le phare vient de s'allumer.",
+                "Restons jusqu'à ce que le dernier bateau quitte le port.",
+                "Je me souviendrai de cette soirée très longtemps.",
+                "L'automne prochain, on reviendra encore ici.",
+            ],
+            trans: [
+                "The tide is coming in, and the lighthouse just switched on.",
+                "Let's stay until the last boat leaves the harbor.",
+                "I'll remember this evening for a very long time.",
+                "Next autumn, we'll come back here again.",
+            ]
+        ),
+    ]
+
+    private static func configureCinema(session: TranslateSession, lang: AppLanguage, sc: ScenarioCopy, fontSize: Double, elapsed: Double, extended: Bool = false) {
         var s = Settings()
         s.uiLanguage = lang
         s.audioSource = .systemAudio
@@ -821,15 +1216,19 @@ enum ScreenshotCaptureRunner {
             isRecording: true,
             elapsedSeconds: elapsed,
             loadedLocalModel: .hyMT3,
-            lines: [
-                Line(time: 12, text: sc.cinemaOrig1),
-                Line(time: 18, text: sc.cinemaOrig2),
-            ],
-            translations: [
-                Line(time: 12, text: sc.cinemaTrans1),
-                Line(time: 18, text: sc.cinemaTrans2),
-            ]
+            lines: cinemaLines(sc, extended: extended, translation: false),
+            translations: cinemaLines(sc, extended: extended, translation: true)
         ))
+    }
+
+    private static func cinemaLines(_ sc: ScenarioCopy, extended: Bool, translation: Bool) -> [Line] {
+        var texts = translation ? [sc.cinemaTrans1, sc.cinemaTrans2] : [sc.cinemaOrig1, sc.cinemaOrig2]
+        if extended {
+            let builtInCode = scenarios.first(where: { $0.value.cinemaOrig1 == sc.cinemaOrig1 && $0.value.cinemaTrans1 == sc.cinemaTrans1 })?.key
+            let more = builtInCode.flatMap { cinemaMoreLines[$0] } ?? jsonCinemaMore[sc.targetLang]
+            if let more { texts += translation ? more.trans : more.orig }
+        }
+        return texts.enumerated().map { idx, text in Line(time: Double(12 + idx * 6), text: text) }
     }
 
     private static func configureSplitCinema(session: TranslateSession, lang: AppLanguage, sc: ScenarioCopy) {

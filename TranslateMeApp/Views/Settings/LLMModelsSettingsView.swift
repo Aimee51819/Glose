@@ -7,6 +7,7 @@ struct LLMModelsSettingsView: View {
     @ObservedObject var session: TranslateSession
     @State private var editingProfile: LLMProfile?
     @State private var showAddSheet = false
+    @State private var showThirdPartyNotice = false
 
     var body: some View {
         let l = session.lang
@@ -96,15 +97,17 @@ struct LLMModelsSettingsView: View {
                             .font(.headline)
 
                         Button {
-                            showAddSheet = true
+                            showThirdPartyNotice = true
                         } label: {
-                            Label(tr("添加模型", en: "Add Model", in: l), systemImage: "plus.circle.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 9)
+                            HStack(spacing: 6) {
+                                Image(systemName: "plus.circle.fill")
+                                Text(tr("添加模型", en: "Add Model", in: l))
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity, alignment: .center)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.jade)
+                        .buttonStyle(AuroraPrimaryButtonStyle(compact: true))
+                        .fixedSize()
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
@@ -205,16 +208,32 @@ struct LLMModelsSettingsView: View {
                 }
             }
         }
+        .tint(Color.jade)
+        .readableContentWidth(760)
+        .auroraBackground(intensity: 0.6)
         .navigationTitle(tr("AI 回答模型", en: "AI Q&A Model", in: l))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    showAddSheet = true
+                    showThirdPartyNotice = true
                 } label: {
                     Image(systemName: "plus")
                 }
             }
+        }
+        .alert(
+            tr("添加外部 AI 模型", en: "Add an External AI Model", in: l),
+            isPresented: $showThirdPartyNotice
+        ) {
+            Button(tr("我已了解，继续添加", en: "I Understand, Continue", in: l)) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { showAddSheet = true }
+            }
+            Button(tr("取消", en: "Cancel", in: l), role: .cancel) {}
+        } message: {
+            Text(tr("使用外部模型时，您的提问、转录与翻译内容（以及附带的图片）会发送给您配置的第三方服务（如 OpenAI、Anthropic、Gemini 或自建服务器），并受其隐私政策约束。本地模型则完全在设备上运行。",
+                    en: "With an external model, your questions, transcripts, translations and attached images are sent to the third-party service you configure (e.g. OpenAI, Anthropic, Gemini or your own server) and are subject to its privacy policy. Local models run entirely on your device.",
+                    in: l))
         }
         .sheet(isPresented: $showAddSheet) {
             LLMProfileEditorSheet(session: session, existing: nil)
@@ -667,6 +686,7 @@ struct LLMProfileEditorSheet: View {
 struct OnlineTranslatorSettingsView: View {
     @ObservedObject var session: TranslateSession
     @Environment(\.dismiss) private var dismiss
+    @State private var showThirdPartyNotice = false
 
     @State private var provider: LLMProvider = .ollama
     @State private var baseURL = LLMProvider.ollama.defaultBaseURL
@@ -886,6 +906,21 @@ struct OnlineTranslatorSettingsView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
+        .onAppear {
+            // First setup only: explain that text leaves the device before anything is configured.
+            if session.settings.onlineTranslator.model.clean.isEmpty { showThirdPartyNotice = true }
+        }
+        .alert(
+            tr("使用外部 AI 翻译", en: "Use External AI Translation", in: l),
+            isPresented: $showThirdPartyNotice
+        ) {
+            Button(tr("我已了解，继续设置", en: "I Understand, Continue", in: l)) {}
+            Button(tr("取消", en: "Cancel", in: l), role: .cancel) { dismiss() }
+        } message: {
+            Text(tr("使用联网或局域网 AI 翻译时，您需要翻译的转录与文本内容会发送给您配置的第三方服务（如 OpenAI、Anthropic、Gemini 或自建服务器），并受其隐私政策约束。Apple 翻译与本地模型则完全在设备上运行。",
+                    en: "With online or LAN AI translation, the transcripts and text you translate are sent to the third-party service you configure (e.g. OpenAI, Anthropic, Gemini or your own server) and are subject to its privacy policy. Apple Translate and local models run entirely on your device.",
+                    in: l))
+        }
         .navigationTitle(tr("AI 联网 / 局域网翻译", en: "Online / LAN AI Translate", in: l))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

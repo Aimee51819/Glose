@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose benodig toegang tot die mikrofoon vir intydse spraaktranskripsie en -vertaling op die toestel.",
+ "NSSpeechRecognitionUsageDescription": "Glose gebruik Apple se spraakherkenning op die toestel om oudio plaaslik te transkribeer.",
+ "NSLocalNetworkUsageDescription": "Glose gebruik jou plaaslike netwerk slegs wanneer jy aan 'n self-gehuisveste Ollama- of OpenAI-versoenbare bediener koppel.",
+ "NSCameraUsageDescription": "Glose gebruik die kamera slegs wanneer jy 'n foto neem om 'n KI-model met visievermoë 'n vraag te vra.",
+ "NSPhotoLibraryUsageDescription": "Glose kry slegs toegang tot jou foto's wanneer jy 'n prent kies om 'n KI-model met visievermoë 'n vraag te vra."
+}

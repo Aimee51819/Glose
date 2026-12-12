@@ -73,6 +73,16 @@ public actor AppleTranslationEngine {
         return codes.sorted()
     }
 
+    /// Apple Translation pack status for a language pair (base languages; regions ignored).
+    public static func packState(source: String, target: String) async -> AppleSpeechASR.PackState {
+        if await isPackInstalled(source: source, target: target) { return .installed }
+        let availability = LanguageAvailability()
+        let from = Locale.Language(identifier: source)
+        let to = Locale.Language(identifier: target)
+        let status = await availability.status(from: from, to: to)
+        return status == .unsupported ? .unsupported : .downloadable
+    }
+
     public static func isPackInstalled(source: String, target: String) async -> Bool {
         let to = Locale.Language(identifier: target)
         let checks: [LanguageAvailability] = {
@@ -257,6 +267,16 @@ public final class AppleTranslationHostBridge: ObservableObject {
             }
             self.configuration = nextConfig
         }
+    }
+
+    /// Abandons a pack download whose system sheet / prepare task went away (e.g. the user left
+    /// mid-download), so the app isn't left waiting forever and a new download can start.
+    public func cancelPendingDownload() {
+        if let cb = pendingPrepareCompletion {
+            pendingPrepareCompletion = nil
+            cb(CancellationError())
+        }
+        configuration = nil
     }
 
     public func translate(text: String, source: String, target: String) async throws -> String {

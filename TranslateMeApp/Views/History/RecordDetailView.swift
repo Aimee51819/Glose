@@ -34,6 +34,10 @@ struct RecordDetailView: View {
     @State private var audioFileURL: URL?
     @State private var showReTranscribeSheet = false
     @State private var showReTranslateSheet = false
+    @State private var copiedLineID: UUID?
+    @State private var lastManualScroll = Date.distantPast
+    @State private var isSelecting = false
+    @State private var selectedLineIDs = Set<UUID>()
 
     private var liveRecord: Record {
         session.records.first(where: { $0.id == record.id }) ?? record
@@ -41,34 +45,35 @@ struct RecordDetailView: View {
 
     var body: some View {
         let l = session.lang
-        VStack(spacing: 0) {
-            // Tappable header title bar for instant inline renaming
+        VStack(spacing: 10) {
+            // Tappable header card for instant inline renaming
             Button {
                 renameDraft = currentTitle
                 showRename = true
             } label: {
-                HStack(spacing: 6) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 5) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
                             Text(currentTitle.isEmpty ? liveRecord.displayTitle : currentTitle)
-                                .font(.headline)
+                                .font(.title3.weight(.bold))
                                 .foregroundStyle(.primary)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
                             Image(systemName: "pencil")
-                                .font(.caption)
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
                         HStack(spacing: 6) {
-                            Text(liveRecord.asrEngine.title(in: l))
+                            metaChip(liveRecord.asrEngine.title(in: l), symbol: "waveform")
                             if liveRecord.translatorEngine != .off {
-                                Text("· \(liveRecord.translatorEngine.title(in: l))")
+                                metaChip(liveRecord.translatorEngine.title(in: l), symbol: "translate")
+                            }
+                            if liveRecord.duration > 0 {
+                                metaChip(clockText(liveRecord.duration), symbol: "clock")
                             }
                         }
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
                     }
-                    Spacer()
+                    Spacer(minLength: 4)
                     if isFlagged {
                         Image(systemName: "star.fill")
                             .font(.subheadline)
@@ -76,10 +81,13 @@ struct RecordDetailView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(Color.cardBackground.opacity(0.7))
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassCard(cornerRadius: 20)
             }
             .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
 
             if session.isReTranscribing {
                 HStack(spacing: 10) {
@@ -95,17 +103,11 @@ struct RecordDetailView: View {
                     }
                     .font(.caption)
                 }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .translationSurface(cornerRadius: 16)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.jade.opacity(0.10))
             }
-
-            if player.duration > 0 {
-                Divider()
-                audioBar(lang: l)
-            }
-
-            Divider()
 
             Picker("", selection: $segment) {
                 Text(trf("原文 ({0})", en: "Original ({0})", "\(lines.count)", in: l)).tag(DetailSegment.transcript)
@@ -114,12 +116,11 @@ struct RecordDetailView: View {
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
 
             Group {
                 switch segment {
                 case .transcript:
-                    unifiedBlockView(lines, emptyText: tr("无转录内容", en: "No transcript lines", in: l))
+                    lyricsList(lines, emptyText: tr("无转录内容", en: "No transcript lines", in: l), isTranslation: false, lang: l)
                 case .translation:
                     translationSegmentView(lang: l)
                 case .assistant:
@@ -128,7 +129,42 @@ struct RecordDetailView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Color.appBackground.ignoresSafeArea(edges: .bottom))
+        .frame(maxWidth: UIDevice.current.userInterfaceIdiom == .pad ? 900 : .infinity)
+        .frame(maxWidth: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isSelecting && segment != .assistant {
+                selectionBar(lang: l)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: 640)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if player.duration > 0 && segment != .assistant {
+                audioDock(lang: l)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: 640)
+            }
+        }
+        .animation(.snappy(duration: 0.22), value: isSelecting)
+        .onChange(of: segment) { _, _ in
+            isSelecting = false
+            selectedLineIDs.removeAll()
+        }
+        .overlay(alignment: .bottom) {
+            if copiedLineID != nil {
+                Label(tr("已复制", en: "Copied", in: l), systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Color.auroraDeep.opacity(0.92), in: Capsule())
+                    .padding(.bottom, player.duration > 0 ? 110 : 40)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy(duration: 0.2), value: copiedLineID)
+        .background(AuroraBackdrop(intensity: 0.7))
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationTitle(tr("档案详情", en: "Details", in: l))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -236,6 +272,15 @@ struct RecordDetailView: View {
             if FileManager.default.fileExists(atPath: url.path) {
                 audioFileURL = url
                 player.load(url: url)
+                #if DEBUG
+                // `--debug-record-playback <seconds>`: open on Translation and play from there (sync check).
+                let args = ProcessInfo.processInfo.arguments
+                if let i = args.firstIndex(of: "--debug-record-playback"), i + 1 < args.count, let t = Double(args[i + 1]) {
+                    segment = .translation
+                    player.seek(to: t)
+                    if !player.isPlaying { player.togglePlay() }
+                }
+                #endif
             } else {
                 audioFileURL = nil
             }
@@ -257,23 +302,38 @@ struct RecordDetailView: View {
     }
 
     private func reloadContent() {
-        lines = session.loadLines(for: record)
-        translations = session.loadTranslations(for: record)
+        // Spread rows that share a timestamp so each one highlights, follows playback and seeks on its own.
+        lines = spreadTiedTimes(session.loadLines(for: record), totalDuration: liveRecord.duration)
+        translations = spreadTiedTimes(session.loadTranslations(for: record), totalDuration: liveRecord.duration)
         savedReplies = session.loadReplies(for: record)
     }
 
-    private func audioBar(lang l: AppLanguage) -> some View {
+    private func metaChip(_ text: String, symbol: String) -> some View {
+        Label(text, systemImage: symbol)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color.primary.opacity(0.05), in: Capsule())
+    }
+
+    /// Floating glass player dock (music-app style).
+    private func audioDock(lang l: AppLanguage) -> some View {
         HStack(spacing: 12) {
             Button {
                 player.togglePlay()
             } label: {
-                Image(systemName: player.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.system(size: 32))
-                    .foregroundStyle(Color.jade)
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Aurora.diagonal, in: Circle())
+                    .shadow(color: Color.auroraJade.opacity(0.35), radius: 8, y: 3)
             }
             .buttonStyle(.plain)
 
-            VStack(spacing: 4) {
+            VStack(spacing: 2) {
                 Slider(
                     value: Binding(
                         get: { player.currentTime },
@@ -292,22 +352,170 @@ struct RecordDetailView: View {
                 .foregroundStyle(.secondary)
             }
 
-            Button {
+            GlassIconButton(systemName: "arrow.triangle.2.circlepath", tint: .jade, size: 38) {
                 showReTranscribeSheet = true
-            } label: {
-                Label(tr("重新转录", en: "Re-run", in: l), systemImage: "arrow.triangle.2.circlepath")
-                    .font(.caption2.weight(.semibold))
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 6)
-                    .background(Color.jade.opacity(0.12), in: Capsule())
-                    .foregroundStyle(Color.jade)
             }
-            .buttonStyle(.plain)
             .disabled(session.isRecording || session.isImporting || session.isReTranscribing)
+            .accessibilityLabel(tr("重新转录", en: "Re-run", in: l))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Color.cardBackground)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .glassCard(cornerRadius: 26)
+    }
+
+    /// Index of the segment the audio is currently in (last segment that started before the playhead).
+    private func activeLineID(in items: [Line]) -> UUID? {
+        guard player.duration > 0, player.isPlaying || player.currentTime > 0 else { return nil }
+        let t = player.currentTime + 0.15
+        return items.last(where: { $0.time <= t })?.id ?? items.first?.id
+    }
+
+    /// Bottom bar while multi-selecting segments (chat-app style).
+    private func selectionBar(lang l: AppLanguage) -> some View {
+        let items = segment == .translation ? translations : lines
+        let allSelected = !items.isEmpty && selectedLineIDs.count == items.count
+        return HStack(spacing: 10) {
+            Button(tr("取消", en: "Cancel", in: l)) {
+                isSelecting = false
+                selectedLineIDs.removeAll()
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(.secondary)
+
+            Button(allSelected ? tr("取消全选", en: "Deselect All", in: l) : tr("全选", en: "Select All", in: l)) {
+                selectedLineIDs = allSelected ? [] : Set(items.map(\.id))
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Color.jade)
+
+            Spacer(minLength: 4)
+
+            Button {
+                let text = items.filter { selectedLineIDs.contains($0.id) }.map(\.text).joined(separator: "\n")
+                UIPasteboard.general.string = text
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                copiedLineID = items.first(where: { selectedLineIDs.contains($0.id) })?.id
+                isSelecting = false
+                selectedLineIDs.removeAll()
+                Task {
+                    try? await Task.sleep(for: .seconds(1.2))
+                    copiedLineID = nil
+                }
+            } label: {
+                Label(trf("复制所选 ({0})", en: "Copy ({0})", "\(selectedLineIDs.count)", in: l), systemImage: "doc.on.doc")
+                    .font(.subheadline.weight(.bold))
+            }
+            .buttonStyle(AuroraPrimaryButtonStyle(compact: true))
+            .opacity(selectedLineIDs.isEmpty ? 0.45 : 1)
+            .disabled(selectedLineIDs.isEmpty)
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .glassCard(cornerRadius: 26)
+    }
+
+    /// Transcript / translation as one card of segments (synced-lyrics feel):
+    /// - the segment under the playhead is tinted and the view follows playback;
+    /// - tap a segment to jump the audio there; long-press for Copy / Select / Play from Here;
+    /// - multi-select mode toggles segments with a tap, then copies them together.
+    private func lyricsList(_ items: [Line], emptyText: String, isTranslation: Bool, lang l: AppLanguage) -> some View {
+        let activeID = isSelecting ? nil : activeLineID(in: items)
+        let hasAudio = player.duration > 0
+        return ScrollViewReader { proxy in
+            ScrollView {
+                if items.isEmpty {
+                    Text(emptyText)
+                        .font(.subheadline)
+                        .foregroundStyle(.tertiary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 60)
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(hasAudio
+                             ? tr("长按段落可复制或多选 · 点击段落跳转播放", en: "Long-press a segment to copy or select · Tap to jump playback", in: l)
+                             : tr("长按段落可复制或多选", en: "Long-press a segment to copy or select", in: l))
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .padding(.horizontal, 6)
+
+                        LazyVStack(alignment: .leading, spacing: 2) {
+                            ForEach(items) { line in
+                                LyricSegmentRow(
+                                    timeLabel: formatTime(line),
+                                    text: line.text,
+                                    isActive: line.id == activeID,
+                                    isDimmed: activeID != nil && line.id != activeID && player.isPlaying,
+                                    isTranslation: isTranslation,
+                                    justCopied: copiedLineID == line.id,
+                                    selection: isSelecting ? selectedLineIDs.contains(line.id) : nil
+                                )
+                                .id(line.id)
+                                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .onTapGesture {
+                                    if isSelecting {
+                                        if selectedLineIDs.contains(line.id) {
+                                            selectedLineIDs.remove(line.id)
+                                        } else {
+                                            selectedLineIDs.insert(line.id)
+                                        }
+                                    } else if hasAudio {
+                                        player.seek(to: line.time)
+                                    }
+                                }
+                                .contextMenu {
+                                    if !isSelecting {
+                                        Button {
+                                            copy(line)
+                                        } label: {
+                                            Label(tr("复制", en: "Copy", in: l), systemImage: "doc.on.doc")
+                                        }
+                                        Button {
+                                            selectedLineIDs = [line.id]
+                                            isSelecting = true
+                                        } label: {
+                                            Label(tr("多选", en: "Select", in: l), systemImage: "checkmark.circle")
+                                        }
+                                        if hasAudio {
+                                            Button {
+                                                player.seek(to: line.time)
+                                                if !player.isPlaying { player.togglePlay() }
+                                            } label: {
+                                                Label(tr("从这里播放", en: "Play from Here", in: l), systemImage: "play.fill")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        .padding(8)
+                        .glassCard(cornerRadius: 22)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
+                    .padding(.bottom, 24)
+                }
+            }
+            .hideScrollEdgeShade()
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in lastManualScroll = Date() })
+            .onChange(of: activeID) { _, newID in
+                // Follow playback like a lyrics view, unless the user scrolled in the last 3 seconds.
+                guard let newID, player.isPlaying, Date().timeIntervalSince(lastManualScroll) > 3 else { return }
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    proxy.scrollTo(newID, anchor: .center)
+                }
+            }
+        }
+    }
+
+    private func copy(_ line: Line) {
+        UIPasteboard.general.string = line.text
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        copiedLineID = line.id
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if copiedLineID == line.id { copiedLineID = nil }
+        }
     }
 
     private func formatTime(_ line: Line) -> String {
@@ -319,8 +527,8 @@ struct RecordDetailView: View {
     }
 
     private func translationSegmentView(lang l: AppLanguage) -> some View {
-        ScrollView {
-            VStack(spacing: 12) {
+        VStack(spacing: 0) {
+            VStack(spacing: 8) {
                 if !lines.isEmpty {
                     HStack {
                         if liveRecord.translatorEngine != .off {
@@ -361,47 +569,10 @@ struct RecordDetailView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 48)
+                    Spacer()
                 } else {
-                    let fullText = translations.map { "[\(formatTime($0))]  \($0.text)" }.joined(separator: "\n")
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(fullText)
-                            .font(.body)
-                            .foregroundStyle(.primary)
-                            .lineSpacing(6)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(16)
-                    .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 24)
+                    lyricsList(translations, emptyText: "", isTranslation: true, lang: l)
                 }
-            }
-        }
-    }
-
-    private func unifiedBlockView(_ items: [Line], emptyText: String) -> some View {
-        ScrollView {
-            if items.isEmpty {
-                Text(emptyText)
-                    .font(.subheadline)
-                    .foregroundStyle(.tertiary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 60)
-            } else {
-                let fullText = items.map { "[\(formatTime($0))]  \($0.text)" }.joined(separator: "\n")
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(fullText)
-                        .font(.body)
-                        .foregroundStyle(.primary)
-                        .lineSpacing(6)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(16)
-                .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
             }
         }
     }
@@ -522,7 +693,7 @@ struct RecordDetailView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
             }
-            .background(Color.appBackground)
+            .background(AuroraBackdrop(intensity: 0.7))
         }
     }
 }
@@ -568,13 +739,7 @@ struct ReTranscribeRecordSheet: View {
                         .foregroundStyle(.orange)
                     }
 
-                    Picker(tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale) {
-                        ForEach(LanguageCatalog.speechLocales, id: \.code) { item in
-                            if item.code != "auto" || chosenASR == .nemotron {
-                                Text(LanguageCatalog.speechTitle(item.code, in: l)).tag(item.code)
-                            }
-                        }
-                    }
+                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, nemotron: chosenASR == .nemotron, lang: l)
                 }
 
                 Section(tr("同步重新翻译（可选）", en: "Re-Translate Transcript (Optional)", in: l)) {
@@ -791,5 +956,70 @@ struct ReTranslateRecordSheet: View {
                 chosenAIBackend = session.settings.aiTranslationBackend
             }
         }
+    }
+}
+
+/// One segment inside the record's transcript card. The segment under the playhead gets a soft
+/// jade wash and a gradient marker; in multi-select mode a checkmark leads each row.
+private struct LyricSegmentRow: View {
+    let timeLabel: String
+    let text: String
+    let isActive: Bool
+    let isDimmed: Bool
+    let isTranslation: Bool
+    let justCopied: Bool
+    /// nil = not selecting; otherwise whether this row is selected.
+    let selection: Bool?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        HStack(alignment: .top, spacing: 10) {
+            if let selected = selection {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(selected ? Color.jade : Color.secondary.opacity(0.5))
+                    .padding(.top, 14)
+                    .transition(.scale.combined(with: .opacity))
+            }
+
+            Capsule()
+                .fill(isActive ? AnyShapeStyle(Aurora.diagonal) : AnyShapeStyle(Color.clear))
+                .frame(width: 3)
+                .padding(.vertical, 4)
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(timeLabel)
+                        .font(.caption2.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(isActive ? Color.jade : Color.secondary.opacity(0.8))
+                    Spacer(minLength: 4)
+                    if justCopied {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(Color.jade)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                Text(text)
+                    .font(.system(size: 17, weight: isActive ? .semibold : (isTranslation ? .medium : .regular)))
+                    .foregroundStyle(isDimmed ? Color.secondary : Color.primary)
+                    .lineSpacing(4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.leading, 6)
+        .padding(.trailing, 10)
+        .padding(.vertical, 10)
+        .background {
+            if isActive {
+                shape.fill(Color.jade.opacity(0.10))
+            } else if selection == true {
+                shape.fill(Color.jade.opacity(0.06))
+            }
+        }
+        .animation(.easeInOut(duration: 0.28), value: isActive)
+        .animation(.snappy(duration: 0.2), value: selection)
+        .animation(.snappy(duration: 0.2), value: justCopied)
     }
 }

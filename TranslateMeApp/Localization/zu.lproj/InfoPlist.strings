@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "I-Glose idinga ukufinyelela kumakrofoni ukuze ibhale futhi ihumushe inkulumo ngesikhathi sangempela kudivayisi.";
+"NSSpeechRecognitionUsageDescription" = "I-Glose isebenzisa ukuqaphela inkulumo kwe-Apple kudivayisi ukuze ibhale umsindo endaweni kudivayisi yakho.";
+"NSLocalNetworkUsageDescription" = "I-Glose ifinyelela inethiwekhi yakho yendawo kuphela uma uxhuma kuseva ye-Ollama ozisingathela yona noma kuseva ehambisana ne-OpenAI.";
+"NSCameraUsageDescription" = "I-Glose isebenzisa ikhamera kuphela uma uthatha isithombe ukuze ubuze imodeli ye-AI ekwazi ukubona.";
+"NSPhotoLibraryUsageDescription" = "I-Glose ifinyelela izithombe zakho kuphela uma ukhetha isithombe ukuze ubuze imodeli ye-AI ekwazi ukubona.";

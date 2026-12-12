@@ -1,0 +1,7 @@
+{"asr.nemotron.row":"སྐད་མང་ས་གནས་རྒྱུན་འབབ་ ASR (ANE, ~600 MB)",
+"asr.apple.subtitle":"མ་ལག་རང་བཞིན་གྱི་སྒྲིག་ཆས་སྟེང་ངོས་འཛིན། ཉེར་སྤྱོད་ RAM ཉུང་།",
+"asr.nemotron.subtitle":"Core ML / ANE སྐད་མང་རྒྱུན་འབབ་ངོས་འཛིན། (~600 MB ཕབ་ལེན།)",
+"model.hymt3.subtitle":"སྐད་ཡིག་ 102 ཡི་ཡིག་སྒྱུར་ཆེད་ལས། (Metal GPU, ~1.35 GB)",
+"model.qwen35_2b.subtitle":"ཀུན་ཁྱབ་ས་གནས་ཡིག་སྒྱུར། དྲི་ལན། མཐོང་ནུས། (Metal GPU, ~1.95 GB)",
+"model.qwen35_08b.subtitle":"ཤིན་ཏུ་ཡང་བའི་ས་གནས་ཡིག་སྒྱུར། དྲི་ལན། མཐོང་ནུས། (Metal GPU, ~735 MB)",
+"translator.hymt.subtitle":"ས་གནས་ AI དཔེ་དབྱིབས་ཀྱི་ཡིག་སྒྱུར་ཏག་ཏག (Hy-MT3 1.8B, Metal GPU)"}

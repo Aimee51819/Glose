@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose nílò ìráyè sí makirofóònù fún ìkọsílẹ̀ àti ìtúmọ̀ ọ̀rọ̀ sísọ ní àkókò gidi lórí ẹ̀rọ.",
+ "NSSpeechRecognitionUsageDescription": "Glose ń lo ìdámọ̀ ọ̀rọ̀ sísọ ti Apple lórí ẹ̀rọ láti kọ ohùn sílẹ̀ ní agbègbè lórí ẹ̀rọ rẹ.",
+ "NSLocalNetworkUsageDescription": "Glose máa ń wọlé sí nẹ́tíwọ́ọ̀kì agbègbè rẹ nìkan nígbà tí o bá sopọ̀ mọ́ sáfà Ollama tí o gbàlejò fúnra rẹ tàbí sáfà tó bá OpenAI mu.",
+ "NSCameraUsageDescription": "Glose máa ń lo kámẹ́rà nìkan nígbà tí o bá ya fọ́tò láti béèrè lọ́wọ́ àwòṣe AI tó lè ríran.",
+ "NSPhotoLibraryUsageDescription": "Glose máa ń wọlé sí àwọn fọ́tò rẹ nìkan nígbà tí o bá yan àwòrán láti béèrè lọ́wọ́ àwòṣe AI tó lè ríran."
+}

@@ -6,6 +6,9 @@ struct RootNavigationView: View {
     @ObservedObject var session: TranslateSession
     @Binding var selectedTab: AppTab
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// iPad detail navigation path, owned alongside `selectedTab` so both live on one logic layer:
+    /// picking a sidebar tab clears pushed pages (e.g. a Library record) before switching screens.
+    @State private var iPadDetailPath = NavigationPath()
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
@@ -82,7 +85,7 @@ struct RootNavigationView: View {
             .tag(AppTab.live)
 
             NavigationStack {
-                AssistantStageView(session: session)
+                AssistantStageView(session: session, onOpenSettings: { selectedTab = .settings })
             }
             .tabItem {
                 Label(AppTab.assistant.title(in: l), systemImage: AppTab.assistant.icon)
@@ -109,50 +112,54 @@ struct RootNavigationView: View {
 
     private func iPadSplitLayout(lang l: AppLanguage, windowSize: CGSize) -> some View {
         NavigationSplitView {
-            List(selection: Binding<AppTab?>(
-                get: { selectedTab },
-                set: { if let next = $0 { selectedTab = next } }
-            )) {
-                Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    GloseWordmark(size: 20)
+                        .padding(.horizontal, 6)
+                        .padding(.bottom, 14)
                     ForEach(AppTab.allCases) { tab in
-                        HStack(spacing: 10) {
-                            Label(tab.title(in: l), systemImage: tab.icon)
-                            Spacer()
-                            if tab == .live && session.isRecording {
-                                Circle()
-                                    .fill(.red)
-                                    .frame(width: 8, height: 8)
-                            }
+                        SidebarTabRow(
+                            title: tab.title(in: l),
+                            icon: tab.icon,
+                            isSelected: selectedTab == tab,
+                            showsLiveDot: tab == .live && session.isRecording
+                        ) {
+                            iPadDetailPath = NavigationPath()
+                            withAnimation(.snappy(duration: 0.2)) { selectedTab = tab }
                         }
-                        .tag(tab)
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.top, 6)
             }
-            .navigationTitle("Glose")
+            .background(AuroraBackdrop(intensity: 0.55))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationSplitViewColumnWidth(min: 220, ideal: 248, max: 280)
+            .navigationSplitViewColumnWidth(min: 220, ideal: 252, max: 290)
             .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Divider()
-                    HStack {
-                        CompactMemoryTag(snapshot: session.memory, hyMTLoaded: session.hyMTLoaded)
-                        Spacer()
-                        if session.isRecording {
-                            SidebarLiveClockBadge(meter: session.meter)
-                        }
+                HStack(spacing: 8) {
+                    Image(systemName: "lock.shield.fill")
+                        .font(.caption.weight(.semibold))
+                        .auroraForeground()
+                    CompactMemoryTag(snapshot: session.memory, hyMTLoaded: session.hyMTLoaded)
+                    Spacer()
+                    if session.isRecording {
+                        SidebarLiveClockBadge(meter: session.meter)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 10)
                 }
-                .background(.bar)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .glassCard(cornerRadius: 16)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 10)
             }
         } detail: {
-            NavigationStack {
+            NavigationStack(path: $iPadDetailPath) {
                 switch selectedTab {
                 case .live:
                     LiveWorkspaceView(session: session, windowSize: windowSize)
                 case .assistant:
-                    AssistantStageView(session: session)
+                    AssistantStageView(session: session, onOpenSettings: { selectedTab = .settings })
                 case .history:
                     HistoryListView(session: session)
                 case .settings:
@@ -161,6 +168,65 @@ struct RootNavigationView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        .onChange(of: selectedTab) { _, _ in
+            if !iPadDetailPath.isEmpty { iPadDetailPath = NavigationPath() }
+        }
+        #if DEBUG
+        .onReceive(ScreenshotCaptureDriver.shared.$padPushRecord) { record in
+            if let record { iPadDetailPath.append(record) }
+        }
+        #endif
+    }
+}
+
+/// Branded sidebar row: gradient icon tile + label; selection is a frosted card with an aurora hairline.
+private struct SidebarTabRow: View {
+    let title: String
+    let icon: String
+    let isSelected: Bool
+    let showsLiveDot: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                    .frame(width: 32, height: 32)
+                    .background {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(isSelected ? AnyShapeStyle(Aurora.diagonal) : AnyShapeStyle(Color.primary.opacity(0.06)))
+                    }
+                Text(title)
+                    .font(.body.weight(isSelected ? .semibold : .medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                if showsLiveDot {
+                    Circle()
+                        .fill(.red)
+                        .frame(width: 8, height: 8)
+                        .shadow(color: .red.opacity(0.6), radius: 4)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.auroraCard)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(Aurora.hairline, lineWidth: 1)
+                        )
+                        .shadow(color: .black.opacity(0.05), radius: 8, y: 3)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

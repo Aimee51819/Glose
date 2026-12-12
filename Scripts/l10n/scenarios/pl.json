@@ -1,0 +1,77 @@
+{
+ "targetLang": "pl",
+ "cinemaTrans": [
+  "Obiecałeś, że wrócimy na to wybrzeże przed końcem jesieni.",
+  "Spójrz na horyzont — dotrzymałem słowa, prawda?",
+  "Nadchodzi przypływ, a latarnia właśnie się zapaliła.",
+  "Zostańmy, aż ostatnia łódź wypłynie z portu.",
+  "Ten wieczór zapamiętam na bardzo długo.",
+  "Przyszłej jesieni znów tu wrócimy."
+ ],
+ "splitTrans": [
+  "Dobra architektura nie polega na wypełnianiu pokoju, lecz na tym, jak poranne światło cicho przesuwa się po dębowej podłodze.",
+  "Dopiero gdy przestrzeń cichnie, ludzie naprawdę zaczynają się słuchać."
+ ],
+ "islandTrans": "Dobra architektura to sposób, w jaki poranne światło sunie po dębowej podłodze.",
+ "meetTrans": [
+  "Ustalamy europejską premierę flagowca w Paryżu i Mediolanie na 18 listopada, godz. 10:00.",
+  "Ekspozytory do pop-upu w Le Marais przeszły kontrolę i dotrą we wtorek rano.",
+  "Lucas roześle ostateczne próbki opakowań akustycznych z certyfikatem FSC do piątku w południe.",
+  "Dział PR potwierdził udział 42 czołowych redaktorów designu i technologii w czwartkowym pokazie.",
+  "Zespół akustyczny skalibruje wszystkie stanowiska demo offline przed poniedziałkowym otwarciem.",
+  "Budżet europejskich ekspozycji na Q4 nie może przekroczyć zatwierdzonych €180,000.",
+  "Na odprawę celną w Mediolanie zarezerwujcie 48 godzin zapasu, by towar trafił na półki na czas."
+ ],
+ "meetQAs": [
+  {
+   "q": "Podsumuj kluczowe decyzje, osoby odpowiedzialne i terminy",
+   "a": "• **Data premiery**: europejska premiera w Paryżu i Mediolanie — **18 listopada, 10:00**\n• **Ekspozytory pop-upu**: meble do Le Marais przeszły kontrolę, dostawa **we wtorek rano**\n• **Opakowania**: Lucas dostarcza finalne próbki FSC **do piątku, 12:00**\n• **Pokaz dla mediów**: **42 redaktorów** potwierdziło czwartkowy pokaz\n• **Limit budżetu**: materiały na Q4 w Europie w granicach **€180,000**"
+  },
+  {
+   "q": "Wskaż obecne ryzyka i zaproponuj działania",
+   "a": "• **Bufor celny w Mediolanie**: złóż dokumenty **48 godzin** wcześniej, by uniknąć opóźnień\n• **Testy urządzeń offline**: przeprowadź testy akustyki i demo AI w niedzielę wieczorem\n• **Plan awaryjny**: do soboty zachowaj w Paryżu zapasowy wykrojnik opakowania"
+  },
+  {
+   "q": "Napisz krótką notatkę ze spotkania dla zespołu",
+   "a": "Cześć wszystkim! Premiera europejska odbędzie się **18 listopada**. Ekspozytory do Le Marais dotrą **we wtorek rano**, Lucas przekaże próbki opakowań **w piątek w południe**, a w czwartek gościmy **42 redaktorów**. Trzymajmy się budżetu **€180,000** i **48-godzinnego bufora celnego** w Mediolanie."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Przetłumacz to francuskie menu. Ile zapłacę za zupę cebulową i tartę jabłkową?",
+   "a": "**Menu paryskiej kawiarni (francuski → polski)**\n• **Zupa cebulowa** *Soupe à l'oignon* — z karmelizowanej cebuli, z grzanką z serem gruyère — **9,00€**\n• **Rogalik maślany** *Croissant au beurre* — ręcznie robione ciasto na maśle AOP z Charente — **3,50€**\n• **Odwrócona tarta jabłkowa** *Tarte Tatin* — ciepła, z karmelizowanymi jabłkami — **7,50€**\n• **Kawa z mlekiem** *Café Crème* — podwójne espresso ze spienionym mlekiem — **4,50€**\n\n**Zupa cebulowa + tarta: razem 16,50€**"
+  },
+  {
+   "q": "Które dania są wegetariańskie i jaki napój najlepiej do nich pasuje?",
+   "a": "• **Wegetariańskie**: **rogalik maślany** i **Tarte Tatin** (tradycyjna zupa cebulowa bywa na bulionie wołowym — warto zapytać kelnera).\n• **Do picia**: **Café Crème (4,50€)** lub normandzki cydr do ciepłej tarty — zrównoważą słodycz karmelu."
+  },
+  {
+   "q": "Podaj dwa naturalne francuskie zwroty do zamówienia i płacenia",
+   "a": "• **Zamówienie**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Rachunek**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Dzień dobry wszystkim — ustalamy europejską premierę flagowca w Paryżu i Mediolanie na 18 listopada.",
+  "Ekspozytory do pop-upu w Le Marais przeszły w nocy kontrolę magazynową i dotrą we wtorek rano.",
+  "Lucas sprawdza ostateczne projekty opakowań akustycznych z certyfikatem FSC i roześle próbki do piątku w południe.",
+  "PR potwierdził 42 czołowych redaktorów designu i technologii na czwartkowy zamknięty pokaz akustyczny.",
+  "Wszystkie stanowiska demo będą działać całkowicie offline na urządzeniu, bez Wi-Fi w salonie.",
+  "Prosimy utrzymać koszty europejskich pop-upów na Q4 w zatwierdzonym limicie €180,000.",
+  "Dla dostaw do Mediolanu zarezerwujcie 48 godzin na odprawę celną przed przygotowaniem sklepów.",
+  "Claire do poniedziałku rano przygotuje drukowane tabliczki po francusku, niemiecku i włosku.",
+  "Ostateczne zatwierdzenie gotowości zespołów z Paryża, Mediolanu i Zurychu — w poniedziałek o 9:30 CET."
+ ],
+ "archiveTitles": [
+  "Premiera europejska · Paryż i Mediolan",
+  "Przegląd systemu designu Tokio",
+  "Test akustyki salonu Le Marais",
+  "Przegląd budżetu Q4 Europa",
+  "Odprawa celna i logistyka Mediolan",
+  "Rozmowa z dostawcą opakowań FSC",
+  "Lista mediów na pokaz czwartkowy",
+  "Prezentacja dla partnerów z Zurychu",
+  "Test opóźnień ASR na urządzeniu",
+  "Omówienie projektu Studio 4",
+  "Rozmowa o architekturze · Paryż"
+ ]
+}

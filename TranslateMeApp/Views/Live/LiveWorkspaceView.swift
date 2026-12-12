@@ -11,6 +11,10 @@ struct LiveWorkspaceView: View {
     @State private var showQuickConfig = false
     @State private var isOnboardingQuickConfig = false
     @State private var showFirstSystemAudioTip = false
+    @AppStorage("hasShownCinemaHint") private var hasShownCinemaHint = false
+    @AppStorage("hasAskedTranslationUsage") private var hasAskedTranslationUsage = false
+    @State private var showCinemaHint = false
+    @State private var showTranslationUsageAsk = false
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
@@ -47,7 +51,7 @@ struct LiveWorkspaceView: View {
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .background(Color.jade.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .glassCard(cornerRadius: 14, highlighted: true)
                         .padding(.horizontal, 14)
                         .padding(.bottom, 8)
                     } else if session.waitingForBroadcastExtension {
@@ -73,7 +77,7 @@ struct LiveWorkspaceView: View {
                         }
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(Color.jade.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .glassCard(cornerRadius: 14, highlighted: true)
                         .padding(.horizontal, 14)
                         .padding(.bottom, 6)
                     }
@@ -89,7 +93,10 @@ struct LiveWorkspaceView: View {
                         .padding(.bottom, 6)
                     }
 
-                    CaptionsStageView(session: session, isTeleprompter: isLandscapeTeleprompter)
+                    CaptionsStageView(session: session, isTeleprompter: isLandscapeTeleprompter, onOpenSettings: {
+                        isOnboardingQuickConfig = false
+                        showQuickConfig = true
+                    })
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     TextTranslatorView(session: session, embeddedInLive: true)
@@ -111,7 +118,8 @@ struct LiveWorkspaceView: View {
                 .padding(.bottom, isLandscapeTeleprompter ? 8 : 12)
             }
         }
-        .background(Color.appBackground)
+        .background(AuroraBackdrop())
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(isLandscapeTeleprompter ? .hidden : .visible, for: .navigationBar)
         .toolbar {
@@ -138,7 +146,9 @@ struct LiveWorkspaceView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(active ? .white : .primary)
                                 .frame(width: 44, height: 28)
-                                .background(active ? Color.jade : Color.clear, in: Capsule())
+                                .background {
+                                    if active { Capsule().fill(Aurora.linear) }
+                                }
                                 .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
@@ -146,7 +156,7 @@ struct LiveWorkspaceView: View {
                     }
                 }
                 .padding(3)
-                .background(Color.cardBackground, in: Capsule())
+                .chipSurface()
                 .overlay(
                     Capsule().stroke(Color.primary.opacity(0.08), lineWidth: 1)
                 )
@@ -184,6 +194,56 @@ struct LiveWorkspaceView: View {
             ))
         }
         .aiLagCheckAlert(session: session, isActiveHost: !session.isCinemaModePresented)
+        // First recording ever: point at the Cinema chip without blocking anything.
+        .overlayPreferenceValue(CinemaChipAnchorKey.self) { anchor in
+            GeometryReader { geo in
+                if showCinemaHint, let anchor {
+                    CinemaHintBubble(chipFrame: geo[anchor], lang: l)
+                        .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .top)))
+                }
+            }
+            .allowsHitTesting(false)
+        }
+        .onChange(of: session.isRecording) { wasRecording, isRecording in
+            if isRecording && !wasRecording { scheduleCinemaHintIfNeeded() }
+            if wasRecording && !isRecording { askTranslationUsageIfNeeded() }
+        }
+        .alert(
+            tr("你经常需要翻译吗？", en: "Do You Often Need Translation?", in: l),
+            isPresented: $showTranslationUsageAsk
+        ) {
+            Button(tr("需要，保留翻译切换", en: "Yes, Keep It", in: l), role: .cancel) {}
+            Button(tr("只需转录，隐藏它", en: "Transcribe Only — Hide It", in: l)) {
+                session.settings.showHomeTranslationToggle = false
+            }
+        } message: {
+            Text(tr(
+                "如果平时只需要转录，可以隐藏首页中间的「开启实时翻译」按钮。转录过程中随时可以打开翻译，也可以在设置中重新显示。",
+                en: "If you mostly just transcribe, you can hide the \"Enable Translation\" button on the home screen. You can still turn on translation anytime while transcribing, or show it again in Settings.",
+                in: l
+            ))
+        }
+    }
+
+    private func scheduleCinemaHintIfNeeded() {
+        guard !hasShownCinemaHint, session.settings.liveViewMode == .captions, !isLandscapeTeleprompter else { return }
+        hasShownCinemaHint = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard session.isRecording else { return }
+            withAnimation(.snappy(duration: 0.3)) { showCinemaHint = true }
+            try? await Task.sleep(for: .seconds(6))
+            withAnimation(.easeOut(duration: 0.4)) { showCinemaHint = false }
+        }
+    }
+
+    private func askTranslationUsageIfNeeded() {
+        guard !hasAskedTranslationUsage,
+              session.settings.translatorEngine == .off,
+              session.settings.showHomeTranslationToggle
+        else { return }
+        hasAskedTranslationUsage = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showTranslationUsageAsk = true }
     }
 
     private func startOrPromptSystemAudio() {
@@ -239,10 +299,7 @@ struct LiveWorkspaceView: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(
-                        session.settings.audioSource == .systemAudio ? Color.jade : Color.cardBackground,
-                        in: Capsule()
-                    )
+                    .chipSurface(active: session.settings.audioSource == .systemAudio, prominent: true)
                 }
                 .buttonStyle(.plain)
                 .disabled(session.isRecording || session.isStartingOrStopping)
@@ -292,7 +349,7 @@ struct LiveWorkspaceView: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Color.cardBackground, in: Capsule())
+                    .chipSurface()
                 }
                 .buttonStyle(.plain)
 
@@ -312,12 +369,10 @@ struct LiveWorkspaceView: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(
-                            session.isCinemaModePresented ? Color.jade : Color.cardBackground,
-                            in: Capsule()
-                        )
+                        .chipSurface(active: session.isCinemaModePresented, prominent: true)
                     }
                     .buttonStyle(.plain)
+                    .anchorPreference(key: CinemaChipAnchorKey.self, value: .bounds) { $0 }
                     .transition(.scale.combined(with: .opacity))
                 }
 
@@ -339,10 +394,7 @@ struct LiveWorkspaceView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(session.settings.showOriginalInCaptions ? Color.jade : Color.secondary)
                             .frame(width: 30, height: 26)
-                            .background(
-                                session.settings.showOriginalInCaptions ? Color.jade.opacity(0.14) : Color.cardBackground,
-                                in: Capsule()
-                            )
+                            .chipSurface(active: session.settings.showOriginalInCaptions)
                             .overlay(
                                 Capsule().stroke(
                                     session.settings.showOriginalInCaptions ? Color.jade.opacity(0.32) : Color.primary.opacity(0.06),
@@ -373,10 +425,7 @@ struct LiveWorkspaceView: View {
                     .foregroundStyle(session.settings.saveLiveAudio ? Color.jade : Color.secondary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(
-                        session.settings.saveLiveAudio ? Color.jade.opacity(0.12) : Color.cardBackground,
-                        in: Capsule()
-                    )
+                    .chipSurface(active: session.settings.saveLiveAudio)
                 }
                 .buttonStyle(.plain)
                 .disabled(session.isRecording)
@@ -394,10 +443,7 @@ struct LiveWorkspaceView: View {
                         .foregroundStyle(session.micIsolation == .voiceIsolation ? Color.jade : Color.primary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
-                        .background(
-                            session.micIsolation == .voiceIsolation ? Color.jade.opacity(0.14) : Color.cardBackground,
-                            in: Capsule()
-                        )
+                        .chipSurface(active: session.micIsolation == .voiceIsolation)
                     }
                     .buttonStyle(.plain)
                 }
@@ -408,6 +454,7 @@ struct LiveWorkspaceView: View {
             .padding(.vertical, 8)
             .animation(.snappy(duration: 0.2), value: session.isRecording)
         }
+        .hideScrollEdgeShade()
     }
 }
 
@@ -436,14 +483,12 @@ struct LiveQuickConfigSheet: View {
                     }
                     .disabled(session.isRecording)
 
-                    Picker(tr("语音语言", en: "Speech Language", in: l), selection: $session.settings.speechLocale) {
-                        ForEach(LanguageCatalog.speechLocales, id: \.code) { item in
-                            if item.code != "auto" || session.settings.asrEngine == .nemotron {
-                                Text(LanguageCatalog.speechTitle(item.code, in: l)).tag(item.code)
-                            }
-                        }
-                    }
+                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine == .nemotron, lang: l)
                     .disabled(session.isRecording)
+
+                    if session.settings.asrEngine == .apple {
+                        ApplePackStatusRow(kind: .speech(session.settings.speechLocale), session: session, lang: l)
+                    }
                 }
 
                 Section(tr("实时翻译", en: "Live Translation", in: l)) {
@@ -476,6 +521,17 @@ struct LiveQuickConfigSheet: View {
                             allowCustom: session.settings.translatorCategory == .ai,
                             lang: l
                         )
+
+                        if session.settings.translatorEngine == .apple, session.settings.speechLocale != "auto" {
+                            ApplePackStatusRow(
+                                kind: .translation(
+                                    source: TranslationLanguageList.languageOnlyCode(session.settings.speechLocale),
+                                    target: session.settings.targetLanguage
+                                ),
+                                session: session,
+                                lang: l
+                            )
+                        }
 
                         Toggle(
                             tr("AI 翻译断句后再请求", en: "AI Translate After Sentence Break", in: l),
@@ -544,5 +600,72 @@ struct LiveQuickConfigSheet: View {
                 }
             }
         }
+    }
+}
+
+
+private struct CinemaChipAnchorKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+/// Non-interactive callout under the Cinema chip: a soft pulse ring on the chip plus a small bubble.
+/// It never takes touches and disappears on its own, so transcription is never interrupted.
+private struct CinemaHintBubble: View {
+    let chipFrame: CGRect
+    let lang: AppLanguage
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Capsule()
+                .strokeBorder(Aurora.linear, lineWidth: 2)
+                .frame(width: chipFrame.width + 10, height: chipFrame.height + 10)
+                .scaleEffect(pulse ? 1.12 : 1)
+                .opacity(pulse ? 0.15 : 0.9)
+                .position(x: chipFrame.midX, y: chipFrame.midY)
+
+            VStack(spacing: 0) {
+                Triangle()
+                    .fill(Color.auroraDeep)
+                    .frame(width: 14, height: 7)
+                HStack(spacing: 8) {
+                    Image(systemName: "film")
+                        .font(.caption.weight(.bold))
+                    Text(tr("点这里进入电影字幕模式，全屏显示大字幕", en: "Tap here for Cinema mode — full-screen large subtitles", in: lang))
+                        .font(.caption.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(
+                    LinearGradient(colors: [Color.auroraDeep, Color.auroraJade], startPoint: .leading, endPoint: .trailing),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                )
+                .shadow(color: Color.auroraDeep.opacity(0.3), radius: 10, y: 4)
+                .frame(maxWidth: 260)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: 260)
+            .position(x: min(max(chipFrame.midX, 140), UIScreen.main.bounds.width - 140), y: chipFrame.maxY + 40)
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.1).repeatForever(autoreverses: false)) { pulse = true }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
     }
 }

@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "பன்மொழி உள்ளூர் ஸ்ட்ரீமிங் ASR (ANE, ~600 MB)",
+ "asr.apple.subtitle": "குறைந்தபட்ச ஆப் RAM உடன் சாதனத்திலேயே நேட்டிவ் அறிதல்",
+ "asr.nemotron.subtitle": "Core ML / ANE பன்மொழி ஸ்ட்ரீமிங் (~600 MB பதிவிறக்கம்)",
+ "model.hymt3.subtitle": "102 மொழி மொழிபெயர்ப்பு நிபுணர் (Metal GPU, ~1.35 GB)",
+ "model.qwen35_2b.subtitle": "அனைத்தும் அடங்கிய உள்ளூர் மொழிபெயர்ப்பு, கேள்வி-பதில் & பார்வை (Metal GPU, ~1.95 GB)",
+ "model.qwen35_08b.subtitle": "மிக இலகுவான உள்ளூர் மொழிபெயர்ப்பு, கேள்வி-பதில் & பார்வை (Metal GPU, ~735 MB)",
+ "translator.hymt.subtitle": "உள்ளூர் AI உயர் துல்லிய மொழிபெயர்ப்பு (Hy-MT3 1.8B, Metal GPU)"
+}

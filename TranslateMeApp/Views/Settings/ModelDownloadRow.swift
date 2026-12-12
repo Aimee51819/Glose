@@ -45,19 +45,19 @@ struct ModelDownloadRow: View {
                         if visionReady {
                             Image(systemName: "eye")
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.blue)
+                                .foregroundStyle(Color.jade)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 3)
-                                .background(Color.blue.opacity(0.12), in: Capsule())
+                                .background(Color.jade.opacity(0.12), in: Capsule())
                                 .accessibilityLabel(tr("视觉", en: "Vision", in: lang))
                         }
                         if isLoaded {
                             Text(tr("内存中", en: "Loaded", in: lang))
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(.red)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(Color.orange.opacity(0.14), in: Capsule())
+                                .background(Color.red.opacity(0.12), in: Capsule())
                         }
                     }
                     Text(subtitle)
@@ -81,7 +81,7 @@ struct ModelDownloadRow: View {
                         if let extraTitle = extraActionTitle, let onExtraAction {
                             Button(extraTitle, action: onExtraAction)
                                 .buttonStyle(.bordered)
-                                .tint(.blue)
+                                .tint(.jade)
                                 .controlSize(.small)
                         }
                         if isLoaded, let onUnload {

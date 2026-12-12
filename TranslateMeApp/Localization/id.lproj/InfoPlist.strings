@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose memerlukan akses mikrofon untuk transkripsi dan terjemahan ucapan secara real-time di perangkat.";
+"NSSpeechRecognitionUsageDescription" = "Glose menggunakan pengenalan ucapan di perangkat dari Apple untuk mentranskripsi audio secara lokal di perangkat Anda.";
+"NSLocalNetworkUsageDescription" = "Glose hanya mengakses jaringan lokal saat Anda terhubung ke server Ollama atau server yang kompatibel dengan OpenAI yang di-host sendiri.";
+"NSCameraUsageDescription" = "Glose hanya menggunakan kamera saat Anda mengambil foto untuk bertanya kepada model AI yang mampu memahami gambar.";
+"NSPhotoLibraryUsageDescription" = "Glose hanya mengakses Foto saat Anda memilih gambar untuk bertanya kepada model AI yang mampu memahami gambar.";

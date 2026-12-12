@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose þarf aðgang að hljóðnemanum til að umrita og þýða tal í rauntíma á tækinu.",
+ "NSSpeechRecognitionUsageDescription": "Glose notar talgreiningu Apple á tækinu til að umrita hljóð staðbundið.",
+ "NSLocalNetworkUsageDescription": "Glose notar staðarnetið aðeins þegar þú tengist eigin Ollama- eða OpenAI-samhæfðum þjóni.",
+ "NSCameraUsageDescription": "Glose notar myndavélina aðeins þegar þú tekur mynd til að spyrja gervigreindarlíkan sem skilur myndir.",
+ "NSPhotoLibraryUsageDescription": "Glose fær aðeins aðgang að myndunum þínum þegar þú velur mynd til að spyrja gervigreindarlíkan sem skilur myndir."
+}

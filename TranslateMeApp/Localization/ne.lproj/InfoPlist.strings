@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "उपकरणमै रियल-टाइम स्पिच ट्रान्सक्रिप्सन र अनुवादका लागि Glose लाई माइक्रोफोन पहुँच चाहिन्छ।";
+"NSSpeechRecognitionUsageDescription" = "तपाईंको उपकरणमा अडियो स्थानीय रूपमा ट्रान्सक्राइब गर्न Glose ले Apple को अन-डिभाइस स्पिच रिकग्निसन प्रयोग गर्छ।";
+"NSLocalNetworkUsageDescription" = "तपाईं सेल्फ-होस्टेड Ollama वा OpenAI-अनुकूल सर्भरमा जडान गर्दा मात्र Glose ले तपाईंको लोकल नेटवर्क पहुँच गर्छ।";
+"NSCameraUsageDescription" = "भिजन-सक्षम AI मोडेललाई सोध्न तपाईंले फोटो खिच्दा मात्र Glose ले क्यामेरा प्रयोग गर्छ।";
+"NSPhotoLibraryUsageDescription" = "भिजन-सक्षम AI मोडेललाई सोध्न तपाईंले कुनै छवि छान्दा मात्र Glose ले तपाईंका फोटोहरू पहुँच गर्छ।";

@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Režim kinových titulků",
+  "p1_title": "Váš externí\ndisplej s titulky",
+  "p1_sub": "Postavte iPhone na šířku pod libovolný monitor a sledujte ostré dvojjazyčné titulky.",
+  "p2_pill": "Živý překlad v Dynamic Island",
+  "p2_title": "Jakékoli video s živými\ntitulky v Dynamic Island",
+  "p2_sub": "Překlady v reálném čase běží v Dynamic Island a video hraje dál na celou obrazovku.",
+  "p2_vid_title": "Navrhování tichých prostorů · Rozhovor v Paříži",
+  "p2_vid_meta": "Design Atelier · Paříž",
+  "p3_pill": "AI pro schůzky 100% offline",
+  "p3_title": "Přepis a shrnutí\nbez internetu",
+  "p3_sub": "Živý přepis řeči a místní shrnutí Qwen — soukromě, přímo ve vašem zařízení.",
+  "p4_pill": "Místní LLM · OCR fotek",
+  "p4_title": "Místní AI chat\na překlad z fotek",
+  "p4_sub": "Chatujte offline, nebo vyfoťte menu, slajd či stránku a hned překládejte s Qwen Vision.",
+  "p5_pill": "Apple + vyladěná místní AI",
+  "p5_title": "Vyberte Apple nebo\nmodely AI v zařízení",
+  "p5_sub": "Funguje hned s Apple Speech a také s NVIDIA Nemotron, Hy-MT a Qwen.",
+  "p5_chips": [
+   "Apple",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Bez účtů · Zdarma a open source",
+  "p6_title": "Žádné sledování. Plné\nsoukromí. Archiv.",
+  "p6_sub": "Bez síťových požadavků, pokud nepřidáte vlastní klíč. Hvězdičky, export zvuku i titulků.",
+  "p6_chips": [
+   "Bez účtů",
+   "100% offline",
+   "Bez sledování",
+   "Open source"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Tabule kinových titulků",
+  "p1_title": "Proměňte televizi v dvojjazyčné kino",
+  "p1_sub": "Položte iPad na stolek a sledujte obří kontrastní dvojjazyčné titulky synchronní se zvukem.",
+  "p2_pill": "Split View na iPadu · 3/4 + 1/4",
+  "p2_title": "Sledujte a rozumějte vedle sebe",
+  "p2_sub": "Video ve 3/4 obrazovky, zatímco Glose ve 1/4 zobrazuje živé dvojjazyčné kinové titulky.",
+  "p2_vid_title": "Navrhování tichých prostorů · Rozhovor v Paříži",
+  "p3_pill": "AI vedle sebe, 100% offline",
+  "p3_title": "Soukromé offline studio schůzek",
+  "p3_sub": "Živý přepis a překlad vlevo, okamžité shrnutí Qwen v zařízení vpravo.",
+  "p4_pill": "Místní AI chat · OCR fotek",
+  "p4_title": "Offline místní AI a OCR z fotek",
+  "p4_sub": "Chatujte offline s Qwen a překládejte menu či slajdy přímo z fotky.",
+  "p5_pill": "Apple + vyladěná místní AI",
+  "p5_title": "Rychlost a přesnost v zařízení",
+  "p5_sub": "Začněte hned s nativními nástroji Apple, nebo stáhněte NVIDIA Nemotron, Hy-MT a Qwen.",
+  "p6_pill": "Bez účtů · Chytrá knihovna",
+  "p6_title": "Naprosté soukromí, chytrý archiv",
+  "p6_sub": "Označte důležité relace, překládejte jiným nástrojem a snadno exportujte."
+ },
+ "creative": {
+  "header_sub": "Živé dvojjazyčné titulky · Místní AI",
+  "search_title": "Živé titulky\na místní AI",
+  "search_desc": "Přepis v zařízení, kinové\ntitulky a offline místní AI."
+ }
+}

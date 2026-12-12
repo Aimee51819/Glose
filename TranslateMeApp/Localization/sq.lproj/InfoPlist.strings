@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose ka nevojë për qasje në mikrofon për transkriptimin dhe përkthimin e të folurit në kohë reale në pajisje.";
+"NSSpeechRecognitionUsageDescription" = "Glose përdor njohjen e të folurit të Apple në pajisje për të transkriptuar audion në mënyrë lokale.";
+"NSLocalNetworkUsageDescription" = "Glose qaset në rrjetin lokal vetëm kur lidheni me një server Ollama ose të përputhshëm me OpenAI që e hostoni vetë.";
+"NSCameraUsageDescription" = "Glose përdor kamerën vetëm kur bëni një foto për t'i bërë pyetje një modeli IA me aftësi vizioni.";
+"NSPhotoLibraryUsageDescription" = "Glose qaset në fotot tuaja vetëm kur zgjidhni një imazh për t'i bërë pyetje një modeli IA me aftësi vizioni.";

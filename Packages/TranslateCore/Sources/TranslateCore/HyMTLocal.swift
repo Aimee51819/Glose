@@ -783,10 +783,27 @@ public actor HyMTLocalEngine {
         source: ModelDownloadSource = .auto,
         onProgress: @escaping @Sendable (Double, String) -> Void
     ) async throws {
-        let targetSpec = HyMTSpec.spec(for: model)
         try store.prepareDirectory(store.hyMTModelsDirectory, excludeFromBackup: true)
-        let useMirror = ModelDownloadEndpoint.usesChinaMirror(for: source)
-        let baseURL = ModelDownloadEndpoint.resolveBaseURL(for: source)
+        let bases = await ModelDownloadEndpoint.candidateBaseURLs(for: source)
+        for (idx, baseURL) in bases.enumerated() {
+            do {
+                try await download(model, baseURL: baseURL, onProgress: onProgress)
+                return
+            } catch {
+                let isLast = idx == bases.count - 1
+                if isLast || ModelDownloadEndpoint.isUserCancellation(error) { throw error }
+                onProgress(0, tr("无法连接 Hugging Face，正在切换到中国大陆镜像…", en: "Hugging Face unreachable — switching to the China mirror..."))
+            }
+        }
+    }
+
+    private func download(
+        _ model: LocalAIModelID,
+        baseURL: String,
+        onProgress: @escaping @Sendable (Double, String) -> Void
+    ) async throws {
+        let targetSpec = HyMTSpec.spec(for: model)
+        let useMirror = baseURL == ModelDownloadEndpoint.chinaMirrorBaseURL
         let modelName = model.displayName
         let needsMain = !isInstalled(model)
         let needsVision = targetSpec.hasVisionProjector && !isVisionInstalled(model)

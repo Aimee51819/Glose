@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose ਨੂੰ ਡਿਵਾਈਸ 'ਤੇ ਰੀਅਲ-ਟਾਈਮ ਬੋਲੀ ਟ੍ਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਅਤੇ ਅਨੁਵਾਦ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਪਹੁੰਚ ਦੀ ਲੋੜ ਹੈ।",
+ "NSSpeechRecognitionUsageDescription": "Glose ਤੁਹਾਡੇ ਡਿਵਾਈਸ 'ਤੇ ਆਡੀਓ ਨੂੰ ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਟ੍ਰਾਂਸਕ੍ਰਾਈਬ ਕਰਨ ਲਈ Apple ਦੀ ਔਨ-ਡਿਵਾਈਸ ਬੋਲੀ ਪਛਾਣ ਵਰਤਦਾ ਹੈ।",
+ "NSLocalNetworkUsageDescription": "Glose ਤੁਹਾਡੇ ਲੋਕਲ ਨੈੱਟਵਰਕ ਤੱਕ ਸਿਰਫ਼ ਉਦੋਂ ਪਹੁੰਚ ਕਰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਸਵੈ-ਹੋਸਟ ਕੀਤੇ Ollama ਜਾਂ OpenAI-ਅਨੁਕੂਲ ਸਰਵਰ ਨਾਲ ਕਨੈਕਟ ਕਰਦੇ ਹੋ।",
+ "NSCameraUsageDescription": "Glose ਕੈਮਰਾ ਸਿਰਫ਼ ਉਦੋਂ ਵਰਤਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਵਿਜ਼ਨ-ਸਮਰੱਥ AI ਮਾਡਲ ਤੋਂ ਪੁੱਛਣ ਲਈ ਫ਼ੋਟੋ ਖਿੱਚਦੇ ਹੋ।",
+ "NSPhotoLibraryUsageDescription": "Glose ਤੁਹਾਡੀਆਂ ਫ਼ੋਟੋਆਂ ਤੱਕ ਸਿਰਫ਼ ਉਦੋਂ ਪਹੁੰਚ ਕਰਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਵਿਜ਼ਨ-ਸਮਰੱਥ AI ਮਾਡਲ ਤੋਂ ਪੁੱਛਣ ਲਈ ਕੋਈ ਤਸਵੀਰ ਚੁਣਦੇ ਹੋ।"
+}

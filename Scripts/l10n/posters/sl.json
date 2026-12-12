@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Način kino podnapisov",
+  "p1_title": "Vaš zunanji\nzaslon s podnapisi",
+  "p1_sub": "Postavite iPhone ležeče pod kateri koli monitor za ostre dvojezične podnapise.",
+  "p2_pill": "Prevod v živo v Dynamic Island",
+  "p2_title": "Vsak video s podnapisi\nv Dynamic Island",
+  "p2_sub": "Prevodi v realnem času tečejo v Dynamic Island, video pa se predvaja čez cel zaslon.",
+  "p2_vid_title": "Oblikovanje tihih prostorov · Pogovor v Parizu",
+  "p2_vid_meta": "Design Atelier · Pariz",
+  "p3_pill": "AI za sestanke 100 % brez spleta",
+  "p3_title": "Prepis in povzetek\nbrez interneta",
+  "p3_sub": "Prepis govora v živo in lokalni povzetki Qwen — zasebno, kar v vaši napravi.",
+  "p4_pill": "Lokalni LLM · OCR fotografij",
+  "p4_title": "Lokalni klepet AI\nin prevod fotografij",
+  "p4_sub": "Klepetajte brez povezave ali fotografirajte jedilnik, prosojnico ali stran za takojšen prevod s Qwen Vision.",
+  "p5_pill": "Apple + izpopolnjen lokalni AI",
+  "p5_title": "Izberite Apple ali\nmodele AI v napravi",
+  "p5_sub": "Deluje takoj z Apple Speech, pa tudi z NVIDIA Nemotron, Hy-MT in Qwen.",
+  "p5_chips": [
+   "Apple",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Brez računov · Brezplačno, odprto",
+  "p6_title": "Brez sledenja. Polna\nzasebnost. Arhiv.",
+  "p6_sub": "Brez omrežnih klicev, razen če dodate svoj ključ. Označite zapiske, izvozite zvok ali podnapise.",
+  "p6_chips": [
+   "Brez računov",
+   "100 % brez spleta",
+   "Brez sledenja",
+   "Odprta koda"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Tabla kino podnapisov",
+  "p1_title": "Spremenite TV v dvojezični kino",
+  "p1_sub": "Postavite iPad na mizico za ogromne, kontrastne dvojezične podnapise, usklajene z zvokom v sobi.",
+  "p2_pill": "Split View na iPadu · 3/4 + 1/4",
+  "p2_title": "Glejte in razumite drug ob drugem",
+  "p2_sub": "Video v 3/4 zaslona, Glose pa v 1/4 prikazuje dvojezične kino podnapise v živo.",
+  "p2_vid_title": "Oblikovanje tihih prostorov · Pogovor v Parizu",
+  "p3_pill": "AI drug ob drugem, 100 % brez spleta",
+  "p3_title": "Zaseben studio za sestanke",
+  "p3_sub": "Prepis in prevod v živo levo, takojšen povzetek Qwen v napravi desno.",
+  "p4_pill": "Lokalni klepet AI · OCR fotografij",
+  "p4_title": "Lokalni AI in OCR fotografij",
+  "p4_sub": "Klepetajte s Qwen brez povezave in prevajajte jedilnike ali prosojnice kar s fotografije.",
+  "p5_pill": "Apple + izpopolnjen lokalni AI",
+  "p5_title": "Hitrost in natančnost v napravi",
+  "p5_sub": "Začnite takoj s pogoni Apple ali prenesite NVIDIA Nemotron, Hy-MT in Qwen.",
+  "p6_pill": "Brez računov · Pametna knjižnica",
+  "p6_title": "Popolna zasebnost, pameten arhiv",
+  "p6_sub": "Označite pomembne seje, prevajajte z drugim pogonom in preprosto izvažajte."
+ },
+ "creative": {
+  "header_sub": "Dvojezični podnapisi v živo · Lokalni AI",
+  "search_title": "Podnapisi v živo\nin lokalni AI",
+  "search_desc": "Prepis v napravi, kino\npodnapisi in lokalni AI brez spleta."
+ }
+}

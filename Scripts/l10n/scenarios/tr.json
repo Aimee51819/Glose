@@ -1,0 +1,77 @@
+{
+ "targetLang": "tr",
+ "cinemaTrans": [
+  "Sonbahar bitmeden bu sahile döneceğimize söz vermiştin.",
+  "Ufka bak — sözümü tuttum, değil mi?",
+  "Deniz kabarıyor, deniz feneri de az önce yandı.",
+  "Son tekne limandan ayrılana kadar kalalım.",
+  "Bu akşamı çok uzun süre hatırlayacağım.",
+  "Gelecek sonbahar yine buraya geleceğiz."
+ ],
+ "splitTrans": [
+  "İyi mimari bir odayı doldurmakla ilgili değildir; sabah ışığının meşe zeminde sessizce nasıl süzüldüğüyle ilgilidir.",
+  "Mekân sessizleştiğinde insanlar birbirini gerçekten dinlemeye başlar."
+ ],
+ "islandTrans": "İyi mimari, sabah ışığının meşe zeminde sessizce süzülmesidir.",
+ "meetTrans": [
+  "Avrupa amiral ürün lansmanını 18 Kasım saat 10:00'da Paris ve Milano'da eş zamanlı olarak kesinleştiriyoruz.",
+  "Le Marais pop-up mağazasının özel teşhir ekipmanı kalite kontrolden geçti, salı sabahı teslim edilecek.",
+  "Lucas, son FSC sertifikalı akustik ambalaj numunelerini onay için cuma öğlene kadar dağıtacak.",
+  "Basın ekibi, perşembe günkü kapalı ön gösterime 42 üst düzey tasarım ve teknoloji editörünün katılımını onayladı.",
+  "Akustik ekibi, pazartesi açılıştan önce tüm çevrimdışı demo istasyonlarının yerel kalibrasyonunu tamamlamalı.",
+  "Q4 Avrupa perakende kurulum bütçesi onaylanan €180,000 sınırı içinde kesinlikle tutulacak.",
+  "Milano gümrük evrakı için 48 saatlik tampon bırakın; mağaza stokları zamanında raflarda olsun."
+ ],
+ "meetQAs": [
+  {
+   "q": "Toplantının temel kararlarını, sorumlularını ve tarihlerini özetle",
+   "a": "• **Lansman tarihi**: Paris ve Milano Avrupa lansmanı **18 Kasım 10:00** olarak kesinleşti\n• **Pop-up ekipmanı**: Le Marais teşhir üniteleri kalite kontrolden geçti, **salı sabahı** geliyor\n• **Ambalaj onayı**: Lucas, FSC ambalaj son numunelerini **cuma 12:00'ye kadar** teslim edecek\n• **Basın ön gösterimi**: **42 editör** perşembe kapalı gösterime katılımını onayladı\n• **Bütçe sınırı**: Q4 Avrupa perakende malzemeleri **€180,000** tavanında kalacak"
+  },
+  {
+   "q": "Mevcut uygulama risklerini ve önerileri sırala",
+   "a": "• **Milano gümrük tamponu**: Gümrük listesini **48 saat** önceden sunun, raf gecikmesini önleyin\n• **Çevrimdışı cihaz testi**: Akustik ve çevrimdışı AI demo cihazlarının yük testini pazar akşamı bitirin\n• **Yedek plan**: Cumartesiden önce Paris'te bir acil ambalaj kalıbı hazır tutun"
+  },
+  {
+   "q": "Ekibe doğrudan gönderilebilecek bir toplantı notu taslağı yaz",
+   "a": "Merhaba ekip: Avrupa lansmanı **18 Kasım** olarak kesinleşti. Le Marais teşhir ekipmanı **salı sabahı** geliyor, Lucas ambalaj son numunesini **cuma öğlen** teslim ediyor ve perşembe **42 editörü** ağırlıyoruz. Lütfen **€180,000** bütçeye uyun ve **Milano gümrüğü için 48 saat** tampon bırakın."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Bu Fransızca menüyü çevir; soğan çorbası ve elmalı tart toplam ne kadar?",
+   "a": "**Bugünün Paris kafe menüsü (Fransızca → Türkçe)**\n• **Fransız soğan çorbası** *Soupe à l'oignon* — karamelize soğan, Gruyère peynirli kıtır ekmekle — **9,00€**\n• **Tereyağlı kruvasan** *Croissant au beurre* — Charentes AOP tereyağıyla el yapımı — **3,50€**\n• **Ters elmalı tart** *Tarte Tatin* — sıcak, karamelli elmalı tart — **7,50€**\n• **Sütlü kahve** *Café Crème* — çift espresso ve köpüklü sıcak süt — **4,50€**\n\n**Soğan çorbası + elmalı tart toplamı: 16,50€**"
+  },
+  {
+   "q": "Hangi yemekler vejetaryen, en iyi hangi içecekle gider?",
+   "a": "• **Vejetaryen seçenekler**: **Tereyağlı kruvasan**, **Tarte Tatin** (geleneksel soğan çorbası et suyuyla yapılabilir, garsona sorun).\n• **Eşleşme önerisi**: Sıcak elmalı tartla bir **Café Crème (4,50€)** veya Normandiya elma şarabı karamelin tatlılığını dengeler."
+  },
+  {
+   "q": "Sipariş ve hesap için iki doğal Fransızca cümle ver",
+   "a": "• **Kibarca sipariş**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Hesap isteme**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Herkese günaydın — Avrupa amiral lansmanını 18 Kasım'da Paris ve Milano'da kesinleştirelim.",
+  "Le Marais pop-up teşhir ekipmanı gece depo kontrolünden geçti, salı sabahı geliyor.",
+  "Lucas son FSC sertifikalı akustik ambalaj provalarını inceliyor, numuneleri cuma öğlene kadar dağıtacak.",
+  "Basın ekibi perşembe günkü özel akustik ön gösterim için 42 üst düzey tasarım ve teknoloji editörünü onayladı.",
+  "Tüm canlı demo kioskları showroom Wi-Fi'sine bağlı olmadan tamamen çevrimdışı, aygıt üzerinde çalışacak.",
+  "Lütfen Q4 Avrupa pop-up üretimini onaylanan €180,000 sınırı içinde tutun.",
+  "Milano teslimatları için mağaza kurulumundan önce 48 saatlik gümrük tamponu ayırın.",
+  "Claire, Fransızca, Almanca ve İtalyanca showroom tabelalarını pazartesi sabahına kadar koordine edecek.",
+  "Paris, Milano ve Zürih ekiplerinin son hazırlık onayı pazartesi CET 9:30'da yapılacak."
+ ],
+ "archiveTitles": [
+  "Avrupa Lansmanı · Paris ve Milano",
+  "Tokyo Tasarım Sistemi İncelemesi",
+  "Le Marais Akustik Testi",
+  "Q4 Avrupa Perakende Bütçesi",
+  "Milano Gümrük ve Lojistik",
+  "FSC Ambalaj Tedarikçi Görüşmesi",
+  "Perşembe Basın Listesi Kontrolü",
+  "Zürih Partner Sunumu",
+  "Aygıt ASR Gecikme Testi",
+  "Stüdyo 4 Tasarım Değerlendirmesi",
+  "Paris Mimari ve Akustik Sohbeti"
+ ]
+}

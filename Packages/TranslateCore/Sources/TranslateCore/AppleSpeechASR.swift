@@ -21,6 +21,73 @@ public enum AppleSpeechASR {
             .sorted()
     }
 
+    /// Whether a language model / pack is on the device.
+    public enum PackState: Equatable, Sendable {
+        case installed
+        case downloadable
+        case unsupported
+    }
+
+    /// Status of Apple's on-device speech model for one locale ("auto" counts as installed:
+    /// it means Nemotron, not Apple Speech).
+    public static func packState(for code: String) async -> PackState {
+        guard code != "auto", !code.isEmpty else { return .installed }
+        let wanted = Locale(identifier: code)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            let supported = await SpeechTranscriber.supportedLocales
+            let match = supported.first { $0.identifier(.bcp47) == wanted.identifier(.bcp47) }
+                ?? supported.first { $0.language.languageCode == wanted.language.languageCode && $0.region == wanted.region }
+                ?? supported.first { $0.language.languageCode == wanted.language.languageCode }
+            guard let match else { return .unsupported }
+            let installed = await SpeechTranscriber.installedLocales
+            return installed.contains { $0.identifier(.bcp47) == match.identifier(.bcp47) } ? .installed : .downloadable
+        }
+        return SFSpeechRecognizer(locale: wanted)?.supportsOnDeviceRecognition == true ? .installed : .unsupported
+    }
+
+    /// Downloads Apple's on-device speech model for a locale, reporting 0…1 progress.
+    public static func downloadPack(_ code: String, progress: @escaping @Sendable (Double) -> Void) async throws {
+        guard #available(iOS 26.0, macOS 26.0, *) else { return }
+        let transcriber = SpeechTranscriber(locale: Locale(identifier: code), preset: .progressiveTranscription)
+        guard let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else {
+            progress(1)
+            return
+        }
+        let poll = Task {
+            while !Task.isCancelled {
+                progress(request.progress.fractionCompleted)
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+        }
+        defer { poll.cancel() }
+        try await request.downloadAndInstall()
+        progress(1)
+    }
+
+    /// Every locale Apple's on-device speech recognition supports (installed or downloadable), BCP-47.
+    public static func supportedLocaleIdentifiers() async -> [String] {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            return await SpeechTranscriber.supportedLocales.map { $0.identifier(.bcp47) }
+        }
+        return SFSpeechRecognizer.supportedLocales()
+            .filter { SFSpeechRecognizer(locale: $0)?.supportsOnDeviceRecognition == true }
+            .map { $0.identifier(.bcp47) }
+    }
+
+    /// Whether Apple's on-device speech recognition supports a language at all (installed or downloadable),
+    /// matched by base language code, e.g. "fr" for "fr-FR".
+    public static func supportsOnDevice(language code: String) async -> Bool {
+        let base = Locale(identifier: code).language.languageCode?.identifier ?? code
+        if #available(iOS 26.0, macOS 26.0, *) {
+            let locales = await SpeechTranscriber.supportedLocales
+            return locales.contains { $0.language.languageCode?.identifier == base }
+        }
+        return SFSpeechRecognizer.supportedLocales().contains { locale in
+            locale.language.languageCode?.identifier == base
+                && SFSpeechRecognizer(locale: locale)?.supportsOnDeviceRecognition == true
+        }
+    }
+
     public static func downloadLocalePack(_ localeCode: String) async throws {
         guard #available(iOS 26.0, macOS 26.0, *) else { return }
         let locale = Locale(identifier: localeCode)
@@ -106,11 +173,21 @@ public enum AppleSpeechASR {
                 inputBuilder.yield(AnalyzerInput(buffer: finalBuffer))
             }
             inputBuilder.finish()
-            try await analyzer.finalizeAndFinishThroughEndOfInput()
-            try await consumer.value
+            // For files the frames above arrive almost instantly, so most of the work happens while
+            // finalizing. Neither call observes task cancellation on its own: wire Cancel through
+            // explicitly so cancelling an import stops the analyzer right away.
+            try await withTaskCancellationHandler {
+                try await analyzer.finalizeAndFinishThroughEndOfInput()
+                try await consumer.value
+            } onCancel: {
+                consumer.cancel()
+                Task { await analyzer.cancelAndFinishNow() }
+            }
+            try Task.checkCancellation()
         } catch {
             inputBuilder.finish()
             consumer.cancel()
+            await analyzer.cancelAndFinishNow()
             throw error
         }
     }
@@ -172,7 +249,11 @@ public enum AppleSpeechASR {
 
         var started = false
         for await frame in frames {
-            try Task.checkCancellation()
+            if Task.isCancelled {
+                currentRequest?.endAudio()
+                currentTask?.cancel()
+                throw CancellationError()
+            }
             if !started {
                 started = true
                 startSegment(at: frame.start)

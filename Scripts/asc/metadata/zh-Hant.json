@@ -1,0 +1,10 @@
+{
+ "name": "Glose: 即時轉錄與 AI 翻譯",
+ "subtitle": "離線本地大模型雙語字幕",
+ "description": "Glose 將您的 iPhone 與 iPad 打造為高速、完全離線且極致守護隱私的即時語音轉錄、雙語字幕與 AI 助手。\n\n  無須帳號、沒有訂閱、絕無廣告與追蹤。除了您主動下載開源模型或設定個人 API Key 外，Glose 不會發出任何網路連線，一切運算完全保留在本機裝置之中。\n\n  即時語音轉錄與雙語字幕\n  • 麥克風與系統音訊內錄：同時支援現場麥克風收音與裝置內播放影片、課程、Podcast 及會議的系統音訊，即時呈現流暢雙語字幕。\n  • Apple 原生 ＋ 特調本機 AI 模型：開箱即用蘋果原生語音辨識與翻譯，亦可選配端側調校的 NVIDIA Nemotron、Hy-MT 與 Qwen 模型，離線也能擁有優異準確率。\n\n  電影字幕模式——實體外掛雙語字幕板\n  • 桌前與客廳字幕顯示：將 iPhone 橫置於筆電螢幕前，或把 iPad 放在客廳茶几電視前，瞬間化身高對比黑白外掛字幕板，輔助觀影與大型會議更輕鬆。\n  • iPad 分割畫面搭檔：於 iPad 支援左側 3/4 播放影片、右側 1/4 顯示 Glose 電影字幕，大畫面與即時翻譯同步不遮擋。\n\n  離線會議 AI 與多模態視覺本機對話\n  • 離線會議助手：在完全無網環境下即可即時整理會議重點、條列待辦事項並針對內容深入提問。\n  • 釋放本機大模型潛能：未進行轉錄時也能單純作為離線 AI 對話工具使用，並透過 Qwen 視覺能力直接拍照 OCR 辨識或翻譯外文菜單與簡報。\n  • 彈性串接外部服務：可依需求填入自備 API Key 連線至 OpenAI、Anthropic、Gemini、DeepSeek、Groq、OpenRouter 或區網 Ollama。\n\n  動態島翻譯、檔案庫與純粹隱私\n  • 動態島即時顯示：用手機看影片或切換到其他 App 時，即時翻譯依然在動態島與鎖定畫面穩定更新。\n  • 聰明檔案整理：輕鬆匯入音視訊檔案、為重點紀錄加上星標、更換不同模型重新轉錄翻譯，並匯出文字與字幕檔案。完全免費開源。",
+ "keywords": "即時字幕,語音轉錄,離線翻譯,本機LLM,本地大模型,on prem,qwen,nvidia,會議記錄,電影字幕,同步口譯,系統錄音",
+ "promotionalText": "端側即時語音轉錄、本機大模型雙語字幕與本地部署離線 AI 助手。隨時離線總結會議、深度問答，支援實體電影字幕板與動態島即時翻譯，零帳號零聯網絕對隱私。",
+ "whatsNew": "• 全新設計的介面\n• App 現已支援 80 多種語言\n• 已為每個 App Store 語言與地區完成在地化",
+ "supportUrl": "https://github.com/Zonghang-FU/nobody-reads-this/blob/main/Glose/SUPPORT.md",
+ "marketingUrl": "https://github.com/Zonghang-FU/Glose"
+}

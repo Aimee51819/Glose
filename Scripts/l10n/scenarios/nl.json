@@ -1,0 +1,77 @@
+{
+ "targetLang": "nl",
+ "cinemaTrans": [
+  "Je beloofde dat we voor het eind van de herfst naar deze kust terug zouden komen.",
+  "Kijk naar de horizon — ik heb woord gehouden, toch?",
+  "Het wordt vloed, en de vuurtoren is net aangegaan.",
+  "Laten we blijven tot de laatste boot de haven verlaat.",
+  "Deze avond zal ik nog heel lang onthouden.",
+  "Volgend najaar komen we hier weer terug."
+ ],
+ "splitTrans": [
+  "Goede architectuur draait niet om het vullen van een ruimte, maar om hoe ochtendlicht zacht over de eiken vloer glijdt.",
+  "Pas als een ruimte stil wordt, gaan mensen echt naar elkaar luisteren."
+ ],
+ "islandTrans": "Goede architectuur draait om hoe ochtendlicht zacht over de eiken vloer glijdt.",
+ "meetTrans": [
+  "We leggen de Europese lancering van het vlaggenschip vast op 18 november om 10.00 uur, tegelijk in Paris en Milan.",
+  "De maatwerkdisplays voor de pop-up in Le Marais zijn goedgekeurd en komen dinsdagochtend aan.",
+  "Lucas verstuurt vóór vrijdagmiddag de definitieve FSC-verpakkingsproeven ter goedkeuring.",
+  "PR heeft 42 toonaangevende design- en techredacteuren bevestigd voor de besloten preview op donderdag.",
+  "Het akoestische team kalibreert alle offline demostations vóór de opening op maandag.",
+  "Het totale Q4-budget voor Europese retail blijft strikt binnen het goedgekeurde plafond van €180.000.",
+  "Reken voor de douane in Milan op 48 uur buffer, zodat de voorraad op tijd in de winkels ligt."
+ ],
+ "meetQAs": [
+  {
+   "q": "Vat de belangrijkste besluiten, eigenaren en deadlines samen",
+   "a": "• **Lanceringsdatum**: Europese vlaggenschiplancering in Paris en Milan op **18 november, 10:00**\n• **Pop-updisplays**: maatwerkvitrines voor Le Marais goedgekeurd, levering **dinsdagochtend**\n• **Verpakking**: Lucas levert de FSC-eindproef **vóór vrijdag 12:00**\n• **Perspreview**: **42 redacteuren** bevestigd voor de besloten sessie op donderdag\n• **Budgetgrens**: Q4-materialen Europese retail strikt binnen **€180.000**"
+  },
+  {
+   "q": "Breng de huidige risico's en aanbevelingen in kaart",
+   "a": "• **Douanebuffer Milan**: dien de douanepapieren **48 uur** eerder in om vertraging in de winkels te voorkomen\n• **Offline apparaten testen**: zondagavond akoestiek en offline AI-demo's stresstesten, zodat maandag niets misgaat\n• **Noodplan**: houd vóór zaterdag een reserve-stansvorm voor de verpakking klaar in Paris"
+  },
+  {
+   "q": "Schrijf een kort verslag dat ik direct naar het team kan sturen",
+   "a": "Hoi allemaal: de Europese lancering staat definitief op **18 november**. De displays voor Le Marais komen **dinsdagochtend**, Lucas levert de FSC-eindproef **vrijdagmiddag** en donderdag ontvangen we **42 redacteuren**. Blijf binnen het budget van **€180.000** en plan **48 uur douanebuffer voor Milan** in."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Vertaal dit Franse menu. Wat kosten de uiensoep en de appeltaart samen?",
+   "a": "**Menu van een Parijs café (Frans → Nederlands)**\n• **Franse uiensoep** *Soupe à l'oignon* — gekarameliseerde uien met krokante gruyère — **9,00€**\n• **Roombotercroissant** *Croissant au beurre* — met AOP-boter uit de Charente — **3,50€**\n• **Omgekeerde appeltaart** *Tarte Tatin* — warm, met gekarameliseerde appels — **7,50€**\n• **Koffie met melk** *Café Crème* — dubbele espresso met romige warme melk — **4,50€**\n\n**Uiensoep + appeltaart samen: 16,50€**"
+  },
+  {
+   "q": "Welke gerechten zijn vegetarisch en welk drankje past er het best bij?",
+   "a": "• **Vegetarisch (met zuivel en ei)**: **roombotercroissant** en **tarte Tatin** (vraag bij de uiensoep na of er runderbouillon in zit).\n• **Aanrader**: neem een **café crème (4,50€)** of een Normandische cider bij de warme appeltaart — dat balanceert de zoete karamel mooi."
+  },
+  {
+   "q": "Geef me twee natuurlijke Franse zinnen om te bestellen en af te rekenen",
+   "a": "• **Beleefd bestellen**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Afrekenen**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Goedemorgen allemaal — we leggen de Europese vlaggenschiplancering in Paris en Milan vast op 18 november.",
+  "De displays voor onze pop-up in Le Marais zijn vannacht door de magazijninspectie gekomen en arriveren dinsdagochtend.",
+  "Lucas controleert de definitieve FSC-gecertificeerde akoestische verpakkingsproeven en stuurt vóór vrijdagmiddag samples rond.",
+  "PR heeft 42 toonaangevende design- en techredacteuren bevestigd voor de besloten akoestische preview op donderdag.",
+  "Alle live demokiosken draaien volledig offline op het apparaat, zonder afhankelijk te zijn van de wifi in de showroom.",
+  "Houd de productie van de Europese Q4-pop-ups strikt binnen het goedgekeurde plafond van €180.000.",
+  "Reserveer voor leveringen naar Milan 48 uur douanebuffer vóór de inrichting van de winkels.",
+  "Claire coördineert vóór maandagochtend de gedrukte showroomkaartjes in het Frans, Duits en Italiaans.",
+  "De definitieve go/no-go van de teams in Paris, Milan en Zurich is maandag om 9.30 uur CET."
+ ],
+ "archiveTitles": [
+  "Lancering · Paris & Milan",
+  "Review designsysteem Tokio",
+  "Akoestiektest showroom Le Marais",
+  "Q4-budgetreview Europese retail",
+  "Douane en logistiek Milan",
+  "Overleg FSC-verpakking",
+  "Gastenlijst perspreview",
+  "Partnerpresentatie Zurich",
+  "Benchmark spraakherkenning",
+  "Ontwerpreview studio 4",
+  "Gesprek architectuur Paris"
+ ]
+}

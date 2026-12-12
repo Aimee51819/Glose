@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "ASR สตรีมมิงหลายภาษาในเครื่อง (ANE, ~600 MB)",
+ "asr.apple.subtitle": "การรู้จำบนอุปกรณ์แบบเนทีฟ ใช้ RAM ของแอปน้อยมาก",
+ "asr.nemotron.subtitle": "สตรีมมิงหลายภาษาด้วย Core ML / ANE (ดาวน์โหลด ~600 MB)",
+ "model.hymt3.subtitle": "ผู้เชี่ยวชาญการแปล 102 ภาษา (Metal GPU, ~1.35 GB)",
+ "model.qwen35_2b.subtitle": "แปล ถามตอบ และวิชันในเครื่องแบบครบวงจร (Metal GPU, ~1.95 GB)",
+ "model.qwen35_08b.subtitle": "แปล ถามตอบ และวิชันในเครื่องแบบเบาพิเศษ (Metal GPU, ~735 MB)",
+ "translator.hymt.subtitle": "แปลความแม่นยำสูงด้วย AI ในเครื่อง (Hy-MT3 1.8B, Metal GPU)"
+}

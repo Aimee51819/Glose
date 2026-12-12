@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "උපාංගය මතම තත්‍ය කාලීන කථන පිටපත් කිරීම සහ පරිවර්තනය සඳහා Glose හට මයික්‍රොෆෝන ප්‍රවේශය අවශ්‍ය වේ.";
+"NSSpeechRecognitionUsageDescription" = "ඔබගේ උපාංගය මත ශ්‍රව්‍ය දේශීයව පිටපත් කිරීමට Glose, Apple හි උපාංගය මත ක්‍රියාත්මක වන කථන හඳුනාගැනීම භාවිත කරයි.";
+"NSLocalNetworkUsageDescription" = "ඔබ ස්වයං-සත්කාරක Ollama හෝ OpenAI-අනුකූල සේවාදායකයකට සම්බන්ධ වන විට පමණක් Glose ඔබගේ දේශීය ජාලයට ප්‍රවේශ වේ.";
+"NSCameraUsageDescription" = "දෘෂ්‍ය හැකියාව ඇති AI ආකෘතියකින් විමසීමට ඔබ ඡායාරූපයක් ගන්නා විට පමණක් Glose කැමරාව භාවිත කරයි.";
+"NSPhotoLibraryUsageDescription" = "දෘෂ්‍ය හැකියාව ඇති AI ආකෘතියකින් විමසීමට ඔබ රූපයක් තෝරන විට පමණක් Glose ඔබගේ ඡායාරූප වෙත ප්‍රවේශ වේ.";

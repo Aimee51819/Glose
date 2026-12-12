@@ -11,6 +11,8 @@ import UIKit
 struct AssistantStageView: View {
     @ObservedObject var session: TranslateSession
     var onStartRequested: (() -> Void)? = nil
+    /// Opens the Settings tab (from the "No AI model" banner).
+    var onOpenSettings: (() -> Void)? = nil
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("assistantVerticalSplitHeight") private var verticalTranscriptHeight: Double = 180
     @AppStorage("assistantHorizontalSplitRatio") private var horizontalSplitRatio: Double = 0.46
@@ -52,6 +54,9 @@ struct AssistantStageView: View {
                         let leftW = usableW * clampedRatio
                         HStack(spacing: 0) {
                             liveStreamPanel(isSplit: true)
+                                .glassCard(cornerRadius: 22)
+                                .padding(.leading, 16)
+                                .padding(.vertical, 12)
                                 .frame(width: leftW)
                                 .frame(maxHeight: .infinity)
                                 .clipped()
@@ -90,7 +95,8 @@ struct AssistantStageView: View {
                 verticalSplitLayout
             }
         }
-        .background(Color.appBackground)
+        .background(AuroraBackdrop())
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationTitle(tr("AI 助手", en: "AI Assistant", in: l))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -166,8 +172,7 @@ struct AssistantStageView: View {
 
             // Interactive vertical drag handle to resize Transcript/Translation vs AI Q&A
             ZStack {
-                Color.appBackground
-                Divider()
+                Color.clear
                 Capsule()
                     .fill(Color.secondary.opacity(0.38))
                     .frame(width: 40, height: 4)
@@ -286,6 +291,11 @@ struct AssistantStageView: View {
                 .onChange(of: session.translations.count) { _, _ in
                     proxy.scrollTo("assistant-live-bottom", anchor: .bottom)
                 }
+                // Content can change without the count changing (e.g. a different session or language).
+                .onChange(of: session.translations.last?.text) { _, _ in
+                    proxy.scrollTo("assistant-live-bottom", anchor: .bottom)
+                }
+                .onAppear { proxy.scrollTo("assistant-live-bottom", anchor: .bottom) }
             }
         }
     }
@@ -299,30 +309,43 @@ struct AssistantStageView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if !hasModel {
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "info.circle.fill")
-                                .foregroundStyle(.orange)
-                                .padding(.top, 2)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(tr("尚未添加 AI 回答模型", en: "No Verified AI Model Configured", in: l))
-                                    .font(.subheadline.weight(.semibold))
-                                Text(tr("请前往「设置 → AI 回答模型」启用本地 AI 或添加在线模型。", en: "Enable Local AI or add a verified model in Settings → AI Q&A Model.", in: l))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                        Button {
+                            dismissKeyboard()
+                            onOpenSettings?()
+                        } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: "info.circle.fill")
+                                    .foregroundStyle(.orange)
+                                    .padding(.top, 2)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(tr("尚未添加 AI 回答模型", en: "No Verified AI Model Configured", in: l))
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                    Text(tr("请前往「设置 → AI 回答模型」启用本地 AI 或添加在线模型。", en: "Enable Local AI or add a verified model in Settings → AI Q&A Model.", in: l))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                                    .flipsForRightToLeftLayoutDirection(true)
+                                    .padding(.top, 4)
                             }
-                            Spacer()
+                            .padding(12)
+                            .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
-                        .padding(12)
-                        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .buttonStyle(.plain)
+
+                        AssistantModelSetupCard(session: session, lang: l)
                     } else if session.replies.isEmpty && !session.isAskingLLM {
-                        VStack(spacing: 8) {
-                            Image(systemName: "sparkles")
-                                .font(.title2)
-                                .foregroundStyle(Color.jade)
+                        VStack(spacing: 12) {
+                            AuroraOrb(symbol: "sparkles", size: includeQuickPrompts ? 84 : 120)
                             Text(includeQuickPrompts
                                  ? tr("结合实时转录随时向 AI 提问", en: "Ask AI using live transcript context", in: l)
                                  : tr("向 AI 提问", en: "Ask AI anything", in: l))
-                                .font(.subheadline.weight(.medium))
+                                .font(includeQuickPrompts ? .headline : .title2.weight(.bold))
                             if let summary = session.activeQAModelSummary {
                                 HStack(spacing: 4) {
                                     if session.isUsingLocalAIForQA && session.isLiveLocalTranslationLockActive {
@@ -336,7 +359,7 @@ struct AssistantStageView: View {
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.top, includeQuickPrompts ? 28 : 80)
+                        .padding(.top, includeQuickPrompts ? 20 : 90)
                         .padding(.horizontal, 20)
                     }
 
@@ -347,9 +370,10 @@ struct AssistantStageView: View {
                     if session.isAskingLLM {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
+                                AISparkleBadge(size: 20)
                                 Text(session.streamingQuestion)
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Color.jade)
+                                    .auroraForeground()
                                 Spacer()
                                 ProgressView().controlSize(.mini)
                             }
@@ -358,13 +382,9 @@ struct AssistantStageView: View {
                                 .foregroundStyle(.primary)
                                 .textSelection(.enabled)
                         }
-                        .padding(14)
+                        .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(Color.jade.opacity(0.3), lineWidth: 1)
-                        )
+                        .glassCard(cornerRadius: 20, highlighted: true)
                     }
 
                     Color.clear.frame(height: 8).id("assistant-chat-bottom")
@@ -468,7 +488,7 @@ struct AssistantStageView: View {
                             .foregroundStyle(Color.jade)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Color.jade.opacity(0.12), in: Capsule())
+                            .chipSurface(active: true)
                         }
 
                         if !session.isUsingLocalAIForQA,
@@ -480,7 +500,7 @@ struct AssistantStageView: View {
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 6)
-                                .background(Color.cardBackground, in: Capsule())
+                                .chipSurface()
                         }
                     }
 
@@ -494,7 +514,7 @@ struct AssistantStageView: View {
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(Color.cardBackground, in: Capsule())
+                                .chipSurface()
                         }
                         .buttonStyle(.plain)
                     }
@@ -509,7 +529,7 @@ struct AssistantStageView: View {
                                     .font(.caption.weight(.medium))
                                     .padding(.horizontal, 11)
                                     .padding(.vertical, 6)
-                                    .background(Color.cardBackground, in: Capsule())
+                                    .chipSurface()
                             }
                             .buttonStyle(.plain)
                             .disabled(session.isAskingLLM || !hasModel)
@@ -613,9 +633,9 @@ struct AssistantStageView: View {
                 .padding(.leading, 14)
                 .padding(.trailing, 8)
                 .padding(.vertical, 7)
-                .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .glassCard(cornerRadius: 22, highlighted: composerFocused)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
                         .stroke(session.isAssistantVoiceRecording ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1.2)
                 )
 
@@ -635,9 +655,14 @@ struct AssistantStageView: View {
                         dismissKeyboard()
                         session.askLLM(promptItem: nil)
                     } label: {
-                        Image(systemName: "arrow.up.circle.fill")
-                            .font(.system(size: 30))
-                            .foregroundStyle(canSend ? Color.jade : Color.secondary.opacity(0.4))
+                        Image(systemName: "arrow.up")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background {
+                                Circle().fill(canSend ? AnyShapeStyle(Aurora.diagonal) : AnyShapeStyle(Color.secondary.opacity(0.3)))
+                            }
+                            .shadow(color: canSend ? Color.auroraJade.opacity(0.35) : .clear, radius: 8, y: 3)
                     }
                     .buttonStyle(.plain)
                     .disabled(!canSend)
@@ -646,7 +671,7 @@ struct AssistantStageView: View {
             .padding(.horizontal, 14)
             .padding(.bottom, 10)
         }
-        .background(Color.appBackground)
+        .background(.ultraThinMaterial)
     }
 }
 
@@ -678,7 +703,7 @@ private struct AssistantStartPillButton: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(session.isRecording ? Color.red : Color.jade, in: Capsule())
+            .background(session.isRecording ? AnyShapeStyle(Aurora.recording) : AnyShapeStyle(Aurora.linear), in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(session.isStartingOrStopping)
@@ -764,10 +789,12 @@ struct ReplyBubbleCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 8) {
+                AISparkleBadge(size: 20)
                 Text(reply.question)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.jade)
+                    .lineLimit(2)
                 Spacer()
                 Text(reply.model)
                     .font(.caption2)
@@ -789,8 +816,123 @@ struct ReplyBubbleCard: View {
                 }
             }
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassCard(cornerRadius: 20)
+    }
+}
+
+
+/// Shown in the AI Assistant when no local model and no online API is set up: pick a local LLM and
+/// download it right here, with progress, resume for interrupted downloads, and delete.
+struct AssistantModelSetupCard: View {
+    @ObservedObject var session: TranslateSession
+    let lang: AppLanguage
+
+    /// Hy-MT3 first: one download covers both AI Q&A and translation.
+    private let models: [LocalAIModelID] = [.hyMT3, .qwen35_2b, .qwen35_08b]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                AISparkleBadge(size: 22)
+                Text(tr("下载本地 AI 模型", en: "Download a Local AI Model", in: lang))
+                    .font(.headline)
+            }
+            Text(tr("下载后即可离线提问、总结会议、识别图片，数据不离开设备。", en: "Ask questions, summarize meetings and read photos offline — nothing leaves your device.", in: lang))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 6)
+
+            ForEach(Array(models.enumerated()), id: \.element) { idx, model in
+                if idx > 0 { Divider() }
+                row(model, recommended: idx == 0)
+            }
+        }
+        .padding(16)
+        .glassCard(cornerRadius: 20, highlighted: true)
+    }
+
+    @ViewBuilder
+    private func row(_ model: LocalAIModelID, recommended: Bool) -> some View {
+        let downloading = session.downloadingLocalModel == model
+        let partial = session.incompleteLocalModels[model]
+        let otherBusy = session.downloadingLocalModel != nil && !downloading
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(model.displayName).font(.subheadline.weight(.semibold))
+                        if recommended {
+                            Text(tr("推荐", en: "Recommended", in: lang))
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(Aurora.linear, in: Capsule())
+                        }
+                    }
+                    Text(model.subtitle(in: lang))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if model == .hyMT3 {
+                        Text(tr("一个模型同时支持 AI 问答与翻译", en: "One model for both AI Q&A and translation", in: lang))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.jade)
+                    }
+                    if model.recommends8GBRAM && MemoryGuard.isBelow8GBPhysicalRAM {
+                        Text(tr("本机内存低于 8 GB，建议选择更轻量的模型。", en: "This device has under 8 GB RAM — the lighter model is recommended.", in: lang))
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                Spacer(minLength: 6)
+                if session.installedLocalModels.contains(model) {
+                    Label(tr("已安装", en: "Installed", in: lang), systemImage: "checkmark.circle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.jade)
+                } else if downloading {
+                    Button(tr("暂停", en: "Pause", in: lang)) { session.cancelLocalModelDownload() }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                } else if partial != nil {
+                    VStack(alignment: .trailing, spacing: 6) {
+                        Button {
+                            DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
+                        } label: {
+                            Text(tr("继续下载", en: "Resume", in: lang)).font(.caption.weight(.bold))
+                        }
+                        .buttonStyle(AuroraPrimaryButtonStyle(compact: true))
+                        .disabled(otherBusy)
+                        Button(tr("删除", en: "Delete", in: lang), role: .destructive) {
+                            session.deleteLocalModel(model)
+                        }
+                        .font(.caption.weight(.semibold))
+                    }
+                } else {
+                    Button {
+                        DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
+                    } label: {
+                        Text(tr("下载", en: "Download", in: lang)).font(.caption.weight(.bold))
+                    }
+                    .buttonStyle(AuroraPrimaryButtonStyle(compact: true))
+                    .opacity(otherBusy ? 0.45 : 1)
+                    .disabled(otherBusy)
+                }
+            }
+            if downloading {
+                ProgressView(value: session.hyMTProgress).tint(.jade)
+                Text(session.hyMTStage)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            } else if let partial {
+                ProgressView(value: partial.fraction).tint(.jade.opacity(0.6))
+                Text(trf("已下载 {0}%，可继续下载或删除", en: "{0}% downloaded — resume or delete", "\(Int(partial.fraction * 100))", in: lang))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 8)
     }
 }

@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Kailangan ng Glose ng access sa mikropono para sa real-time na transcription at pagsasalin ng pananalita sa device.";
+"NSSpeechRecognitionUsageDescription" = "Ginagamit ng Glose ang on-device na Speech Recognition ng Apple para i-transcribe ang audio nang lokal sa iyong device.";
+"NSLocalNetworkUsageDescription" = "Ina-access lang ng Glose ang iyong lokal na network kapag kumonekta ka sa isang self-hosted na Ollama o OpenAI-compatible na server.";
+"NSCameraUsageDescription" = "Ginagamit lang ng Glose ang camera kapag kumuha ka ng larawan para magtanong sa isang AI model na may kakayahang makakita.";
+"NSPhotoLibraryUsageDescription" = "Ina-access lang ng Glose ang iyong mga larawan kapag pumili ka ng larawan para magtanong sa isang AI model na may kakayahang makakita.";

@@ -1,0 +1,77 @@
+{
+ "targetLang": "it",
+ "cinemaTrans": [
+  "Mi avevi promesso che saremmo tornati su questa costa prima della fine dell'autunno.",
+  "Guarda l'orizzonte… Ho mantenuto la parola, no?",
+  "La marea sta salendo e il faro si è appena acceso.",
+  "Restiamo finché l'ultima barca non lascia il porto.",
+  "Mi ricorderò di questa sera per tantissimo tempo.",
+  "Il prossimo autunno torneremo qui insieme."
+ ],
+ "splitTrans": [
+  "La buona architettura non sta nel riempire una stanza, ma nel modo in cui la luce del mattino scorre piano sul parquet di rovere.",
+  "Quando uno spazio si fa silenzioso, le persone iniziano davvero ad ascoltarsi."
+ ],
+ "islandTrans": "La buona architettura sta nel modo in cui la luce del mattino scorre piano sul parquet di rovere.",
+ "meetTrans": [
+  "Fissiamo il lancio europeo del prodotto di punta a Parigi e Milano per il 18 novembre alle 10.",
+  "Gli allestimenti del pop-up di Le Marais hanno superato il controllo qualità e arriveranno martedì mattina.",
+  "Lucas invierà entro venerdì a mezzogiorno i campioni finali dell'imballaggio acustico FSC per l'approvazione.",
+  "L'ufficio stampa ha confermato 42 direttori di testate design e tech per l'anteprima privata di giovedì.",
+  "Il team acustico deve calibrare tutte le postazioni demo offline prima dell'apertura di lunedì.",
+  "Il budget Q4 per gli allestimenti retail europei resta entro i 180.000 € approvati.",
+  "Prevedete 48 ore di margine per lo sdoganamento a Milano, così la merce arriva in tempo nei negozi."
+ ],
+ "meetQAs": [
+  {
+   "q": "Riassumi decisioni chiave, responsabili e scadenze",
+   "a": "• **Data di lancio**: lancio a Parigi e Milano fissato al **18 novembre, ore 10:00**\n• **Allestimenti pop-up**: vetrine di Le Marais approvate, arrivo **martedì mattina**\n• **Imballaggio**: Lucas consegna i campioni FSC finali **entro venerdì alle 12:00**\n• **Anteprima stampa**: **42 direttori** confermati per giovedì\n• **Tetto di budget**: materiali retail Q4 in Europa entro **180.000 €**"
+  },
+  {
+   "q": "Individua i rischi attuali e suggerisci contromisure",
+   "a": "• **Margine doganale a Milano**: inviare i documenti **48 ore** prima per evitare ritardi\n• **Dispositivi offline**: testare le demo acustiche e IA offline domenica sera\n• **Piano B**: tenere a Parigi una fustella d'imballaggio di riserva entro sabato"
+  },
+  {
+   "q": "Scrivi un resoconto della riunione da inviare al team",
+   "a": "Ciao a tutti, il lancio europeo è fissato per il **18 novembre**. Gli allestimenti di Le Marais arrivano **martedì mattina**, Lucas consegna i campioni d'imballaggio **venerdì a mezzogiorno** e giovedì accogliamo **42 direttori**. Rispettate il budget di **180.000 €** e prevedete **48 ore di margine doganale a Milano**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Traduci questo menù francese. Quanto costano insieme zuppa di cipolle e torta di mele?",
+   "a": "**Menù del giorno di un caffè parigino (francese → italiano)**\n• **Zuppa di cipolle alla francese** *Soupe à l'oignon* — cipolle caramellate con crosta di groviera — **9,00€**\n• **Croissant al burro** *Croissant au beurre* — sfoglia artigianale con burro AOP di Charentes — **3,50€**\n• **Torta di mele rovesciata** *Tarte Tatin* — appena sfornata, tiepida e caramellata — **7,50€**\n• **Caffellatte** *Café Crème* — doppio espresso con latte caldo cremoso — **4,50€**\n\n**Zuppa di cipolle + torta: totale: 16,50€**"
+  },
+  {
+   "q": "Quali piatti sono vegetariani e quale bevanda si abbina meglio?",
+   "a": "• **Latto-ovo-vegetariani**: **croissant al burro** e **torta di mele** (chiedi se la zuppa di cipolle usa brodo di manzo).\n• **Abbinamento**: un **Café Crème (4,50€)** o un sidro normanno con la torta calda bilancia la dolcezza del caramello."
+  },
+  {
+   "q": "Dammi due frasi naturali in francese per ordinare e pagare",
+   "a": "• **Ordinare con garbo**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Chiedere il conto**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Buongiorno a tutti: fissiamo il lancio europeo a Parigi e Milano per il 18 novembre.",
+  "Gli allestimenti del nostro pop-up a Le Marais hanno superato stanotte l'ispezione in magazzino e arrivano martedì mattina.",
+  "Lucas sta rivedendo le prove finali dell'imballaggio acustico certificato FSC e invierà i campioni entro venerdì a mezzogiorno.",
+  "L'ufficio stampa ha confermato 42 direttori di design e tech per l'anteprima acustica privata di giovedì.",
+  "Tutte le postazioni demo funzioneranno completamente offline sul dispositivo, senza il Wi-Fi dello showroom.",
+  "Mantenete la produzione dei pop-up europei del Q4 entro il tetto approvato di 180.000 €.",
+  "Per le consegne a Milano prevedete 48 ore di margine doganale prima dell'allestimento nei negozi.",
+  "Claire coordinerà entro lunedì mattina i cartelli stampati dello showroom in francese, tedesco e italiano.",
+  "Il via libera finale dei team di Parigi, Milano e Zurigo è lunedì alle 9:30 CET."
+ ],
+ "archiveTitles": [
+  "Lancio europeo · Parigi e Milano",
+  "Revisione design system Tokyo",
+  "Test acustico showroom Le Marais",
+  "Revisione budget retail Q4",
+  "Dogana e logistica Milano",
+  "Call fornitore imballaggi FSC",
+  "Lista anteprima stampa giovedì",
+  "Keynote partner retail Zurigo",
+  "Benchmark latenza ASR locale",
+  "Revisione design Studio 4",
+  "Talk di architettura a Parigi"
+ ]
+}

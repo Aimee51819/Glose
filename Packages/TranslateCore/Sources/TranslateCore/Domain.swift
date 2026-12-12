@@ -82,18 +82,16 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
     public func subtitle(in lang: AppLanguage) -> String {
         switch self {
         case .apple:
-            return tr(
-                "系统原生离线识别，几乎不占应用内存",
+            return modelText(
+                "asr.apple.subtitle",
+                zh: "系统原生离线识别，几乎不占应用内存",
                 en: "Native on-device recognition with minimal app RAM",
-                fr: "Reconnaissance native sur l'appareil, mémoire minimale",
-                es: "Reconocimiento nativo local con memoria mínima",
                 in: lang)
         case .nemotron:
-            return tr(
-                "Core ML / ANE 多语种流式识别（需下载 ~600 MB）",
+            return modelText(
+                "asr.nemotron.subtitle",
+                zh: "Core ML / ANE 多语种流式识别（需下载 ~600 MB）",
                 en: "Core ML / ANE multilingual streaming (~600 MB download)",
-                fr: "Core ML / ANE multilingue en continu (~600 Mo)",
-                es: "Core ML / ANE multilingüe en vivo (~600 MB)",
                 in: lang)
         }
     }
@@ -154,11 +152,11 @@ public enum LocalAIModelID: String, Codable, CaseIterable, Identifiable, Sendabl
     public func subtitle(in lang: AppLanguage) -> String {
         switch self {
         case .hyMT3:
-            return tr("102 语种高精度本地翻译（Metal GPU，~1.35 GB）", en: "102-language translation specialist (Metal GPU, ~1.35 GB)", in: lang)
+            return modelText("model.hymt3.subtitle", zh: "102 语种高精度本地翻译（Metal GPU，~1.35 GB）", en: "102-language translation specialist (Metal GPU, ~1.35 GB)", in: lang)
         case .qwen35_2b:
-            return tr("全能本地翻译、问答与视觉模型（Metal GPU，~1.95 GB）", en: "All-round local translation, Q&A & vision (Metal GPU, ~1.95 GB)", in: lang)
+            return modelText("model.qwen35_2b.subtitle", zh: "全能本地翻译、问答与视觉模型（Metal GPU，~1.95 GB）", en: "All-round local translation, Q&A & vision (Metal GPU, ~1.95 GB)", in: lang)
         case .qwen35_08b:
-            return tr("超轻量本地翻译、问答与视觉模型（Metal GPU，~735 MB）", en: "Ultra-light local translation, Q&A & vision (Metal GPU, ~735 MB)", in: lang)
+            return modelText("model.qwen35_08b.subtitle", zh: "超轻量本地翻译、问答与视觉模型（Metal GPU，~735 MB）", en: "Ultra-light local translation, Q&A & vision (Metal GPU, ~735 MB)", in: lang)
         }
     }
 
@@ -232,7 +230,7 @@ public enum TranslatorEngine: String, Codable, CaseIterable, Identifiable, Senda
         case .apple:
             return tr("系统离线翻译，零 GPU 占用与极低内存", en: "System offline packs with near-zero RAM", in: lang)
         case .hyMT:
-            return tr("本地 AI 模型高精度翻译（Hy-MT3 1.8B，Metal GPU）", en: "Local AI high-accuracy translation (Hy-MT3 1.8B, Metal GPU)", in: lang)
+            return modelText("translator.hymt.subtitle", zh: "本地 AI 模型高精度翻译（Hy-MT3 1.8B，Metal GPU）", en: "Local AI high-accuracy translation (Hy-MT3 1.8B, Metal GPU)", in: lang)
         case .openAICompatible:
             return tr("调用云端或局域网 AI 供应商进行翻译（共享 API Key，零手机显存占用）", en: "Use cloud or LAN AI providers for translation (shared API keys, 0 MB local GPU RAM)", in: lang)
         }
@@ -810,10 +808,39 @@ public struct Line: Codable, Identifiable, Equatable, Hashable, Sendable {
 }
 
 public func ordered(_ lines: [Line]) -> [Line] {
-    lines.sorted {
-        if $0.time != $1.time { return $0.time < $1.time }
-        return $0.id.uuidString < $1.id.uuidString
+    // Ties keep their saved (spoken) order: sentences split from one segment share its timestamp.
+    lines.enumerated().sorted {
+        if $0.element.time != $1.element.time { return $0.element.time < $1.element.time }
+        return $0.offset < $1.offset
+    }.map(\.element)
+}
+
+/// Several rows can share one timestamp: a long recognized segment is split into sentences for
+/// translation, and every sentence keeps the segment's start time. For playback sync (highlight,
+/// tap-to-seek, SRT) spread each tied run across the gap up to the next distinct timestamp, or up to
+/// `totalDuration` for the last run, in proportion to text length. Ids and texts are unchanged.
+public func spreadTiedTimes(_ lines: [Line], totalDuration: Double) -> [Line] {
+    var out = ordered(lines)
+    var i = 0
+    while i < out.count {
+        var j = i + 1
+        // Rows within half a second of the run's first row belong to the same segment.
+        while j < out.count && out[j].time - out[i].time < 0.5 { j += 1 }
+        if j - i > 1 {
+            let start = out[i].time
+            var end = j < out.count ? out[j].time : totalDuration
+            if end <= start { end = start + 3.0 * Double(j - i) }
+            let weights = out[i..<j].map { Double(max(1, $0.text.count)) }
+            let total = weights.reduce(0, +)
+            var cumulative = 0.0
+            for k in i..<j {
+                out[k].time = start + (end - start) * cumulative / total
+                cumulative += weights[k - i]
+            }
+        }
+        i = j
     }
+    return out
 }
 
 public struct Reply: Codable, Identifiable, Equatable, Hashable, Sendable {
@@ -957,6 +984,32 @@ public enum LanguageCatalog {
     }
 }
 
+/// App-wide color theme. Drives every brand color in the UI and the matching alternate app icon.
+public enum AppTheme: String, Codable, CaseIterable, Identifiable, Sendable {
+    case green
+    case blue
+    case gold
+
+    public var id: String { rawValue }
+
+    public func title(in lang: AppLanguage) -> String {
+        switch self {
+        case .green: return tr("绿色", en: "Green", in: lang)
+        case .blue: return tr("蓝色", en: "Blue", in: lang)
+        case .gold: return tr("金色", en: "Gold", in: lang)
+        }
+    }
+
+    /// Alternate app icon name in the asset catalog (nil = primary green icon).
+    public var alternateIconName: String? {
+        switch self {
+        case .green: return nil
+        case .blue: return "AppIcon-Blue"
+        case .gold: return "AppIcon-Gold"
+        }
+    }
+}
+
 public enum ModelDownloadSource: String, Codable, CaseIterable, Identifiable, Sendable {
     case auto
     case chinaMirror
@@ -1001,6 +1054,66 @@ public enum ModelDownloadEndpoint {
             : officialBaseURL
     }
 
+    /// Simplified-Chinese UI on a mainland-China region device: the case where Hugging Face is
+    /// often unreachable and the reachability probe decides the route.
+    public static var prefersChinaRouting: Bool {
+        L10n.current.resolved == .zh && isMainlandChinaRegion
+    }
+
+    private static let probeLock = NSLock()
+    nonisolated(unsafe) private static var cachedProbe: (reachable: Bool, at: Date)?
+
+    /// Quick reachability check of the global internet (x.com). Any HTTP response counts as reachable.
+    /// Cached for 10 minutes so repeated downloads don't re-probe.
+    public static func globalInternetReachable() async -> Bool {
+        probeLock.lock()
+        if let cached = cachedProbe, Date().timeIntervalSince(cached.at) < 600 {
+            probeLock.unlock()
+            return cached.reachable
+        }
+        probeLock.unlock()
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 3
+        config.timeoutIntervalForResource = 4
+        config.waitsForConnectivity = false
+        var request = URLRequest(url: URL(string: "https://x.com")!)
+        request.httpMethod = "HEAD"
+        let reachable: Bool
+        do {
+            let (_, response) = try await URLSession(configuration: config).data(for: request)
+            reachable = response is HTTPURLResponse
+        } catch {
+            reachable = false
+        }
+        probeLock.lock()
+        cachedProbe = (reachable, Date())
+        probeLock.unlock()
+        return reachable
+    }
+
+    /// Hosts to try, in order, for a download.
+    /// - Auto, zh UI + CN region: x.com unreachable → mirror only; reachable → Hugging Face, then mirror.
+    /// - Auto, otherwise: Hugging Face, then mirror as a fallback.
+    /// - Manual choices are honored as-is.
+    public static func candidateBaseURLs(for source: ModelDownloadSource) async -> [String] {
+        switch source {
+        case .official: return [officialBaseURL]
+        case .chinaMirror: return [chinaMirrorBaseURL]
+        case .auto:
+            if prefersChinaRouting, !(await globalInternetReachable()) {
+                return [chinaMirrorBaseURL]
+            }
+            return [officialBaseURL, chinaMirrorBaseURL]
+        }
+    }
+
+    /// True for errors caused by the user pausing/cancelling (never a reason to switch hosts).
+    public static func isUserCancellation(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let urlError = error as? URLError, urlError.code == .cancelled { return true }
+        return false
+    }
+
     public static func rewriteHuggingFaceURL(_ original: String, baseURL: String) -> String {
         let cleanBase = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
         if original.hasPrefix(officialBaseURL) {
@@ -1012,6 +1125,9 @@ public enum ModelDownloadEndpoint {
 
 public struct Settings: Codable, Equatable, Sendable {
     public var uiLanguage: AppLanguage = .system
+    public var appTheme: AppTheme = .green
+    /// Show the big "Enable Translation / Transcribe Only" switch on the idle Live screen.
+    public var showHomeTranslationToggle: Bool = true
     public var modelDownloadSource: ModelDownloadSource = .auto
     public var audioSource: AudioInputSource = .microphone
     public var asrEngine: ASREngine = .apple
@@ -1062,7 +1178,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case uiLanguage, modelDownloadSource, audioSource, asrEngine, translatorEngine, aiTranslationBackend
+        case uiLanguage, appTheme, showHomeTranslationToggle, modelDownloadSource, audioSource, asrEngine, translatorEngine, aiTranslationBackend
         case localTranslationModel, localQAModel
         case speechLocale, appleSourceLanguage, targetLanguage
         case aiTranslateCommittedOnly, showUntranslatedPreviewInTranslation, localTranslationSoftLimit, onlineTranslationSoftLimit, nemotronIdleFinalizeSeconds
@@ -1080,6 +1196,8 @@ public struct Settings: Codable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         uiLanguage = try c.decodeIfPresent(AppLanguage.self, forKey: .uiLanguage) ?? .system
+        appTheme = try c.decodeIfPresent(AppTheme.self, forKey: .appTheme) ?? .green
+        showHomeTranslationToggle = try c.decodeIfPresent(Bool.self, forKey: .showHomeTranslationToggle) ?? true
         modelDownloadSource = try c.decodeIfPresent(ModelDownloadSource.self, forKey: .modelDownloadSource) ?? .auto
         audioSource = try c.decodeIfPresent(AudioInputSource.self, forKey: .audioSource) ?? .microphone
         asrEngine = try c.decodeIfPresent(ASREngine.self, forKey: .asrEngine) ?? .apple
@@ -1141,6 +1259,8 @@ public struct Settings: Codable, Equatable, Sendable {
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(uiLanguage, forKey: .uiLanguage)
+        try c.encode(appTheme, forKey: .appTheme)
+        try c.encode(showHomeTranslationToggle, forKey: .showHomeTranslationToggle)
         try c.encode(modelDownloadSource, forKey: .modelDownloadSource)
         try c.encode(audioSource, forKey: .audioSource)
         try c.encode(asrEngine, forKey: .asrEngine)

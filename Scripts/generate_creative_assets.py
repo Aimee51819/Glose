@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from poster_i18n import POSTER_LANGS, UI_LANG_FOR_POSTER  # noqa: E402
+from poster_i18n import CREATIVE_COPY_EXTRA, POSTER_LANGS, RTL_LANGS, UI_LANG_FOR_POSTER  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW_SHOTS = ROOT / "AppStoreAssets/RawScreenshots"
@@ -151,7 +151,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
-  font-family: -apple-system, "SF Pro Display", "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Geeza Pro", "Helvetica Neue", sans-serif;
+  font-family: system-ui, -apple-system, "SF Pro Display", "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Geeza Pro", "Helvetica Neue", sans-serif;
   background: #042E26;
   color: #FFFFFF;
 }
@@ -291,7 +291,7 @@ def build_header_21x9(lang: str, c: dict, ui_lang: str) -> str:
 def build_search_3x2(lang: str, c: dict, ui_lang: str) -> str:
     # Canvas @1x CSS: 1920 x 1280 | Safe Area: left=418, top=382.5, width=1084, height=515
     is_cjk = lang in CJK_LANGS
-    is_rtl = lang == "ar"
+    is_rtl = lang in RTL_LANGS
     title_size = 112 if is_cjk else 98
     desc_size = 38 if is_cjk else 34
     align = "right" if is_rtl else "left"
@@ -318,13 +318,13 @@ def build_search_3x2(lang: str, c: dict, ui_lang: str) -> str:
 
 def build_universal_16x9(lang: str, c: dict, ui_lang: str) -> str:
     # Canvas @1x CSS: 2622 x 1475 | Safe Area: left=960.5, top=330, width=701, height=481
-    title_size = 46 if lang in CJK_LANGS else 40
+    title_size = 58 if lang in CJK_LANGS else 50
     return f"""
     {acoustic_waves_svg(2622, 1475, 1311, 560)}
     <div class="safe-stage" style="left:960.5px;top:330px;width:701px;height:481px;">
-      <div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;">
-        <img class="glose-emblem" src="{uri(GLYPH_PATH)}" style="height:120px;">
-        <div class="glose-wordmark" style="font-size:96px;">GLOSE</div>
+      <div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;">
+        <img class="glose-emblem" src="{uri(GLYPH_PATH)}" style="height:150px;">
+        <div class="glose-wordmark" style="font-size:120px;">GLOSE</div>
         <div style="font-size:{title_size}px;line-height:1.2;font-weight:700;color:rgba(236, 255, 249, 0.94);text-shadow:0 4px 18px rgba(2,28,22,0.28);">
           {br(c["search_title"])}
         </div>
@@ -340,7 +340,7 @@ BUILDERS = {
 
 
 def wrap_html(body: str, lang: str) -> str:
-    direction = "rtl" if lang == "ar" else "ltr"
+    direction = "rtl" if lang in RTL_LANGS else "ltr"
     return f"""<!doctype html>
 <html lang="{e(lang)}" dir="{direction}">
 <head>
@@ -358,7 +358,7 @@ def wrap_html(body: str, lang: str) -> str:
 def render_one(task: tuple[str, str]) -> tuple[pathlib.Path, tuple[int, int], str]:
     lang, filename = task
     ui_lang = UI_LANG_FOR_POSTER[lang]
-    c = CREATIVE_COPY[lang]
+    c = CREATIVE_COPY.get(lang) or CREATIVE_COPY_EXTRA[lang]
     full_w, full_h, *_ = FORMATS[filename]
     css_w, css_h = full_w // 2, full_h // 2
 
@@ -447,7 +447,7 @@ body {{
   width: 980px;
   height: 920px;
   background: #F4F5F7;
-  font-family: -apple-system, "SF Pro Display", "PingFang SC", sans-serif;
+  font-family: system-ui, -apple-system, "SF Pro Display", "PingFang SC", sans-serif;
   display: flex;
   align-items: center;
   justify-content: center;

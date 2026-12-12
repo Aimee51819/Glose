@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Mod Sari Kata Pawagam",
+  "p1_title": "Skrin Sari Kata Luaran\nMilik Anda Sendiri",
+  "p1_sub": "Dirikan iPhone secara melintang di bawah mana-mana monitor untuk sari kata dwibahasa yang jelas.",
+  "p2_pill": "Terjemahan Langsung Dynamic Island",
+  "p2_title": "Tonton Apa Sahaja Video\ndengan Sari Kata Island",
+  "p2_sub": "Terjemahan masa nyata terus di Dynamic Island sementara video kekal skrin penuh.",
+  "p2_vid_title": "Mereka Bentuk Ruang Tenang · Bual Santai Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "AI Mesyuarat 100% Luar Talian",
+  "p3_title": "Transkripsi & Ringkasan\nTanpa Internet",
+  "p3_sub": "Transkripsi pertuturan langsung dan ringkasan Qwen setempat, secara peribadi pada peranti anda.",
+  "p4_pill": "LLM Setempat · OCR Visual",
+  "p4_title": "Sembang AI Setempat &\nTerjemahan OCR Foto",
+  "p4_sub": "Bersembang di luar talian bila-bila masa, atau tangkap foto menu, slaid atau halaman untuk terjemahan segera Qwen Vision.",
+  "p5_pill": "Apple Asli + AI Setempat",
+  "p5_title": "Pilih Apple Asli atau\nModel AI pada Peranti",
+  "p5_sub": "Sedia digunakan dengan Apple Speech, serta NVIDIA Nemotron, Hy-MT & Qwen.",
+  "p5_chips": [
+   "Apple Asli",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Tanpa Akaun · Percuma & Sumber Terbuka",
+  "p6_title": "Tiada Penjejakan. Privasi\nLuar Talian. Arkib Pintar.",
+  "p6_sub": "Tiada sambungan rangkaian melainkan anda menambah kunci sendiri. Bintangkan nota, eksport audio atau sari kata.",
+  "p6_chips": [
+   "Tanpa Akaun",
+   "100% Luar Talian",
+   "Tiada Penjejakan",
+   "Sumber Terbuka"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Papan Sari Kata Pawagam",
+  "p1_title": "Jadikan TV Anda Pawagam Dwibahasa",
+  "p1_sub": "Letakkan iPad di atas meja kopi untuk sari kata dwibahasa yang besar dan jelas, selaras dengan audio bilik.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Tonton & Fahami Sebelah-Menyebelah",
+  "p2_sub": "Mainkan video dalam 3/4 skrin sementara Glose memaparkan sari kata Pawagam dwibahasa langsung dalam 1/4.",
+  "p2_vid_title": "Mereka Bentuk Ruang Tenang · Bual Santai Paris",
+  "p3_pill": "AI Sebelah-Menyebelah Luar Talian",
+  "p3_title": "Studio Mesyuarat Luar Talian Peribadi",
+  "p3_sub": "Transkrip & terjemahan langsung di kiri, ringkasan Qwen segera pada peranti di kanan.",
+  "p4_pill": "Sembang AI Setempat · OCR Visual",
+  "p4_title": "Ruang Kerja AI Setempat & OCR Foto",
+  "p4_sub": "Walaupun senggang, bersembang di luar talian dengan Qwen dan terjemahkan menu atau slaid terus daripada foto.",
+  "p5_pill": "Apple Asli + AI Setempat",
+  "p5_title": "Pantas & Tepat Terus pada Peranti",
+  "p5_sub": "Mula serta-merta dengan enjin asli Apple, atau muat turun NVIDIA Nemotron, Hy-MT & Qwen.",
+  "p6_pill": "Tanpa Akaun · Pustaka Pintar",
+  "p6_title": "Privasi Sepenuhnya, Arkib Pintar",
+  "p6_sub": "Bintangkan sesi penting, terjemah semula dengan enjin lain bila-bila masa dan eksport dengan mudah."
+ },
+ "creative": {
+  "header_sub": "Sari Kata Dwibahasa Langsung · AI",
+  "search_title": "Sari Kata Dwibahasa\nLangsung & AI",
+  "search_desc": "Transkripsi pada peranti, sari kata\npawagam & AI setempat luar talian."
+ }
+}

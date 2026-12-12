@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "බහුභාෂා ස්ථානීය ප්‍රවාහ ASR (ANE, ~600 MB)",
+ "asr.apple.subtitle": "අවම යෙදුම් RAM සහිත උපාංගය මත ස්වදේශීය හඳුනාගැනීම",
+ "asr.nemotron.subtitle": "Core ML / ANE බහුභාෂා ප්‍රවාහය (~600 MB බාගැනීම)",
+ "model.hymt3.subtitle": "භාෂා 102 ක පරිවර්තන විශේෂඥයා (Metal GPU, ~1.35 GB)",
+ "model.qwen35_2b.subtitle": "සර්වාංගීන ස්ථානීය පරිවර්තනය, ප්‍රශ්නෝත්තර සහ දෘෂ්ටිය (Metal GPU, ~1.95 GB)",
+ "model.qwen35_08b.subtitle": "අති සැහැල්ලු ස්ථානීය පරිවර්තනය, ප්‍රශ්නෝත්තර සහ දෘෂ්ටිය (Metal GPU, ~735 MB)",
+ "translator.hymt.subtitle": "ස්ථානීය AI ඉහළ නිරවද්‍යතා පරිවර්තනය (Hy-MT3 1.8B, Metal GPU)"
+}

@@ -1,0 +1,77 @@
+{
+ "targetLang": "de",
+ "cinemaTrans": [
+  "Du hast versprochen, dass wir vor Herbstende an diese Küste zurückkehren.",
+  "Sieh dir den Horizont an – ich habe mein Wort gehalten, oder?",
+  "Die Flut kommt, und der Leuchtturm ist gerade angegangen.",
+  "Lass uns bleiben, bis das letzte Boot den Hafen verlässt.",
+  "An diesen Abend werde ich mich noch sehr lange erinnern.",
+  "Nächsten Herbst kommen wir wieder hierher."
+ ],
+ "splitTrans": [
+  "Gute Architektur heißt nicht, einen Raum zu füllen – sondern wie das Morgenlicht leise über den Eichenboden wandert.",
+  "Erst wenn ein Raum still wird, beginnen Menschen, einander wirklich zuzuhören."
+ ],
+ "islandTrans": "Gute Architektur zeigt sich darin, wie das Morgenlicht leise über den Eichenboden wandert.",
+ "meetTrans": [
+  "Wir legen den europäischen Flagship-Launch in Paris und Mailand auf den 18. November, 10 Uhr.",
+  "Die Display-Elemente für den Pop-up-Store im Le Marais haben die Prüfung bestanden und kommen Dienstagvormittag an.",
+  "Lucas verschickt bis Freitagmittag die finalen FSC-Akustikverpackungsmuster zur Freigabe.",
+  "Die Presseabteilung hat 42 Top-Redakteure aus Design und Tech für die Vorpremiere am Donnerstag bestätigt.",
+  "Das Akustikteam muss vor der Eröffnung am Montag alle Offline-Demostationen vor Ort kalibrieren.",
+  "Das Q4-Budget für den europäischen Retail-Aufbau bleibt strikt innerhalb der genehmigten 180.000 €.",
+  "Plant für die Zollabfertigung in Mailand 48 Stunden Puffer ein, damit die Ware pünktlich in den Läden ist."
+ ],
+ "meetQAs": [
+  {
+   "q": "Fasse Kernentscheidungen, Verantwortliche und Termine zusammen",
+   "a": "• **Launch-Termin**: Flagship-Launch in Paris und Mailand fix am **18. November, 10:00**\n• **Pop-up-Displays**: Vitrinen für Le Marais geprüft, Lieferung **Dienstagvormittag**\n• **Verpackung**: Lucas liefert die FSC-Endmuster **bis Freitag, 12:00**\n• **Pressevorschau**: **42 Redakteure** für Donnerstag bestätigt\n• **Budgetgrenze**: Q4-Retail-Material in Europa max. **180.000 €**"
+  },
+  {
+   "q": "Welche Risiken bestehen und was empfiehlst du?",
+   "a": "• **Zollpuffer Mailand**: Zollunterlagen **48 Stunden** vorher einreichen, um Verzögerungen zu vermeiden\n• **Offline-Geräte**: Akustik- und Offline-KI-Demos am Sonntagabend testen, damit Montag alles läuft\n• **Plan B**: Bis Samstag eine Notfall-Stanzform für die Verpackung in Paris bereithalten"
+  },
+  {
+   "q": "Entwirf eine Meeting-Zusammenfassung für das Team",
+   "a": "Hallo zusammen, der Europa-Launch steht fest: **18. November**. Die Displays für Le Marais kommen **Dienstagvormittag**, Lucas liefert die Verpackungsmuster **Freitagmittag**, und am Donnerstag empfangen wir **42 Redakteure**. Bitte haltet das Budget von **180.000 €** ein und plant **48 Stunden Zollpuffer für Mailand** ein."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Übersetze diese französische Speisekarte. Was kosten Zwiebelsuppe und Apfeltarte zusammen?",
+   "a": "**Pariser Café-Karte des Tages (Französisch → Deutsch)**\n• **Französische Zwiebelsuppe** *Soupe à l'oignon* — mit karamellisierten Zwiebeln und Gruyère-Kruste — **9,00€**\n• **Buttercroissant** *Croissant au beurre* — handgemacht mit AOP-Butter aus Charentes — **3,50€**\n• **Gestürzte Apfeltarte** *Tarte Tatin* — frisch gebacken, warm, mit Karamell — **7,50€**\n• **Milchkaffee** *Café Crème* — doppelter Espresso mit cremiger heißer Milch — **4,50€**\n\n**Zwiebelsuppe + Apfeltarte zusammen: 16,50€**"
+  },
+  {
+   "q": "Was ist vegetarisch, und welches Getränk passt am besten?",
+   "a": "• **Ovo-lakto-vegetarisch**: **Buttercroissant** und **Apfeltarte** (bei der Zwiebelsuppe nachfragen, ob Rinderbrühe verwendet wird).\n• **Empfehlung**: Ein **Café Crème (4,50€)** oder ein normannischer Cidre zur warmen Tarte gleicht die Karamellsüße perfekt aus."
+  },
+  {
+   "q": "Gib mir zwei natürliche französische Sätze zum Bestellen und Bezahlen",
+   "a": "• **Höflich bestellen**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Bezahlen**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Guten Morgen zusammen – wir legen den europäischen Flagship-Launch in Paris und Mailand auf den 18. November.",
+  "Die Display-Elemente für unseren Pop-up im Le Marais haben über Nacht die Lagerprüfung bestanden und kommen Dienstagmorgen.",
+  "Lucas prüft die finalen FSC-zertifizierten Akustikverpackungen und verschickt bis Freitagmittag Muster.",
+  "PR hat 42 Top-Redakteure aus Design und Tech für die private Akustik-Vorschau am Donnerstag bestätigt.",
+  "Alle Demo-Stationen laufen komplett offline auf dem Gerät – ohne Showroom-WLAN.",
+  "Bitte haltet die Q4-Kosten für die Pop-ups in Europa strikt im genehmigten Rahmen von 180.000 €.",
+  "Für Lieferungen nach Mailand plant 48 Stunden Zollpuffer vor dem Aufbau in den Läden ein.",
+  "Claire koordiniert bis Montagmorgen die gedruckten Showroom-Tafeln auf Französisch, Deutsch und Italienisch.",
+  "Die finale Freigabe der Teams in Paris, Mailand und Zürich findet Montag um 9:30 Uhr MEZ statt."
+ ],
+ "archiveTitles": [
+  "Europa-Launch-Sync · Paris & Mailand",
+  "Review Designsystem Tokio",
+  "Akustiktest Showroom Le Marais",
+  "Q4-Budgetprüfung Retail Europa",
+  "Zoll & Logistik Mailand",
+  "FSC-Verpackung: Lieferanten-Call",
+  "Gästeliste Pressevorschau Do.",
+  "Keynote Retail-Partner Zürich",
+  "Benchmark Latenz On-Device-ASR",
+  "Designreview Studio 4",
+  "Kaminabend Architektur Paris"
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "targetLang": "es",
+ "cinemaTrans": [
+  "Me prometiste que volveríamos a esta costa antes de que acabara el otoño.",
+  "Mira el horizonte… Cumplí mi palabra, ¿verdad?",
+  "Está subiendo la marea y el faro acaba de encenderse.",
+  "Quedémonos hasta que el último barco salga del puerto.",
+  "Recordaré esta tarde durante mucho, mucho tiempo.",
+  "El próximo otoño volveremos aquí juntos."
+ ],
+ "splitTrans": [
+  "La buena arquitectura no consiste en llenar una sala, sino en cómo la luz de la mañana recorre en silencio el suelo de roble.",
+  "Cuando un espacio se queda en calma, la gente empieza de verdad a escucharse."
+ ],
+ "islandTrans": "La buena arquitectura está en cómo la luz de la mañana recorre en silencio el suelo de roble.",
+ "meetTrans": [
+  "Fijamos el lanzamiento europeo del buque insignia en París y Milán para el 18 de noviembre a las 10:00.",
+  "El mobiliario expositivo de la pop-up de Le Marais ha superado el control de calidad y llegará el martes por la mañana.",
+  "Lucas enviará antes del viernes a mediodía las muestras finales del embalaje acústico FSC para su aprobación.",
+  "Prensa ha confirmado a 42 editores de diseño y tecnología para el preestreno privado del jueves.",
+  "El equipo de acústica debe calibrar todos los puestos de demo sin conexión antes de la apertura del lunes.",
+  "El presupuesto de montaje retail en Europa para el Q4 no superará los 180.000 € aprobados.",
+  "Reservad 48 horas de margen para la aduana de Milán y que el stock llegue a tiempo a las tiendas."
+ ],
+ "meetQAs": [
+  {
+   "q": "Resume las decisiones clave, responsables y plazos",
+   "a": "• **Fecha de lanzamiento**: lanzamiento en París y Milán fijado el **18 de noviembre a las 10:00**\n• **Mobiliario pop-up**: vitrinas de Le Marais aprobadas, llegan el **martes por la mañana**\n• **Embalaje**: Lucas entrega las muestras FSC finales **antes del viernes a las 12:00**\n• **Preestreno de prensa**: **42 editores** confirmados para el jueves\n• **Límite de presupuesto**: material retail Q4 en Europa hasta **180.000 €**"
+  },
+  {
+   "q": "Analiza los riesgos actuales y sugiere medidas",
+   "a": "• **Margen aduanero en Milán**: presentar la documentación con **48 horas** de antelación para evitar retrasos\n• **Equipos sin conexión**: probar las demos de acústica e IA offline el domingo por la noche\n• **Plan B**: guardar en París un troquel de embalaje de emergencia antes del sábado"
+  },
+  {
+   "q": "Redacta un resumen de la reunión para enviar al equipo",
+   "a": "Hola a todos: el lanzamiento europeo queda fijado para el **18 de noviembre**. El mobiliario de Le Marais llega el **martes por la mañana**, Lucas entrega las muestras de embalaje el **viernes a mediodía** y el jueves recibimos a **42 editores**. Mantened el presupuesto de **180.000 €** y reservad **48 horas de margen aduanero en Milán**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Traduce este menú en francés. ¿Cuánto cuestan la sopa de cebolla y la tarta de manzana juntas?",
+   "a": "**Menú del día de un café parisino (francés → español)**\n• **Sopa de cebolla francesa** *Soupe à l'oignon* — cebolla caramelizada con costra de gruyer — **9,00€**\n• **Cruasán de mantequilla** *Croissant au beurre* — hojaldre artesano con mantequilla AOP de Charentes — **3,50€**\n• **Tarta de manzana invertida** *Tarte Tatin* — recién horneada, templada y caramelizada — **7,50€**\n• **Café con leche** *Café Crème* — doble espresso con leche caliente cremosa — **4,50€**\n\n**Sopa de cebolla + tarta: total: 16,50€**"
+  },
+  {
+   "q": "¿Qué platos son vegetarianos y qué bebida combina mejor?",
+   "a": "• **Ovolactovegetarianos**: **cruasán de mantequilla** y **tarta de manzana** (pregunta si la sopa de cebolla lleva caldo de ternera).\n• **Maridaje**: un **Café Crème (4,50€)** o una sidra normanda con la tarta caliente equilibra el dulzor del caramelo."
+  },
+  {
+   "q": "Dame dos frases naturales en francés para pedir y pagar",
+   "a": "• **Pedir con educación**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Pedir la cuenta**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Buenos días a todos: fijamos el lanzamiento europeo en París y Milán para el 18 de noviembre.",
+  "El mobiliario de nuestra pop-up de Le Marais superó anoche la inspección del almacén y llega el martes por la mañana.",
+  "Lucas está revisando las pruebas finales del embalaje acústico con certificación FSC y enviará muestras antes del viernes a mediodía.",
+  "Prensa ha confirmado a 42 editores de diseño y tecnología para el preestreno acústico privado del jueves.",
+  "Todos los puestos de demostración funcionarán completamente sin conexión, sin depender de la Wi-Fi del showroom.",
+  "Mantened la fabricación de las pop-ups europeas del Q4 dentro del límite aprobado de 180.000 €.",
+  "Para las entregas en Milán, reservad 48 horas de margen aduanero antes del montaje en tienda.",
+  "Claire coordinará los carteles impresos del showroom en francés, alemán e italiano antes del lunes por la mañana.",
+  "La aprobación final de los equipos de París, Milán y Zúrich será el lunes a las 9:30 CET."
+ ],
+ "archiveTitles": [
+  "Lanzamiento europeo · París y Milán",
+  "Revisión del sistema de diseño Tokio",
+  "Prueba acústica showroom Le Marais",
+  "Revisión presupuesto retail Q4",
+  "Aduana y logística de Milán",
+  "Llamada proveedor embalaje FSC",
+  "Lista del preestreno de prensa",
+  "Keynote socios retail Zúrich",
+  "Benchmark de latencia ASR local",
+  "Revisión de diseño Estudio 4",
+  "Charla de arquitectura en París"
+ ]
+}

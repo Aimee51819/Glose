@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Mode de subtítols Cinema",
+  "p1_title": "La teva pantalla\nde subtítols",
+  "p1_sub": "Posa l'iPhone en horitzontal sota qualsevol monitor per tenir subtítols bilingües nítids.",
+  "p2_pill": "Traducció en directe a la Dynamic Island",
+  "p2_title": "Mira qualsevol vídeo\namb subtítols en directe",
+  "p2_sub": "Les traduccions en temps real flueixen a la Dynamic Island mentre el vídeo continua a pantalla completa.",
+  "p2_vid_title": "Dissenyar espais tranquils · Xerrada a Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "IA de reunions 100% offline",
+  "p3_title": "Transcriu i resumeix\nsense internet",
+  "p3_sub": "Transcripció en directe i resums locals amb Qwen, en privat al teu dispositiu.",
+  "p4_pill": "LLM local · Vision OCR",
+  "p4_title": "Xat d'IA local i\ntraducció de fotos",
+  "p4_sub": "Xateja sense connexió o fotografia un menú, una diapositiva o una pàgina i Qwen Vision la tradueix.",
+  "p5_pill": "Apple natiu + IA local ajustada",
+  "p5_title": "Tria Apple natiu o\nmodels d'IA locals",
+  "p5_sub": "Funciona de sèrie amb Apple Speech, i també amb NVIDIA Nemotron, Hy-MT i Qwen.",
+  "p5_chips": [
+   "Apple natiu",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Sense comptes · Gratuït i lliure",
+  "p6_title": "Sense rastreig. Privat.\nArxiu intel·ligent.",
+  "p6_sub": "Cap connexió llevat que hi afegeixis la teva clau. Marca notes i exporta àudio o subtítols.",
+  "p6_chips": [
+   "Sense comptes",
+   "100% offline",
+   "Sense rastreig",
+   "Codi obert"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Panell de subtítols Cinema",
+  "p1_title": "Converteix la tele en un cinema bilingüe",
+  "p1_sub": "Posa l'iPad a la tauleta per tenir subtítols bilingües gegants i d'alt contrast sincronitzats amb la sala.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Mira i entén alhora",
+  "p2_sub": "Reprodueix vídeos a 3/4 mentre Glose mostra subtítols Cinema bilingües a 1/4.",
+  "p2_vid_title": "Dissenyar espais tranquils · Xerrada a Paris",
+  "p3_pill": "IA en paral·lel 100% offline",
+  "p3_title": "Estudi de reunions privat i offline",
+  "p3_sub": "Transcripció i traducció a l'esquerra, resum de Qwen al dispositiu a la dreta.",
+  "p4_pill": "Xat d'IA local · Vision OCR",
+  "p4_title": "IA offline i traducció de fotos",
+  "p4_sub": "Fins i tot en repòs, xateja amb Qwen sense connexió i tradueix menús o diapositives des d'una foto.",
+  "p5_pill": "Apple natiu + IA local ajustada",
+  "p5_title": "Velocitat i precisió al dispositiu",
+  "p5_sub": "Comença de seguida amb els motors natius d'Apple, o baixa NVIDIA Nemotron, Hy-MT i Qwen.",
+  "p6_pill": "Sense comptes · Biblioteca intel·ligent",
+  "p6_title": "Privacitat total i arxiu intel·ligent",
+  "p6_sub": "Marca les sessions importants, tradueix amb un altre motor quan vulguis i exporta sense esforç."
+ },
+ "creative": {
+  "header_sub": "Subtítols bilingües · IA local",
+  "search_title": "Subtítols bilingües\ni IA en directe",
+  "search_desc": "Transcripció al dispositiu, subtítols\nCinema i IA local sense connexió."
+ }
+}

@@ -1,0 +1,44 @@
+[
+ {
+  "key": "asr.nemotron.row",
+  "zh": "多语种本地流式语音识别（ANE 加速，~600 MB）",
+  "en": "Multilingual local streaming ASR (ANE, ~600 MB)",
+  "where": "OnboardingView.swift:640"
+ },
+ {
+  "key": "asr.apple.subtitle",
+  "zh": "系统原生离线识别，几乎不占应用内存",
+  "en": "Native on-device recognition with minimal app RAM",
+  "where": "Domain.swift:85"
+ },
+ {
+  "key": "asr.nemotron.subtitle",
+  "zh": "Core ML / ANE 多语种流式识别（需下载 ~600 MB）",
+  "en": "Core ML / ANE multilingual streaming (~600 MB download)",
+  "where": "Domain.swift:91"
+ },
+ {
+  "key": "model.hymt3.subtitle",
+  "zh": "102 语种高精度本地翻译（Metal GPU，~1.35 GB）",
+  "en": "102-language translation specialist (Metal GPU, ~1.35 GB)",
+  "where": "Domain.swift:155"
+ },
+ {
+  "key": "model.qwen35_2b.subtitle",
+  "zh": "全能本地翻译、问答与视觉模型（Metal GPU，~1.95 GB）",
+  "en": "All-round local translation, Q&A & vision (Metal GPU, ~1.95 GB)",
+  "where": "Domain.swift:157"
+ },
+ {
+  "key": "model.qwen35_08b.subtitle",
+  "zh": "超轻量本地翻译、问答与视觉模型（Metal GPU，~735 MB）",
+  "en": "Ultra-light local translation, Q&A & vision (Metal GPU, ~735 MB)",
+  "where": "Domain.swift:159"
+ },
+ {
+  "key": "translator.hymt.subtitle",
+  "zh": "本地 AI 模型高精度翻译（Hy-MT3 1.8B，Metal GPU）",
+  "en": "Local AI high-accuracy translation (Hy-MT3 1.8B, Metal GPU)",
+  "where": "Domain.swift:233"
+ }
+]

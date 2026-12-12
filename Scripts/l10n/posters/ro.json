@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Mod subtitrări Cinema",
+  "p1_title": "Ecranul tău extern\nde subtitrări",
+  "p1_sub": "Așază iPhone-ul orizontal sub orice monitor pentru subtitrări bilingve clare.",
+  "p2_pill": "Traducere live în Dynamic Island",
+  "p2_title": "Orice video cu\nsubtitrări în Island",
+  "p2_sub": "Traducerile curg în timp real în Dynamic Island, iar video-ul rămâne pe tot ecranul.",
+  "p2_vid_title": "Spații liniștite · Discuție la Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "AI pentru ședințe 100% offline",
+  "p3_title": "Transcrie și rezumă\nfără internet",
+  "p3_sub": "Transcriere live și rezumate Qwen locale, private, direct pe dispozitiv.",
+  "p4_pill": "LLM local · OCR foto",
+  "p4_title": "Chat AI local și\ntraducere din poze",
+  "p4_sub": "Discută offline oricând sau fotografiază un meniu, slide sau pagină pentru traducere Qwen Vision.",
+  "p5_pill": "Apple nativ + AI local",
+  "p5_title": "Apple nativ sau\nmodele AI locale",
+  "p5_sub": "Merge imediat cu Apple Speech, plus NVIDIA Nemotron, Hy-MT și Qwen.",
+  "p5_chips": [
+   "Apple nativ",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Fără conturi · Gratuit, open source",
+  "p6_title": "Fără urmărire. Offline.\nArhivă inteligentă.",
+  "p6_sub": "Nicio conexiune fără cheia ta. Marchează notițe și exportă audio sau subtitrări.",
+  "p6_chips": [
+   "Fără conturi",
+   "100% offline",
+   "Fără urmărire",
+   "Open source"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Panou subtitrări Cinema",
+  "p1_title": "Orice TV devine cinema bilingv",
+  "p1_sub": "Pune iPad-ul pe măsuță pentru subtitrări bilingve uriașe, cu contrast mare, sincronizate cu sunetul.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Privește și înțelege în paralel",
+  "p2_sub": "Video pe 3/4 din ecran, iar Glose afișează subtitrări bilingve Cinema live pe 1/4.",
+  "p2_vid_title": "Spații liniștite · Discuție la Paris",
+  "p3_pill": "AI alăturat 100% offline",
+  "p3_title": "Studio privat pentru ședințe",
+  "p3_sub": "Transcriere și traducere în stânga, rezumat Qwen instant pe dispozitiv în dreapta.",
+  "p4_pill": "Chat AI local · OCR",
+  "p4_title": "AI offline și traducere din poze",
+  "p4_sub": "Discută offline cu Qwen și tradu meniuri sau slide-uri direct dintr-o fotografie.",
+  "p5_pill": "Apple nativ + AI local",
+  "p5_title": "Viteză și precizie pe dispozitiv",
+  "p5_sub": "Începe imediat cu motoarele Apple sau descarcă NVIDIA Nemotron, Hy-MT și Qwen.",
+  "p6_pill": "Fără conturi · Bibliotecă smart",
+  "p6_title": "Confidențialitate și arhivă smart",
+  "p6_sub": "Marchează sesiunile importante, tradu cu alt motor oricând și exportă fără efort."
+ },
+ "creative": {
+  "header_sub": "Subtitrări bilingve · AI local",
+  "search_title": "Subtitrări bilingve\nlive și AI",
+  "search_desc": "Transcriere pe dispozitiv, subtitrări\nCinema și AI local offline."
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "targetLang": "vi",
+ "cinemaTrans": [
+  "Anh đã hứa chúng ta sẽ quay lại bờ biển này trước khi thu tàn.",
+  "Nhìn đường chân trời kìa — anh đã giữ lời, phải không?",
+  "Thủy triều đang lên, và ngọn hải đăng vừa sáng đèn.",
+  "Mình ở lại đến khi chuyến thuyền cuối rời bến nhé.",
+  "Em sẽ nhớ buổi tối này rất, rất lâu.",
+  "Mùa thu năm sau, chúng ta lại về đây."
+ ],
+ "splitTrans": [
+  "Kiến trúc đẹp không nằm ở việc lấp đầy căn phòng, mà ở cách ánh nắng sớm lặng lẽ trải qua sàn gỗ sồi.",
+  "Khi không gian lắng xuống, con người mới thật sự lắng nghe nhau."
+ ],
+ "islandTrans": "Kiến trúc đẹp nằm ở cách ánh nắng sớm lặng lẽ trải qua sàn gỗ sồi.",
+ "meetTrans": [
+  "Chúng ta chốt ra mắt sản phẩm chủ lực châu Âu đồng thời tại Paris và Milan lúc 10 giờ ngày 18/11.",
+  "Đạo cụ trưng bày cho cửa hàng pop-up Le Marais đã qua kiểm định, sẽ đến sáng thứ Ba.",
+  "Lucas sẽ gửi mẫu bao bì âm học FSC bản cuối trước trưa thứ Sáu để duyệt.",
+  "Bộ phận truyền thông đã xác nhận 42 tổng biên tập hàng đầu dự buổi xem trước kín thứ Năm.",
+  "Đội âm học phải hiệu chỉnh xong mọi điểm demo ngoại tuyến trước khi khai trương thứ Hai.",
+  "Ngân sách bày trí bán lẻ châu Âu Q4 phải nằm trong mức trần €180,000 đã duyệt.",
+  "Hồ sơ hải quan Milan cần dự phòng 48 giờ để hàng lên kệ đúng hạn."
+ ],
+ "meetQAs": [
+  {
+   "q": "Tóm tắt các quyết định chính, người phụ trách và mốc thời gian của cuộc họp",
+   "a": "• **Ngày ra mắt**: ra mắt chủ lực châu Âu tại Paris và Milan chốt **18/11 lúc 10:00**\n• **Đạo cụ pop-up**: tủ trưng bày Le Marais đã qua kiểm định, đến **sáng thứ Ba tới**\n• **Bao bì**: Lucas nộp mẫu FSC bản cuối **trước 12:00 thứ Sáu này**\n• **Xem trước báo chí**: **42 tổng biên tập** xác nhận dự thứ Năm\n• **Trần ngân sách**: vật tư bán lẻ châu Âu Q4 tối đa **€180,000**"
+  },
+  {
+   "q": "Liệt kê rủi ro hiện tại và đề xuất xử lý",
+   "a": "• **Hải quan Milan**: nộp tờ khai trước **48 giờ** để tránh chậm lên kệ\n• **Thử thiết bị ngoại tuyến**: chạy thử máy demo AI ngoại tuyến xong vào tối Chủ nhật, khai trương thứ Hai không rủi ro\n• **Phương án dự phòng**: giữ một bản khuôn bao bì khẩn cấp tại Paris trước thứ Bảy"
+  },
+  {
+   "q": "Soạn biên bản họp để gửi ngay cho cả nhóm",
+   "a": "Chào mọi người: ngày ra mắt châu Âu chốt là **18/11**. Đạo cụ Le Marais vào **sáng thứ Ba**, Lucas nộp mẫu bao bì **trưa thứ Sáu**, thứ Năm đón **42 tổng biên tập**. Các nhóm giữ ngân sách **€180,000** và dự phòng **48 giờ hải quan Milan**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Dịch thực đơn tiếng Pháp này, gọi súp hành và bánh táo thì hết bao nhiêu?",
+   "a": "**Thực đơn quán cà phê Paris hôm nay (Pháp → Việt)**\n• **Súp hành kiểu Pháp** *Soupe à l'oignon* — hành tây ninh caramel, phủ phô mai Gruyère giòn — **9,00€**\n• **Bánh sừng bò bơ** *Croissant au beurre* — vỏ bánh thủ công với bơ AOP Charentes — **3,50€**\n• **Bánh táo lật ngược** *Tarte Tatin* — bánh táo caramel nướng nóng — **7,50€**\n• **Cà phê sữa** *Café Crème* — espresso đôi với sữa nóng mịn — **4,50€**\n\n**Súp hành + bánh táo: 16,50€**"
+  },
+  {
+   "q": "Món nào hợp người ăn chay, nên uống gì kèm cho ngon?",
+   "a": "• **Chay có trứng sữa**: **bánh sừng bò bơ**, **bánh táo caramel** (súp hành truyền thống có thể dùng nước dùng xương bò, nên hỏi phục vụ trước).\n• **Gợi ý đồ uống**: một **cà phê sữa (4,50€)** hoặc rượu táo Normandy ăn kèm bánh táo nóng sẽ cân lại vị ngọt của caramel."
+  },
+  {
+   "q": "Cho tôi hai câu tiếng Pháp tự nhiên để gọi món và thanh toán",
+   "a": "• **Gọi món lịch sự**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Thanh toán**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Chào buổi sáng mọi người — chúng ta chốt ra mắt chủ lực châu Âu tại Paris và Milan vào ngày 18/11.",
+  "Kệ trưng bày cho pop-up Le Marais đã qua kiểm tra kho trong đêm và sẽ đến sáng thứ Ba.",
+  "Lucas đang duyệt bản in thử bao bì âm học FSC cuối cùng và sẽ gửi mẫu trước trưa thứ Sáu.",
+  "Bộ phận PR đã xác nhận 42 biên tập viên thiết kế và công nghệ hàng đầu cho buổi xem trước kín thứ Năm.",
+  "Mọi máy demo sẽ chạy hoàn toàn ngoại tuyến trên thiết bị, không phụ thuộc Wi-Fi của showroom.",
+  "Vui lòng giữ chi phí sản xuất pop-up châu Âu Q4 trong mức trần €180,000 đã duyệt.",
+  "Với hàng giao Milan, hãy dự phòng 48 giờ thông quan trước khi bày trí cửa hàng.",
+  "Claire sẽ điều phối bảng thông tin showroom tiếng Pháp, Đức và Ý trước sáng thứ Hai.",
+  "Buổi duyệt sẵn sàng cuối cùng của các nhóm Paris, Milan và Zurich diễn ra thứ Hai lúc 9:30 CET."
+ ],
+ "archiveTitles": [
+  "Họp ra mắt chủ lực · Paris & Milan",
+  "Rà soát hệ thống thiết kế Tokyo",
+  "Thử âm học showroom Le Marais",
+  "Duyệt ngân sách bán lẻ Q4",
+  "Hải quan & logistics Milan",
+  "Trao đổi nhà cung cấp bao bì FSC",
+  "Soát danh sách báo chí thứ Năm",
+  "Thuyết trình đối tác Zurich",
+  "Đo độ trễ ASR trên thiết bị",
+  "Rà soát thiết kế Studio 4",
+  "Tọa đàm kiến trúc Paris"
+ ]
+}

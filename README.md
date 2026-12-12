@@ -32,6 +32,13 @@ Built to make Apple Silicon iPhones and iPads feel like dedicated real-time tran
 
 ---
 
+## What's New in 2.0
+
+- **All-new "Aurora" interface** for iPhone and iPad, with switchable green, blue and gold themes (the app icon follows the theme).
+- **Guided first launch:** pick speech and translation languages, get model recommendations, and download them in the background.
+- **83 interface languages**, plus localized App Store pages for every App Store language and region.
+- **Apple language-pack management:** see whether Apple speech and translation packs are installed, download them in place, or switch to on-device AI translation with one tap.
+
 ## Key Features
 
 ### 1. Real-Time Speech & Internal System Audio Capture
@@ -53,6 +60,7 @@ Built to make Apple Silicon iPhones and iPads feel like dedicated real-time tran
 - **Optional BYOK Cloud & LAN Models:** Prefer your own endpoint? Bring your own API key (stored strictly in Apple Keychain) for **OpenAI**, **Anthropic**, **Gemini**, **DeepSeek**, **Groq**, **OpenRouter**, local **Ollama**, or any OpenAI-compatible server—complete with model verification, custom reasoning presets, and temperature/JSON options.
 
 ### 5. Smart Recording Library & Re-Processing
+- **Synced Transcript Playback:** Transcripts and translations scroll with the audio like lyrics; tap any segment to jump there, long-press to copy or multi-select.
 - **Import & Share Sheet Support:** Open or share audio/video files (`MP3`, `M4A`, `WAV`, `MP4`, Voice Memos) from anywhere in iOS directly into Glose for private on-device transcription.
 - **Organize & Re-Run Anytime:** Grouped by date with search, starring, inline title renaming, batch delete, clean audio/transcript/subtitle export, and one-tap **model switching** to re-transcribe or re-translate archived sessions.
 
@@ -139,13 +147,14 @@ Translate_Me/
 ├── TranslateMeApp/                # SwiftUI iOS / iPadOS app (Live, Cinema, AI Assistant, Library, Settings)
 ├── TranslateMeBroadcast/          # ReplayKit Upload Extension ("Glose Audio") for system audio capture
 ├── TranslateMeLiveActivity/       # ActivityKit & WidgetKit extension for Dynamic Island & Lock Screen
-├── Scripts/                       # App Store poster & creative asset generators + i18n copy
+├── Scripts/                       # Poster & creative generators, screenshot capture, l10n tooling,
+│                                  # asc/ App Store Connect metadata & asset sync (API key via env vars)
 └── docs/                          # Multi-language READMEs & native iOS/iPadOS screenshots
 ```
 
 - **Local Inference Engines:** Apple Neural Engine via [FluidAudio](https://github.com/FluidInference/FluidAudio) (`NVIDIA Nemotron`) + Metal GPU in-process GGUF & multimodal vision via [llama.cpp](https://github.com/ggml-org/llama.cpp) (`Tencent Hy-MT` & `Alibaba Qwen`).
 - **System Frameworks:** Apple `Speech`, `Translation`, `NaturalLanguage`, `AVFoundation`, `ReplayKit`, `ActivityKit`, and `WidgetKit`.
-- **Supported Interface Languages (11):** English, Simplified Chinese, Traditional Chinese, French, Arabic (full RTL), Japanese, Korean, German, Spanish, Italian, and Portuguese.
+- **Supported Interface Languages (83):** every major European, Middle Eastern, South Asian and East/Southeast Asian language, including full RTL for Arabic, Hebrew, Persian, Urdu and Uyghur. All of them are declared to iOS, so each one can also be picked per app under **Settings → Glose → Language**.
 
 ---
 

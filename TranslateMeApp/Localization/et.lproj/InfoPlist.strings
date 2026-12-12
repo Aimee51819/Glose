@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose vajab juurdepääsu mikrofonile, et transkribeerida ja tõlkida kõnet reaalajas otse seadmes.";
+"NSSpeechRecognitionUsageDescription" = "Glose kasutab Apple'i seadmesisest kõnetuvastust, et heli kohapeal teie seadmes transkribeerida.";
+"NSLocalNetworkUsageDescription" = "Glose kasutab kohtvõrku ainult siis, kui loote ühenduse oma Ollama või OpenAI-ga ühilduva serveriga.";
+"NSCameraUsageDescription" = "Glose kasutab kaamerat ainult siis, kui teete foto, et esitada küsimus pilte mõistvale tehisintellekti mudelile.";
+"NSPhotoLibraryUsageDescription" = "Glose pääseb teie fotodele juurde ainult siis, kui valite pildi, et esitada küsimus pilte mõistvale tehisintellekti mudelile.";

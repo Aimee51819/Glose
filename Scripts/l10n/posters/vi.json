@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Chế độ phụ đề Cinema",
+  "p1_title": "Màn hình phụ đề\nriêng của bạn",
+  "p1_sub": "Dựng iPhone nằm ngang dưới bất kỳ màn hình nào để có phụ đề song ngữ sắc nét.",
+  "p2_pill": "Dịch trực tiếp trên Dynamic Island",
+  "p2_title": "Xem mọi video với\nphụ đề trực tiếp",
+  "p2_sub": "Bản dịch thời gian thực hiện ngay trong Dynamic Island khi video vẫn phát toàn màn hình.",
+  "p2_vid_title": "Thiết kế không gian tĩnh · Tọa đàm Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "AI họp 100% ngoại tuyến",
+  "p3_title": "Chép lời & tóm tắt\nkhông cần Internet",
+  "p3_sub": "Chép lời trực tiếp và tóm tắt bằng Qwen ngay trên thiết bị, hoàn toàn riêng tư.",
+  "p4_pill": "LLM cục bộ · Vision OCR",
+  "p4_title": "Trò chuyện AI cục bộ\n& dịch ảnh chụp",
+  "p4_sub": "Trò chuyện ngoại tuyến bất cứ lúc nào, hoặc chụp thực đơn, slide, trang sách để Qwen Vision dịch ngay.",
+  "p5_pill": "Apple gốc + AI cục bộ tinh chỉnh",
+  "p5_title": "Chọn Apple gốc hoặc\nAI trên thiết bị",
+  "p5_sub": "Dùng ngay với Apple Speech, cùng NVIDIA Nemotron, Hy-MT và Qwen.",
+  "p5_chips": [
+   "Apple gốc",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Không tài khoản · Miễn phí, mã nguồn mở",
+  "p6_title": "Không theo dõi. Riêng tư.\nLưu trữ thông minh.",
+  "p6_sub": "Không gọi mạng trừ khi bạn thêm khóa riêng. Gắn sao ghi chú, xuất âm thanh hoặc phụ đề.",
+  "p6_chips": [
+   "Không tài khoản",
+   "100% ngoại tuyến",
+   "Không theo dõi",
+   "Mã nguồn mở"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Bảng phụ đề Cinema",
+  "p1_title": "Biến TV thành rạp chiếu song ngữ",
+  "p1_sub": "Đặt iPad trên bàn trà để có phụ đề song ngữ cỡ lớn, tương phản cao, khớp với âm thanh trong phòng.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Vừa xem vừa hiểu",
+  "p2_sub": "Phát video ở khung 3/4 trong khi Glose hiện phụ đề Cinema song ngữ ở khung 1/4.",
+  "p2_vid_title": "Thiết kế không gian tĩnh · Tọa đàm Paris",
+  "p3_pill": "AI song song 100% ngoại tuyến",
+  "p3_title": "Phòng họp ngoại tuyến riêng tư",
+  "p3_sub": "Bản chép lời và bản dịch bên trái, tóm tắt Qwen trên thiết bị bên phải.",
+  "p4_pill": "Trò chuyện AI cục bộ · Vision OCR",
+  "p4_title": "Không gian AI ngoại tuyến & dịch ảnh",
+  "p4_sub": "Kể cả khi rảnh, hãy trò chuyện ngoại tuyến với Qwen và dịch thực đơn, slide từ ảnh chụp.",
+  "p5_pill": "Apple gốc + AI cục bộ tinh chỉnh",
+  "p5_title": "Nhanh và chính xác trên thiết bị",
+  "p5_sub": "Bắt đầu ngay với công cụ gốc của Apple, hoặc tải NVIDIA Nemotron, Hy-MT và Qwen.",
+  "p6_pill": "Không tài khoản · Thư viện thông minh",
+  "p6_title": "Riêng tư tuyệt đối, lưu trữ thông minh",
+  "p6_sub": "Gắn sao phiên quan trọng, dịch lại bằng công cụ khác bất cứ lúc nào và xuất dễ dàng."
+ },
+ "creative": {
+  "header_sub": "Phụ đề song ngữ trực tiếp · AI cục bộ",
+  "search_title": "Phụ đề song ngữ\ntrực tiếp & AI",
+  "search_desc": "Chép lời trên thiết bị, phụ đề Cinema\n& AI cục bộ ngoại tuyến."
+ }
+}

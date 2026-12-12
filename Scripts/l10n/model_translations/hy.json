@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "Բազմալեզու լոկալ հոսքային ASR (ANE, ~600 MB)",
+ "asr.apple.subtitle": "Ներկառուցված ճանաչում սարքում՝ հավելվածի նվազագույն RAM-ով",
+ "asr.nemotron.subtitle": "Core ML / ANE բազմալեզու հոսքային ճանաչում (~600 MB ներբեռնում)",
+ "model.hymt3.subtitle": "102 լեզվի թարգմանության մասնագետ (Metal GPU, ~1.35 GB)",
+ "model.qwen35_2b.subtitle": "Ունիվերսալ լոկալ թարգմանություն, հարց ու պատասխան և տեսողություն (Metal GPU, ~1.95 GB)",
+ "model.qwen35_08b.subtitle": "Գերթեթև լոկալ թարգմանություն, հարց ու պատասխան և տեսողություն (Metal GPU, ~735 MB)",
+ "translator.hymt.subtitle": "Լոկալ AI բարձր ճշգրտության թարգմանություն (Hy-MT3 1.8B, Metal GPU)"
+}

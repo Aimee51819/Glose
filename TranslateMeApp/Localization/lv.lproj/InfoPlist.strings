@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose nepieciešama piekļuve mikrofonam, lai reāllaikā ierīcē transkribētu un tulkotu runu.";
+"NSSpeechRecognitionUsageDescription" = "Glose izmanto Apple ierīcē veikto runas atpazīšanu, lai lokāli transkribētu audio jūsu ierīcē.";
+"NSLocalNetworkUsageDescription" = "Glose piekļūst lokālajam tīklam tikai tad, kad izveidojat savienojumu ar paša mitinātu Ollama vai ar OpenAI saderīgu serveri.";
+"NSCameraUsageDescription" = "Glose izmanto kameru tikai tad, kad uzņemat fotoattēlu, lai uzdotu jautājumu MI modelim ar redzes iespējām.";
+"NSPhotoLibraryUsageDescription" = "Glose piekļūst jūsu fotoattēliem tikai tad, kad izvēlaties attēlu, lai uzdotu jautājumu MI modelim ar redzes iespējām.";

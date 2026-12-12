@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Cinema Subtitle Mode",
+  "p1_title": "Your Physical External\nSubtitle Display",
+  "p1_sub": "Stand iPhone sideways below any monitor for crisp bilingual subtitles.",
+  "p2_pill": "Dynamic Island Live Translation",
+  "p2_title": "Watch Any Video With\nLive Island Captions",
+  "p2_sub": "Real-time translations flow right inside Dynamic Island while playback stays fullscreen.",
+  "p2_vid_title": "Designing Quiet Spaces · Paris Fireside Talk",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "100% Offline Meeting AI",
+  "p3_title": "Transcribe & Summarize\nWithout Internet",
+  "p3_sub": "Run live speech transcription and local Qwen summaries privately on your device.",
+  "p4_pill": "Local LLM · Vision OCR",
+  "p4_title": "Full Local AI Chat &\nPhoto OCR Translation",
+  "p4_sub": "Chat offline anytime or snap a menu, slide, or page for instant Qwen Vision translation.",
+  "p5_pill": "Apple Native + Tuned Local AI",
+  "p5_title": "Choose Apple Native or\nOn-Device AI Models",
+  "p5_sub": "Works out of the box with Apple Speech, plus NVIDIA Nemotron, Hy-MT & Qwen.",
+  "p5_chips": [
+   "Apple Native",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Zero Accounts · Free & Open Source",
+  "p6_title": "Zero Tracking. Offline\nPrivacy. Smart Archive.",
+  "p6_sub": "No network calls unless you add your own key. Star notes and export audio or subtitles.",
+  "p6_chips": [
+   "Zero Accounts",
+   "100% Offline",
+   "No Tracking",
+   "Open Source"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Cinema Subtitle Board",
+  "p1_title": "Turn Any TV Into a Bilingual Theater",
+  "p1_sub": "Set iPad on your coffee table for giant, high-contrast bilingual subtitles synced to room audio.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Watch & Understand Side by Side",
+  "p2_sub": "Play videos in 3/4 view while Glose streams live bilingual Cinema subtitles in 1/4.",
+  "p2_vid_title": "Designing Quiet Spaces · Paris Fireside Talk",
+  "p3_pill": "100% Offline Side-by-Side AI",
+  "p3_title": "Private Offline Meeting Studio",
+  "p3_sub": "Live transcript & translation on the left, instant on-device Qwen summary on the right.",
+  "p4_pill": "Local AI Chat · Vision OCR",
+  "p4_title": "Offline Local AI & Photo OCR Workspace",
+  "p4_sub": "Even when idle, chat offline with Qwen and translate menus or slides straight from a photo.",
+  "p5_pill": "Apple Native + Tuned Local AI",
+  "p5_title": "Built for On-Device Speed & Accuracy",
+  "p5_sub": "Start immediately with Apple native engines, or download NVIDIA Nemotron, Hy-MT & Qwen.",
+  "p6_pill": "Zero Accounts · Smart Library",
+  "p6_title": "Absolute Privacy Meets Smart Archive",
+  "p6_sub": "Star important sessions, translate with another engine anytime, and export effortlessly."
+ },
+ "creative": {
+  "header_sub": "Live Bilingual Subtitles · Local AI",
+  "search_title": "Live Bilingual\nSubtitles & AI",
+  "search_desc": "On-device transcription, cinema\nsubtitles & offline local AI."
+ }
+}

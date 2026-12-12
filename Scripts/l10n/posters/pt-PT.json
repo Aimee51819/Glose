@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Modo Legendas Cinema",
+  "p1_title": "O seu ecrã externo\nde legendas",
+  "p1_sub": "Coloque o iPhone na horizontal por baixo de qualquer monitor para legendas bilingues nítidas.",
+  "p2_pill": "Tradução em direto na Dynamic Island",
+  "p2_title": "Veja qualquer vídeo com\nlegendas na Dynamic Island",
+  "p2_sub": "As traduções em tempo real surgem na Dynamic Island enquanto o vídeo fica em ecrã inteiro.",
+  "p2_vid_title": "Desenhar espaços serenos · Conversa em Paris",
+  "p2_vid_meta": "Ateliê de Design · Paris",
+  "p3_pill": "IA de reuniões 100% offline",
+  "p3_title": "Transcreva e resuma\nsem internet",
+  "p3_sub": "Transcrição de voz em direto e resumos locais com Qwen, em privado no seu dispositivo.",
+  "p4_pill": "LLM local · OCR por visão",
+  "p4_title": "Chat de IA local e\ntradução de fotos",
+  "p4_sub": "Converse offline ou fotografe uma ementa ou slide para tradução instantânea com Qwen Vision.",
+  "p5_pill": "Apple nativo + IA local afinada",
+  "p5_title": "Escolha Apple nativo\nou IA no dispositivo",
+  "p5_sub": "Funciona logo com o Apple Speech, e também com NVIDIA Nemotron, Hy-MT e Qwen.",
+  "p5_chips": [
+   "Apple nativo",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Sem contas · Grátis e open source",
+  "p6_title": "Sem rastreio. Privado.\nArquivo inteligente.",
+  "p6_sub": "Sem ligações à rede, a menos que adicione a sua chave. Marque notas e exporte áudio ou legendas.",
+  "p6_chips": [
+   "Sem contas",
+   "100% offline",
+   "Sem rastreio",
+   "Open source"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Painel de Legendas Cinema",
+  "p1_title": "Transforme a TV num cinema bilingue",
+  "p1_sub": "Pouse o iPad na mesa de centro para legendas bilingues gigantes e nítidas, sincronizadas com o som da sala.",
+  "p2_pill": "Split View no iPad · 3/4 + 1/4",
+  "p2_title": "Veja e compreenda lado a lado",
+  "p2_sub": "Reproduza vídeos em 3/4 do ecrã enquanto o Glose mostra legendas Cinema bilingues em 1/4.",
+  "p2_vid_title": "Desenhar espaços serenos · Conversa em Paris",
+  "p3_pill": "IA lado a lado 100% offline",
+  "p3_title": "Estúdio de reuniões privado e offline",
+  "p3_sub": "Transcrição e tradução em direto à esquerda, resumo instantâneo com Qwen no dispositivo à direita.",
+  "p4_pill": "Chat de IA local · OCR por visão",
+  "p4_title": "IA local offline e OCR de fotos",
+  "p4_sub": "Mesmo sem reuniões, converse offline com o Qwen e traduza ementas ou slides a partir de uma foto.",
+  "p5_pill": "Apple nativo + IA local afinada",
+  "p5_title": "Feito para rapidez e precisão no dispositivo",
+  "p5_sub": "Comece já com os motores nativos da Apple ou descarregue NVIDIA Nemotron, Hy-MT e Qwen.",
+  "p6_pill": "Sem contas · Biblioteca inteligente",
+  "p6_title": "Privacidade total e arquivo inteligente",
+  "p6_sub": "Marque sessões importantes, traduza com outro motor a qualquer momento e exporte sem esforço."
+ },
+ "creative": {
+  "header_sub": "Legendas bilingues em direto · IA local",
+  "search_title": "Legendas bilingues\nem direto e IA",
+  "search_desc": "Transcrição no dispositivo, legendas\ncinema e IA local offline."
+ }
+}

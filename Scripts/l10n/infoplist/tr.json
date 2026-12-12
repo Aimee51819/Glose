@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose, cihaz üzerinde gerçek zamanlı konuşma dökümü ve çeviri için mikrofon erişimine ihtiyaç duyar.",
+ "NSSpeechRecognitionUsageDescription": "Glose, sesi cihazınızda yerel olarak yazıya dökmek için Apple'ın cihaz üzerinde konuşma tanıma özelliğini kullanır.",
+ "NSLocalNetworkUsageDescription": "Glose, yerel ağınıza yalnızca kendi barındırdığınız bir Ollama veya OpenAI uyumlu sunucuya bağlandığınızda erişir.",
+ "NSCameraUsageDescription": "Glose, kamerayı yalnızca görme yeteneğine sahip bir yapay zekâ modeline soru sormak için fotoğraf çektiğinizde kullanır.",
+ "NSPhotoLibraryUsageDescription": "Glose, Fotoğraflar'a yalnızca görme yeteneğine sahip bir yapay zekâ modeline soru sormak için bir görüntü seçtiğinizde erişir."
+}

@@ -1,0 +1,77 @@
+{
+ "targetLang": "sk",
+ "cinemaTrans": [
+  "Sľúbil si, že sa na toto pobrežie vrátime skôr, než sa skončí jeseň.",
+  "Pozri na obzor — dodržal som slovo, však?",
+  "Prichádza príliv a maják sa práve rozsvietil.",
+  "Zostaňme, kým z prístavu nevypláva posledná loď.",
+  "Na tento večer budem spomínať veľmi dlho.",
+  "Budúcu jeseň sa sem znova vrátime."
+ ],
+ "splitTrans": [
+  "Dobrá architektúra nie je o zaplnení miestnosti, ale o tom, ako ranné svetlo ticho kĺže po dubovej podlahe.",
+  "Až keď priestor stíchne, ľudia sa začnú naozaj počúvať."
+ ],
+ "islandTrans": "Dobrá architektúra je o tom, ako ranné svetlo kĺže po dubovej podlahe.",
+ "meetTrans": [
+  "Európsku premiéru vlajkovej lode v Paríži a Miláne stanovujeme na 18. novembra o 10:00.",
+  "Výstavné prvky pre pop-up v Le Marais prešli kontrolou a dorazia v utorok ráno.",
+  "Lucas rozošle finálne vzorky akustických obalov s certifikáciou FSC do piatkového poludnia.",
+  "PR potvrdilo účasť 42 popredných redaktorov dizajnu a technológií na štvrtkovej predpremiére.",
+  "Akustický tím nakalibruje všetky offline demo stanovištia pred pondelkovým otvorením.",
+  "Rozpočet európskych expozícií na Q4 nesmie prekročiť schválených €180,000.",
+  "Na colné odbavenie v Miláne počítajte s rezervou 48 hodín, aby bol tovar včas v regáloch."
+ ],
+ "meetQAs": [
+  {
+   "q": "Zhrň kľúčové rozhodnutia, zodpovedné osoby a termíny",
+   "a": "• **Termín premiéry**: európska premiéra v Paríži a Miláne — **18. novembra, 10:00**\n• **Vybavenie pop-upu**: prvky pre Le Marais prešli kontrolou, dodanie **v utorok ráno**\n• **Obaly**: Lucas dodá finálne vzorky FSC **do piatka 12:00**\n• **Predpremiéra pre médiá**: **42 redaktorov** potvrdilo štvrtkovú akciu\n• **Rozpočtový strop**: materiály na Q4 v Európe do **€180,000**"
+  },
+  {
+   "q": "Uveď aktuálne riziká a odporúčané opatrenia",
+   "a": "• **Colná rezerva v Miláne**: podajte doklady o **48 hodín** skôr, aby nedošlo k meškaniu\n• **Testy offline zariadení**: otestujte akustiku a AI demo v nedeľu večer\n• **Záložný plán**: do soboty majte v Paríži záložný výsekový nástroj obalu"
+  },
+  {
+   "q": "Napíš krátky zápis zo stretnutia pre tím",
+   "a": "Ahojte všetci, európska premiéra je definitívne **18. novembra**. Vybavenie pre Le Marais dorazí **v utorok ráno**, Lucas dodá vzorky obalov **v piatok napoludnie** a vo štvrtok privítame **42 redaktorov**. Držme sa rozpočtu **€180,000** a **48-hodinovej colnej rezervy** pre Miláno."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Prelož toto francúzske menu. Koľko zaplatím za cibuľačku a jablkový koláč?",
+   "a": "**Menu parížskej kaviarne (francúzština → slovenčina)**\n• **Cibuľová polievka** *Soupe à l'oignon* — z karamelizovanej cibule, s krutónom a syrom gruyère — **9,00€**\n• **Maslový croissant** *Croissant au beurre* — ručne vrstvené cesto s maslom AOP z Charente — **3,50€**\n• **Obrátený jablkový koláč** *Tarte Tatin* — teplý, s karamelizovanými jablkami — **7,50€**\n• **Káva s mliekom** *Café Crème* — dvojité espresso s našľahaným mliekom — **4,50€**\n\n**Cibuľačka + koláč spolu: 16,50€**"
+  },
+  {
+   "q": "Ktoré jedlá sú vegetariánske a aký nápoj sa k nim najlepšie hodí?",
+   "a": "• **Vegetariánske**: **maslový croissant** a **Tarte Tatin** (tradičná cibuľačka býva na hovädzom vývare — opýtajte sa obsluhy).\n• **Nápoj**: **Café Crème (4,50€)** alebo normandský cider k teplému koláču — vyváži sladkosť karamelu."
+  },
+  {
+   "q": "Daj mi dve prirodzené francúzske frázy na objednanie a platenie",
+   "a": "• **Objednávka**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Účet**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Dobré ráno všetkým — európsku premiéru vlajkovej lode v Paríži a Miláne stanovujeme na 18. novembra.",
+  "Výstavné prvky pre pop-up v Le Marais prešli cez noc skladovou kontrolou a dorazia v utorok ráno.",
+  "Lucas kontroluje finálne návrhy akustických obalov s certifikáciou FSC a vzorky rozošle do piatkového poludnia.",
+  "PR potvrdilo 42 popredných redaktorov dizajnu a technológií na štvrtkovú uzavretú akustickú predpremiéru.",
+  "Všetky demo stanovištia pobežia úplne offline v zariadení, bez závislosti od Wi-Fi v showroome.",
+  "Udržte prosím výrobu európskych pop-upov na Q4 striktne v schválenom limite €180,000.",
+  "Pre dodávky do Milána rezervujte 48 hodín na colné odbavenie pred prípravou predajní.",
+  "Claire do pondelkového rána zabezpečí tlačené tabuľky vo francúzštine, nemčine a taliančine.",
+  "Finálne schválenie pripravenosti tímov z Paríža, Milána a Zürichu bude v pondelok o 9:30 SEČ."
+ ],
+ "archiveTitles": [
+  "Európska premiéra · Paríž a Miláno",
+  "Revízia dizajn systému Tokio",
+  "Test akustiky showroomu Le Marais",
+  "Revízia rozpočtu Q4 Európa",
+  "Colné odbavenie a logistika Miláno",
+  "Rokovanie s dodávateľom obalov FSC",
+  "Zoznam médií na štvrtkovú akciu",
+  "Prezentácia pre partnerov zo Zürichu",
+  "Test latencie ASR v zariadení",
+  "Rozbor návrhu Štúdia 4",
+  "Rozhovor o architektúre · Paríž"
+ ]
+}

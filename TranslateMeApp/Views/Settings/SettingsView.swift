@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import TranslateCore
 
 struct SettingsView: View {
@@ -8,6 +9,9 @@ struct SettingsView: View {
     }
 
     @ObservedObject var session: TranslateSession
+    #if DEBUG
+    @ObservedObject private var screenshotDriver = ScreenshotCaptureDriver.shared
+    #endif
     @State private var showAdvanced = false
     @State private var selectedLocalModel: LocalAIModelID = .hyMT3
     @State private var pendingLowRAMDownload: PendingLowRAMModel?
@@ -33,7 +37,7 @@ struct SettingsView: View {
             Section {
                 ModelDownloadRow(
                     title: "Nemotron 3.5 · Core ML",
-                    subtitle: tr("多语种本地流式语音识别（ANE 加速，~600 MB）", en: "Multilingual local streaming ASR (ANE, ~600 MB)", in: l),
+                    subtitle: modelText("asr.nemotron.row", zh: "多语种本地流式语音识别（ANE 加速，~600 MB）", en: "Multilingual local streaming ASR (ANE, ~600 MB)", in: l),
                     installed: session.nemotronInstalled,
                     installedBytes: session.nemotronSizeBytes,
                     isDownloading: session.nemotronDownloading,
@@ -46,7 +50,7 @@ struct SettingsView: View {
                         if MemoryGuard.isBelow8GBPhysicalRAM && nemotronPartial == nil {
                             pendingLowRAMDownload = .nemotron
                         } else {
-                            session.downloadNemotron()
+                            DownloadGate.shared.confirm(sizeLabel: "~600 MB") { session.downloadNemotron() }
                         }
                     },
                     onCancel: { session.cancelNemotronDownload() }
@@ -82,8 +86,8 @@ struct SettingsView: View {
                         extraActionTitle: needsVisionUpgrade
                             ? (partial != nil ? tr("继续下载", en: "Resume", in: l) : tr("下载视觉", en: "Add Vision", in: l))
                             : nil,
-                        onExtraAction: needsVisionUpgrade ? { session.downloadLocalModel(listedModel) } : nil,
-                        onDownload: { session.downloadLocalModel(listedModel) },
+                        onExtraAction: needsVisionUpgrade ? { DownloadGate.shared.confirm(sizeLabel: listedModel.approxSizeLabel) { session.downloadLocalModel(listedModel) } } : nil,
+                        onDownload: { DownloadGate.shared.confirm(sizeLabel: listedModel.approxSizeLabel) { session.downloadLocalModel(listedModel) } },
                         onCancel: { session.cancelLocalModelDownload() },
                         onUnload: { session.unloadHyMTNow() }
                     )
@@ -142,7 +146,7 @@ struct SettingsView: View {
                                 if MemoryGuard.isBelow8GBPhysicalRAM && downloadTargetModel.recommends8GBRAM {
                                     pendingLowRAMDownload = .localAI(downloadTargetModel)
                                 } else {
-                                    session.downloadLocalModel(downloadTargetModel)
+                                    DownloadGate.shared.confirm(sizeLabel: downloadTargetModel.approxSizeLabel) { session.downloadLocalModel(downloadTargetModel) }
                                 }
                             },
                             onCancel: { session.cancelLocalModelDownload() }
@@ -216,13 +220,7 @@ struct SettingsView: View {
                         Text(engine.title(in: l)).tag(engine)
                     }
                 }
-                Picker(tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale) {
-                    ForEach(LanguageCatalog.speechLocales, id: \.code) { item in
-                        if item.code != "auto" || session.settings.asrEngine == .nemotron {
-                            Text(LanguageCatalog.speechTitle(item.code, in: l)).tag(item.code)
-                        }
-                    }
-                }
+                SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine == .nemotron, lang: l)
                 Picker(tr("默认翻译方式", en: "Translator", in: l), selection: $session.settings.translatorCategory) {
                     ForEach(TranslatorCategory.allCases) { cat in
                         Text(cat.title(in: l)).tag(cat)
@@ -251,6 +249,11 @@ struct SettingsView: View {
                     )
                 }
                 Toggle(tr("译文逐句换行", en: "Line Break Between Translated Sentences", in: l), isOn: $session.settings.translationLineBreaks)
+                NavigationLink {
+                    FavoriteLanguagesSettingsView(lang: l)
+                } label: {
+                    Label(tr("常用语言", en: "Common Languages", in: l), systemImage: "star.bubble")
+                }
             } header: {
                 Text(tr("转录与翻译", en: "Transcription & Translation", in: l))
             }
@@ -335,11 +338,39 @@ struct SettingsView: View {
 
             // 5. General (10 Languages), Collapsible Advanced Settings, About & Open-Source Licenses
             Section(tr("通用与关于", en: "General & About", in: l)) {
-                Picker(tr("界面语言", en: "App Language", in: l), selection: $session.settings.uiLanguage) {
-                    ForEach(AppLanguage.allCases) { lang in
-                        Text(lang.title(in: l)).tag(lang)
+                ThemeSwatchRow(selection: $session.settings.appTheme, lang: l)
+
+                Toggle(
+                    tr("首页显示翻译切换按钮", en: "Show Translation Switch on Home", in: l),
+                    isOn: $session.settings.showHomeTranslationToggle
+                )
+
+                NavigationLink {
+                    AppLanguagePickerView(selection: $session.settings.uiLanguage, lang: l)
+                } label: {
+                    HStack {
+                        Text(tr("界面语言", en: "App Language", in: l))
+                        Spacer()
+                        Text(session.settings.uiLanguage.title(in: l))
+                            .foregroundStyle(.secondary)
                     }
                 }
+
+                #if DEBUG
+                // Developer builds only: replay the first-launch experience for manual testing.
+                Button {
+                    for key in ["hasCompletedOnboarding", "hasShownFirstTranscribeSetup",
+                                "hasShownCinemaHint", "hasAskedTranslationUsage",
+                                "hasShownSystemAudioGuide"] {
+                        UserDefaults.standard.removeObject(forKey: key)
+                    }
+                    session.settings.showHomeTranslationToggle = true
+                    NotificationCenter.default.post(name: .gloseReplayOnboarding, object: nil)
+                } label: {
+                    Label("开发者：重新显示首次引导", systemImage: "arrow.counterclockwise.circle")
+                        .foregroundStyle(.orange)
+                }
+                #endif
 
                 // Collapsed Advanced Settings inside General & About
                 DisclosureGroup(tr("高级设置", en: "Advanced Settings", in: l), isExpanded: $showAdvanced) {
@@ -458,6 +489,14 @@ struct SettingsView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
+        .tint(Color.jade)
+        .readableContentWidth(760)
+        .auroraBackground(intensity: 0.7)
+        #if DEBUG
+        .navigationDestination(isPresented: $screenshotDriver.showLLMSettings) {
+            LLMModelsSettingsView(session: session)
+        }
+        #endif
         .navigationTitle(tr("设置", en: "Settings", fr: "Réglages", es: "Ajustes", in: l))
         .navigationBarTitleDisplayMode(.inline)
         .alert(
@@ -471,8 +510,8 @@ struct SettingsView: View {
                 let target = pendingLowRAMDownload
                 pendingLowRAMDownload = nil
                 switch target {
-                case .nemotron: session.downloadNemotron()
-                case .localAI(let model): session.downloadLocalModel(model)
+                case .nemotron: DownloadGate.shared.confirm(sizeLabel: "~600 MB") { session.downloadNemotron() }
+                case .localAI(let model): DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
                 case .none: break
                 }
             }
@@ -529,7 +568,7 @@ struct AboutLicensesView: View {
                 .padding(.vertical, 4)
             }
 
-            Section(tr("开源仓库与姐妹项目", en: "Open-Source Repositories", in: lang)) {
+            Section(trLegal("开源仓库与姐妹项目", en: "Open-Source Repositories", in: lang)) {
                 Link(destination: URL(string: "https://github.com/Zonghang-FU/Glose")!) {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
@@ -544,7 +583,7 @@ struct AboutLicensesView: View {
                         Text("https://github.com/Zonghang-FU/Glose")
                             .font(.caption2.monospaced())
                             .foregroundStyle(Color.jade)
-                        Text(tr(
+                        Text(trLegal(
                             "Glose 为完全开源项目，包含 iOS / iPadOS 客户端、端侧语音识别与翻译管线、Live Activity 灵动岛扩展及本地模型管理代码。如果你喜欢本项目，欢迎点亮 Star 或分享给更多人；使用中遇到任何 Bug、兼容性问题或功能建议，欢迎直接在 GitHub Issues 中提交反馈或发起 Pull Request。",
                             en: "Glose is fully open source, including the iOS/iPadOS app, on-device speech & translation pipeline, Dynamic Island Live Activity extension, and local model manager. If you enjoy Glose, please consider starring the repository; bug reports, questions, feature suggestions, and pull requests are always welcome on GitHub Issues.",
                             in: lang
@@ -570,7 +609,7 @@ struct AboutLicensesView: View {
                         Text("https://github.com/Zonghang-FU/Meeting-Me")
                             .font(.caption2.monospaced())
                             .foregroundStyle(Color.jade)
-                        Text(tr(
+                        Text(trLegal(
                             "Glose 与 Meeting Me 为跨平台姐妹项目：Meeting Me 专注于 macOS 原生桌面会议辅助、系统音频实时转译与本地知识库，与 Glose 共享同样的端侧低延迟转译工程理念。",
                             en: "Glose is the iOS/iPadOS sister project to Meeting Me on macOS. Meeting Me brings native macOS desktop meeting assistance, system-audio live translation, and local RAG workflows built on the same local-first real-time translation philosophy.",
                             in: lang
@@ -583,11 +622,11 @@ struct AboutLicensesView: View {
                 }
             }
 
-            Section(tr("开源组件与模型许可", en: "Open-Source Components & Model Licenses", in: lang)) {
+            Section(trLegal("开源组件与模型许可", en: "Open-Source Components & Model Licenses", in: lang)) {
                 licenseItem(
                     name: "Glose: Transcribe & Translate",
                     license: "MIT License",
-                    detail: tr(
+                    detail: trLegal(
                         "Copyright © 2026 Zonghang FU。\n许可说明：本应用本体源代码采用 MIT 开源协议发布（兼容 Apple App Store 分发），允许在保留原始版权与许可声明的前提下自由使用、复制、修改、合并与再分发；联系邮箱：infra-13paper@icloud.com。",
                         en: "Copyright © 2026 Zonghang FU.\nLicense terms: Glose application source code is released under the MIT License (compatible with Apple App Store distribution), permitting use, modification, and redistribution provided the copyright and permission notices are retained. Contact: infra-13paper@icloud.com.",
                         in: lang
@@ -596,7 +635,7 @@ struct AboutLicensesView: View {
                 licenseItem(
                     name: "NVIDIA Nemotron Speech Streaming (0.6B)",
                     license: "NVIDIA Open Model License",
-                    detail: tr(
+                    detail: trLegal(
                         "来源：Hugging Face（NVIDIA / FluidInference Core ML 量化版本，约 600 MB，应用本体不包含任何模型权重，由用户在设备端按需下载）。\n许可说明：受 NVIDIA Open Model License Agreement 约束，允许在遵守许可条款的前提下用于个人、研究与商业用途；模型权重归 NVIDIA Corporation 所有，使用与再分发需保留原始许可声明与归属。",
                         en: "Source: Hugging Face (NVIDIA / FluidInference Core ML quantized build, ~600 MB; zero weights are bundled in the app and models are downloaded on demand by the user).\nLicense terms: Governed by the NVIDIA Open Model License Agreement. Permits personal, research, and commercial use subject to the license terms; weights remain the property of NVIDIA Corporation and require preserving attribution and license notices.",
                         in: lang
@@ -605,7 +644,7 @@ struct AboutLicensesView: View {
                 licenseItem(
                     name: "Alibaba Qwen3.5 (0.8B / 2B GGUF & Vision)",
                     license: "Apache License 2.0",
-                    detail: tr(
+                    detail: trLegal(
                         "来源：Alibaba Qwen 团队开源模型，经由 Hugging Face（unsloth/Qwen3.5-0.8B-GGUF、unsloth/Qwen3.5-2B-GGUF 及对应 mmproj-F16.gguf 视觉投影权重）按需下载并进行 SHA-256 完整性校验。\n许可说明：遵循 Apache License 2.0，允许自由使用、修改与分发，需保留原版权声明、许可副本及免责声明，不附带任何明示或默示担保。",
                         en: "Source: Open-source models by the Alibaba Qwen team, downloaded on demand from Hugging Face (unsloth/Qwen3.5-0.8B-GGUF, unsloth/Qwen3.5-2B-GGUF, and companion mmproj-F16.gguf vision projectors) with streamed SHA-256 verification.\nLicense terms: Licensed under the Apache License 2.0. Free to use, modify, and distribute with attribution, copyright notice, and standard AS-IS disclaimer.",
                         in: lang
@@ -614,7 +653,7 @@ struct AboutLicensesView: View {
                 licenseItem(
                     name: "Tencent Hy-MT3 1.8B (GGUF)",
                     license: "Apache License 2.0",
-                    detail: tr(
+                    detail: trLegal(
                         "来源：腾讯混元开源 102 语种专用翻译模型（Hugging Face: tencent/Hy-MT3-1.8B-GGUF，Q4_K_M 量化约 1.35 GB），由用户按需下载并进行 SHA-256 校验。\n许可说明：遵循 Apache License 2.0，允许自由使用与分发，需保留版权与许可声明，按「现状」提供。",
                         en: "Source: Tencent Hunyuan open-source 102-language translation model (Hugging Face: tencent/Hy-MT3-1.8B-GGUF, Q4_K_M ~1.35 GB), downloaded on demand with SHA-256 verification.\nLicense terms: Licensed under the Apache License 2.0; requires retaining copyright and license notices and is provided on an AS-IS basis.",
                         in: lang
@@ -623,7 +662,7 @@ struct AboutLicensesView: View {
                 licenseItem(
                     name: "llama.cpp & libmtmd (ggml-org/llama.cpp)",
                     license: "MIT License",
-                    detail: tr(
+                    detail: trLegal(
                         "来源：https://github.com/ggml-org/llama.cpp（Copyright © The ggml authors）。\n用途与许可：用于设备端进程内 Metal GPU GGUF 大模型推理与多模态图像视觉投影（mtmd）。遵循 MIT 开源许可，允许在保留原版权与许可声明的前提下自由使用、复制、修改、合并与发布，软件按「现状」提供。",
                         en: "Source: https://github.com/ggml-org/llama.cpp (Copyright © The ggml authors).\nUsage & terms: Powers in-process Metal GPU GGUF inference and multimodal vision projection (libmtmd). Licensed under the MIT License, permitting unrestricted use, modification, and redistribution provided the copyright and permission notice are included.",
                         in: lang
@@ -632,7 +671,7 @@ struct AboutLicensesView: View {
                 licenseItem(
                     name: "FluidAudio (FluidInference/FluidAudio)",
                     license: "Apache License 2.0",
-                    detail: tr(
+                    detail: trLegal(
                         "来源：https://github.com/FluidInference/FluidAudio。\n用途与许可：提供 Core ML / Apple Neural Engine (ANE) 流式音频识别 Swift SDK；遵循 Apache License 2.0。其传递依赖包含 fastcluster（BSD 2-Clause License）与 NemoTextProcessing（Apache License 2.0），均保留各自原始版权与许可声明。",
                         en: "Source: https://github.com/FluidInference/FluidAudio.\nUsage & terms: Core ML / Apple Neural Engine (ANE) streaming speech inference Swift SDK under Apache License 2.0. Transitive components include fastcluster (BSD 2-Clause License) and NemoTextProcessing (Apache License 2.0), each retaining its original copyright and license notices.",
                         in: lang
@@ -641,7 +680,7 @@ struct AboutLicensesView: View {
                 licenseItem(
                     name: "Apple On-Device Frameworks",
                     license: "Apple SDK Terms",
-                    detail: tr(
+                    detail: trLegal(
                         "使用 Apple 系统内置框架：Speech（语音识别）、Translation（离线设备端翻译）、NaturalLanguage（句界切分）、AVFoundation（音频采集与播放）、ReplayKit（系统声音广播采集）、ActivityKit / WidgetKit（灵动岛与锁屏实时活动）以及 ScreenCaptureKit，受 Apple 平台软件许可与 SDK 条款约束。",
                         en: "Built on Apple system frameworks including Speech, Translation, NaturalLanguage, AVFoundation, ReplayKit, ActivityKit, WidgetKit, and ScreenCaptureKit, governed by Apple Platform Software License & SDK Terms.",
                         in: lang
@@ -649,25 +688,27 @@ struct AboutLicensesView: View {
                 )
             }
 
-            Section(tr("隐私、合规与免责声明", en: "Privacy, Compliance & Disclaimers", in: lang)) {
+            Section(trLegal("隐私、合规与免责声明", en: "Privacy, Compliance & Disclaimers", in: lang)) {
                 legalBlock(
-                    title: tr("隐私与本地处理", en: "Privacy & Local Processing", in: lang),
-                    body: tr("本应用默认完全在设备本地完成录音、转录与本地 AI 翻译，所有记录与密钥仅保存在你的本机与系统 Keychain 中，开发者不收集任何个人数据。仅当你主动下载 Hugging Face 模型权重或配置并调用外部 OpenAI / Anthropic / Gemini / DeepSeek / Groq / OpenRouter / Ollama 接口时，才会向对应服务发起网络请求。", en: "Recording, transcription, and local AI translation run entirely on-device by default. Records and API keys stay strictly on your device and in Apple Keychain; the developer collects no personal data. Network requests occur only when you download model weights from Hugging Face or invoke external APIs you configured.", in: lang)
+                    title: trLegal("隐私与本地处理", en: "Privacy & Local Processing", in: lang),
+                    body: trLegal("本应用默认完全在设备本地完成录音、转录与本地 AI 翻译，所有记录与密钥仅保存在你的本机与系统 Keychain 中，开发者不收集任何个人数据。仅当你主动下载 Hugging Face 模型权重或配置并调用外部 OpenAI / Anthropic / Gemini / DeepSeek / Groq / OpenRouter / Ollama 接口时，才会向对应服务发起网络请求。", en: "Recording, transcription, and local AI translation run entirely on-device by default. Records and API keys stay strictly on your device and in Apple Keychain; the developer collects no personal data. Network requests occur only when you download model weights from Hugging Face or invoke external APIs you configured.", in: lang)
                 )
                 legalBlock(
-                    title: tr("录音与录制合规提示", en: "Recording Consent Notice", in: lang),
-                    body: tr("在录制他人语音或采集系统声音前，请确认已遵守所在国家/地区的法律法规，并在必要时事先征得所有参与者的知情同意。受 DRM 版权保护的媒体内容可能被系统自动静音，本应用不提供任何绕过机制。", en: "Before recording speech or capturing system audio, ensure compliance with local laws and obtain consent from all participants where required. DRM-protected media may be muted by the OS.", in: lang)
+                    title: trLegal("录音与录制合规提示", en: "Recording Consent Notice", in: lang),
+                    body: trLegal("在录制他人语音或采集系统声音前，请确认已遵守所在国家/地区的法律法规，并在必要时事先征得所有参与者的知情同意。受 DRM 版权保护的媒体内容可能被系统自动静音，本应用不提供任何绕过机制。", en: "Before recording speech or capturing system audio, ensure compliance with local laws and obtain consent from all participants where required. DRM-protected media may be muted by the OS.", in: lang)
                 )
                 legalBlock(
-                    title: tr("AI 输出免责声明", en: "AI Output Disclaimer", in: lang),
-                    body: tr("语音转录、实时翻译及 AI 问答结果均由机器学习模型自动生成，可能存在误差或遗漏，仅供参考，不构成专业法律、医疗、财务或官方翻译意见。本软件按「现状（AS IS）」提供，不附带任何明示或默示担保。", en: "Transcriptions, translations, and AI replies are generated automatically and may contain inaccuracies. They are provided for reference only and do not constitute legal, medical, financial, or certified translation advice. Provided \"AS IS\" without warranty of any kind.", in: lang)
+                    title: trLegal("AI 输出免责声明", en: "AI Output Disclaimer", in: lang),
+                    body: trLegal("语音转录、实时翻译及 AI 问答结果均由机器学习模型自动生成，可能存在误差或遗漏，仅供参考，不构成专业法律、医疗、财务或官方翻译意见。本软件按「现状（AS IS）」提供，不附带任何明示或默示担保。", en: "Transcriptions, translations, and AI replies are generated automatically and may contain inaccuracies. They are provided for reference only and do not constitute legal, medical, financial, or certified translation advice. Provided \"AS IS\" without warranty of any kind.", in: lang)
                 )
                 legalBlock(
-                    title: tr("第三方商标声明", en: "Trademarks", in: lang),
-                    body: tr("Apple、iPhone、iPad、iOS、iPadOS、NVIDIA、Nemotron、Alibaba Qwen、Tencent、OpenAI、Anthropic、Claude、Gemini、DeepSeek、Groq、OpenRouter、Ollama 等名称及标识均为各自权利人的注册商标，本应用与其无官方隶属或背书关系。", en: "Apple, iPhone, iPad, iOS, iPadOS, NVIDIA, Nemotron, Alibaba Qwen, Tencent, OpenAI, Anthropic, Claude, Gemini, DeepSeek, Groq, OpenRouter, and Ollama are trademarks of their respective owners. This app is independent and unaffiliated with them.", in: lang)
+                    title: trLegal("第三方商标声明", en: "Trademarks", in: lang),
+                    body: trLegal("Apple、iPhone、iPad、iOS、iPadOS、NVIDIA、Nemotron、Alibaba Qwen、Tencent、OpenAI、Anthropic、Claude、Gemini、DeepSeek、Groq、OpenRouter、Ollama 等名称及标识均为各自权利人的注册商标，本应用与其无官方隶属或背书关系。", en: "Apple, iPhone, iPad, iOS, iPadOS, NVIDIA, Nemotron, Alibaba Qwen, Tencent, OpenAI, Anthropic, Claude, Gemini, DeepSeek, Groq, OpenRouter, and Ollama are trademarks of their respective owners. This app is independent and unaffiliated with them.", in: lang)
                 )
             }
         }
+        .readableContentWidth(760)
+        .auroraBackground(intensity: 0.5)
         .navigationTitle(tr("开源许可与声明", en: "Licenses & Legal", in: lang))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -764,4 +805,113 @@ private func sisterProjectNotice(in lang: AppLanguage) -> String {
 private func markdownAttributed(_ markdown: String) -> AttributedString {
     (try? AttributedString(markdown: markdown, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
         ?? AttributedString(markdown)
+}
+
+
+/// Theme picker row: one gradient swatch per theme (matching its app icon); tap to apply.
+private struct ThemeSwatchRow: View {
+    @Binding var selection: AppTheme
+    let lang: AppLanguage
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(tr("主题色调", en: "Theme Color", in: lang))
+            Spacer(minLength: 8)
+            ForEach(AppTheme.allCases) { theme in
+                let p = ThemePalette.of(theme)
+                let selected = selection == theme
+                Button {
+                    ThemeStore.current = theme
+                    selection = theme
+                } label: {
+                    VStack(spacing: 4) {
+                        Circle()
+                            .fill(LinearGradient(colors: [p.deep, p.mid, p.light], startPoint: .bottomLeading, endPoint: .topTrailing))
+                            .frame(width: 30, height: 30)
+                            .overlay(
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 12, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .opacity(selected ? 1 : 0)
+                            )
+                            .padding(3)
+                            .overlay(Circle().strokeBorder(selected ? p.tint : Color.clear, lineWidth: 2))
+                        Text(theme.title(in: lang))
+                            .font(.caption2.weight(selected ? .semibold : .regular))
+                            .foregroundStyle(selected ? p.tint : Color.secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(theme.title(in: lang))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+
+/// Searchable list of all UI languages. Matches native names, English names and the names in the
+/// current UI language, so "German", "Deutsch" and "德语" all find Deutsch.
+struct AppLanguagePickerView: View {
+    @Binding var selection: AppLanguage
+    let lang: AppLanguage
+    @State private var query = ""
+    @Environment(\.dismiss) private var dismiss
+
+    private func searchKeys(for item: AppLanguage) -> [String] {
+        guard item != .system else { return [item.title(in: lang), "system"] }
+        let code = item.localeIdentifier
+        let english = Locale(identifier: "en").localizedString(forIdentifier: code) ?? ""
+        let local = Locale(identifier: lang.localeIdentifier).localizedString(forIdentifier: code) ?? ""
+        return [item.title(in: lang), english, local, code]
+    }
+
+    private var filtered: [AppLanguage] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return AppLanguage.pickerOrder }
+        return AppLanguage.pickerOrder.filter { item in
+            searchKeys(for: item).contains { $0.localizedCaseInsensitiveContains(q) }
+        }
+    }
+
+    var body: some View {
+        List(filtered) { item in
+            Button {
+                selection = item
+                dismiss()
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title(in: lang))
+                            .foregroundStyle(.primary)
+                        if item != .system,
+                           let local = Locale(identifier: lang.localeIdentifier).localizedString(forIdentifier: item.localeIdentifier),
+                           local != item.title(in: lang) {
+                            Text(local)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    if item == selection {
+                        Image(systemName: "checkmark")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.jade)
+                    }
+                }
+            }
+        }
+        .searchable(text: $query, prompt: tr("搜索语言", en: "Search language", in: lang))
+        .tint(Color.jade)
+        .auroraBackground(intensity: 0.5)
+        .navigationTitle(tr("界面语言", en: "App Language", in: lang))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+extension Notification.Name {
+    /// Debug: reset first-run flags and present onboarding again.
+    static let gloseReplayOnboarding = Notification.Name("GloseReplayOnboarding")
 }

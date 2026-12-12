@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Bioscoop-ondertitels",
+  "p1_title": "Je eigen externe\nondertitelscherm",
+  "p1_sub": "Zet je iPhone op zijn kant onder een monitor voor scherpe tweetalige ondertitels.",
+  "p2_pill": "Live vertaling in Dynamic Island",
+  "p2_title": "Kijk elke video met\nlive ondertitels",
+  "p2_sub": "Vertalingen verschijnen live in het Dynamic Island terwijl de video schermvullend blijft.",
+  "p2_vid_title": "Ontwerpen voor stilte · Gesprek in Paris",
+  "p2_vid_meta": "Design Atelier · Paris",
+  "p3_pill": "100% offline vergader-AI",
+  "p3_title": "Transcriberen en samen-\nvatten zonder internet",
+  "p3_sub": "Live spraaktranscriptie en lokale Qwen-samenvattingen, privé op je apparaat.",
+  "p4_pill": "Lokale LLM · Foto-OCR",
+  "p4_title": "Lokale AI-chat en\nfoto's vertalen",
+  "p4_sub": "Chat altijd offline of fotografeer een menu, dia of pagina voor directe vertaling met Qwen Vision.",
+  "p5_pill": "Apple + lokale AI",
+  "p5_title": "Kies Apple of AI-\nmodellen op je toestel",
+  "p5_sub": "Werkt direct met Apple Spraak, plus NVIDIA Nemotron, Hy-MT en Qwen.",
+  "p5_chips": [
+   "Apple",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Geen account · Gratis en open source",
+  "p6_title": "Geen tracking. Privé.\nSlim archief.",
+  "p6_sub": "Geen netwerkverkeer tenzij je een eigen sleutel toevoegt. Markeer notities en exporteer audio of ondertitels.",
+  "p6_chips": [
+   "Geen account",
+   "100% offline",
+   "Geen tracking",
+   "Open source"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Bioscoop-ondertitelbord",
+  "p1_title": "Maak van elke tv een tweetalige bioscoop",
+  "p1_sub": "Zet je iPad op de salontafel voor grote tweetalige ondertitels met hoog contrast, live bij het geluid.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Kijken en begrijpen naast elkaar",
+  "p2_sub": "Speel video's af in 3/4 terwijl Glose live tweetalige ondertitels toont in 1/4.",
+  "p2_vid_title": "Ontwerpen voor stilte · Gesprek in Paris",
+  "p3_pill": "100% offline AI naast elkaar",
+  "p3_title": "Je privé offline vergaderstudio",
+  "p3_sub": "Links live transcriptie en vertaling, rechts direct een Qwen-samenvatting op het apparaat.",
+  "p4_pill": "Lokale AI-chat · Foto-OCR",
+  "p4_title": "Offline AI en foto-OCR in één werkplek",
+  "p4_sub": "Chat offline met Qwen en vertaal menu's of dia's rechtstreeks vanaf een foto.",
+  "p5_pill": "Apple + lokale AI",
+  "p5_title": "Gebouwd voor snelheid en precisie",
+  "p5_sub": "Begin meteen met de engines van Apple, of download NVIDIA Nemotron, Hy-MT en Qwen.",
+  "p6_pill": "Geen account · Slim archief",
+  "p6_title": "Volledige privacy, slim archief",
+  "p6_sub": "Markeer belangrijke sessies, vertaal opnieuw met een andere engine en exporteer moeiteloos."
+ },
+ "creative": {
+  "header_sub": "Live tweetalige ondertitels · Lokale AI",
+  "search_title": "Live tweetalige\nondertitels & AI",
+  "search_desc": "Transcriptie op je apparaat, bioscoop-\nondertitels en offline lokale AI."
+ }
+}

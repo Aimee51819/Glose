@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "Mitmekeelne kohalik voog-ASR (ANE, ~600 MB)",
+ "asr.apple.subtitle": "Sisseehitatud seadmesisene tuvastus minimaalse rakenduse RAM-iga",
+ "asr.nemotron.subtitle": "Core ML / ANE mitmekeelne voogtuvastus (~600 MB allalaadimine)",
+ "model.hymt3.subtitle": "102 keele tõlkespetsialist (Metal GPU, ~1.35 GB)",
+ "model.qwen35_2b.subtitle": "Universaalne kohalik tõlge, küsimused ja nägemine (Metal GPU, ~1.95 GB)",
+ "model.qwen35_08b.subtitle": "Ülikerge kohalik tõlge, küsimused ja nägemine (Metal GPU, ~735 MB)",
+ "translator.hymt.subtitle": "Kohaliku AI ülitäpne tõlge (Hy-MT3 1.8B, Metal GPU)"
+}

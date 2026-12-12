@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from poster_i18n import POSTER_COPY, POSTER_LANGS, UI_LANG_FOR_POSTER  # noqa: E402
+from poster_i18n import POSTER_COPY, POSTER_LANGS, RTL_LANGS, UI_LANG_FOR_POSTER  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCENES = ROOT / "AppStoreAssets/RawScenes"
@@ -45,7 +45,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
-  font-family: -apple-system, "SF Pro Display", "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Geeza Pro", "Helvetica Neue", sans-serif;
+  font-family: system-ui, -apple-system, "SF Pro Display", "PingFang SC", "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Geeza Pro", "Helvetica Neue", sans-serif;
   background: linear-gradient(155deg, #FCF8F2 0%, #F5EBDD 54%, #ECDEC9 100%);
   color: #1B1714;
 }
@@ -103,31 +103,31 @@ html, body {
   margin-bottom: 18px;
 }
 .eyebrow-icon {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 6px;
   object-fit: cover;
 }
 .eyebrow-text {
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: #8F4F24;
 }
 .hero-title {
-  font-size: 42px;
-  line-height: 1.13;
-  font-weight: 800;
+  font-size: 52px;
+  line-height: 1.12;
+  font-weight: 700;
   letter-spacing: -0.025em;
   color: #1B1714;
   margin-bottom: 12px;
 }
 .hero-sub {
-  font-size: 18.5px;
-  line-height: 1.42;
+  font-size: 22px;
+  line-height: 1.4;
   font-weight: 500;
   color: #635549;
-  max-width: 550px;
+  max-width: 580px;
 }
 .chip-row {
   display: flex;
@@ -141,7 +141,7 @@ html, body {
   border-radius: 999px;
   background: rgba(255, 252, 247, 0.88);
   border: 1px solid rgba(164, 124, 86, 0.22);
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 650;
   color: #4D4036;
   box-shadow: 0 4px 12px rgba(84, 56, 28, 0.05);
@@ -164,50 +164,51 @@ html, body {
   padding: 18px 0 28px 0;
 }
 .iphone-shell {
-  width: 468px;
-  height: 991px;
-  border-radius: 60px;
-  padding: 10px;
-  background: linear-gradient(145deg, #3D3834 0%, #1C1A18 48%, #2E2925 100%);
+  width: 442px;
+  height: 935px;
+  border-radius: 64px;
+  padding: 7.5px;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(#050506, #050506) padding-box,
+    linear-gradient(145deg, #8E9196 0%, #3A3C40 30%, #1F2023 55%, #5E6166 80%, #2A2B2E 100%) border-box;
   box-shadow:
-    0 34px 70px rgba(56, 36, 18, 0.24),
-    0 8px 20px rgba(56, 36, 18, 0.14),
-    inset 0 0 0 1.5px rgba(255, 246, 234, 0.26),
-    inset 0 0 0 3px rgba(15, 13, 12, 0.72);
+    0 30px 64px rgba(30, 22, 14, 0.26),
+    0 8px 18px rgba(30, 22, 14, 0.14);
   position: relative;
 }
 .iphone-shell.compact {
-  width: 444px;
-  height: 939px;
-  border-radius: 56px;
-  padding: 10px;
+  width: 420px;
+  height: 888px;
+  border-radius: 61px;
 }
 .hw-btn-left-1, .hw-btn-left-2, .hw-btn-left-3, .hw-btn-right {
   position: absolute;
   width: 3px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #564F48 0%, #2B2724 100%);
+  background: linear-gradient(90deg, #2A2B2E 0%, #7A7D82 60%, #3A3C40 100%);
   pointer-events: none;
 }
-.hw-btn-left-1 { left: -3px; top: 156px; height: 30px; }
-.hw-btn-left-2 { left: -3px; top: 210px; height: 58px; }
-.hw-btn-left-3 { left: -3px; top: 280px; height: 58px; }
-.hw-btn-right  { right: -3px; top: 230px; height: 88px; }
-.iphone-shell.compact .hw-btn-left-1 { top: 148px; height: 28px; }
-.iphone-shell.compact .hw-btn-left-2 { top: 198px; height: 54px; }
-.iphone-shell.compact .hw-btn-left-3 { top: 266px; height: 54px; }
-.iphone-shell.compact .hw-btn-right  { top: 218px; height: 82px; }
+/* Action button + volume buttons (left), side button (right), at iPhone 15 Pro Max proportions */
+.hw-btn-left-1 { left: -5px; top: 168px; height: 32px; }
+.hw-btn-left-2 { left: -5px; top: 228px; height: 60px; }
+.hw-btn-left-3 { left: -5px; top: 302px; height: 60px; }
+.hw-btn-right  { right: -5px; top: 252px; height: 92px; }
+.iphone-shell.compact .hw-btn-left-1 { top: 160px; height: 30px; }
+.iphone-shell.compact .hw-btn-left-2 { top: 216px; height: 57px; }
+.iphone-shell.compact .hw-btn-left-3 { top: 287px; height: 57px; }
+.iphone-shell.compact .hw-btn-right  { top: 239px; height: 87px; }
 
 .iphone-screen {
   width: 100%;
   height: 100%;
-  border-radius: 50px;
+  border-radius: 54px;
   overflow: hidden;
   background: #F2F2F7;
   position: relative;
 }
 .iphone-shell.compact .iphone-screen {
-  border-radius: 46px;
+  border-radius: 51px;
 }
 .iphone-screen.dark { background: #0E0F11; }
 .real-shot {
@@ -264,16 +265,16 @@ html, body {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 12px;
-  width: 126px;
-  height: 37px;
+  top: 11px;
+  width: 124px;
+  height: 36px;
   border-radius: 999px;
   background: #000000;
 }
 .iphone-shell.compact .di-pill {
-  top: 11px;
-  width: 120px;
-  height: 35px;
+  top: 10.5px;
+  width: 117px;
+  height: 34px;
 }
 .home-indicator {
   position: absolute;
@@ -315,29 +316,31 @@ html, body {
 .iphone-landscape-shell {
   width: 528px;
   height: 254px;
-  border-radius: 36px;
-  padding: 10px;
-  background: linear-gradient(155deg, #433D38 0%, #1E1B18 55%, #312B27 100%);
+  border-radius: 40px;
+  padding: 7.5px;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(#050506, #050506) padding-box,
+    linear-gradient(155deg, #8E9196 0%, #3A3C40 30%, #1F2023 55%, #5E6166 80%, #2A2B2E 100%) border-box;
   box-shadow:
     0 24px 44px rgba(26, 16, 8, 0.50),
-    0 6px 14px rgba(26, 16, 8, 0.32),
-    inset 0 0 0 1.5px rgba(255, 242, 224, 0.28);
+    0 6px 14px rgba(26, 16, 8, 0.32);
 }
 .iphone-landscape-screen {
   width: 100%;
   height: 100%;
-  border-radius: 27px;
+  border-radius: 30px;
   overflow: hidden;
   background: #000;
   position: relative;
 }
 .di-side {
   position: absolute;
-  inset-inline-start: 10px;
+  inset-inline-start: 9px;
   top: 50%;
   transform: translateY(-50%);
-  width: 14px;
-  height: 58px;
+  width: 20px;
+  height: 68px;
   border-radius: 999px;
   background: #000000;
   z-index: 4;
@@ -353,8 +356,8 @@ html, body {
   align-items: center;
   text-align: center;
 }
-.ipad-header .hero-title { font-size: 46px; margin-bottom: 8px; }
-.ipad-header .hero-sub { font-size: 19px; max-width: 920px; }
+.ipad-header .hero-title { font-size: 58px; margin-bottom: 10px; }
+.ipad-header .hero-sub { font-size: 24px; max-width: 1000px; }
 .ipad-stage {
   position: relative;
   z-index: 3;
@@ -365,20 +368,22 @@ html, body {
   padding: 16px 46px 28px 46px;
 }
 .ipad-shell {
-  width: 1024px;
-  height: 776px;
+  width: 968px;
+  height: 734px;
   border-radius: 30px;
-  padding: 16px;
-  background: linear-gradient(145deg, #35312E 0%, #191716 55%, #2A2623 100%);
+  padding: 14px;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(#060607, #060607) padding-box,
+    linear-gradient(145deg, #8E9196 0%, #3A3C40 30%, #1F2023 55%, #5E6166 80%, #2A2B2E 100%) border-box;
   box-shadow:
-    0 34px 72px rgba(48, 30, 14, 0.24),
-    0 8px 22px rgba(48, 30, 14, 0.14),
-    inset 0 0 0 1.5px rgba(255, 244, 228, 0.22);
+    0 32px 68px rgba(30, 22, 14, 0.24),
+    0 8px 20px rgba(30, 22, 14, 0.14);
   position: relative;
 }
 .ipad-camera-dot {
   position: absolute;
-  top: 5.5px;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
   width: 5px;
@@ -391,7 +396,7 @@ html, body {
 .ipad-screen {
   width: 100%;
   height: 100%;
-  border-radius: 15px;
+  border-radius: 15px;  /* ≈2.2% of the 697px short side */
   background: #F2F2F7;
   overflow: hidden;
   position: relative;
@@ -433,8 +438,8 @@ html, body {
 /* Living Room iPad Photo Scene (exact 4:3 iPad inside living room coffee table -> 624x468) */
 .ipad-living-stage {
   position: relative;
-  width: 1210px;
-  height: 758px;
+  width: 1160px;
+  height: 718px;
   border-radius: 30px;
   overflow: hidden;
   box-shadow: 0 26px 64px rgba(56, 36, 18, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
@@ -448,21 +453,23 @@ html, body {
   z-index: 6;
 }
 .ipad-table-shell {
-  width: 648px;
-  height: 492px;
-  border-radius: 24px;
-  padding: 12px;
-  background: linear-gradient(150deg, #3D3834 0%, #191716 55%, #2B2724 100%);
+  width: 640px;
+  height: 484px;
+  border-radius: 21px;
+  padding: 9.5px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#060607, #060607) padding-box,
+    linear-gradient(150deg, #8E9196 0%, #3A3C40 30%, #1F2023 55%, #5E6166 80%, #2A2B2E 100%) border-box;
   box-shadow:
     0 26px 52px rgba(24, 14, 6, 0.54),
-    0 8px 18px rgba(24, 14, 6, 0.30),
-    inset 0 0 0 1.5px rgba(255, 242, 224, 0.25);
+    0 8px 18px rgba(24, 14, 6, 0.30);
   position: relative;
 }
 .ipad-table-screen {
   width: 100%;
   height: 100%;
-  border-radius: 13px;
+  border-radius: 10px;
   overflow: hidden;
   background: #000;
   position: relative;
@@ -544,6 +551,46 @@ def home_indicator_html(dark: bool = False) -> str:
     return f'<div class="home-indicator" style="background:{bg};"></div>'
 
 
+import unicodedata as _ud
+from PIL import ImageFont as _ImageFont
+
+try:
+    _SF = _ImageFont.truetype("/System/Library/Fonts/SFNS.ttf", 100)
+    _SF.set_variation_by_name("Heavy")
+except Exception:  # pragma: no cover - font not available
+    _SF = None
+
+
+def _sf_covered(line: str) -> bool:
+    # Latin (incl. Vietnamese), Greek, Cyrillic and common punctuation are drawn with SF Pro.
+    return all(ord(ch) < 0x0530 or 0x1E00 <= ord(ch) <= 0x1EFF or 0x2000 <= ord(ch) <= 0x206F for ch in line)
+
+
+def _line_em(line: str) -> float:
+    """Rendered width of one headline line in em."""
+    if _SF is not None and _sf_covered(line):
+        return _SF.getlength(line) / 100.0
+    total = 0.0
+    for ch in line:
+        o = ord(ch)
+        if _ud.category(ch) in ("Mn", "Me", "Cf"):
+            continue                      # combining marks / joiners take no extra width
+        if ch == " ":
+            total += 0.27
+        elif 0x1100 <= o <= 0x11FF or 0x2E80 <= o <= 0x9FFF or 0xAC00 <= o <= 0xD7AF or 0xF900 <= o <= 0xFAFF or 0xFF00 <= o <= 0xFFEF:
+            total += 1.0                  # CJK, kana, Hangul, fullwidth
+        else:
+            total += 0.56                 # Arabic, Hebrew, Indic, Thai, …
+    return total
+
+
+def fitted_title_size(title: str, is_ipad: bool) -> float:
+    """Largest headline size (up to the design size) at which every line fits on one line."""
+    base, width = (58.0, 1270.0) if is_ipad else (52.0, 576.0)
+    widest = max((_line_em(line) for line in title.split("\n")), default=1.0)
+    return round(min(base, width / max(widest, 0.1)), 1)
+
+
 def hero_header_html(pill: str, title: str, sub: str, chips: list[str] | None = None, is_ipad: bool = False, phone_stage: bool = False) -> str:
     chip_html = ""
     if chips:
@@ -562,7 +609,7 @@ def hero_header_html(pill: str, title: str, sub: str, chips: list[str] | None = 
         <img class="eyebrow-icon" src="{uri(ICON_PATH)}">
         <span class="eyebrow-text">{e(pill)}</span>
       </div>
-      <h1 class="hero-title">{br(title)}</h1>
+      <h1 class="hero-title" style="font-size:{fitted_title_size(title, is_ipad)}px;">{br(title)}</h1>
       <p class="hero-sub">{e(sub)}</p>
       {chip_html}
     </div>"""
@@ -802,13 +849,35 @@ IPAD_SPECS = [
 ]
 
 
+# Fonts are system-ui first: headless Chrome does not resolve -apple-system / "SF Pro Display" and its
+# default sans-serif cannot stack diacritics (ữ, ή, ș, ř …). Per-language CSS overrides go here.
+LANG_CSS: dict[str, str] = {}
+
+# Measure each headline line as actually rendered and shrink the title only when a line would wrap.
+FIT_TITLES_JS = """
+document.querySelectorAll('.hero-title').forEach(function (h) {
+  var ps = getComputedStyle(h.parentElement);
+  var box = h.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+  var probe = h.cloneNode(true);
+  probe.style.cssText += ';position:absolute;visibility:hidden;white-space:nowrap;width:auto;max-width:none;left:0;top:0';
+  h.parentElement.appendChild(probe);
+  var size = parseFloat(getComputedStyle(h).fontSize);
+  for (var i = 0; i < 40 && probe.scrollWidth > box - 8; i++) {
+    size -= 1; probe.style.fontSize = size + 'px';
+  }
+  h.style.fontSize = size + 'px';
+  probe.remove();
+});
+"""
+
+
 def wrap_html(body: str, is_rtl: bool, lang_code: str) -> str:
     direction = "rtl" if is_rtl else "ltr"
     return f"""<!doctype html>
 <html lang="{e(lang_code)}" dir="{direction}">
 <head>
 <meta charset="utf-8">
-<style>{COMMON_CSS}</style>
+<style>{COMMON_CSS}{LANG_CSS.get(lang_code, "")}</style>
 </head>
 <body>
   <div class="poster" dir="{direction}">
@@ -816,6 +885,7 @@ def wrap_html(body: str, is_rtl: bool, lang_code: str) -> str:
     <div class="glow-b"></div>
     {body}
   </div>
+  <script>{FIT_TITLES_JS}</script>
 </body>
 </html>"""
 
@@ -826,7 +896,7 @@ def render_one(task: tuple[str, str, str, pathlib.Path, int, int]) -> tuple[path
     c = POSTER_COPY[lang][family]
     specs = IPHONE_SPECS if family == "iphone" else IPAD_SPECS
     builder = dict(specs)[filename]
-    html_str = wrap_html(builder(c, ui_lang), is_rtl=(lang == "ar"), lang_code=lang)
+    html_str = wrap_html(builder(c, ui_lang), is_rtl=(lang in RTL_LANGS), lang_code=lang)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:

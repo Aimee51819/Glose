@@ -49,6 +49,7 @@ let package = Package(
                 .product(name: "FluidAudio", package: "FluidAudio"),
             ],
             path: "Sources/TranslateCore",
+            resources: [.copy("L10n")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(

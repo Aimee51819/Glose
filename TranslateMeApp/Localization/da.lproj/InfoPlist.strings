@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose skal have adgang til mikrofonen for at transskribere og oversætte tale i realtid på enheden.";
+"NSSpeechRecognitionUsageDescription" = "Glose bruger Apples talegenkendelse på enheden til at transskribere lyd lokalt.";
+"NSLocalNetworkUsageDescription" = "Glose bruger kun dit lokale netværk, når du opretter forbindelse til en selvhostet Ollama- eller OpenAI-kompatibel server.";
+"NSCameraUsageDescription" = "Glose bruger kun kameraet, når du tager et foto for at spørge en AI-model med billedforståelse.";
+"NSPhotoLibraryUsageDescription" = "Glose får kun adgang til dine fotos, når du vælger et billede for at spørge en AI-model med billedforståelse.";

@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose برای رونویسی و ترجمهٔ هم‌زمان گفتار روی دستگاه به دسترسی به میکروفون نیاز دارد.";
+"NSSpeechRecognitionUsageDescription" = "Glose از تشخیص گفتار Apple روی دستگاه برای رونویسی محلی صدا استفاده می‌کند.";
+"NSLocalNetworkUsageDescription" = "Glose فقط زمانی به شبکهٔ محلی دسترسی دارد که به سرور Ollama یا سرور سازگار با OpenAI شخصی خود متصل شوید.";
+"NSCameraUsageDescription" = "Glose فقط زمانی از دوربین استفاده می‌کند که برای پرسش از یک مدل هوش مصنوعی دارای قابلیت بینایی، عکس بگیرید.";
+"NSPhotoLibraryUsageDescription" = "Glose فقط زمانی به عکس‌ها دسترسی دارد که برای پرسش از یک مدل هوش مصنوعی دارای قابلیت بینایی، تصویری انتخاب کنید.";

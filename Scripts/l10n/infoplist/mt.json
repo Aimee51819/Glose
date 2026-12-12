@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Glose għandu bżonn aċċess għall-mikrofonu biex jittraskrivi u jittraduċi d-diskors f'ħin reali fuq l-apparat.",
+ "NSSpeechRecognitionUsageDescription": "Glose juża r-rikonoxximent tad-diskors ta' Apple fuq l-apparat biex jittraskrivi l-awdjo lokalment.",
+ "NSLocalNetworkUsageDescription": "Glose jaċċessa n-netwerk lokali tiegħek biss meta tikkonnettja ma' server Ollama jew kompatibbli ma' OpenAI li tospita int stess.",
+ "NSCameraUsageDescription": "Glose juża l-kamera biss meta tieħu ritratt biex tistaqsi lil mudell tal-IA b'kapaċità viżiva.",
+ "NSPhotoLibraryUsageDescription": "Glose jaċċessa r-ritratti tiegħek biss meta tagħżel immaġni biex tistaqsi lil mudell tal-IA b'kapaċità viżiva."
+}

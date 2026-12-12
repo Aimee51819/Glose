@@ -1,5 +1,6 @@
 import SwiftUI
 import TranslateCore
+import UIKit
 import UniformTypeIdentifiers
 
 /// Combined Records Library & Local File Import hub:
@@ -70,10 +71,11 @@ struct HistoryListView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "square.and.arrow.down.on.square.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(Color.jade)
-                                    .frame(width: 34, height: 34)
-                                    .background(Color.jade.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 40, height: 40)
+                                    .background(Aurora.diagonal, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .shadow(color: Color.auroraJade.opacity(0.3), radius: 6, y: 2)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(tr("上传本地音视频转录", en: "Import Audio / Video File", in: l))
                                         .font(.subheadline.weight(.semibold))
@@ -135,9 +137,9 @@ struct HistoryListView: View {
                     ForEach(groupedRecords) { group in
                         Section(group.title) {
                             ForEach(group.items) { record in
-                                NavigationLink {
-                                    RecordDetailView(session: session, record: record)
-                                } label: {
+                                // Value-based link: the detail page is pushed onto the *owning* NavigationStack's
+                                // path (RootNavigationView on iPad), so sidebar tab switches can pop it.
+                                NavigationLink(value: record) {
                                     RecordRow(
                                         record: record,
                                         hasAudio: session.hasAudioFile(for: record),
@@ -169,6 +171,8 @@ struct HistoryListView: View {
                 }
             }
             .environment(\.editMode, $editMode)
+            .readableContentWidth(880)
+            .auroraBackground()
 
             if editMode.isEditing {
                 HStack {
@@ -200,6 +204,9 @@ struct HistoryListView: View {
                 .padding(.vertical, 12)
                 .background(.bar)
             }
+        }
+        .navigationDestination(for: Record.self) { record in
+            RecordDetailView(session: session, record: record)
         }
         #if DEBUG
         .navigationDestination(item: $screenshotDriver.pushedRecord) { record in
@@ -292,9 +299,10 @@ private struct RecordRow: View {
                         .foregroundStyle(Color.jadeBright)
                 }
             }
-            .frame(minWidth: 36, minHeight: 34)
+            .frame(minWidth: 38, minHeight: 38)
             .padding(.horizontal, 6)
-            .background(Color.jade.opacity(0.11), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Color.jade.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.jade.opacity(0.14), lineWidth: 1))
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {

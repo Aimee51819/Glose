@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose በመሣሪያው ላይ ንግግርን በቅጽበት ወደ ጽሑፍ ለመገልበጥ እና ለመተርጎም የማይክሮፎን መዳረሻ ያስፈልገዋል።";
+"NSSpeechRecognitionUsageDescription" = "Glose ድምፅን በመሣሪያዎ ላይ በአካባቢው ወደ ጽሑፍ ለመገልበጥ የApple በመሣሪያ ላይ ያለ የንግግር ማወቂያን ይጠቀማል።";
+"NSLocalNetworkUsageDescription" = "Glose የአካባቢ አውታረ መረብዎን የሚደርሰው በራስዎ ወደሚያስተናግዱት Ollama ወይም ከOpenAI ጋር ተኳሃኝ አገልጋይ ሲገናኙ ብቻ ነው።";
+"NSCameraUsageDescription" = "Glose ካሜራውን የሚጠቀመው የማየት ችሎታ ያለውን AI ሞዴል ለመጠየቅ ፎቶ ሲያነሱ ብቻ ነው።";
+"NSPhotoLibraryUsageDescription" = "Glose ፎቶዎችዎን የሚደርሰው የማየት ችሎታ ያለውን AI ሞዴል ለመጠየቅ ምስል ሲመርጡ ብቻ ነው።";

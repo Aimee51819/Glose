@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "A Glose-nak hozzáférésre van szüksége a mikrofonhoz a beszéd valós idejű, eszközön történő átírásához és fordításához.",
+ "NSSpeechRecognitionUsageDescription": "A Glose az Apple eszközön futó beszédfelismerését használja a hang helyi átírásához.",
+ "NSLocalNetworkUsageDescription": "A Glose csak akkor fér hozzá a helyi hálózathoz, ha saját üzemeltetésű Ollama- vagy OpenAI-kompatibilis szerverhez csatlakozik.",
+ "NSCameraUsageDescription": "A Glose csak akkor használja a kamerát, ha fotót készít, hogy kérdést tegyen fel egy képfelismerésre képes MI-modellnek.",
+ "NSPhotoLibraryUsageDescription": "A Glose csak akkor fér hozzá a Fotókhoz, ha kiválaszt egy képet, hogy kérdést tegyen fel egy képfelismerésre képes MI-modellnek."
+}

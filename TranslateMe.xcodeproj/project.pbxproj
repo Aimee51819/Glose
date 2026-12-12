@@ -12,6 +12,11 @@
 		CC0100000000000000000003 /* SystemAudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000003 /* SystemAudioCapture.swift */; };
 		CC0100000000000000000004 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000004 /* AudioPlayer.swift */; };
 		CC0100000000000000000005 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000005 /* DesignSystem.swift */; };
+		EECB72530B2687CD8E93A029 /* LanguageMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF87ED28E6090D9CBE44EC1 /* LanguageMenus.swift */; };
+		EE4656DA60F5F5EB1839A349 /* ApplePackCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE15BF74710A1052A02893F /* ApplePackCenter.swift */; };
+		EE508939629E6D264F6318C1 /* LanguageListsAndDownloadGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EED5EA6C63773BDE3E81EE60 /* LanguageListsAndDownloadGate.swift */; };
+		EE593D5403D25EF094F643D0 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE772B9BA204580660F6B4EA /* OnboardingView.swift */; };
+		EE52638686EBB8080070E7DE /* Aurora.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF3969D7EAAA9CDC40CB226 /* Aurora.swift */; };
 		CC0100000000000000000006 /* RootNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000006 /* RootNavigationView.swift */; };
 		CC0100000000000000000007 /* LiveWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000007 /* LiveWorkspaceView.swift */; };
 		CC0100000000000000000008 /* CaptionsStageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000008 /* CaptionsStageView.swift */; };
@@ -81,6 +86,11 @@
 		BB0100000000000000000003 /* SystemAudioCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SystemAudioCapture.swift"; path = "TranslateMeApp/Platform/SystemAudioCapture.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000004 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AudioPlayer.swift"; path = "TranslateMeApp/Platform/AudioPlayer.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000005 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DesignSystem.swift"; path = "TranslateMeApp/Theme/DesignSystem.swift"; sourceTree = SOURCE_ROOT; };
+		EEF87ED28E6090D9CBE44EC1 /* LanguageMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LanguageMenus.swift"; path = "TranslateMeApp/Views/Settings/LanguageMenus.swift"; sourceTree = SOURCE_ROOT; };
+		EEE15BF74710A1052A02893F /* ApplePackCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ApplePackCenter.swift"; path = "TranslateMeApp/Platform/ApplePackCenter.swift"; sourceTree = SOURCE_ROOT; };
+		EED5EA6C63773BDE3E81EE60 /* LanguageListsAndDownloadGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LanguageListsAndDownloadGate.swift"; path = "TranslateMeApp/Platform/LanguageListsAndDownloadGate.swift"; sourceTree = SOURCE_ROOT; };
+		EE772B9BA204580660F6B4EA /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "OnboardingView.swift"; path = "TranslateMeApp/Views/Onboarding/OnboardingView.swift"; sourceTree = SOURCE_ROOT; };
+		EEF3969D7EAAA9CDC40CB226 /* Aurora.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Aurora.swift"; path = "TranslateMeApp/Theme/Aurora.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000006 /* RootNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RootNavigationView.swift"; path = "TranslateMeApp/Views/RootNavigationView.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000007 /* LiveWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveWorkspaceView.swift"; path = "TranslateMeApp/Views/Live/LiveWorkspaceView.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000008 /* CaptionsStageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CaptionsStageView.swift"; path = "TranslateMeApp/Views/Live/CaptionsStageView.swift"; sourceTree = SOURCE_ROOT; };
@@ -115,6 +125,78 @@
 		DD0200000000000000000019 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = "TranslateMeApp/Localization/it.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
 		DD020000000000000000001A /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = "TranslateMeApp/Localization/pt.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
 		DD020000000000000000001B /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = "TranslateMeApp/Localization/ar.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE806923AB4DA2FCFB1A1A24 /* ug */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ug; path = "TranslateMeApp/Localization/ug.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE0ED5AEB506BBA8FC61230E /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bo; path = "TranslateMeApp/Localization/bo.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEAC6115189201E25CFA7652 /* ky */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ky; path = "TranslateMeApp/Localization/ky.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE431A3C86A617170E46288E /* mt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = mt; path = "TranslateMeApp/Localization/mt.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE9DBA6A278253E79A70918E /* be */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = be; path = "TranslateMeApp/Localization/be.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE3DFDAC3ADF39A9A47AB0DC /* ps */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ps; path = "TranslateMeApp/Localization/ps.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EECA6E8650CCCAFC75C2F974 /* so */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = so; path = "TranslateMeApp/Localization/so.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE25809666A9250A5F6AE7C0 /* yo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = yo; path = "TranslateMeApp/Localization/yo.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEE86BE33588B6048660F11B /* zu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = zu; path = "TranslateMeApp/Localization/zu.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE1D5BC02D5F25D4C5D71FFF /* am */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = am; path = "TranslateMeApp/Localization/am.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE09B395FA30554E5EAC5C40 /* sw */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sw; path = "TranslateMeApp/Localization/sw.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE4A768A26C1EEABC07E456B /* af */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = af; path = "TranslateMeApp/Localization/af.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEAE0B06361097F06D1F0322 /* ga */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ga; path = "TranslateMeApp/Localization/ga.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE127969874423953DEDF908 /* cy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cy; path = "TranslateMeApp/Localization/cy.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE18164B788ACE25F2537104 /* gl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = gl; path = "TranslateMeApp/Localization/gl.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE90BA4D8C0D95CA00D89960 /* eu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = eu; path = "TranslateMeApp/Localization/eu.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEAF184958572805BB8570B2 /* ca */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ca; path = "TranslateMeApp/Localization/ca.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE34ACDE91E0972513C67FDA /* mk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = mk; path = "TranslateMeApp/Localization/mk.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE17FBD45F1BA9A935AE0504 /* sq */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sq; path = "TranslateMeApp/Localization/sq.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE36B2B183BBEBAD655B8E10 /* lt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = lt; path = "TranslateMeApp/Localization/lt.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEEA2A5B4C7D0FE9E49849F5 /* lv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = lv; path = "TranslateMeApp/Localization/lv.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEC5C82DC33B114C78C89F49 /* et */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = et; path = "TranslateMeApp/Localization/et.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEBD06EF3567A560A39F1D7F /* hy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hy; path = "TranslateMeApp/Localization/hy.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEF701E9B65F2BE3EB085B43 /* ka */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ka; path = "TranslateMeApp/Localization/ka.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE0D29E93716FB34CE038CF5 /* az */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = az; path = "TranslateMeApp/Localization/az.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE703BFF6D94350573E57893 /* uz */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uz; path = "TranslateMeApp/Localization/uz.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE3F0EDDC10BF820B1582383 /* kk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = kk; path = "TranslateMeApp/Localization/kk.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE5B1F682CDB1605986936B8 /* mn */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = mn; path = "TranslateMeApp/Localization/mn.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEB5F11D722905A181E8B690 /* my */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = my; path = "TranslateMeApp/Localization/my.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEBABFB2BF8767174351E433 /* lo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = lo; path = "TranslateMeApp/Localization/lo.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE26289EA49D501D83172EDD /* km */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = km; path = "TranslateMeApp/Localization/km.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE9DD3D5A9458EE1FB1C287C /* fil */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fil; path = "TranslateMeApp/Localization/fil.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EED1FE07ECC9D717BB2BB630 /* ms */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ms; path = "TranslateMeApp/Localization/ms.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE7C07FFFEE5D75A08E4DD85 /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = "TranslateMeApp/Localization/id.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE61DB3EE61332A6DBCF14DC /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = "TranslateMeApp/Localization/vi.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE5816AE49085A92C42B4247 /* th */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = th; path = "TranslateMeApp/Localization/th.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE46331F37C8C34D041311D5 /* ne */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ne; path = "TranslateMeApp/Localization/ne.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE0B27E467B5FFEC27ADC94A /* si */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = si; path = "TranslateMeApp/Localization/si.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE8EC1592C262BB453B09708 /* or */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = or; path = "TranslateMeApp/Localization/or.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE171D5B565961136FB60DA9 /* ml */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ml; path = "TranslateMeApp/Localization/ml.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEC6F424FD040D5BDE7EBC5E /* kn */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = kn; path = "TranslateMeApp/Localization/kn.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEF85E4C3423582F89F90B55 /* te */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = te; path = "TranslateMeApp/Localization/te.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE99D76502111AC56635CF1C /* ta */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ta; path = "TranslateMeApp/Localization/ta.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEF9E3F41C04201443BABE20 /* mr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = mr; path = "TranslateMeApp/Localization/mr.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EED9C0180BAE9BAD53902427 /* gu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = gu; path = "TranslateMeApp/Localization/gu.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEDAAA3EA440323606B42007 /* pa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pa; path = "TranslateMeApp/Localization/pa.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EED7D55997D84915874B3E34 /* bn */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bn; path = "TranslateMeApp/Localization/bn.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE22BFEF2217EE3E43D8B9EC /* hi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hi; path = "TranslateMeApp/Localization/hi.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE5F03A28A43D5B38C4CA77D /* ur */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ur; path = "TranslateMeApp/Localization/ur.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE581FB8F44E270641E40EFB /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = "TranslateMeApp/Localization/fa.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE3FB5DD1B6813F252B2D095 /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = "TranslateMeApp/Localization/he.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EED0B898120E16052D41F578 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = "TranslateMeApp/Localization/tr.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE9751BEF73BBFBA24167D03 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = "TranslateMeApp/Localization/el.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE4BB0A2D9FF1A324CD314BC /* hu */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hu; path = "TranslateMeApp/Localization/hu.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE592389F9830CBA8978046A /* ro */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ro; path = "TranslateMeApp/Localization/ro.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EED2F31F79885F9A25D94AE6 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = "TranslateMeApp/Localization/bg.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEAFC599EDF82D154D07D179 /* bs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bs; path = "TranslateMeApp/Localization/bs.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE0FE3FA1FFD7BAE0CFD3329 /* sr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sr; path = "TranslateMeApp/Localization/sr.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE6D43A9BE03E6A93501DCF6 /* hr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hr; path = "TranslateMeApp/Localization/hr.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE20BB768CC8B394E8838024 /* sl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sl; path = "TranslateMeApp/Localization/sl.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE122A81BFCFB38B03A38A06 /* sk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sk; path = "TranslateMeApp/Localization/sk.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEEEA7830DA02F5695183EB9 /* cs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cs; path = "TranslateMeApp/Localization/cs.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE6592EE87FFF034AD19F607 /* is */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = is; path = "TranslateMeApp/Localization/is.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEF74E697E6D23620005CB07 /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fi; path = "TranslateMeApp/Localization/fi.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE8D152763A6C255E24837C0 /* nb */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nb; path = "TranslateMeApp/Localization/nb.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE6FADD1BE747F21E77D5854 /* da */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = da; path = "TranslateMeApp/Localization/da.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEE38D09C699AC40D3644143 /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = "TranslateMeApp/Localization/sv.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE8F52215EA1301C89F4FC95 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = "TranslateMeApp/Localization/nl.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEEFACBA131C2E0B7A50B3AA /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = "TranslateMeApp/Localization/pl.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE28D491F8B2752E176BEF38 /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = "TranslateMeApp/Localization/uk.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EEDAB7BD332CA9AED74A9504 /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = "TranslateMeApp/Localization/ru.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
+		EE62D5A5694D6DB6B2E05E4E /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "TranslateMeApp/Localization/pt-PT.lproj/InfoPlist.strings"; sourceTree = SOURCE_ROOT; };
 		AA0300000000000000000001 /* Translate Me.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Translate Me.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0A00000000000000000001 /* SampleHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SampleHandler.swift"; path = "TranslateMeBroadcast/SampleHandler.swift"; sourceTree = SOURCE_ROOT; };
 		AA0A00000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "TranslateMeBroadcast/Info.plist"; sourceTree = SOURCE_ROOT; };
@@ -171,6 +253,11 @@
 				BB0100000000000000000003 /* SystemAudioCapture.swift */,
 				BB0100000000000000000004 /* AudioPlayer.swift */,
 				BB0100000000000000000005 /* DesignSystem.swift */,
+				EEF87ED28E6090D9CBE44EC1 /* LanguageMenus.swift */,
+				EEE15BF74710A1052A02893F /* ApplePackCenter.swift */,
+				EED5EA6C63773BDE3E81EE60 /* LanguageListsAndDownloadGate.swift */,
+				EE772B9BA204580660F6B4EA /* OnboardingView.swift */,
+				EEF3969D7EAAA9CDC40CB226 /* Aurora.swift */,
 				BB0100000000000000000006 /* RootNavigationView.swift */,
 				BB0100000000000000000007 /* LiveWorkspaceView.swift */,
 				BB0100000000000000000008 /* CaptionsStageView.swift */,
@@ -328,6 +415,78 @@
 				pt,
 				ar,
 				Base,
+				"pt-PT",
+				ru,
+				uk,
+				pl,
+				nl,
+				sv,
+				da,
+				nb,
+				fi,
+				is,
+				cs,
+				sk,
+				sl,
+				hr,
+				sr,
+				bs,
+				bg,
+				ro,
+				hu,
+				el,
+				tr,
+				he,
+				fa,
+				ur,
+				hi,
+				bn,
+				pa,
+				gu,
+				mr,
+				ta,
+				te,
+				kn,
+				ml,
+				or,
+				si,
+				ne,
+				th,
+				vi,
+				id,
+				ms,
+				fil,
+				km,
+				lo,
+				my,
+				mn,
+				kk,
+				uz,
+				az,
+				ka,
+				hy,
+				et,
+				lv,
+				lt,
+				sq,
+				mk,
+				ca,
+				eu,
+				gl,
+				cy,
+				ga,
+				af,
+				sw,
+				am,
+				zu,
+				yo,
+				so,
+				ps,
+				be,
+				mt,
+				ky,
+				bo,
+				ug,
 			);
 			mainGroup = AA0200000000000000000001;
 			packageReferences = (
@@ -384,6 +543,11 @@
 				CC0100000000000000000003 /* SystemAudioCapture.swift in Sources */,
 				CC0100000000000000000004 /* AudioPlayer.swift in Sources */,
 				CC0100000000000000000005 /* DesignSystem.swift in Sources */,
+				EECB72530B2687CD8E93A029 /* LanguageMenus.swift in Sources */,
+				EE4656DA60F5F5EB1839A349 /* ApplePackCenter.swift in Sources */,
+				EE508939629E6D264F6318C1 /* LanguageListsAndDownloadGate.swift in Sources */,
+				EE593D5403D25EF094F643D0 /* OnboardingView.swift in Sources */,
+				EE52638686EBB8080070E7DE /* Aurora.swift in Sources */,
 				CC0100000000000000000006 /* RootNavigationView.swift in Sources */,
 				CC0100000000000000000007 /* LiveWorkspaceView.swift in Sources */,
 				CC0100000000000000000008 /* CaptionsStageView.swift in Sources */,
@@ -451,6 +615,78 @@
 				DD0200000000000000000019 /* it */,
 				DD020000000000000000001A /* pt */,
 				DD020000000000000000001B /* ar */,
+				EE806923AB4DA2FCFB1A1A24 /* ug */,
+				EE0ED5AEB506BBA8FC61230E /* bo */,
+				EEAC6115189201E25CFA7652 /* ky */,
+				EE431A3C86A617170E46288E /* mt */,
+				EE9DBA6A278253E79A70918E /* be */,
+				EE3DFDAC3ADF39A9A47AB0DC /* ps */,
+				EECA6E8650CCCAFC75C2F974 /* so */,
+				EE25809666A9250A5F6AE7C0 /* yo */,
+				EEE86BE33588B6048660F11B /* zu */,
+				EE1D5BC02D5F25D4C5D71FFF /* am */,
+				EE09B395FA30554E5EAC5C40 /* sw */,
+				EE4A768A26C1EEABC07E456B /* af */,
+				EEAE0B06361097F06D1F0322 /* ga */,
+				EE127969874423953DEDF908 /* cy */,
+				EE18164B788ACE25F2537104 /* gl */,
+				EE90BA4D8C0D95CA00D89960 /* eu */,
+				EEAF184958572805BB8570B2 /* ca */,
+				EE34ACDE91E0972513C67FDA /* mk */,
+				EE17FBD45F1BA9A935AE0504 /* sq */,
+				EE36B2B183BBEBAD655B8E10 /* lt */,
+				EEEA2A5B4C7D0FE9E49849F5 /* lv */,
+				EEC5C82DC33B114C78C89F49 /* et */,
+				EEBD06EF3567A560A39F1D7F /* hy */,
+				EEF701E9B65F2BE3EB085B43 /* ka */,
+				EE0D29E93716FB34CE038CF5 /* az */,
+				EE703BFF6D94350573E57893 /* uz */,
+				EE3F0EDDC10BF820B1582383 /* kk */,
+				EE5B1F682CDB1605986936B8 /* mn */,
+				EEB5F11D722905A181E8B690 /* my */,
+				EEBABFB2BF8767174351E433 /* lo */,
+				EE26289EA49D501D83172EDD /* km */,
+				EE9DD3D5A9458EE1FB1C287C /* fil */,
+				EED1FE07ECC9D717BB2BB630 /* ms */,
+				EE7C07FFFEE5D75A08E4DD85 /* id */,
+				EE61DB3EE61332A6DBCF14DC /* vi */,
+				EE5816AE49085A92C42B4247 /* th */,
+				EE46331F37C8C34D041311D5 /* ne */,
+				EE0B27E467B5FFEC27ADC94A /* si */,
+				EE8EC1592C262BB453B09708 /* or */,
+				EE171D5B565961136FB60DA9 /* ml */,
+				EEC6F424FD040D5BDE7EBC5E /* kn */,
+				EEF85E4C3423582F89F90B55 /* te */,
+				EE99D76502111AC56635CF1C /* ta */,
+				EEF9E3F41C04201443BABE20 /* mr */,
+				EED9C0180BAE9BAD53902427 /* gu */,
+				EEDAAA3EA440323606B42007 /* pa */,
+				EED7D55997D84915874B3E34 /* bn */,
+				EE22BFEF2217EE3E43D8B9EC /* hi */,
+				EE5F03A28A43D5B38C4CA77D /* ur */,
+				EE581FB8F44E270641E40EFB /* fa */,
+				EE3FB5DD1B6813F252B2D095 /* he */,
+				EED0B898120E16052D41F578 /* tr */,
+				EE9751BEF73BBFBA24167D03 /* el */,
+				EE4BB0A2D9FF1A324CD314BC /* hu */,
+				EE592389F9830CBA8978046A /* ro */,
+				EED2F31F79885F9A25D94AE6 /* bg */,
+				EEAFC599EDF82D154D07D179 /* bs */,
+				EE0FE3FA1FFD7BAE0CFD3329 /* sr */,
+				EE6D43A9BE03E6A93501DCF6 /* hr */,
+				EE20BB768CC8B394E8838024 /* sl */,
+				EE122A81BFCFB38B03A38A06 /* sk */,
+				EEEEA7830DA02F5695183EB9 /* cs */,
+				EE6592EE87FFF034AD19F607 /* is */,
+				EEF74E697E6D23620005CB07 /* fi */,
+				EE8D152763A6C255E24837C0 /* nb */,
+				EE6FADD1BE747F21E77D5854 /* da */,
+				EEE38D09C699AC40D3644143 /* sv */,
+				EE8F52215EA1301C89F4FC95 /* nl */,
+				EEEFACBA131C2E0B7A50B3AA /* pl */,
+				EE28D491F8B2752E176BEF38 /* uk */,
+				EEDAB7BD332CA9AED74A9504 /* ru */,
+				EE62D5A5694D6DB6B2E05E4E /* pt-PT */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
@@ -499,11 +735,12 @@
 		AA0700000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Blue AppIcon-Gold";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = TranslateMeApp/TranslateMe.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TranslateMeApp/Info.plist;
@@ -512,7 +749,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-weak_framework",
@@ -532,11 +769,12 @@
 		AA0700000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Blue AppIcon-Gold";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = TranslateMeApp/TranslateMe.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TranslateMeApp/Info.plist;
@@ -545,7 +783,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-weak_framework",
@@ -568,7 +806,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = TranslateMeBroadcast/TranslateMeBroadcast.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TranslateMeBroadcast/Info.plist;
@@ -578,7 +816,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.broadcast;
 				PRODUCT_NAME = TranslateMeBroadcast;
 				SKIP_INSTALL = YES;
@@ -595,7 +833,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = TranslateMeBroadcast/TranslateMeBroadcast.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TranslateMeBroadcast/Info.plist;
@@ -605,7 +843,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.broadcast;
 				PRODUCT_NAME = TranslateMeBroadcast;
 				SKIP_INSTALL = YES;
@@ -621,7 +859,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TranslateMeLiveActivity/Info.plist;
@@ -631,7 +869,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.liveactivity;
 				PRODUCT_NAME = TranslateMeLiveActivity;
 				SKIP_INSTALL = YES;
@@ -647,7 +885,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 9MY7J4Q97Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TranslateMeLiveActivity/Info.plist;
@@ -657,7 +895,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zonghangfu.translateme.liveactivity;
 				PRODUCT_NAME = TranslateMeLiveActivity;
 				SKIP_INSTALL = YES;

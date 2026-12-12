@@ -1,0 +1,77 @@
+{
+ "targetLang": "hu",
+ "cinemaTrans": [
+  "Megígérted, hogy még az ősz vége előtt visszajövünk erre a partra.",
+  "Nézd a horizontot — betartottam a szavam, nem igaz?",
+  "Jön a dagály, és a világítótorony épp most gyulladt ki.",
+  "Maradjunk, amíg az utolsó hajó ki nem fut a kikötőből.",
+  "Erre az estére nagyon sokáig emlékezni fogok.",
+  "Jövő ősszel újra visszajövünk ide."
+ ],
+ "splitTrans": [
+  "A jó építészet nem arról szól, hogy megtöltünk egy szobát, hanem arról, ahogy a reggeli fény csendben végigsiklik a tölgyfa padlón.",
+  "Amikor a tér elcsendesedik, az emberek valóban elkezdenek figyelni egymásra."
+ ],
+ "islandTrans": "A jó építészet az, ahogy a reggeli fény csendben végigsiklik a tölgyfa padlón.",
+ "meetTrans": [
+  "November 18-án 10:00-kor egyszerre indítjuk az európai zászlóshajó termékét Párizsban és Milánóban.",
+  "A Le Marais-i pop-up egyedi kiállítási elemei átmentek a minőségellenőrzésen, kedd reggel érkeznek.",
+  "Lucas péntek délig kiküldi jóváhagyásra a végleges FSC öko csomagolásmintákat.",
+  "A sajtóosztály 42 vezető szerkesztő részvételét erősítette meg a csütörtöki zártkörű bemutatón.",
+  "Az akusztikai csapatnak hétfői nyitás előtt kalibrálnia kell az összes offline demóállomást.",
+  "A Q4 európai kiskereskedelmi keret szigorúan a jóváhagyott €180,000 alatt marad.",
+  "A milánói vámkezeléshez tartsatok 48 óra tartalékot, hogy az áru időben a boltokba kerüljön."
+ ],
+ "meetQAs": [
+  {
+   "q": "Foglald össze a fő döntéseket, felelősöket és határidőket",
+   "a": "• **Indulás**: a párizsi és milánói zászlóshajó-bemutató **november 18., 10:00**\n• **Pop-up**: a Le Marais-i vitrinek átmentek az ellenőrzésen, **kedd reggel** érkeznek\n• **Csomagolás**: Lucas **péntek 12:00-ig** leadja a végleges FSC mintát\n• **Sajtóbemutató**: **42 szerkesztő** jelezte részvételét csütörtökre\n• **Költségkeret**: a Q4 európai kiskereskedelmi keret legfeljebb **€180,000**"
+  },
+  {
+   "q": "Milyen kockázatok vannak most, és mit javasolsz?",
+   "a": "• **Milánói vám**: a nyilatkozatokat **48 órával** előbb adjátok le, hogy ne csússzon a kihelyezés\n• **Offline állomások**: vasárnap este teszteljétek az akusztikát és az AI-demókat\n• **B-terv**: szombatig tartsatok Párizsban egy tartalék csomagolási stancot"
+  },
+  {
+   "q": "Írj egy megbeszélés-összefoglalót a csapatnak",
+   "a": "Sziasztok! Az európai bemutató végleges dátuma **november 18.** A Le Marais-i elemek **kedd reggel** érkeznek, Lucas **péntek délben** leadja a csomagolásmintát, csütörtökön **42 szerkesztőt** fogadunk. Tartsuk a **€180,000** keretet és a **48 órás milánói vámtartalékot**."
+  }
+ ],
+ "visionQAs": [
+  {
+   "q": "Fordítsd le ezt a francia étlapot. Mennyi a hagymaleves és a torta együtt?",
+   "a": "**Párizsi kávézó étlapja (francia → magyar)**\n• **Hagymaleves** *Soupe à l'oignon* — karamellizált hagyma, gruyère-es pirítós — **9,00€**\n• **Vajas croissant** *Croissant au beurre* — AOP Charentes vajjal készült leveles tészta — **3,50€**\n• **Tatin-torta** *Tarte Tatin* — meleg, karamellizált almás torta — **7,50€**\n• **Tejeskávé** *Café Crème* — dupla eszpresszó forró tejjel — **4,50€**\n\n**Leves + torta: 16,50€**"
+  },
+  {
+   "q": "Mi vegetáriánus, és milyen ital illik hozzá?",
+   "a": "• **Vegetáriánus**: a **croissant** és a **Tatin-torta** (a hagymaleves gyakran marhaalaplével készül — kérdezd meg a pincért).\n• **Ital**: egy **Café Crème (4,50€)** vagy normandiai almabor a meleg tortához ellensúlyozza a karamell édességét."
+  },
+  {
+   "q": "Adj két természetes francia mondatot rendeléshez és fizetéshez",
+   "a": "• **Rendelés**: *« Bonjour, je voudrais une soupe à l'oignon et une tarte Tatin, s'il vous plaît. »*\n• **Fizetés**: *« L'addition, s'il vous plaît — tout était délicieux ! »*"
+  }
+ ],
+ "detailTrans": [
+  "Jó reggelt mindenkinek — november 18-ra rögzítjük az európai zászlóshajó párizsi és milánói bemutatóját.",
+  "A Le Marais-i pop-up kiállítási elemei éjjel átmentek a raktári ellenőrzésen, kedd reggel érkeznek.",
+  "Lucas átnézi a végleges FSC akusztikus csomagolás próbanyomatait, és péntek délig kiküldi a mintákat.",
+  "A PR 42 vezető design- és tech-szerkesztőt erősített meg a csütörtöki zártkörű bemutatóra.",
+  "Minden demóállomás teljesen offline, az eszközön fut, a bemutatóterem Wi-Fi-je nélkül.",
+  "Kérlek, a Q4 európai pop-up gyártási költségeit tartsátok szigorúan €180,000 alatt.",
+  "A milánói szállításoknál számoljatok 48 óra vámkezelési tartalékkal a berendezés előtt.",
+  "Claire hétfő reggelig elkészíti a francia, német és olasz nyelvű bemutatótermi táblákat.",
+  "A párizsi, milánói és zürichi csapat végső jóváhagyása hétfőn 9:30-kor (CET) lesz."
+ ],
+ "archiveTitles": [
+  "Európai bemutató · Párizs, Milánó",
+  "Tokiói design system review",
+  "Le Marais terem akusztikai teszt",
+  "Q4 európai kisker költségkeret",
+  "Milánói vám és logisztika",
+  "FSC csomagolás beszállító",
+  "Sajtóbemutató vendéglista",
+  "Zürichi partnerprezentáció",
+  "Eszközön futó ASR késleltetés",
+  "Design áttekintés, 4-es stúdió",
+  "Építészeti beszélgetés, Párizs"
+ ]
+}

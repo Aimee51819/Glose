@@ -1,0 +1,7 @@
+{
+ "NSMicrophoneUsageDescription": "Mae angen mynediad i'r meicroffon ar Glose i drawsgrifio a chyfieithu lleferydd mewn amser real ar y ddyfais.",
+ "NSSpeechRecognitionUsageDescription": "Mae Glose yn defnyddio adnabod lleferydd Apple ar y ddyfais i drawsgrifio sain yn lleol.",
+ "NSLocalNetworkUsageDescription": "Dim ond pan fyddwch yn cysylltu â gweinydd Ollama neu weinydd sy'n gydnaws ag OpenAI rydych chi'n ei letya eich hun y mae Glose yn cael mynediad i'ch rhwydwaith lleol.",
+ "NSCameraUsageDescription": "Dim ond pan fyddwch yn tynnu llun i ofyn cwestiwn i fodel DA sy'n gallu gweld y mae Glose yn defnyddio'r camera.",
+ "NSPhotoLibraryUsageDescription": "Dim ond pan fyddwch yn dewis delwedd i ofyn cwestiwn i fodel DA sy'n gallu gweld y mae Glose yn cael mynediad i'ch lluniau."
+}

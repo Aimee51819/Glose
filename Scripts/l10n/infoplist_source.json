@@ -1,0 +1,16 @@
+{
+ "en": {
+  "NSMicrophoneUsageDescription": "Glose needs microphone access for real-time on-device speech transcription and translation.",
+  "NSSpeechRecognitionUsageDescription": "Glose uses Apple's on-device speech recognition to transcribe audio locally on your device.",
+  "NSLocalNetworkUsageDescription": "Glose accesses your local network only when you connect to a self-hosted Ollama or OpenAI-compatible server.",
+  "NSCameraUsageDescription": "Glose uses the camera only when you capture a photo to ask a vision-capable AI model.",
+  "NSPhotoLibraryUsageDescription": "Glose accesses your photo library only when you choose an image to ask a vision-capable AI model."
+ },
+ "zh-Hans": {
+  "NSMicrophoneUsageDescription": "Glose 需要访问麦克风以进行本地实时语音转录与翻译。",
+  "NSSpeechRecognitionUsageDescription": "Glose 使用 Apple 离线语音识别在设备本地转录音频内容。",
+  "NSLocalNetworkUsageDescription": "Glose 仅在您连接局域网内的 Ollama 或 OpenAI 兼容服务时访问本地网络。",
+  "NSCameraUsageDescription": "Glose 仅在您拍照向支持视觉能力的 AI 模型提问时使用相机。",
+  "NSPhotoLibraryUsageDescription": "Glose 仅在您选择图片向支持视觉能力的 AI 模型提问时访问相册。"
+ }
+}

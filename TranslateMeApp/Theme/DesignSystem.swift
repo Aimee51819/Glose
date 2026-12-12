@@ -3,8 +3,9 @@ import TranslateCore
 import UIKit
 
 extension Color {
-    static let jade = Color(red: 0.02, green: 0.49, blue: 0.40)
-    static let jadeBright = Color(red: 0.17, green: 0.80, blue: 0.63)
+    /// Solid accent of the active theme (historically "jade"; follows Settings → Theme).
+    static var jade: Color { ThemeStore.palette.tint }
+    static var jadeBright: Color { ThemeStore.palette.tintBright }
 
     static let appBackground = Color(uiColor: .systemGroupedBackground)
     static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
@@ -149,7 +150,7 @@ struct AppleMissingPackInlineCard: View {
                         .foregroundStyle(Color.jade)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
-                        .background(Color.jade.opacity(0.12), in: Capsule())
+                        .chipSurface(active: true)
                 }
                 .buttonStyle(.plain)
             }
@@ -400,8 +401,10 @@ struct TargetLanguageFormRow: View {
     let lang: AppLanguage
     @State private var showMoreSheet = false
 
+    @ObservedObject private var favorites = FavoriteLanguages.shared
+
     private var isCustomOrExtended: Bool {
-        !LanguageCatalog.targetLanguages.contains(where: { $0.code == selection })
+        !favorites.target.contains(selection)
     }
 
     var body: some View {
@@ -421,13 +424,13 @@ struct TargetLanguageFormRow: View {
                     }
                     Divider()
                 }
-                ForEach(LanguageCatalog.targetLanguages, id: \.code) { item in
+                ForEach(favorites.target, id: \.self) { code in
                     Button {
-                        selection = item.code
+                        selection = code
                     } label: {
                         HStack {
-                            Text(LanguageCatalog.targetTitle(item.code, in: lang))
-                            if selection == item.code {
+                            Text(LanguageCatalog.targetTitle(code, in: lang))
+                            if selection == code {
                                 Image(systemName: "checkmark")
                             }
                         }
@@ -467,15 +470,41 @@ struct TargetLanguageMoreSheet: View {
     @State private var searchText = ""
     @State private var customInput = ""
 
-    private var filteredCodes: [String] {
-        let base = appleCodes.isEmpty ? LanguageCatalog.targetLanguages.map(\.code) : appleCodes
-        let q = searchText.clean.lowercased()
-        guard !q.isEmpty else { return base }
-        return base.filter { code in
-            let title = LanguageCatalog.targetTitle(code, in: lang).lowercased()
-            let enTitle = LanguageCatalog.targetTitle(code, in: .en).lowercased()
-            return title.contains(q) || enTitle.contains(q) || code.lowercased().contains(q)
+    /// The user's common languages (Settings → Common Languages) — always listed first.
+    private var pinnedCodes: [String] { FavoriteLanguages.shared.target }
+
+    /// Everything else: Apple Translation's languages, plus (for AI translation, which handles any
+    /// language) every language Glose's UI supports. Sorted by localized name, pinned ones removed.
+    private var otherCodes: [String] {
+        var codes = appleCodes
+        if allowCustom {
+            codes += AppLanguage.allCases.filter { $0 != .system }.map(\.localeIdentifier)
+            // Every language the system can name (AI translation handles any language).
+            let english = Locale(identifier: "en")
+            codes += Locale.LanguageCode.isoLanguageCodes
+                .map(\.identifier)
+                .filter { $0.count == 2 && english.localizedString(forLanguageCode: $0) != nil }
         }
+        let pinnedTitles = Set(pinnedCodes.map { LanguageCatalog.targetTitle($0, in: lang) })
+        var seenTitles = Set<String>()
+        return codes
+            .filter { !pinnedCodes.contains($0) }
+            .filter { code in
+                let title = LanguageCatalog.targetTitle(code, in: lang)
+                return !pinnedTitles.contains(title) && seenTitles.insert(title).inserted
+            }
+            .sorted {
+                LanguageCatalog.targetTitle($0, in: lang)
+                    .localizedCaseInsensitiveCompare(LanguageCatalog.targetTitle($1, in: lang)) == .orderedAscending
+            }
+    }
+
+    private func matches(_ code: String) -> Bool {
+        let q = searchText.clean.lowercased()
+        guard !q.isEmpty else { return true }
+        let title = LanguageCatalog.targetTitle(code, in: lang).lowercased()
+        let enTitle = LanguageCatalog.targetTitle(code, in: .en).lowercased()
+        return title.contains(q) || enTitle.contains(q) || code.lowercased().contains(q)
     }
 
     var body: some View {
@@ -491,19 +520,32 @@ struct TargetLanguageMoreSheet: View {
                             .submitLabel(.done)
                             .onSubmit { applyCustom() }
 
-                            Button(tr("应用", en: "Apply", in: lang)) {
+                            // Borderless so the tap reaches the button, not the row's text field.
+                            Button {
                                 applyCustom()
+                            } label: {
+                                Text(tr("应用", en: "Apply", in: lang))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 6)
+                                    .background(Color.jade.opacity(customInput.clean.isEmpty ? 0.35 : 1), in: Capsule())
                             }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.jade)
-                            .controlSize(.small)
+                            .buttonStyle(.borderless)
                             .disabled(customInput.clean.isEmpty)
                         }
                     }
                 }
 
+                let pinned = pinnedCodes.filter(matches)
+                if !pinned.isEmpty {
+                    Section(tr("常用语言", en: "Common Languages", in: lang)) {
+                        ForEach(pinned, id: \.self) { code in languageRow(code) }
+                    }
+                }
+
                 Section(tr("所有支持语言", en: "All Supported Languages", in: lang)) {
-                    if loading && appleCodes.isEmpty {
+                    if loading && appleCodes.isEmpty && !allowCustom {
                         HStack(spacing: 10) {
                             ProgressView().controlSize(.small)
                             Text(tr("正在加载语言列表…", en: "Loading languages...", in: lang))
@@ -511,28 +553,7 @@ struct TargetLanguageMoreSheet: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    ForEach(filteredCodes, id: \.self) { code in
-                        Button {
-                            selection = code
-                            dismiss()
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(LanguageCatalog.targetTitle(code, in: lang))
-                                        .foregroundStyle(.primary)
-                                    Text(code)
-                                        .font(.caption2.monospaced())
-                                        .foregroundStyle(.tertiary)
-                                }
-                                Spacer()
-                                if selection == code {
-                                    Image(systemName: "checkmark")
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(Color.jade)
-                                }
-                            }
-                        }
-                    }
+                    ForEach(otherCodes.filter(matches), id: \.self) { code in languageRow(code) }
                 }
             }
             .searchable(text: $searchText, prompt: tr("搜索语言", en: "Search language", in: lang))
@@ -554,9 +575,36 @@ struct TargetLanguageMoreSheet: View {
         }
     }
 
+    private func languageRow(_ code: String) -> some View {
+        Button {
+            selection = code
+            dismiss()
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(LanguageCatalog.targetTitle(code, in: lang))
+                        .foregroundStyle(.primary)
+                    Text(code)
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.tertiary)
+                }
+                Spacer()
+                if selection == code {
+                    Image(systemName: "checkmark")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.jade)
+                }
+            }
+        }
+    }
+
     private func applyCustom() {
         let trimmed = customInput.clean
         guard !trimmed.isEmpty else { return }
+        // Keep custom languages as menu options (Settings → Common Languages) so they aren't lost.
+        if !FavoriteLanguages.shared.target.contains(trimmed) {
+            FavoriteLanguages.shared.target.append(trimmed)
+        }
         selection = trimmed
         dismiss()
     }
@@ -581,10 +629,7 @@ struct QuickTranslateIconToggle: View {
                 }
             }
             .frame(width: 30, height: 26)
-            .background(
-                isOn ? Color.jade.opacity(0.14) : Color.cardBackground,
-                in: Capsule()
-            )
+            .chipSurface(active: isOn)
             .overlay(
                 Capsule().stroke(isOn ? Color.jade.opacity(0.32) : Color.primary.opacity(0.06), lineWidth: 1)
             )
@@ -606,8 +651,9 @@ struct ASRModelStatusPill: View {
         session.isASRReadyForInstantStart
     }
 
+    /// Ready = the active theme color (green / blue / gold); not loaded yet = always red.
     private var statusColor: Color {
-        isReady ? .green : .red
+        isReady ? .jade : .red
     }
 
     private var modelLabel: String {
@@ -740,7 +786,7 @@ struct ASRSettingsSheet: View {
                     } else {
                         HStack(spacing: 8) {
                             Circle()
-                                .fill(session.isASRReadyForInstantStart ? Color.green : Color.red)
+                                .fill(session.isASRReadyForInstantStart ? Color.jade : Color.red)
                                 .frame(width: 8, height: 8)
 
                             if session.settings.asrEngine == .apple {
@@ -760,7 +806,7 @@ struct ASRSettingsSheet: View {
                                     Button(session.nemotronIncompleteBytes > 0
                                            ? tr("继续下载", en: "Resume", in: l)
                                            : tr("下载", en: "Download", in: l)) {
-                                        session.downloadNemotron()
+                                        DownloadGate.shared.confirm(sizeLabel: "~600 MB") { session.downloadNemotron() }
                                     }
                                     .buttonStyle(.borderedProminent)
                                     .tint(.jade)
@@ -769,21 +815,19 @@ struct ASRSettingsSheet: View {
                             } else {
                                 Text(tr("已加载就绪", en: "Loaded & Ready", in: l))
                                     .font(.subheadline)
-                                    .foregroundStyle(.green)
+                                    .foregroundStyle(Color.jade)
                             }
                         }
                     }
                 }
 
                 Section(tr("语音语言", en: "Speech Language", in: l)) {
-                    Picker(tr("识别语言", en: "Language", in: l), selection: $session.settings.speechLocale) {
-                        ForEach(LanguageCatalog.speechLocales, id: \.code) { item in
-                            if item.code != "auto" || session.settings.asrEngine == .nemotron {
-                                Text(LanguageCatalog.speechTitle(item.code, in: l)).tag(item.code)
-                            }
-                        }
-                    }
+                    SpeechLanguageFormRow(title: tr("识别语言", en: "Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine == .nemotron, lang: l)
                     .disabled(session.isRecording)
+
+                    if session.settings.asrEngine == .apple {
+                        ApplePackStatusRow(kind: .speech(session.settings.speechLocale), session: session, lang: l)
+                    }
                 }
             }
             .navigationTitle(tr("语音识别设置", en: "Speech Settings", in: l))

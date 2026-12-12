@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Glose ต้องการเข้าถึงไมโครโฟนเพื่อถอดเสียงพูดและแปลแบบเรียลไทม์บนอุปกรณ์";
+"NSSpeechRecognitionUsageDescription" = "Glose ใช้การรู้จำเสียงพูดบนอุปกรณ์ของ Apple เพื่อถอดเสียงภายในอุปกรณ์ของคุณ";
+"NSLocalNetworkUsageDescription" = "Glose จะเข้าถึงเครือข่ายเฉพาะที่เฉพาะเมื่อคุณเชื่อมต่อกับเซิร์ฟเวอร์ Ollama หรือเซิร์ฟเวอร์ที่รองรับ OpenAI ที่คุณโฮสต์เอง";
+"NSCameraUsageDescription" = "Glose จะใช้กล้องเฉพาะเมื่อคุณถ่ายรูปเพื่อถามโมเดล AI ที่รองรับการมองเห็น";
+"NSPhotoLibraryUsageDescription" = "Glose จะเข้าถึงรูปภาพของคุณเฉพาะเมื่อคุณเลือกภาพเพื่อถามโมเดล AI ที่รองรับการมองเห็น";

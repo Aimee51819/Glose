@@ -47,15 +47,15 @@ struct TextTranslatorView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color.jade.opacity(0.11), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .glassCard(cornerRadius: 14)
                 .padding(.horizontal, 12)
                 .padding(.bottom, 6)
             }
 
             GeometryReader { geo in
                 let sideBySide = geo.size.width >= 680
-                let pad: CGFloat = 12
-                let gap: CGFloat = 10
+                let pad: CGFloat = sideBySide ? 20 : 14
+                let gap: CGFloat = sideBySide ? 14 : 12
 
                 if sideBySide {
                     let cardW = max(120, (geo.size.width - pad * 2 - gap) / 2)
@@ -80,7 +80,8 @@ struct TextTranslatorView: View {
                 }
             }
         }
-        .background(Color.appBackground.ignoresSafeArea(edges: .bottom))
+        .background(AuroraBackdrop())
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationTitle(embeddedInLive ? "" : tr("文本翻译", en: "Translate", fr: "Traduire", es: "Traducir", in: l))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -142,12 +143,28 @@ struct TextTranslatorView: View {
 
     private func compactControlsBar(lang l: AppLanguage) -> some View {
         HStack(spacing: 8) {
-            Picker("", selection: $useAI) {
-                Text(tr("Apple 翻译", en: "Apple", in: l)).tag(false)
-                Text(tr("AI 翻译", en: "AI", in: l)).tag(true)
+            HStack(spacing: 2) {
+                ForEach([false, true], id: \.self) { ai in
+                    let selected = useAI == ai
+                    Button {
+                        withAnimation(.snappy(duration: 0.18)) { useAI = ai }
+                    } label: {
+                        Text(ai ? tr("AI 翻译", en: "AI", in: l) : tr("Apple 翻译", en: "Apple", in: l))
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background {
+                                if selected { Capsule().fill(Aurora.linear) }
+                            }
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 164)
+            .padding(3)
+            .chipSurface()
 
             if useAI {
                 // Single tap-to-toggle icon button: Local AI (device icon) <-> Online AI (globe icon)
@@ -158,9 +175,10 @@ struct TextTranslatorView: View {
                 } label: {
                     Image(systemName: aiBackend == .localHyMT ? deviceSymbol : "globe")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 32, height: 30)
-                        .background(Color.jade, in: Circle())
+                        .foregroundStyle(Color.jade)
+                        .frame(width: 34, height: 34)
+                        .background(Color.jade.opacity(0.13), in: Circle())
+                        .overlay(Circle().strokeBorder(Color.jade.opacity(0.26), lineWidth: 1))
                         .contentTransition(.symbolEffect(.replace))
                 }
                 .buttonStyle(.plain)
@@ -176,8 +194,9 @@ struct TextTranslatorView: View {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 28, height: 28)
-                        .background(Color.cardBackground, in: Circle())
+                        .frame(width: 34, height: 34)
+                        .background(Color.auroraCard, in: Circle())
+                        .overlay(Circle().strokeBorder(Color.glassStroke, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -223,22 +242,22 @@ struct TextTranslatorView: View {
                         .font(.system(size: 9))
                         .foregroundStyle(Color.jade)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color.cardBackground, in: Capsule())
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .chipSurface()
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
 
     private func sourceCard(lang l: AppLanguage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(tr("原文（自动识别）", en: "SOURCE (AUTO)", in: l))
-                    .font(.caption2.weight(.bold))
-                    .tracking(0.6)
-                    .foregroundStyle(.secondary)
+                Circle()
+                    .fill(Color.secondary.opacity(0.5))
+                    .frame(width: 6, height: 6)
+                EyebrowLabel(text: tr("原文（自动识别）", en: "SOURCE (AUTO)", in: l))
                 Spacer()
                 if !session.textInput.isEmpty {
                     Button {
@@ -255,10 +274,10 @@ struct TextTranslatorView: View {
                     }
                 } label: {
                     Label(tr("粘贴", en: "Paste", in: l), systemImage: "doc.on.clipboard")
-                        .font(.caption.weight(.medium))
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.mini)
+                .buttonStyle(.plain)
             }
 
             ZStack(alignment: .topLeading) {
@@ -294,26 +313,23 @@ struct TextTranslatorView: View {
                         Text(tr("翻译", en: "Translate", in: l))
                             .font(.subheadline.weight(.semibold))
                     }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(session.textInput.clean.isEmpty ? Color.secondary.opacity(0.35) : Color.jade, in: Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(AuroraPrimaryButtonStyle(compact: true))
+                .opacity(session.textInput.clean.isEmpty ? 0.45 : 1)
                 .disabled(session.textInput.clean.isEmpty || session.isTextTranslating)
             }
         }
-        .padding(14)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(16)
+        .glassCard(cornerRadius: 22)
     }
 
     private func targetCard(lang l: AppLanguage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l).uppercased())
-                    .font(.caption2.weight(.bold))
-                    .tracking(0.6)
-                    .foregroundStyle(Color.jade)
+                Circle()
+                    .fill(Color.secondary.opacity(0.5))
+                    .frame(width: 6, height: 6)
+                EyebrowLabel(text: "\(tr("译文", en: "TRANSLATION", in: l)) · \(LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l).uppercased())")
 
                 if useAI && aiBackend == .openAICompatible && !session.settings.onlineTranslator.model.clean.isEmpty {
                     Text("· \(session.settings.onlineTranslator.provider.rawValue)")
@@ -348,10 +364,10 @@ struct TextTranslatorView: View {
                             copiedFeedback ? tr("已复制", en: "Copied", in: l) : tr("复制", en: "Copy", in: l),
                             systemImage: copiedFeedback ? "checkmark" : "doc.on.doc"
                         )
-                        .font(.caption.weight(.medium))
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.mini)
+                    .buttonStyle(.plain)
                 }
             }
 
@@ -410,12 +426,8 @@ struct TextTranslatorView: View {
                 .padding(.bottom, 4)
             }
         }
-        .padding(14)
-        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color.jade.opacity(0.22), lineWidth: 1)
-        )
+        .padding(16)
+        .glassCard(cornerRadius: 22)
     }
 
     private func recentHistorySheet(lang l: AppLanguage) -> some View {
@@ -494,8 +506,8 @@ private struct TextVoiceInputButton: View {
 
                 ZStack {
                     Circle()
-                        .fill(isRecording ? Color.red : Color.jade)
-                        .shadow(color: (isRecording ? Color.red : Color.jade).opacity(isRecording ? 0.42 : 0.28), radius: isRecording ? 12 : 8, y: isRecording ? 4 : 3)
+                        .fill(isRecording ? AnyShapeStyle(Aurora.recording) : AnyShapeStyle(Aurora.diagonal))
+                        .shadow(color: (isRecording ? Color.red : Color.auroraJade).opacity(isRecording ? 0.42 : 0.28), radius: isRecording ? 12 : 8, y: isRecording ? 4 : 3)
 
                     if isRecording {
                         VStack(spacing: 2) {

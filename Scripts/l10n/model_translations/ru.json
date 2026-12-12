@@ -1,0 +1,9 @@
+{
+ "asr.nemotron.row": "Многоязычное локальное потоковое ASR (ANE, ~600 МБ)",
+ "asr.apple.subtitle": "Встроенное распознавание на устройстве с минимальным расходом памяти",
+ "asr.nemotron.subtitle": "Многоязычный потоковый Core ML / ANE (загрузка ~600 МБ)",
+ "model.hymt3.subtitle": "Специалист по переводу на 102 языка (Metal GPU, ~1,35 ГБ)",
+ "model.qwen35_2b.subtitle": "Универсальный локальный перевод, ответы и зрение (Metal GPU, ~1,95 ГБ)",
+ "model.qwen35_08b.subtitle": "Сверхлегкий локальный перевод, ответы и зрение (Metal GPU, ~735 МБ)",
+ "translator.hymt.subtitle": "Высокоточный перевод локальным ИИ (Hy-MT3 1.8B, Metal GPU)"
+}

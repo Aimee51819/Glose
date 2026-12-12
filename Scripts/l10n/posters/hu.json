@@ -1,0 +1,62 @@
+{
+ "iphone": {
+  "p1_pill": "Mozi feliratmód",
+  "p1_title": "Saját külső\nfeliratkijelződ",
+  "p1_sub": "Állítsd fekvő helyzetbe az iPhone-t bármely monitor alatt a tiszta kétnyelvű feliratokért.",
+  "p2_pill": "Élő fordítás a Dynamic Islandben",
+  "p2_title": "Bármilyen videó\nélő Island-felirattal",
+  "p2_sub": "A fordítás valós időben jelenik meg a Dynamic Islandben, a videó pedig teljes képernyős marad.",
+  "p2_vid_title": "Csendes terek · Párizsi beszélgetés",
+  "p2_vid_meta": "Design Atelier · Párizs",
+  "p3_pill": "100% offline megbeszélés-AI",
+  "p3_title": "Átírás és összegzés\ninternet nélkül",
+  "p3_sub": "Élő beszédátírás és helyi Qwen-összefoglalók privátan, az eszközödön.",
+  "p4_pill": "Helyi LLM · Fotó OCR",
+  "p4_title": "Helyi AI-chat és\nfotófordítás",
+  "p4_sub": "Csevegj offline, vagy fotózz le egy étlapot, diát, oldalt az azonnali Qwen Vision fordításért.",
+  "p5_pill": "Apple + hangolt helyi AI",
+  "p5_title": "Apple vagy eszközön\nfutó AI-modellek",
+  "p5_sub": "Azonnal működik az Apple Speech-csel, plusz NVIDIA Nemotron, Hy-MT és Qwen.",
+  "p5_chips": [
+   "Apple natív",
+   "NVIDIA Nemotron",
+   "Hy-MT",
+   "Qwen Vision"
+  ],
+  "p6_pill": "Fiók nélkül · Ingyenes, nyílt",
+  "p6_title": "Nincs követés. Offline.\nOkos archívum.",
+  "p6_sub": "Saját kulcs nélkül nincs hálózati forgalom. Csillagozz, exportálj hangot vagy feliratot.",
+  "p6_chips": [
+   "Fiók nélkül",
+   "100% offline",
+   "Nincs követés",
+   "Nyílt forrás"
+  ]
+ },
+ "ipad": {
+  "p1_pill": "Mozi feliratpanel",
+  "p1_title": "Bármely tévéből kétnyelvű mozi",
+  "p1_sub": "Tedd az iPadet a dohányzóasztalra a hatalmas, kontrasztos, hanggal szinkron kétnyelvű feliratokért.",
+  "p2_pill": "iPad Split View · 3/4 + 1/4",
+  "p2_title": "Nézd és értsd egymás mellett",
+  "p2_sub": "Videó a képernyő 3/4-én, közben a Glose élő kétnyelvű mozifeliratot mutat az 1/4-en.",
+  "p2_vid_title": "Csendes terek · Párizsi beszélgetés",
+  "p3_pill": "Osztott AI · 100% offline",
+  "p3_title": "Privát offline megbeszélés-stúdió",
+  "p3_sub": "Bal oldalon átirat és fordítás, jobbra azonnali Qwen-összefoglaló az eszközön.",
+  "p4_pill": "Helyi AI-chat · OCR",
+  "p4_title": "Offline AI és fotófordítás",
+  "p4_sub": "Csevegj offline a Qwennel, és fordíts étlapot vagy diát közvetlenül fotóról.",
+  "p5_pill": "Apple + hangolt helyi AI",
+  "p5_title": "Gyors és pontos, az eszközön",
+  "p5_sub": "Kezdd azonnal az Apple motorjaival, vagy töltsd le az NVIDIA Nemotront, Hy-MT-t és Qwent.",
+  "p6_pill": "Fiók nélkül · Okos könyvtár",
+  "p6_title": "Teljes adatvédelem, okos archívum",
+  "p6_sub": "Csillagozd a fontosakat, fordíts más motorral bármikor, és exportálj könnyedén."
+ },
+ "creative": {
+  "header_sub": "Kétnyelvű feliratok · Helyi AI",
+  "search_title": "Élő kétnyelvű\nfeliratok és AI",
+  "search_desc": "Eszközön futó átírás, mozifeliratok\nés offline helyi AI."
+ }
+}

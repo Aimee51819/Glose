@@ -133,8 +133,25 @@ public actor NemotronASREngine {
             onProgress(1.0, tr("Nemotron 3.5 已安装", en: "Nemotron 3.5 installed"))
             return
         }
-        let useMirror = ModelDownloadEndpoint.usesChinaMirror(for: source)
-        ModelRegistry.baseURL = ModelDownloadEndpoint.resolveBaseURL(for: source)
+        let bases = await ModelDownloadEndpoint.candidateBaseURLs(for: source)
+        for (idx, baseURL) in bases.enumerated() {
+            do {
+                try await download(baseURL: baseURL, onProgress: onProgress)
+                return
+            } catch {
+                let isLast = idx == bases.count - 1
+                if isLast || ModelDownloadEndpoint.isUserCancellation(error) { throw error }
+                onProgress(0.02, tr("无法连接 Hugging Face，正在切换到中国大陆镜像…", en: "Hugging Face unreachable — switching to the China mirror..."))
+            }
+        }
+    }
+
+    private func download(
+        baseURL: String,
+        onProgress: @escaping @Sendable (Double, String) -> Void
+    ) async throws {
+        let useMirror = baseURL == ModelDownloadEndpoint.chinaMirrorBaseURL
+        ModelRegistry.baseURL = baseURL
         onProgress(
             0.02,
             useMirror

@@ -1,0 +1,5 @@
+"NSMicrophoneUsageDescription" = "Teastaíonn rochtain ar an micreafón ó Glose chun caint a thras-scríobh agus a aistriú i bhfíor-am ar an ngléas.";
+"NSSpeechRecognitionUsageDescription" = "Úsáideann Glose aithint cainte Apple ar an ngléas chun fuaim a thras-scríobh go háitiúil.";
+"NSLocalNetworkUsageDescription" = "Ní úsáideann Glose do líonra áitiúil ach amháin nuair a cheanglaíonn tú le freastalaí Ollama nó freastalaí atá comhoiriúnach le OpenAI a óstálann tú féin.";
+"NSCameraUsageDescription" = "Ní úsáideann Glose an ceamara ach amháin nuair a thógann tú grianghraf chun ceist a chur ar mhúnla IS a bhfuil cumas radhairc aige.";
+"NSPhotoLibraryUsageDescription" = "Ní fhaigheann Glose rochtain ar do ghrianghraif ach amháin nuair a roghnaíonn tú íomhá chun ceist a chur ar mhúnla IS a bhfuil cumas radhairc aige.";
