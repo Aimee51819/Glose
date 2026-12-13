@@ -110,13 +110,13 @@
  {
   "zh": "请在系统设置中授予「语音识别」权限。",
   "en": "Please grant Speech Recognition permission in Settings.",
-  "where": "AppleSpeechASR.swift:205",
+  "where": "AppleSpeechASR.swift:247",
   "id": "3e298572"
  },
  {
   "zh": "当前语言不支持设备端 Apple 语音识别，请切换语言或使用 Nemotron 3.5。",
   "en": "On-device Apple Speech is unavailable for this language. Switch locale or use Nemotron 3.5.",
-  "where": "AppleSpeechASR.swift:210",
+  "where": "AppleSpeechASR.swift:252",
   "id": "28962ccd"
  },
  {
@@ -298,6 +298,18 @@
   "en": "Audio is empty.",
   "where": "AudioPipeline.swift:310",
   "id": "b6fe341e"
+ },
+ {
+  "zh": "首次启用 AI 模型",
+  "en": "Starting AI for the First Time",
+  "where": "Aurora.swift:375",
+  "id": "8c2f4ddb"
+ },
+ {
+  "zh": "正在优化系统，大约需要 30–40 秒，请稍候。",
+  "en": "Optimizing for this device — about 30–40 seconds. Please wait.",
+  "where": "Aurora.swift:377",
+  "id": "3fcf3094"
  },
  {
   "zh": "原文",
@@ -992,55 +1004,55 @@
  {
   "zh": "本地翻译返回为空。",
   "en": "Local translation returned empty output.",
-  "where": "HyMTLocal.swift:710",
+  "where": "HyMTLocal.swift:718",
   "id": "089a5f18"
  },
  {
   "zh": "本地模型返回为空。",
   "en": "Local model returned empty output.",
-  "where": "HyMTLocal.swift:773",
+  "where": "HyMTLocal.swift:781",
   "id": "66ade1e6"
  },
  {
   "zh": "无法连接 Hugging Face，正在切换到中国大陆镜像…",
   "en": "Hugging Face unreachable — switching to the China mirror...",
-  "where": "HyMTLocal.swift:801",
+  "where": "HyMTLocal.swift:809",
   "id": "c163e0e6"
  },
  {
   "zh": "正在连接中国大陆镜像 (HF-Mirror)…",
   "en": "Connecting to China Mirror (HF-Mirror)...",
-  "where": "HyMTLocal.swift:820",
+  "where": "HyMTLocal.swift:828",
   "id": "e8a39d01"
  },
  {
   "zh": "正在连接 Hugging Face…",
   "en": "Connecting to Hugging Face...",
-  "where": "HyMTLocal.swift:821",
+  "where": "HyMTLocal.swift:829",
   "id": "a7c0609f"
  },
  {
   "zh": "{0} 已安装就绪",
   "en": "{0} installed and ready",
-  "where": "HyMTLocal.swift:862",
+  "where": "HyMTLocal.swift:870",
   "id": "99542751"
  },
  {
   "zh": "正在下载 {0} · {1}",
   "en": "Downloading {0} · {1}",
-  "where": "HyMTLocal.swift:898",
+  "where": "HyMTLocal.swift:906",
   "id": "d70b85d0"
  },
  {
   "zh": "正在校验 SHA-256 完整性…",
   "en": "Verifying SHA-256 checksum...",
-  "where": "HyMTLocal.swift:904",
+  "where": "HyMTLocal.swift:912",
   "id": "789dc3b8"
  },
  {
   "zh": "模型校验失败（SHA-256 不匹配），请重新下载。",
   "en": "SHA-256 checksum mismatch. Please retry download.",
-  "where": "HyMTLocal.swift:908",
+  "where": "HyMTLocal.swift:916",
   "id": "80eb1852"
  },
  {
@@ -1802,223 +1814,223 @@
  {
   "zh": "上一步",
   "en": "Back",
-  "where": "OnboardingView.swift:157",
+  "where": "OnboardingView.swift:152",
   "id": "75ef1241"
  },
  {
   "zh": "第 1 步，共 2 步",
   "en": "Step 1 of 2",
-  "where": "OnboardingView.swift:164",
+  "where": "OnboardingView.swift:159",
   "id": "cfcfe185"
  },
  {
   "zh": "第 2 步，共 2 步",
   "en": "Step 2 of 2",
-  "where": "OnboardingView.swift:165",
+  "where": "OnboardingView.swift:160",
   "id": "45464018"
  },
  {
   "zh": "跳过",
   "en": "Skip",
-  "where": "OnboardingView.swift:173",
+  "where": "OnboardingView.swift:168",
   "id": "31a98593"
  },
  {
   "zh": "下一步",
   "en": "Next",
-  "where": "OnboardingView.swift:205",
+  "where": "OnboardingView.swift:200",
   "id": "ea0ef2ae"
  },
  {
   "zh": "继续",
   "en": "Continue",
-  "where": "OnboardingView.swift:207",
+  "where": "OnboardingView.swift:202",
   "id": "1fc1afc5"
  },
  {
   "zh": "开始使用",
   "en": "Get Started",
-  "where": "OnboardingView.swift:209",
+  "where": "OnboardingView.swift:204",
   "id": "60ff1335"
  },
  {
   "zh": "电影字幕模式",
   "en": "Cinema Subtitles",
-  "where": "OnboardingView.swift:263",
+  "where": "OnboardingView.swift:258",
   "id": "da19af57"
  },
  {
   "zh": "把屏幕变成双语字幕板",
   "en": "Turn Any Screen Into a Subtitle Board",
-  "where": "OnboardingView.swift:264",
+  "where": "OnboardingView.swift:259",
   "id": "1050695d"
  },
  {
   "zh": "横放 iPhone 或把 iPad 立在电视前，实时显示大字号双语字幕，看视频、听讲座都不错过。",
   "en": "Stand your iPhone sideways or put your iPad in front of the TV for large, live bilingual subtitles.",
-  "where": "OnboardingView.swift:265",
+  "where": "OnboardingView.swift:260",
   "id": "8839c763"
  },
  {
   "zh": "会议 AI 问答",
   "en": "Meeting AI Q&A",
-  "where": "OnboardingView.swift:274",
+  "where": "OnboardingView.swift:269",
   "id": "150a035d"
  },
  {
   "zh": "边听边问，本地 AI 即时回答",
   "en": "Ask While You Listen",
-  "where": "OnboardingView.swift:275",
+  "where": "OnboardingView.swift:270",
   "id": "5651b6f4"
  },
  {
   "zh": "基于实时转录一键总结要点、提取待办、建议回复，全部在设备上完成，无需联网。",
   "en": "Summarize, extract action items and draft replies from the live transcript — fully on-device, no internet needed.",
-  "where": "OnboardingView.swift:276",
+  "where": "OnboardingView.swift:271",
   "id": "e1c888a2"
  },
  {
   "zh": "欢迎使用 Glose",
   "en": "Welcome to Glose",
-  "where": "OnboardingView.swift:303",
+  "where": "OnboardingView.swift:298",
   "id": "b39c5761"
  },
  {
   "zh": "选择主题色调",
   "en": "Pick Your Theme Color",
-  "where": "OnboardingView.swift:349",
+  "where": "OnboardingView.swift:344",
   "id": "76068969"
  },
  {
   "zh": "点一下即可预览，界面和 App 图标都会换成对应颜色。之后可以在设置中随时更改。",
   "en": "Tap to preview — the app and its icon switch to that color. You can change it anytime in Settings.",
-  "where": "OnboardingView.swift:352",
+  "where": "OnboardingView.swift:347",
   "id": "5b615c42"
  },
  {
   "zh": "其他",
   "en": "Other",
-  "where": "OnboardingView.swift:411",
+  "where": "OnboardingView.swift:406",
   "id": "1a26edf9"
  },
  {
   "zh": "选择语言",
   "en": "Choose Languages",
-  "where": "OnboardingView.swift:444",
+  "where": "OnboardingView.swift:439",
   "id": "588fe04b"
  },
  {
   "zh": "先完成基础设置：告诉 Glose 你要听的是什么语言，以及要翻译成什么语言。之后随时可以在转译设置中更改。",
   "en": "First, the basics: which language you'll be listening to, and what to translate it into. You can change this anytime.",
-  "where": "OnboardingView.swift:446",
+  "where": "OnboardingView.swift:441",
   "id": "9694d0e5"
  },
  {
   "zh": "转录语言",
   "en": "Speech Language",
-  "where": "OnboardingView.swift:454",
+  "where": "OnboardingView.swift:449",
   "id": "3d081100"
  },
  {
   "zh": "本地模型",
   "en": "Local Models",
-  "where": "OnboardingView.swift:548",
+  "where": "OnboardingView.swift:543",
   "id": "b0253cd0"
  },
  {
   "zh": "根据上一步的选择，检查 Apple 原生的设备端识别与翻译是否支持；不支持的部分需要下载本地 AI 模型。",
   "en": "Based on your choices, we check whether Apple's on-device speech and translation support them. Anything unsupported needs a local AI model.",
-  "where": "OnboardingView.swift:550",
+  "where": "OnboardingView.swift:545",
   "id": "452af920"
  },
  {
   "zh": "需要下载",
   "en": "Required",
-  "where": "OnboardingView.swift:563",
+  "where": "OnboardingView.swift:558",
   "id": "37aa349f"
  },
  {
   "zh": "可选下载",
   "en": "Optional",
-  "where": "OnboardingView.swift:569",
+  "where": "OnboardingView.swift:564",
   "id": "6f34f8a7"
  },
  {
   "zh": "下载会在后台进行。之后也可以在「设置 → 本地模型」中下载或删除。",
   "en": "Downloads continue in the background. You can manage models anytime in Settings → Local Models.",
-  "where": "OnboardingView.swift:575",
+  "where": "OnboardingView.swift:570",
   "id": "fd2c2c29"
  },
  {
   "zh": "正在检查 Apple 对你的语言的支持…",
   "en": "Checking Apple support for your languages...",
-  "where": "OnboardingView.swift:584",
+  "where": "OnboardingView.swift:579",
   "id": "a5530a4b"
  },
  {
   "zh": "{0} · 转录",
   "en": "{0} · Transcription",
-  "where": "OnboardingView.swift:624",
+  "where": "OnboardingView.swift:619",
   "id": "48b213e9"
  },
  {
   "zh": "Apple 原生支持，可以直接使用",
   "en": "Supported by Apple on-device",
-  "where": "OnboardingView.swift:626",
+  "where": "OnboardingView.swift:621",
   "id": "7075ad4e"
  },
  {
   "zh": "Apple 原生不支持，需要下载 Nemotron",
   "en": "Not supported by Apple — download Nemotron",
-  "where": "OnboardingView.swift:627",
+  "where": "OnboardingView.swift:622",
   "id": "4eb96987"
  },
  {
   "zh": "{0} · 翻译",
   "en": "{0} · Translation",
-  "where": "OnboardingView.swift:630",
+  "where": "OnboardingView.swift:625",
   "id": "d861031a"
  },
  {
   "zh": "源语言由 Nemotron 自动识别，需要 Hy-MT3 来翻译",
   "en": "Source language is auto-detected — Hy-MT3 is needed to translate",
-  "where": "OnboardingView.swift:632",
+  "where": "OnboardingView.swift:627",
   "id": "62b18d39"
  },
  {
   "zh": "Apple 原生不支持，需要下载 Hy-MT3",
   "en": "Not supported by Apple — download Hy-MT3",
-  "where": "OnboardingView.swift:635",
+  "where": "OnboardingView.swift:630",
   "id": "a89c861c"
  },
  {
   "zh": "不下载对应模型的话，Glose 将无法处理这种语言。",
   "en": "Without these models, Glose can't handle this language.",
-  "where": "OnboardingView.swift:638",
+  "where": "OnboardingView.swift:633",
   "id": "8e9c997c"
  },
  {
   "zh": "同时支持 AI 问答与翻译",
   "en": "Also powers AI Q&A",
-  "where": "OnboardingView.swift:680",
+  "where": "OnboardingView.swift:675",
   "id": "e302d536"
  },
  {
   "zh": "需要",
   "en": "Required",
-  "where": "OnboardingView.swift:700",
+  "where": "OnboardingView.swift:695",
   "id": "d6e5de19"
  },
  {
   "zh": "可以先进入下一步，连上 Wi-Fi 后再到设置中下载",
   "en": "You can continue now and download later on Wi-Fi in Settings",
-  "where": "OnboardingView.swift:782",
+  "where": "OnboardingView.swift:777",
   "id": "83d5e755"
  },
  {
   "zh": "模型会在后台继续下载，可以进入下一步",
   "en": "It keeps downloading in the background — you can continue",
-  "where": "OnboardingView.swift:783",
+  "where": "OnboardingView.swift:778",
   "id": "adf1e069"
  },
  {

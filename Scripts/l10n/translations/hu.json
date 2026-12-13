@@ -457,5 +457,7 @@
  "f24ddc2b": "Kiválasztva",
  "0eb3d570": "Átírja a videólejátszókban lejátszott hangot",
  "a8380ea2": "A rendszer közvetítési / képernyőmegosztási lapja azonnal megnyílik. Válaszd a Glose Audio lehetőséget vagy a képernyőt más appok hangjának rögzítéséhez. A felvétel automatikusan leáll, amikor végzel.\n\nAz iOS korlátozásai miatt a Telefon, a FaceTime és a megbeszélés-appok híváshangja nem rögzíthető — megbeszéléseken használd a mikrofont. (Egyszer jelenik meg)",
- "a8992ec0": "Kevesebb fordítási kérés, így kisebb késés és melegedés. A fordítások az egyes mondatok végén jelennek meg."
+ "a8992ec0": "Kevesebb fordítási kérés, így kisebb késés és melegedés. A fordítások az egyes mondatok végén jelennek meg.",
+ "8c2f4ddb": "Az AI első indítása",
+ "3fcf3094": "Optimalizálás ehhez az eszközhöz — kb. 30–40 másodperc. Kérjük, várjon."
 }

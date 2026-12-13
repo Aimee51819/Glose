@@ -457,5 +457,7 @@
  "f24ddc2b": "Vybráno",
  "0eb3d570": "Přepisuje zvuk přehrávaný ve video přehrávačích",
  "a8380ea2": "Okamžitě se otevře systémový panel vysílání / sdílení obrazovky. Vyberte Glose Audio nebo obrazovku a zachyťte zvuk jiných aplikací. Nahrávání se po dokončení automaticky zastaví.\n\nKvůli omezením iOS nelze zachytit zvuk hovorů z aplikací Telefon, FaceTime a aplikací pro schůzky — na schůzkách používejte mikrofon. (Zobrazí se jednou)",
- "a8992ec0": "Méně požadavků na překlad, takže menší zpoždění a zahřívání. Překlady se zobrazí po skončení každé věty."
+ "a8992ec0": "Méně požadavků na překlad, takže menší zpoždění a zahřívání. Překlady se zobrazí po skončení každé věty.",
+ "8c2f4ddb": "První spuštění AI",
+ "3fcf3094": "Optimalizace pro toto zařízení — asi 30–40 sekund. Čekejte prosím."
 }

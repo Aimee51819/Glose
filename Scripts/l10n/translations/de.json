@@ -457,5 +457,7 @@
  "f24ddc2b": "Ausgewählt",
  "0eb3d570": "Transkribiert Audio, das in Videoplayern abgespielt wird",
  "a8380ea2": "Das System-Übertragungs-/Bildschirmfreigabe-Fenster öffnet sich sofort. Wähle Glose Audio oder den Bildschirm, um den Ton anderer Apps aufzunehmen. Die Aufnahme endet automatisch, wenn du fertig bist.\n\nAufgrund von iOS-Einschränkungen kann der Anrufton von Telefon, FaceTime und Meeting-Apps nicht aufgenommen werden – verwende für Meetings das Mikrofon. (Wird einmal angezeigt)",
- "a8992ec0": "Weniger Übersetzungsanfragen, also weniger Verzögerung und Erwärmung. Übersetzungen erscheinen, sobald ein Satz endet."
+ "a8992ec0": "Weniger Übersetzungsanfragen, also weniger Verzögerung und Erwärmung. Übersetzungen erscheinen, sobald ein Satz endet.",
+ "8c2f4ddb": "KI wird zum ersten Mal gestartet",
+ "3fcf3094": "Optimierung für dieses Gerät – etwa 30–40 Sekunden. Bitte warten."
 }

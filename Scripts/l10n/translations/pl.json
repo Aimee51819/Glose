@@ -457,5 +457,7 @@
  "f24ddc2b": "Wybrane",
  "0eb3d570": "Transkrybuje dźwięk odtwarzany w odtwarzaczach wideo",
  "a8380ea2": "Systemowy arkusz transmisji / udostępniania ekranu otworzy się od razu. Wybierz Glose Audio lub ekran, aby przechwytywać dźwięk innych aplikacji. Nagrywanie zatrzyma się automatycznie po zakończeniu.\n\nZ powodu ograniczeń iOS nie można przechwycić dźwięku rozmów z aplikacji Telefon, FaceTime i aplikacji do spotkań — na spotkaniach używaj mikrofonu. (Wyświetlane raz)",
- "a8992ec0": "Mniej żądań tłumaczenia, więc mniej opóźnień i nagrzewania. Tłumaczenia pojawiają się po zakończeniu każdego zdania."
+ "a8992ec0": "Mniej żądań tłumaczenia, więc mniej opóźnień i nagrzewania. Tłumaczenia pojawiają się po zakończeniu każdego zdania.",
+ "8c2f4ddb": "Pierwsze uruchomienie AI",
+ "3fcf3094": "Optymalizacja pod to urządzenie — około 30–40 sekund. Zaczekaj."
 }

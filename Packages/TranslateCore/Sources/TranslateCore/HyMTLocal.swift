@@ -654,16 +654,24 @@ public actor HyMTLocalEngine {
         }
         let path = targetURL.path
         let b = bridge
-        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
-            inferenceQueue.async {
-                do {
-                    try b.loadModel(atPath: path, nCtx: nCtx)
-                    cont.resume()
-                } catch {
-                    cont.resume(throwing: error)
+        let cold = !LLMWarmupMonitor.isWarm
+        if cold { await MainActor.run { LLMWarmupMonitor.shared.begin() } }
+        do {
+            try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
+                inferenceQueue.async {
+                    do {
+                        try b.loadModel(atPath: path, nCtx: nCtx)
+                        cont.resume()
+                    } catch {
+                        cont.resume(throwing: error)
+                    }
                 }
             }
+        } catch {
+            if cold { await MainActor.run { LLMWarmupMonitor.shared.end(success: false) } }
+            throw error
         }
+        if cold { await MainActor.run { LLMWarmupMonitor.shared.end(success: true) } }
     }
 
     public func translate(

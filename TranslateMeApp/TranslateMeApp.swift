@@ -52,6 +52,10 @@ struct TranslateMeApp: App {
             print("DEBUG_COLD_METAL_CACHE")
         }
         Self.debugSimulateInterruptedNemotronDownload()
+        // `--debug-show-warmup-card`: keep the first-AI-load card on screen (UI check).
+        if ProcessInfo.processInfo.arguments.contains("--debug-show-warmup-card") {
+            Task { @MainActor in LLMWarmupMonitor.shared.begin() }
+        }
         if ScreenshotCaptureRunner.isEnabled && !ProcessInfo.processInfo.arguments.contains("--debug-record-playback") {
             let demoRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ScreenshotDemoStore", isDirectory: true)
             let s = TranslateSession(store: TranslateStore(rootURL: demoRoot), isScreenshotDemoMode: true)
@@ -89,6 +93,15 @@ struct TranslateMeApp: App {
 
                 // Onboarding lives above the root (which is re-identified on theme changes), so
                 // previewing a theme color inside it never resets the flow.
+                // First local-AI load after install/update: "optimizing" card with a timer (never blocks touches).
+                VStack {
+                    LLMWarmupCard(lang: session.lang)
+                    Spacer()
+                }
+                .padding(.top, 8)
+                .allowsHitTesting(false)
+                .zIndex(20)
+
                 if showOnboarding {
                     OnboardingView(session: session) {
                         hasCompletedOnboarding = true

@@ -457,5 +457,7 @@
  "f24ddc2b": "Seleccionados",
  "0eb3d570": "Transcribe el audio que se reproduce en reproductores de vídeo",
  "a8380ea2": "La hoja de emisión / compartir pantalla del sistema se abrirá de inmediato. Elige Glose Audio o la pantalla para capturar el audio de otras apps. La grabación se detiene automáticamente cuando termines.\n\nPor las restricciones de iOS, no se puede capturar el audio de las llamadas de Teléfono, FaceTime ni de apps de reuniones: usa el micrófono en las reuniones. (Se muestra una vez)",
- "a8992ec0": "Menos solicitudes de traducción, así que menos retraso y calentamiento. Las traducciones aparecen cuando termina cada frase."
+ "a8992ec0": "Menos solicitudes de traducción, así que menos retraso y calentamiento. Las traducciones aparecen cuando termina cada frase.",
+ "8c2f4ddb": "Iniciando la IA por primera vez",
+ "3fcf3094": "Optimizando para este dispositivo: unos 30–40 segundos. Espera."
 }

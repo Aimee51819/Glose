@@ -353,6 +353,57 @@ struct AISparkleBadge: View {
     }
 }
 
+/// Small card shown while the first local AI model load compiles Metal shaders (≈30–40 s), with a live timer.
+/// Purely informational: it never blocks touches.
+struct LLMWarmupCard: View {
+    @ObservedObject var monitor: LLMWarmupMonitor = .shared
+    let lang: AppLanguage
+
+    var body: some View {
+        ZStack {
+            if let started = monitor.startedAt {
+                card(started: started)
+            }
+        }
+        .animation(.snappy(duration: 0.3), value: monitor.startedAt)
+    }
+
+    private func card(started: Date) -> some View {
+            HStack(alignment: .center, spacing: 12) {
+                AISparkleBadge(size: 30)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tr("首次启用 AI 模型", en: "Starting AI for the First Time", in: lang))
+                        .font(.subheadline.weight(.semibold))
+                    Text(tr("正在优化系统，大约需要 30–40 秒，请稍候。", en: "Optimizing for this device — about 30–40 seconds. Please wait.", in: lang))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                TimelineView(.periodic(from: started, by: 1)) { context in
+                    let secs = max(0, Int(context.date.timeIntervalSince(started)))
+                    HStack(spacing: 4) {
+                        Image(systemName: "timer")
+                        Text(verbatim: String(format: "%d:%02d", secs / 60, secs % 60))
+                            .monospacedDigit()
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.jade)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.jade.opacity(0.12), in: Capsule())
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: 520)
+            .glassCard(cornerRadius: 20)
+            .padding(.horizontal, 16)
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .accessibilityElement(children: .combine)
+    }
+}
+
 /// Plain "Glose" wordmark (text only) for the iPad sidebar.
 struct GloseWordmark: View {
     var size: CGFloat = 20

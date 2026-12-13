@@ -457,5 +457,7 @@
  "f24ddc2b": "Odabrano",
  "0eb3d570": "Transkribira zvuk koji se reproducira u video playerima",
  "a8380ea2": "Sistemski list za emitiranje / dijeljenje zaslona otvorit će se odmah. Odaberite Glose Audio ili zaslon za snimanje zvuka drugih aplikacija. Snimanje se automatski zaustavlja kad završite.\n\nZbog ograničenja sustava iOS zvuk poziva iz aplikacija Telefon, FaceTime i aplikacija za sastanke ne može se snimiti — za sastanke koristite mikrofon. (Prikazuje se jednom)",
- "a8992ec0": "Manje zahtjeva za prijevod, pa manje kašnjenja i zagrijavanja. Prijevodi se pojavljuju kad završi svaka rečenica."
+ "a8992ec0": "Manje zahtjeva za prijevod, pa manje kašnjenja i zagrijavanja. Prijevodi se pojavljuju kad završi svaka rečenica.",
+ "8c2f4ddb": "Prvo pokretanje AI-ja",
+ "3fcf3094": "Optimizacija za ovaj uređaj — oko 30–40 sekundi. Pričekajte."
 }

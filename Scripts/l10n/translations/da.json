@@ -457,5 +457,7 @@
  "f24ddc2b": "Valgt",
  "0eb3d570": "Transskriberer lyd, der afspilles i videoafspillere",
  "a8380ea2": "Systemets udsendelses-/skærmdelingsark åbnes med det samme. Vælg Glose Audio eller skærmen for at optage andre apps' lyd. Optagelsen stopper automatisk, når du er færdig.\n\nPå grund af iOS-begrænsninger kan opkaldslyd fra Telefon, FaceTime og møde-apps ikke optages — brug mikrofonen til møder. (Vises én gang)",
- "a8992ec0": "Færre oversættelsesanmodninger, så mindre forsinkelse og varme. Oversættelser vises, når hver sætning slutter."
+ "a8992ec0": "Færre oversættelsesanmodninger, så mindre forsinkelse og varme. Oversættelser vises, når hver sætning slutter.",
+ "8c2f4ddb": "Starter AI for første gang",
+ "3fcf3094": "Optimerer til denne enhed — cirka 30–40 sekunder. Vent venligst."
 }

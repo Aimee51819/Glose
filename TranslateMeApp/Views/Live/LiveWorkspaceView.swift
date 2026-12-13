@@ -183,9 +183,8 @@ struct LiveWorkspaceView: View {
                 hasShownSystemAudioGuide = true
                 Task { await session.startRecording() }
             }
-            Button(tr("取消", en: "Cancel", in: l), role: .cancel) {
-                session.settings.audioSource = .microphone
-            }
+            // Cancel only skips starting; the chosen audio source stays as the user set it.
+            Button(tr("取消", en: "Cancel", in: l), role: .cancel) {}
         } message: {
             Text(tr(
                 "点击继续后将立即弹出系统录屏/共享窗口，选择「Glose Audio」或要共享的屏幕即可实时采集其他 App 的声音；停止转录后系统录屏会自动结束。\n\n由于 iOS 系统限制，无法获取电话、FaceTime 及会议软件的通话音频，开会时请改用麦克风转录。（此提示仅显示一次）",
@@ -268,18 +267,11 @@ struct LiveWorkspaceView: View {
         }
     }
 
+    /// The audio-source chip only switches Microphone ⇄ System Audio. Recording starts from the Start
+    /// button, which also shows the one-time system-audio guide (see `proceedToStartRecording`).
     private func handleTapSystemAudioChip() {
         guard !session.isRecording && !session.isStartingOrStopping else { return }
-        if session.settings.audioSource == .microphone {
-            session.settings.audioSource = .systemAudio
-            if !hasShownSystemAudioGuide {
-                showFirstSystemAudioTip = true
-            } else {
-                Task { await session.startRecording() }
-            }
-        } else {
-            session.settings.audioSource = .microphone
-        }
+        session.settings.audioSource = session.settings.audioSource == .microphone ? .systemAudio : .microphone
     }
 
     private func topBar(lang l: AppLanguage) -> some View {

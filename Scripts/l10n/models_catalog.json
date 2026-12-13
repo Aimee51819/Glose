@@ -3,7 +3,7 @@
   "key": "asr.nemotron.row",
   "zh": "多语种本地流式语音识别（ANE 加速，~600 MB）",
   "en": "Multilingual local streaming ASR (ANE, ~600 MB)",
-  "where": "OnboardingView.swift:663"
+  "where": "OnboardingView.swift:658"
  },
  {
   "key": "asr.apple.subtitle",

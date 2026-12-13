@@ -457,5 +457,7 @@
  "f24ddc2b": "Selectate",
  "0eb3d570": "Transcrie sunetul redat în playerele video",
  "a8380ea2": "Foaia de difuzare / partajare a ecranului din sistem se va deschide imediat. Alege Glose Audio sau ecranul pentru a captura sunetul altor aplicații. Înregistrarea se oprește automat când termini.\n\nDin cauza restricțiilor iOS, sunetul apelurilor din Telefon, FaceTime și aplicațiile de întâlniri nu poate fi captat — folosește microfonul pentru întâlniri. (Se afișează o singură dată)",
- "a8992ec0": "Mai puține cereri de traducere, deci mai puțină întârziere și încălzire. Traducerile apar când se termină fiecare propoziție."
+ "a8992ec0": "Mai puține cereri de traducere, deci mai puțină întârziere și încălzire. Traducerile apar când se termină fiecare propoziție.",
+ "8c2f4ddb": "Prima pornire a AI",
+ "3fcf3094": "Se optimizează pentru acest dispozitiv — circa 30–40 de secunde. Așteaptă."
 }
