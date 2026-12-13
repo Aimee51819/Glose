@@ -43,6 +43,14 @@ struct TranslateMeApp: App {
 
     init() {
         #if DEBUG
+        // `--debug-cold-metal-cache`: drop compiled Metal shader caches, as on a fresh install (launch-watchdog test).
+        if ProcessInfo.processInfo.arguments.contains("--debug-cold-metal-cache"),
+           let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
+            for sub in ["com.apple.metal", "com.apple.metalfe", (Bundle.main.bundleIdentifier ?? "") + "/com.apple.metal"] {
+                try? FileManager.default.removeItem(at: caches.appendingPathComponent(sub))
+            }
+            print("DEBUG_COLD_METAL_CACHE")
+        }
         Self.debugSimulateInterruptedNemotronDownload()
         if ScreenshotCaptureRunner.isEnabled && !ProcessInfo.processInfo.arguments.contains("--debug-record-playback") {
             let demoRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ScreenshotDemoStore", isDirectory: true)

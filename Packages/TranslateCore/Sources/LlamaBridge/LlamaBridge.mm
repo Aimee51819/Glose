@@ -88,11 +88,16 @@ static bool TMContainsModelStopToken(const std::string & text) {
     uint64_t _modelBytes;
 }
 
-+ (void)initialize {
-    if (self == [TMLlamaBridge class]) {
+/// Initializes the llama/ggml backends once, lazily, on the calling (background inference) thread.
+/// This used to run in +initialize — i.e. on the main thread the first time the class was touched, during
+/// app launch. On a fresh install ggml compiles its Metal shader library there (minutes of CPU, no cache yet),
+/// so the launch watchdog killed the app (0x8BADF00D) before the first frame appeared.
+static void TMEnsureLlamaBackend(void) {
+    static std::once_flag once;
+    std::call_once(once, [] {
         llama_log_set(TMLlamaQuietLog, nullptr);
         llama_backend_init();
-    }
+    });
 }
 
 - (instancetype)init {
@@ -162,6 +167,7 @@ static bool TMContainsModelStopToken(const std::string & text) {
     _cancelled.store(true);
     std::lock_guard<std::mutex> lock(_mutex);
     _cancelled.store(false);
+    TMEnsureLlamaBackend();
 
     uint32_t boundedCtx = std::max<uint32_t>(512, std::min<uint32_t>(2048, nCtx == 0 ? 2048 : nCtx));
     if (_model != nullptr && _ctx != nullptr && [_loadedPath isEqualToString:path] && llama_n_ctx(_ctx) >= boundedCtx) {

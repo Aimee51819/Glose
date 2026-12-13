@@ -63,12 +63,14 @@ public enum MemoryGuard {
 
     public static func currentAvailableBytes() -> UInt64 {
         #if os(iOS)
-        return UInt64(os_proc_available_memory())
-        #else
+        let limitHeadroom = UInt64(os_proc_available_memory())
+        if limitHeadroom > 0 { return limitHeadroom }
+        // 0 means there is no per-process memory limit (iPhone/iPad app on a Mac, Simulator): fall back
+        // to free physical memory, otherwise local models would be refused with "0 MB available".
+        #endif
         let total = ProcessInfo.processInfo.physicalMemory
         let used = currentFootprintBytes()
         return total > used ? total - used : 0
-        #endif
     }
 
     public static func snapshot() -> MemorySnapshot {
