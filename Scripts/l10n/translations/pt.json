@@ -456,5 +456,6 @@
  "e4e45201": "Todos os idiomas",
  "f24ddc2b": "Selecionados",
  "0eb3d570": "Transcreve o áudio reproduzido em players de vídeo",
- "a8380ea2": "A folha de transmissão / compartilhamento de tela do sistema será aberta imediatamente. Escolha Glose Audio ou a tela para capturar o áudio de outros apps. A gravação para automaticamente quando você terminar.\n\nDevido às restrições do iOS, não é possível capturar o áudio de chamadas do Telefone, do FaceTime e de apps de reuniões — use o microfone nas reuniões. (Exibido uma única vez)"
+ "a8380ea2": "A folha de transmissão / compartilhamento de tela do sistema será aberta imediatamente. Escolha Glose Audio ou a tela para capturar o áudio de outros apps. A gravação para automaticamente quando você terminar.\n\nDevido às restrições do iOS, não é possível capturar o áudio de chamadas do Telefone, do FaceTime e de apps de reuniões — use o microfone nas reuniões. (Exibido uma única vez)",
+ "a8992ec0": "Menos solicitações de tradução, então menos lentidão e aquecimento. As traduções aparecem quando cada frase termina."
 }

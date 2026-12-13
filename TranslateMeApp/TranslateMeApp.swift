@@ -70,6 +70,10 @@ struct TranslateMeApp: App {
                 RootNavigationView(session: session, selectedTab: $selectedTab)
                     // Rebuild on RTL flips and theme changes so every view re-reads its colors.
                     .id("\(session.lang.isRTL)-\(theme.rawValue)")
+                    // While onboarding is up, the app underneath must not react to touches or VoiceOver:
+                    // taps used to reach the Live screen (transcription settings, Start) through the overlay.
+                    .allowsHitTesting(!showOnboarding)
+                    .accessibilityHidden(showOnboarding)
 
                 if !session.isCinemaModePresented {
                     AppleTranslationBridgeHostView(bridge: session.appleTranslationBridge)

@@ -117,18 +117,13 @@ struct OnboardingView: View {
         }
         #endif
         let apple = await AppleSpeechASR.supportedLocaleIdentifiers()
-        let sys = Locale(identifier: Self.systemLanguageIdentifier)
-        let lang = sys.language.languageCode?.identifier ?? "en"
-        let region = Locale.current.region?.identifier
-        let candidates = apple.filter { Locale(identifier: $0).language.languageCode?.identifier == lang }
-        var best: String?
-        if lang == "zh" {
-            let traditional = sys.language.script?.identifier == "Hant"
-            let preferred = traditional ? ["zh-TW", "zh-HK"] : ["zh-CN"]
-            best = candidates.first { preferred.contains($0) } ?? candidates.first
-        } else {
-            best = candidates.first { Locale(identifier: $0).region?.identifier == region } ?? candidates.first
-        }
+        // Same language in another region still counts: e.g. Simplified Chinese (Canada) uses zh-CN,
+        // English (India) on a list without it uses en-US — the language's most common region.
+        let systemTag = Self.systemLanguageIdentifier.contains("-") || Locale.current.region == nil
+            ? Self.systemLanguageIdentifier
+            : Self.systemLanguageIdentifier + "-" + (Locale.current.region?.identifier ?? "")
+        let best = AppleSpeechASR.bestMatch(for: systemTag, in: apple.map { Locale(identifier: $0) })?
+            .identifier(.bcp47)
         if let best {
             speechChoice = best
             session.settings.speechLocale = best
@@ -224,10 +219,28 @@ struct OnboardingView: View {
         .buttonStyle(AuroraPrimaryButtonStyle())
     }
 
+    /// Points the engines at what this setup concluded: a language Apple can't transcribe uses Nemotron,
+    /// a pair Apple can't translate (or auto-detected speech) uses the local AI translator. Without this,
+    /// Apple Speech could be started with the "auto" language and fail with an unsupported configuration.
+    private func applyEngineChoices() {
+        let speech = session.settings.speechLocale
+        let needsSpeechModel = support?.needsSpeechModel ?? (speech == "auto")
+        session.settings.asrEngine = needsSpeechModel ? .nemotron : .apple
+        guard session.settings.translatorCategory != .off else { return }
+        let needsTranslationModel = support?.needsTranslationModel ?? (speech == "auto")
+        if needsTranslationModel {
+            session.settings.translatorCategory = .ai
+            session.settings.effectiveAIBackend = .localHyMT
+        } else {
+            session.settings.translatorCategory = .apple
+        }
+    }
+
     private func advance() {
         guard let next = Step(rawValue: step.rawValue + 1) else { return }
         goingBack = false
         if step == .models {
+            applyEngineChoices()
             // Setup finished: celebrate on the first welcome page.
             showFireworks = !UIAccessibility.isReduceMotionEnabled
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) { showFireworks = false }

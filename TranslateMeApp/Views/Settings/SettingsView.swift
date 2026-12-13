@@ -18,16 +18,6 @@ struct SettingsView: View {
 
     var body: some View {
         let l = session.lang
-        let listedLocalModels = LocalAIModelID.allCases.filter {
-            session.installedLocalModels.contains($0)
-                || session.incompleteLocalModels[$0] != nil
-                || session.downloadingLocalModel == $0
-        }
-        let availableToAddModels = LocalAIModelID.allCases.filter { !listedLocalModels.contains($0) }
-        let downloadTargetModel: LocalAIModelID = {
-            if availableToAddModels.contains(selectedLocalModel) { return selectedLocalModel }
-            return availableToAddModels.first ?? selectedLocalModel
-        }()
         let nemotronPartial: PartialDownloadProgress? = (!session.nemotronInstalled && session.nemotronIncompleteBytes > 0)
             ? PartialDownloadProgress(writtenBytes: session.nemotronIncompleteBytes, expectedBytes: 620_000_000)
             : nil
@@ -65,94 +55,45 @@ struct SettingsView: View {
                     }
                 }
 
-                // Every installed, actively downloading, or paused/incomplete Local AI model stays directly visible; swipe-left to delete!
-                ForEach(listedLocalModels) { listedModel in
-                    let isInstalled = session.installedLocalModels.contains(listedModel)
-                    let hasVision = session.installedLocalVisionModels.contains(listedModel)
-                    let partial = session.incompleteLocalModels[listedModel]
-                    let needsVisionUpgrade = isInstalled && listedModel.supportsVision && !hasVision
-                    ModelDownloadRow(
-                        title: listedModel.displayName,
-                        subtitle: listedModel.subtitle(in: l),
-                        installed: isInstalled,
-                        installedBytes: session.localModelSizes[listedModel] ?? 0,
-                        isDownloading: session.downloadingLocalModel == listedModel,
-                        progress: session.hyMTProgress,
-                        stage: session.hyMTStage,
-                        isLoaded: session.loadedLocalModel == listedModel,
-                        lang: l,
-                        visionReady: isInstalled ? hasVision : listedModel.supportsVision,
-                        incompleteProgress: partial,
-                        extraActionTitle: needsVisionUpgrade
-                            ? (partial != nil ? tr("继续下载", en: "Resume", in: l) : tr("下载视觉", en: "Add Vision", in: l))
-                            : nil,
-                        onExtraAction: needsVisionUpgrade ? { DownloadGate.shared.confirm(sizeLabel: listedModel.approxSizeLabel) { session.downloadLocalModel(listedModel) } } : nil,
-                        onDownload: { DownloadGate.shared.confirm(sizeLabel: listedModel.approxSizeLabel) { session.downloadLocalModel(listedModel) } },
-                        onCancel: { session.cancelLocalModelDownload() },
-                        onUnload: { session.unloadHyMTNow() }
-                    )
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
-                            session.deleteLocalModel(listedModel)
-                        } label: {
-                            Label(tr("删除", en: "Delete", in: l), systemImage: "trash")
+                // One fixed row per local AI model, always in the same order. Rows never appear, disappear or
+                // move while downloads start / finish / fail — List row-count changes racing with download state
+                // updates crashed UICollectionView ("invalid number of items in section").
+                ForEach(LocalAIModelID.allCases) { model in
+                    let isInstalled = session.installedLocalModels.contains(model)
+                    let hasVision = session.installedLocalVisionModels.contains(model)
+                    let partial = session.incompleteLocalModels[model]
+                    let isDownloading = session.downloadingLocalModel == model
+                    let needsVisionUpgrade = isInstalled && model.supportsVision && !hasVision
+                    let lowRAMWarning = !isInstalled && MemoryGuard.isBelow8GBPhysicalRAM && model.recommends8GBRAM
+                    let startDownload = {
+                        if lowRAMWarning {
+                            pendingLowRAMDownload = .localAI(model)
+                        } else {
+                            DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
                         }
                     }
-                }
-
-                // Menu to download additional Local AI models not yet downloaded or paused
-                if !availableToAddModels.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text(tr("下载本地 AI 模型", en: "Download Local AI Model", in: l))
-                                .font(.subheadline.weight(.medium))
-                            Spacer()
-                            Menu {
-                                ForEach(availableToAddModels) { model in
-                                    Button {
-                                        selectedLocalModel = model
-                                    } label: {
-                                        Text("\(model.displayName) (\(model.approxSizeLabel))")
-                                    }
-                                }
-                            } label: {
-                                HStack(spacing: 4) {
-                                    Text(downloadTargetModel.displayName)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(Color.jade)
-                                    Image(systemName: "chevron.up.chevron.down")
-                                        .font(.caption2)
-                                        .foregroundStyle(Color.jade)
-                                }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Color.jade.opacity(0.11), in: Capsule())
-                            }
-                            .disabled(session.downloadingLocalModel != nil || availableToAddModels.count <= 1)
-                        }
-
+                    VStack(alignment: .leading, spacing: 6) {
                         ModelDownloadRow(
-                            title: downloadTargetModel.displayName,
-                            subtitle: downloadTargetModel.subtitle(in: l),
-                            installed: false,
-                            installedBytes: 0,
-                            isDownloading: false,
-                            progress: 0,
-                            stage: "",
-                            isLoaded: false,
+                            title: model.displayName,
+                            subtitle: model.subtitle(in: l),
+                            installed: isInstalled,
+                            installedBytes: session.localModelSizes[model] ?? 0,
+                            isDownloading: isDownloading,
+                            progress: isDownloading ? session.hyMTProgress : 0,
+                            stage: isDownloading ? session.hyMTStage : "",
+                            isLoaded: session.loadedLocalModel == model,
                             lang: l,
-                            visionReady: downloadTargetModel.supportsVision,
-                            onDownload: {
-                                if MemoryGuard.isBelow8GBPhysicalRAM && downloadTargetModel.recommends8GBRAM {
-                                    pendingLowRAMDownload = .localAI(downloadTargetModel)
-                                } else {
-                                    DownloadGate.shared.confirm(sizeLabel: downloadTargetModel.approxSizeLabel) { session.downloadLocalModel(downloadTargetModel) }
-                                }
-                            },
-                            onCancel: { session.cancelLocalModelDownload() }
+                            visionReady: isInstalled ? hasVision : model.supportsVision,
+                            incompleteProgress: partial,
+                            extraActionTitle: needsVisionUpgrade
+                                ? (partial != nil ? tr("继续下载", en: "Resume", in: l) : tr("下载视觉", en: "Add Vision", in: l))
+                                : nil,
+                            onExtraAction: needsVisionUpgrade ? { DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) } } : nil,
+                            onDownload: startDownload,
+                            onCancel: { session.cancelLocalModelDownload() },
+                            onUnload: { session.unloadHyMTNow() }
                         )
-
-                        if MemoryGuard.isBelow8GBPhysicalRAM && downloadTargetModel.recommends8GBRAM {
+                        if lowRAMWarning && partial == nil && !isDownloading {
                             Label(
                                 trf(
                                     "当前设备系统内存小于 8 GB（约 {0} GB），不建议使用该本地 AI 模型（未经测试，可能无法正常工作）。",
@@ -164,6 +105,16 @@ struct SettingsView: View {
                             )
                             .font(.caption2)
                             .foregroundStyle(.orange)
+                        }
+                    }
+                    .id(model)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        if isInstalled || partial != nil || isDownloading {
+                            Button(role: .destructive) {
+                                session.deleteLocalModel(model)
+                            } label: {
+                                Label(tr("删除", en: "Delete", in: l), systemImage: "trash")
+                            }
                         }
                     }
                 }

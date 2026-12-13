@@ -533,10 +533,16 @@ struct LiveQuickConfigSheet: View {
                             )
                         }
 
-                        Toggle(
-                            tr("AI 翻译断句后再请求", en: "AI Translate After Sentence Break", in: l),
-                            isOn: $session.settings.aiTranslateCommittedOnly
-                        )
+                        Toggle(isOn: $session.settings.aiTranslateCommittedOnly) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(tr("AI 翻译断句后再请求", en: "AI Translate After Sentence Break", in: l))
+                                Text(tr("减少翻译请求，降低卡顿与发热；译文会在一句话说完后出现。",
+                                        en: "Fewer translation requests, so less lag and heat. Translations appear once each sentence ends.",
+                                        in: l))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                         if session.settings.aiTranslateCommittedOnly {
                             Toggle(
                                 tr("译文区浅色预览待翻译内容", en: "Muted Preview for Pending Speech", in: l),

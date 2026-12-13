@@ -28,17 +28,56 @@ public enum AppleSpeechASR {
         case unsupported
     }
 
+    /// Picks the supported locale to use for a requested one. If the language is supported but not that
+    /// region (e.g. "zh-Hans-CA", "en-IN" on a device list without it), it falls back to the language's most
+    /// common region (Unicode likely subtags: zh-Hans → CN, zh-Hant → TW, en → US, pt → BR …), so it still counts
+    /// as supported. Returns nil only when Apple doesn't recognize the language at all.
+    public static func bestMatch(for code: String, in supported: [Locale]) -> Locale? {
+        let wanted = Locale(identifier: code)
+        let lang = wanted.language
+        let sameLanguage = supported.filter { $0.language.languageCode == lang.languageCode }
+        guard !sameLanguage.isEmpty else { return nil }
+        if let exact = sameLanguage.first(where: { $0.identifier(.bcp47) == wanted.identifier(.bcp47) }) { return exact }
+        // Script must agree when the request has one (Simplified vs Traditional Chinese).
+        let likely = Locale.Language(languageCode: lang.languageCode, script: lang.script, region: nil).maximalIdentifier
+        let likelyLanguage = Locale.Language(identifier: likely)
+        let scriptOK: (Locale) -> Bool = { candidate in
+            guard let want = likelyLanguage.script else { return true }
+            let have = Locale.Language(identifier: candidate.identifier(.bcp47)).maximalIdentifier
+            return Locale.Language(identifier: have).script == want
+        }
+        if let region = wanted.region,
+           let sameRegion = sameLanguage.first(where: { $0.region == region && scriptOK($0) }) {
+            return sameRegion
+        }
+        if let likelyRegion = likelyLanguage.region,
+           let common = sameLanguage.first(where: { $0.region == likelyRegion }) {
+            return common
+        }
+        return sameLanguage.first(where: scriptOK) ?? sameLanguage.first
+    }
+
+    /// The BCP-47 identifier Apple Speech will actually use for `code` (see `bestMatch`); `code` itself when
+    /// nothing matches. "auto" is returned unchanged (it means Nemotron).
+    public static func resolvedLocaleIdentifier(_ code: String) async -> String {
+        guard code != "auto", !code.isEmpty else { return code }
+        if #available(iOS 26.0, macOS 26.0, *) {
+            let supported = await SpeechTranscriber.supportedLocales
+            return bestMatch(for: code, in: Array(supported))?.identifier(.bcp47) ?? code
+        }
+        let supported = SFSpeechRecognizer.supportedLocales()
+            .filter { SFSpeechRecognizer(locale: $0)?.supportsOnDeviceRecognition == true }
+        return bestMatch(for: code, in: Array(supported))?.identifier(.bcp47) ?? code
+    }
+
     /// Status of Apple's on-device speech model for one locale ("auto" counts as installed:
     /// it means Nemotron, not Apple Speech).
     public static func packState(for code: String) async -> PackState {
         guard code != "auto", !code.isEmpty else { return .installed }
-        let wanted = Locale(identifier: code)
+        let wanted = Locale(identifier: await resolvedLocaleIdentifier(code))
         if #available(iOS 26.0, macOS 26.0, *) {
             let supported = await SpeechTranscriber.supportedLocales
-            let match = supported.first { $0.identifier(.bcp47) == wanted.identifier(.bcp47) }
-                ?? supported.first { $0.language.languageCode == wanted.language.languageCode && $0.region == wanted.region }
-                ?? supported.first { $0.language.languageCode == wanted.language.languageCode }
-            guard let match else { return .unsupported }
+            guard let match = bestMatch(for: code, in: Array(supported)) else { return .unsupported }
             let installed = await SpeechTranscriber.installedLocales
             return installed.contains { $0.identifier(.bcp47) == match.identifier(.bcp47) } ? .installed : .downloadable
         }
@@ -48,7 +87,8 @@ public enum AppleSpeechASR {
     /// Downloads Apple's on-device speech model for a locale, reporting 0…1 progress.
     public static func downloadPack(_ code: String, progress: @escaping @Sendable (Double) -> Void) async throws {
         guard #available(iOS 26.0, macOS 26.0, *) else { return }
-        let transcriber = SpeechTranscriber(locale: Locale(identifier: code), preset: .progressiveTranscription)
+        let resolved = await resolvedLocaleIdentifier(code)
+        let transcriber = SpeechTranscriber(locale: Locale(identifier: resolved), preset: .progressiveTranscription)
         guard let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) else {
             progress(1)
             return
@@ -90,7 +130,7 @@ public enum AppleSpeechASR {
 
     public static func downloadLocalePack(_ localeCode: String) async throws {
         guard #available(iOS 26.0, macOS 26.0, *) else { return }
-        let locale = Locale(identifier: localeCode)
+        let locale = Locale(identifier: await resolvedLocaleIdentifier(localeCode))
         let transcriber = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
         if let req = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
             try await req.downloadAndInstall()
@@ -102,7 +142,9 @@ public enum AppleSpeechASR {
         localeCode: String,
         emit: @escaping TranscriptEmit
     ) async throws {
-        let effectiveLocale = (localeCode == "auto" || localeCode.clean.isEmpty) ? "en-US" : localeCode
+        let effectiveLocale = (localeCode == "auto" || localeCode.clean.isEmpty)
+            ? "en-US"
+            : await resolvedLocaleIdentifier(localeCode)
         if #available(iOS 26.0, macOS 26.0, *) {
             try await runSpeechAnalyzer(frames: frames, localeCode: effectiveLocale, emit: emit)
         } else {

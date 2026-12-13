@@ -751,6 +751,15 @@ public final class TranslateSession: ObservableObject {
             noticeMessage = tr("请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.", in: lang)
             return
         }
+        if settings.asrEngine == .apple && settings.speechLocale == "auto" {
+            // "Auto" is a Nemotron-only language setting; Apple Speech would fail with an unsupported configuration.
+            if nemotron.isInstalled {
+                settings.asrEngine = .nemotron
+            } else {
+                noticeMessage = tr("Apple 语音不支持这种语言的设备端识别，请换一种语言或使用 Nemotron。", en: "Apple Speech can't recognize this language on-device. Pick another language or use Nemotron.", in: lang)
+                return
+            }
+        }
         if settings.asrEngine == .apple {
             // Never start (and silently download for minutes) without the on-device speech pack.
             switch await AppleSpeechASR.packState(for: settings.speechLocale) {
@@ -2626,6 +2635,15 @@ public final class TranslateSession: ObservableObject {
             guard let self else { return }
             var succeeded = false
             defer {
+                // Settle the final state in one synchronous step before clearing `downloadingLocalModel`,
+                // so views never see an in-between state where the model is neither downloading,
+                // installed nor partial (the async refresh below only confirms it).
+                if self.hyMT.isInstalled(model) {
+                    self.installedLocalModels.insert(model)
+                    self.incompleteLocalModels[model] = nil
+                } else if let partial = self.hyMT.incompleteDownloadProgress(for: model) {
+                    self.incompleteLocalModels[model] = partial
+                }
                 self.downloadingLocalModel = nil
                 self.hyMTDownloading = false
                 self.hyMTDownloadTask = nil

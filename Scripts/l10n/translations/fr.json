@@ -456,5 +456,6 @@
  "e4e45201": "Toutes les langues",
  "f24ddc2b": "Sélectionné",
  "0eb3d570": "Transcrit l'audio lu dans les lecteurs vidéo",
- "a8380ea2": "La feuille de diffusion / partage d'écran du système s'ouvrira immédiatement. Choisissez Glose Audio ou l'écran pour capturer le son des autres apps. L'enregistrement s'arrête automatiquement lorsque vous avez terminé.\n\nEn raison des restrictions d'iOS, le son des appels Téléphone, FaceTime et des apps de réunion ne peut pas être capturé — utilisez le microphone pour les réunions. (Affiché une seule fois)"
+ "a8380ea2": "La feuille de diffusion / partage d'écran du système s'ouvrira immédiatement. Choisissez Glose Audio ou l'écran pour capturer le son des autres apps. L'enregistrement s'arrête automatiquement lorsque vous avez terminé.\n\nEn raison des restrictions d'iOS, le son des appels Téléphone, FaceTime et des apps de réunion ne peut pas être capturé — utilisez le microphone pour les réunions. (Affiché une seule fois)",
+ "a8992ec0": "Moins de requêtes de traduction, donc moins de latence et de chauffe. Les traductions apparaissent à la fin de chaque phrase."
 }
