@@ -179,7 +179,7 @@ public enum AITranslationBackend: String, Codable, CaseIterable, Identifiable, S
     public func title(in lang: AppLanguage) -> String {
         switch self {
         case .localHyMT: return tr("本地 AI", en: "Local AI", fr: "IA locale", es: "IA local", in: lang)
-        case .appleIntelligence: return tr("Apple 本地模型", en: "Apple On-Device Model", in: lang)
+        case .appleIntelligence: return AppleIntelligenceEngine.name(in: lang)
         case .openAICompatible: return tr("在线 / 局域网 AI", en: "Online / LAN AI", fr: "IA en ligne / LAN", es: "IA en línea / LAN", in: lang)
         }
     }
@@ -187,7 +187,7 @@ public enum AITranslationBackend: String, Codable, CaseIterable, Identifiable, S
     public func shortTitle(in lang: AppLanguage) -> String {
         switch self {
         case .localHyMT: return tr("本地 AI", en: "Local AI", fr: "IA locale", es: "IA local", in: lang)
-        case .appleIntelligence: return "Apple AI"
+        case .appleIntelligence: return AppleIntelligenceEngine.name(in: lang)
         case .openAICompatible: return tr("在线 AI", en: "Online AI", fr: "IA en ligne", es: "IA en línea", in: lang)
         }
     }
@@ -234,7 +234,7 @@ public enum TranslatorEngine: String, Codable, CaseIterable, Identifiable, Senda
         case .off: return tr("仅转录", en: "Off", fr: "Désactivée", es: "Desactivada", in: lang)
         case .apple: return tr("Apple 翻译", en: "Apple Translate", fr: "Apple Traduire", es: "Apple Traducir", in: lang)
         case .hyMT: return tr("AI 翻译 · 本地", en: "AI Translate · Local", fr: "IA · Locale", es: "IA · Local", in: lang)
-        case .appleIntelligence: return tr("AI 翻译 · Apple 本地模型", en: "AI Translate · Apple On-Device", in: lang)
+        case .appleIntelligence: return trf("AI 翻译 · {0}", en: "AI Translate · {0}", AppleIntelligenceEngine.name(in: lang), in: lang)
         case .openAICompatible: return tr("AI 翻译 · 在线", en: "AI Translate · Online", fr: "IA · En ligne", es: "IA · En línea", in: lang)
         }
     }
@@ -248,7 +248,7 @@ public enum TranslatorEngine: String, Codable, CaseIterable, Identifiable, Senda
         case .hyMT:
             return modelText("translator.hymt.subtitle", zh: "本地 AI 模型高精度翻译（Hy-MT3 1.8B，Metal GPU）", en: "Local AI high-accuracy translation (Hy-MT3 1.8B, Metal GPU)", in: lang)
         case .appleIntelligence:
-            return tr("系统自带的 Apple 智能模型，无需下载，支持语言较少", en: "Built-in Apple Intelligence model — no download, fewer languages", in: lang)
+            return trf("系统自带的 {0}，无需下载，支持语言较少", en: "Built-in {0} — no download, fewer languages", AppleIntelligenceEngine.name(in: lang), in: lang)
         case .openAICompatible:
             return tr("调用云端或局域网 AI 供应商进行翻译（共享 API Key，零手机显存占用）", en: "Use cloud or LAN AI providers for translation (shared API keys, 0 MB local GPU RAM)", in: lang)
         }

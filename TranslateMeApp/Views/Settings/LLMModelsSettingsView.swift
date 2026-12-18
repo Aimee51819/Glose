@@ -1161,43 +1161,29 @@ private struct QuickPromptEditorSheet: View {
 }
 
 
-/// "Apple On-Device Model" choice for AI Q&A: built into Apple Intelligence devices, no download.
-/// Shows why it can't be used when the device / OS / setting doesn't allow it.
+/// Apple Intelligence choice for AI Q&A: built into Apple Intelligence devices, no download.
+/// Shows why it can't be used — and how to turn it on — when the device / OS / setting doesn't allow it.
 struct AppleIntelligenceQARow: View {
     @ObservedObject var session: TranslateSession
     let lang: AppLanguage
 
     var body: some View {
         let status = AppleIntelligenceEngine.status
-        let isSelected = session.isUsingAppleIntelligenceForQA
-        Button {
-            session.selectAppleIntelligenceForQA()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? Color.jade : Color.secondary.opacity(status.isAvailable ? 0.45 : 0.25))
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(tr("Apple 本地模型", en: "Apple On-Device Model", in: lang))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(status.isAvailable ? .primary : .secondary)
-                        Image(systemName: "apple.intelligence")
-                            .font(.caption)
-                            .foregroundStyle(Color.jade)
-                    }
-                    Text(status.isAvailable
-                         ? tr("Apple 智能内置模型，无需下载，完全离线", en: "Built into Apple Intelligence — no download, fully offline", in: lang)
-                         : status.message(in: lang))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        if status.isEligible {
+            let isSelected = session.isUsingAppleIntelligenceForQA
+            Button {
+                session.selectAppleIntelligenceForQA()
+            } label: {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(isSelected ? Color.jade : Color.secondary.opacity(status.isAvailable ? 0.45 : 0.25))
+                    AppleIntelligenceStatusRow(lang: lang)
                 }
-                Spacer()
+                .contentShape(Rectangle())
             }
-            .padding(.vertical, 3)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .disabled(!status.isAvailable)
         }
-        .buttonStyle(.plain)
-        .disabled(!status.isAvailable)
     }
 }

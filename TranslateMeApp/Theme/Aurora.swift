@@ -353,6 +353,58 @@ struct AISparkleBadge: View {
     }
 }
 
+/// What Apple Intelligence can do in Glose on this device ("AI Q&A, meeting summaries, photo questions,
+/// and translation in N languages").
+enum AppleIntelligenceText {
+    static func features(in lang: AppLanguage) -> String {
+        let count = AppleIntelligenceEngine.supportedLanguageCodes.count
+        return AppleIntelligenceEngine.supportsImages
+            ? trf("系统内置，无需下载：AI 问答、会议总结、看图提问，并可翻译 {0} 种语言。", en: "Built in, no download: AI Q&A, meeting summaries, photo questions and translation in {0} languages.", "\(count)", in: lang)
+            : trf("系统内置，无需下载：AI 问答、会议总结，并可翻译 {0} 种语言。", en: "Built in, no download: AI Q&A, meeting summaries and translation in {0} languages.", "\(count)", in: lang)
+    }
+}
+
+/// Apple Intelligence row: name, status, and — when it's off or not ready — how to turn it on.
+struct AppleIntelligenceStatusRow: View {
+    let lang: AppLanguage
+
+    var body: some View {
+        let status = AppleIntelligenceEngine.status
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "apple.intelligence")
+                .font(.title3)
+                .foregroundStyle(status.isAvailable ? Color.jade : Color.secondary)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(AppleIntelligenceEngine.name(in: lang))
+                        .font(.subheadline.weight(.semibold))
+                    if status.isAvailable {
+                        Text(tr("已就绪", en: "Ready", in: lang))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.jade)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.jade.opacity(0.12), in: Capsule())
+                    }
+                }
+                Text(status.isAvailable ? AppleIntelligenceText.features(in: lang) : status.message(in: lang))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let guide = status.guide(in: lang) {
+                    Label(guide, systemImage: "gearshape")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
 /// Small card shown while the first local AI model load compiles Metal shaders (≈30–40 s), with a live timer.
 /// Purely informational: it never blocks touches.
 struct LLMWarmupCard: View {

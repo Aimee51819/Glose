@@ -784,7 +784,7 @@ public final class TranslateSession: ObservableObject {
                 return
             }
             guard AppleIntelligenceEngine.supports(languageCode: settings.targetLanguage) else {
-                noticeMessage = tr("Apple 本地模型不支持当前的目标语言，请改用其他翻译方式。", en: "The Apple on-device model doesn't support this target language. Choose another translator.", in: lang)
+                noticeMessage = trf("{0} 不支持当前的目标语言，请改用其他翻译方式。", en: "{0} doesn\'t support this target language. Choose another translator.", AppleIntelligenceEngine.name(in: lang), in: lang)
                 return
             }
         }
@@ -1681,7 +1681,7 @@ public final class TranslateSession: ObservableObject {
 
     public var activeQAModelSummary: String? {
         if isUsingAppleIntelligenceForQA {
-            return tr("Apple 本地模型", en: "Apple On-Device Model", in: lang)
+            return AppleIntelligenceEngine.name(in: lang)
         }
         if isUsingLocalAIForQA {
             return hyMTInstalled ? "\(tr("本地 AI", en: "Local AI", in: lang)) · \(effectiveLocalQAModel.displayName)" : nil
@@ -1691,7 +1691,7 @@ public final class TranslateSession: ObservableObject {
     }
 
     public var activeQAModelShortName: String? {
-        if isUsingAppleIntelligenceForQA { return "Apple AI" }
+        if isUsingAppleIntelligenceForQA { return AppleIntelligenceEngine.name(in: lang) }
         if isUsingLocalAIForQA {
             return hyMTInstalled ? effectiveLocalQAModel.displayName : nil
         }
@@ -1701,7 +1701,7 @@ public final class TranslateSession: ObservableObject {
     /// Compact label displayed inside the AI Q&A composer bar ("AI" for Local AI, model name for Online LLM).
     public var qaChipLabel: String? {
         if isUsingAppleIntelligenceForQA {
-            return "Apple AI"
+            return AppleIntelligenceEngine.name(in: lang)
         }
         if isUsingLocalAIForQA {
             return hyMTInstalled ? "AI" : nil
@@ -1801,15 +1801,13 @@ public final class TranslateSession: ObservableObject {
                 let usage: TokenUsage?
 
                 if useAppleAI {
-                    guard attachedImage == nil else {
-                        throw Failure(tr("Apple 本地模型暂不支持图片，请改用支持视觉的模型（如 Qwen）。", en: "The Apple on-device model can't read images here yet. Use a vision model such as Qwen.", in: self.lang))
-                    }
                     let userPrompt = built.messages.map { turn in
                         turn.isAssistant ? "Assistant:\n\(turn.text)" : turn.text
                     }.joined(separator: "\n\n")
                     answerText = try await AppleIntelligenceEngine.generate(
                         systemPrompt: built.system,
                         userPrompt: userPrompt,
+                        imageData: attachedImage,
                         maxTokens: 700,
                         onToken: { [weak self] delta in
                             Task { @MainActor [weak self] in

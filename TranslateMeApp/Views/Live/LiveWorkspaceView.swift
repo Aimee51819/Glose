@@ -506,7 +506,7 @@ struct LiveQuickConfigSheet: View {
                         }
                         if session.settings.effectiveAIBackend == .appleIntelligence
                             && !AppleIntelligenceEngine.supports(languageCode: session.settings.targetLanguage) {
-                            Label(tr("Apple 本地模型不支持当前的目标语言，请改用其他翻译方式。", en: "The Apple on-device model doesn't support this target language. Choose another translator.", in: l), systemImage: "exclamationmark.triangle.fill")
+                            Label(trf("{0} 不支持当前的目标语言，请改用其他翻译方式。", en: "{0} doesn\'t support this target language. Choose another translator.", AppleIntelligenceEngine.name(in: l), in: l), systemImage: "exclamationmark.triangle.fill")
                                 .font(.caption)
                                 .foregroundStyle(.orange)
                         }

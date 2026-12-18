@@ -53,7 +53,14 @@ struct TranslateMeApp: App {
         }
         Self.debugSimulateInterruptedNemotronDownload()
         if ProcessInfo.processInfo.arguments.contains("--debug-apple-ai-probe") {
-            Task.detached { await AppleIntelligenceEngine.debugProbe() }
+            // A small rendered menu for the image test.
+            let menu = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 360)).jpegData(withCompressionQuality: 0.9) { ctx in
+                UIColor.white.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 600, height: 360))
+                let text = "CAFÉ DU MARAIS\n\nSoupe à l'oignon ........ 9,00 €\nCroissant au beurre ..... 3,50 €\nTarte Tatin ................ 7,50 €\nCafé crème ................ 4,50 €"
+                (text as NSString).draw(in: CGRect(x: 30, y: 30, width: 540, height: 300),
+                                        withAttributes: [.font: UIFont.monospacedSystemFont(ofSize: 26, weight: .medium), .foregroundColor: UIColor.black])
+            }
+            Task.detached { await AppleIntelligenceEngine.debugProbe(imageData: menu) }
         }
         // `--debug-show-warmup-card`: keep the first-AI-load card on screen (UI check).
         if ProcessInfo.processInfo.arguments.contains("--debug-show-warmup-card") {

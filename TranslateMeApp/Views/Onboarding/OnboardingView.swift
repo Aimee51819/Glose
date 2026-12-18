@@ -28,6 +28,8 @@ struct OnboardingView: View {
     @State private var step: Step = .languages
     @State private var goingBack = false
     @State private var support: LanguageSupport?
+    /// Use Apple Intelligence (built in, no download) for AI Q&A — and translation when it supports the language.
+    @State private var useAppleAI = true
     @State private var didApplyDefaults = false
     @State private var showFireworks = false
     /// Speech picker selection: an Apple locale code, "other", or "system:<code>" (the phone's own
@@ -226,11 +228,13 @@ struct OnboardingView: View {
         let speech = session.settings.speechLocale
         let needsSpeechModel = support?.needsSpeechModel ?? (speech == "auto")
         session.settings.asrEngine = needsSpeechModel ? .nemotron : .apple
+        session.settings.useAppleIntelligenceForQA = appleAIOn
         guard session.settings.translatorCategory != .off else { return }
         let needsTranslationModel = support?.needsTranslationModel ?? (speech == "auto")
         if needsTranslationModel {
             session.settings.translatorCategory = .ai
-            session.settings.effectiveAIBackend = .localHyMT
+            let apple = support.map(appleAICoversTranslation) ?? false
+            session.settings.effectiveAIBackend = apple ? .appleIntelligence : .localHyMT
         } else {
             session.settings.translatorCategory = .apple
         }
@@ -550,6 +554,9 @@ struct OnboardingView: View {
                 }
 
                 if let support {
+                    if AppleIntelligenceEngine.status.isEligible {
+                        appleIntelligenceCard(lang: l)
+                    }
                     supportSummary(support, lang: l)
 
                     let required = requiredModels(support)
@@ -596,8 +603,29 @@ struct OnboardingView: View {
     private func requiredModels(_ s: LanguageSupport) -> [ModelChoice] {
         var list = [ModelChoice]()
         if s.needsSpeechModel { list.append(.nemotron) }
-        if s.needsTranslationModel { list.append(.hyMT3) }
+        if s.needsTranslationModel && !appleAICoversTranslation(s) { list.append(.hyMT3) }
         return list
+    }
+
+    private var appleAIOn: Bool { useAppleAI && AppleIntelligenceEngine.isAvailable }
+
+    /// Apple Intelligence can do the AI translation this setup needs (target language supported).
+    private func appleAICoversTranslation(_ s: LanguageSupport) -> Bool {
+        appleAIOn && s.translationOn && AppleIntelligenceEngine.supports(languageCode: s.targetCode)
+    }
+
+    private func appleIntelligenceCard(lang l: AppLanguage) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            AppleIntelligenceStatusRow(lang: l)
+            if AppleIntelligenceEngine.isAvailable {
+                Toggle(trf("使用 {0}", en: "Use {0}", AppleIntelligenceEngine.name(in: l), in: l), isOn: $useAppleAI)
+                    .font(.subheadline.weight(.semibold))
+                    .tint(Color.jade)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 22, highlighted: AppleIntelligenceEngine.isAvailable)
     }
 
     private func modelCard(_ models: [ModelChoice], required: Bool, lang l: AppLanguage) -> some View {
@@ -620,7 +648,11 @@ struct OnboardingView: View {
                         detail: s.speechSupported
                             ? tr("Apple 原生支持，可以直接使用", en: "Supported by Apple on-device", in: l)
                             : tr("Apple 原生不支持，需要下载 Nemotron", en: "Not supported by Apple — download Nemotron", in: l))
-            if s.translationOn {
+            if s.translationOn && s.needsTranslationModel && appleAICoversTranslation(s) {
+                supportLine(ok: true,
+                            title: trf("{0} · 翻译", en: "{0} · Translation", LanguageCatalog.targetTitle(s.targetCode, in: l), in: l),
+                            detail: trf("将由 {0} 翻译，无需下载", en: "{0} will translate — no download needed", AppleIntelligenceEngine.name(in: l), in: l))
+            } else if s.translationOn {
                 supportLine(ok: s.translationSupported,
                             title: trf("{0} · 翻译", en: "{0} · Translation", LanguageCatalog.targetTitle(s.targetCode, in: l), in: l),
                             detail: s.speechCode == "auto"
@@ -629,7 +661,7 @@ struct OnboardingView: View {
                                    ? tr("Apple 原生支持，可以直接使用", en: "Supported by Apple on-device", in: l)
                                    : tr("Apple 原生不支持，需要下载 Hy-MT3", en: "Not supported by Apple — download Hy-MT3", in: l)))
             }
-            if s.needsSpeechModel || s.needsTranslationModel {
+            if !requiredModels(s).isEmpty {
                 Text(tr("不下载对应模型的话，Glose 将无法处理这种语言。", en: "Without these models, Glose can't handle this language.", in: l))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.orange)

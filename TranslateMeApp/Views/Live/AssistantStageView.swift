@@ -434,7 +434,7 @@ struct AssistantStageView: View {
                                         session.selectAppleIntelligenceForQA()
                                     } label: {
                                         HStack {
-                                            Text(tr("Apple 本地模型", en: "Apple On-Device Model", in: l))
+                                            Text(AppleIntelligenceEngine.name(in: l))
                                             if session.isUsingAppleIntelligenceForQA {
                                                 Image(systemName: "checkmark")
                                             }
