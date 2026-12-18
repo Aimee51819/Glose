@@ -459,5 +459,20 @@
  "a8380ea2": "Sistemos transliavimo / ekrano bendrinimo lapas atsidarys iš karto. Pasirinkite Glose Audio arba ekraną, kad užfiksuotumėte kitų programų garsą. Baigus įrašymas sustos automatiškai.\n\nDėl iOS apribojimų negalima užfiksuoti skambučių garso iš Telefono, FaceTime ir susitikimų programų — susitikimams naudokite mikrofoną. (Rodoma vieną kartą)",
  "a8992ec0": "Mažiau vertimo užklausų, todėl mažiau vėlavimo ir kaitimo. Vertimai pasirodo pasibaigus kiekvienam sakiniui.",
  "8c2f4ddb": "AI paleidžiamas pirmą kartą",
- "3fcf3094": "Optimizuojama šiam įrenginiui — maždaug 30–40 sekundžių. Palaukite."
+ "3fcf3094": "Optimizuojama šiam įrenginiui — maždaug 30–40 sekundžių. Palaukite.",
+ "0a4a82c2": "DI vertimas · Apple įrenginyje",
+ "0bfea72f": "Integruotas Apple Intelligence modelis — be atsisiuntimo, mažiau kalbų",
+ "0e42949c": "Apple modelis įrenginyje",
+ "1962b359": "Įjunkite Apple Intelligence nustatymuose",
+ "2cb42dce": "Apple modelis įrenginyje nepalaiko šios tikslinės kalbos. Pasirinkite kitą vertėją.",
+ "514c8734": "Apple modelis įrenginyje atmetė šį turinį. Išbandykite kitą DI modelį.",
+ "5a1b2897": "Šis įrenginys nepalaiko Apple Intelligence",
+ "5fbf74dc": "Apple modelis įrenginyje šiuo metu nepasiekiamas",
+ "72ffdc6f": "Paruošta — atsisiųsti nereikia",
+ "78606970": "Tai per ilga Apple modeliui įrenginyje. Išbandykite trumpesnį pasirinkimą.",
+ "b367cb7a": "Reikalinga iOS 26 ar naujesnė",
+ "cce7f630": "Apple modelis įrenginyje dar negali skaityti vaizdų. Naudokite regos modelį, pvz., Qwen.",
+ "e2ffbef1": "Apple modelis dar ruošiamas. Bandykite vėliau.",
+ "eeabb917": "Apple modelis įrenginyje nepalaiko šios kalbos.",
+ "f9deed9a": "Integruota į Apple Intelligence — be atsisiuntimo, visiškai neprisijungus"
 }

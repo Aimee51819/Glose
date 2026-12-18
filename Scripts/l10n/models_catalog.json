@@ -39,6 +39,6 @@
   "key": "translator.hymt.subtitle",
   "zh": "本地 AI 模型高精度翻译（Hy-MT3 1.8B，Metal GPU）",
   "en": "Local AI high-accuracy translation (Hy-MT3 1.8B, Metal GPU)",
-  "where": "Domain.swift:233"
+  "where": "Domain.swift:249"
  }
 ]

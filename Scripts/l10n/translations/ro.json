@@ -459,5 +459,20 @@
  "a8380ea2": "Foaia de difuzare / partajare a ecranului din sistem se va deschide imediat. Alege Glose Audio sau ecranul pentru a captura sunetul altor aplicații. Înregistrarea se oprește automat când termini.\n\nDin cauza restricțiilor iOS, sunetul apelurilor din Telefon, FaceTime și aplicațiile de întâlniri nu poate fi captat — folosește microfonul pentru întâlniri. (Se afișează o singură dată)",
  "a8992ec0": "Mai puține cereri de traducere, deci mai puțină întârziere și încălzire. Traducerile apar când se termină fiecare propoziție.",
  "8c2f4ddb": "Prima pornire a AI",
- "3fcf3094": "Se optimizează pentru acest dispozitiv — circa 30–40 de secunde. Așteaptă."
+ "3fcf3094": "Se optimizează pentru acest dispozitiv — circa 30–40 de secunde. Așteaptă.",
+ "0a4a82c2": "Traducere AI · Apple pe dispozitiv",
+ "0bfea72f": "Model Apple Intelligence încorporat — fără descărcare, mai puține limbi",
+ "0e42949c": "Model Apple pe dispozitiv",
+ "1962b359": "Activează Apple Intelligence în Setări",
+ "2cb42dce": "Modelul Apple de pe dispozitiv nu acceptă această limbă țintă. Alege alt traducător.",
+ "514c8734": "Modelul Apple de pe dispozitiv a refuzat acest conținut. Încearcă alt model AI.",
+ "5a1b2897": "Acest dispozitiv nu acceptă Apple Intelligence",
+ "5fbf74dc": "Modelul Apple de pe dispozitiv nu este disponibil acum",
+ "72ffdc6f": "Gata — nu e nevoie de descărcare",
+ "78606970": "Este prea lung pentru modelul Apple de pe dispozitiv. Încearcă o selecție mai scurtă.",
+ "b367cb7a": "Necesită iOS 26 sau mai nou",
+ "cce7f630": "Modelul Apple de pe dispozitiv nu poate citi încă imagini aici. Folosește un model de viziune, precum Qwen.",
+ "e2ffbef1": "Modelul Apple se pregătește încă. Încearcă din nou mai târziu.",
+ "eeabb917": "Modelul Apple de pe dispozitiv nu acceptă această limbă.",
+ "f9deed9a": "Încorporat în Apple Intelligence — fără descărcare, complet offline"
 }

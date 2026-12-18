@@ -715,7 +715,7 @@ struct ReTranscribeRecordSheet: View {
         switch chosenTranslatorCat {
         case .off: return .off
         case .apple: return .apple
-        case .ai: return chosenAIBackend == .localHyMT ? .hyMT : .openAICompatible
+        case .ai: return chosenAIBackend.engine
         }
     }
 
@@ -751,7 +751,7 @@ struct ReTranscribeRecordSheet: View {
 
                     if chosenTranslatorCat == .ai {
                         Picker(tr("AI 翻译引擎", en: "AI Backend", in: l), selection: $chosenAIBackend) {
-                            ForEach(AITranslationBackend.allCases) { backend in
+                            ForEach(AITranslationBackend.selectableCases) { backend in
                                 Text(backend.title(in: l)).tag(backend)
                             }
                         }
@@ -824,6 +824,9 @@ struct ReTranscribeRecordSheet: View {
             case .hyMT:
                 chosenTranslatorCat = .ai
                 chosenAIBackend = .localHyMT
+            case .appleIntelligence:
+                chosenTranslatorCat = .ai
+                chosenAIBackend = .appleIntelligence
             case .openAICompatible:
                 chosenTranslatorCat = .ai
                 chosenAIBackend = .openAICompatible
@@ -846,12 +849,13 @@ struct ReTranslateRecordSheet: View {
 
     private var resolvedTranslator: TranslatorEngine {
         if !useAI { return .apple }
-        return chosenAIBackend == .localHyMT ? .hyMT : .openAICompatible
+        return chosenAIBackend.engine
     }
 
     private var isEngineUnavailable: Bool {
         switch resolvedTranslator {
         case .hyMT: return !session.hyMTInstalled
+        case .appleIntelligence: return !AppleIntelligenceEngine.isAvailable
         case .openAICompatible: return session.settings.onlineTranslator.model.clean.isEmpty
         case .apple, .off: return false
         }
@@ -869,7 +873,7 @@ struct ReTranslateRecordSheet: View {
 
                     if useAI {
                         Picker(tr("AI 翻译引擎", en: "AI Backend", in: l), selection: $chosenAIBackend) {
-                            ForEach(AITranslationBackend.allCases) { backend in
+                            ForEach(AITranslationBackend.selectableCases) { backend in
                                 Text(backend.title(in: l)).tag(backend)
                             }
                         }
@@ -948,6 +952,9 @@ struct ReTranslateRecordSheet: View {
             case .hyMT:
                 useAI = true
                 chosenAIBackend = .localHyMT
+            case .appleIntelligence:
+                useAI = true
+                chosenAIBackend = .appleIntelligence
             case .openAICompatible:
                 useAI = true
                 chosenAIBackend = .openAICompatible

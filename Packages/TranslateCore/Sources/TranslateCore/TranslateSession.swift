@@ -777,6 +777,17 @@ public final class TranslateSession: ObservableObject {
             noticeMessage = tr("请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换为 Apple 翻译 / 在线 AI。", en: "Download the local AI translation model in Settings first, or switch to Apple Translate / Online AI.", in: lang)
             return
         }
+        if settings.translatorEngine == .appleIntelligence {
+            let status = AppleIntelligenceEngine.status
+            guard status.isAvailable else {
+                noticeMessage = status.message(in: lang)
+                return
+            }
+            guard AppleIntelligenceEngine.supports(languageCode: settings.targetLanguage) else {
+                noticeMessage = tr("Apple 本地模型不支持当前的目标语言，请改用其他翻译方式。", en: "The Apple on-device model doesn't support this target language. Choose another translator.", in: lang)
+                return
+            }
+        }
         if settings.translatorEngine == .openAICompatible && settings.onlineTranslator.model.clean.isEmpty {
             noticeMessage = tr("请先在「设置 → AI 联网 / 局域网翻译」配置并验证模型。", en: "Configure and verify a model in Settings → Online / LAN AI Translation first.", in: lang)
             return
@@ -1197,6 +1208,8 @@ public final class TranslateSession: ObservableObject {
                         ? s.localTranslationModel
                         : (hyMT.installedModels.first ?? s.localTranslationModel)
                     return try await hyMT.translate(text, targetLanguage: s.targetLanguage, model: localModel)
+                case .appleIntelligence:
+                    return try await AppleIntelligenceEngine.translate(text, sourceHint: s.appleSourceLanguage, target: s.targetLanguage)
                 case .openAICompatible:
                     return try await OpenAICompatibleTranslator.translate(text, settings: s)
                 }
@@ -1509,6 +1522,8 @@ public final class TranslateSession: ObservableObject {
                         )
                     case .hyMT:
                         translated = try await self.hyMT.translate(sent.text, targetLanguage: targetLanguage, model: targetLocalModel)
+                    case .appleIntelligence:
+                        translated = try await AppleIntelligenceEngine.translate(sent.text, sourceHint: "auto", target: targetLanguage)
                     case .openAICompatible:
                         translated = try await OpenAICompatibleTranslator.translate(sent.text, settings: snapshot)
                     case .off:
@@ -1618,6 +1633,8 @@ public final class TranslateSession: ObservableObject {
                     )
                 case .hyMT:
                     translated = try await hyMT.translate(sent.text, targetLanguage: snapshot.targetLanguage, model: targetLocalModel)
+                case .appleIntelligence:
+                    translated = try await AppleIntelligenceEngine.translate(sent.text, sourceHint: snapshot.appleSourceLanguage, target: snapshot.targetLanguage)
                 case .openAICompatible:
                     translated = try await OpenAICompatibleTranslator.translate(sent.text, settings: snapshot)
                 case .off:
@@ -1638,7 +1655,16 @@ public final class TranslateSession: ObservableObject {
 
     // MARK: - Assistant LLM Q&A (Local AI Default Fallback + Verified Online Model + Multi-Turn Context)
 
+    /// AI Q&A runs on Apple's built-in on-device model: when chosen explicitly, or by default when no local
+    /// GGUF model is downloaded and no online model is set up (works with zero downloads).
+    public var isUsingAppleIntelligenceForQA: Bool {
+        guard AppleIntelligenceEngine.isAvailable else { return false }
+        if settings.useAppleIntelligenceForQA { return true }
+        return !settings.useLocalHyMTForQA && settings.activeLLMProfile == nil && !hyMTInstalled
+    }
+
     public var isUsingLocalAIForQA: Bool {
+        if isUsingAppleIntelligenceForQA { return false }
         if settings.useLocalHyMTForQA {
             return true
         }
@@ -1646,6 +1672,7 @@ public final class TranslateSession: ObservableObject {
     }
 
     public var hasActiveQAModel: Bool {
+        if isUsingAppleIntelligenceForQA { return true }
         if isUsingLocalAIForQA {
             return hyMTInstalled
         }
@@ -1653,6 +1680,9 @@ public final class TranslateSession: ObservableObject {
     }
 
     public var activeQAModelSummary: String? {
+        if isUsingAppleIntelligenceForQA {
+            return tr("Apple 本地模型", en: "Apple On-Device Model", in: lang)
+        }
         if isUsingLocalAIForQA {
             return hyMTInstalled ? "\(tr("本地 AI", en: "Local AI", in: lang)) · \(effectiveLocalQAModel.displayName)" : nil
         }
@@ -1661,6 +1691,7 @@ public final class TranslateSession: ObservableObject {
     }
 
     public var activeQAModelShortName: String? {
+        if isUsingAppleIntelligenceForQA { return "Apple AI" }
         if isUsingLocalAIForQA {
             return hyMTInstalled ? effectiveLocalQAModel.displayName : nil
         }
@@ -1669,6 +1700,9 @@ public final class TranslateSession: ObservableObject {
 
     /// Compact label displayed inside the AI Q&A composer bar ("AI" for Local AI, model name for Online LLM).
     public var qaChipLabel: String? {
+        if isUsingAppleIntelligenceForQA {
+            return "Apple AI"
+        }
         if isUsingLocalAIForQA {
             return hyMTInstalled ? "AI" : nil
         }
@@ -1740,9 +1774,10 @@ public final class TranslateSession: ObservableObject {
         noticeMessage = nil
 
         let snapshot = settings
-        let useLocalAI = snapshot.useLocalHyMTForQA || (snapshot.activeLLMProfile == nil && hyMT.isInstalled)
+        let useAppleAI = isUsingAppleIntelligenceForQA
+        let useLocalAI = !useAppleAI && (snapshot.useLocalHyMTForQA || (snapshot.activeLLMProfile == nil && hyMT.isInstalled))
         let selectedLocalModel = effectiveLocalQAModel
-        let showTokens = !useLocalAI && (snapshot.activeLLMProfile?.showTokenUsage ?? true)
+        let showTokens = !useLocalAI && !useAppleAI && (snapshot.activeLLMProfile?.showTokenUsage ?? true)
         let recordToSave = targetRecord ?? (settings.saveLiveHistory ? activeRecord : nil)
 
         askTask = Task { [weak self] in
@@ -1765,7 +1800,26 @@ public final class TranslateSession: ObservableObject {
                 let modelLabel: String
                 let usage: TokenUsage?
 
-                if useLocalAI {
+                if useAppleAI {
+                    guard attachedImage == nil else {
+                        throw Failure(tr("Apple 本地模型暂不支持图片，请改用支持视觉的模型（如 Qwen）。", en: "The Apple on-device model can't read images here yet. Use a vision model such as Qwen.", in: self.lang))
+                    }
+                    let userPrompt = built.messages.map { turn in
+                        turn.isAssistant ? "Assistant:\n\(turn.text)" : turn.text
+                    }.joined(separator: "\n\n")
+                    answerText = try await AppleIntelligenceEngine.generate(
+                        systemPrompt: built.system,
+                        userPrompt: userPrompt,
+                        maxTokens: 700,
+                        onToken: { [weak self] delta in
+                            Task { @MainActor [weak self] in
+                                self?.streamingAnswer += delta
+                            }
+                        }
+                    )
+                    modelLabel = AppleIntelligenceEngine.displayName
+                    usage = nil
+                } else if useLocalAI {
                     guard self.hyMT.isInstalled(selectedLocalModel) else {
                         throw Failure(tr("本地 AI 模型尚未下载，请在设置中下载模型。", en: "Local AI model is not downloaded yet. Download it in Settings.", in: self.lang))
                     }
@@ -1856,6 +1910,7 @@ public final class TranslateSession: ObservableObject {
         }
         if activate || settings.activeLLMProfileID == nil {
             settings.useLocalHyMTForQA = false
+            settings.useAppleIntelligenceForQA = false
             settings.activeLLMProfileID = verified.id
         }
     }
@@ -1870,12 +1925,14 @@ public final class TranslateSession: ObservableObject {
     public func selectActiveLLMProfile(id: UUID) {
         if settings.llmProfiles.contains(where: { $0.id == id }) {
             settings.useLocalHyMTForQA = false
+            settings.useAppleIntelligenceForQA = false
             settings.activeLLMProfileID = id
         }
     }
 
     public func selectLocalHyMTForQA() {
         guard hyMT.isInstalled else { return }
+        settings.useAppleIntelligenceForQA = false
         settings.useLocalHyMTForQA = true
     }
 
@@ -1885,7 +1942,15 @@ public final class TranslateSession: ObservableObject {
             return
         }
         settings.localQAModel = model
+        settings.useAppleIntelligenceForQA = false
         settings.useLocalHyMTForQA = true
+    }
+
+    /// Use Apple's built-in on-device model for AI Q&A / summaries.
+    public func selectAppleIntelligenceForQA() {
+        guard AppleIntelligenceEngine.isAvailable else { return }
+        settings.useLocalHyMTForQA = false
+        settings.useAppleIntelligenceForQA = true
     }
 
     public func resetQuickPromptsToDefault() {
@@ -2252,6 +2317,8 @@ public final class TranslateSession: ObservableObject {
                         ? s.localTranslationModel
                         : (hyMTRef.installedModels.first ?? s.localTranslationModel)
                     return try await hyMTRef.translate(text, targetLanguage: s.targetLanguage, model: model)
+                case .appleIntelligence:
+                    return try await AppleIntelligenceEngine.translate(text, sourceHint: s.appleSourceLanguage, target: s.targetLanguage)
                 case .openAICompatible:
                     return try await OpenAICompatibleTranslator.translate(text, settings: s)
                 }
@@ -2419,6 +2486,9 @@ public final class TranslateSession: ObservableObject {
                     translated = results.joined(separator: " ")
                     self.textOutput = translated
                     await self.refreshLoadedFlags()
+                case .appleIntelligence:
+                    translated = try await AppleIntelligenceEngine.translate(input, sourceHint: "auto", target: snapshot.targetLanguage)
+                    self.textOutput = translated
                 case .openAICompatible:
                     let sentences = TranslationSentenceStitcher.splitSentences(input, softClauseLimit: snapshot.clampedSoftClauseLimit)
                     var results = [String]()

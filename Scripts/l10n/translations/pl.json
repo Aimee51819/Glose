@@ -459,5 +459,20 @@
  "a8380ea2": "Systemowy arkusz transmisji / udostępniania ekranu otworzy się od razu. Wybierz Glose Audio lub ekran, aby przechwytywać dźwięk innych aplikacji. Nagrywanie zatrzyma się automatycznie po zakończeniu.\n\nZ powodu ograniczeń iOS nie można przechwycić dźwięku rozmów z aplikacji Telefon, FaceTime i aplikacji do spotkań — na spotkaniach używaj mikrofonu. (Wyświetlane raz)",
  "a8992ec0": "Mniej żądań tłumaczenia, więc mniej opóźnień i nagrzewania. Tłumaczenia pojawiają się po zakończeniu każdego zdania.",
  "8c2f4ddb": "Pierwsze uruchomienie AI",
- "3fcf3094": "Optymalizacja pod to urządzenie — około 30–40 sekund. Zaczekaj."
+ "3fcf3094": "Optymalizacja pod to urządzenie — około 30–40 sekund. Zaczekaj.",
+ "0a4a82c2": "Tłumaczenie AI · Apple na urządzeniu",
+ "0bfea72f": "Wbudowany model Apple Intelligence — bez pobierania, mniej języków",
+ "0e42949c": "Model Apple na urządzeniu",
+ "1962b359": "Włącz Apple Intelligence w Ustawieniach",
+ "2cb42dce": "Model Apple na urządzeniu nie obsługuje tego języka docelowego. Wybierz inny translator.",
+ "514c8734": "Model Apple na urządzeniu odrzucił tę treść. Spróbuj innego modelu AI.",
+ "5a1b2897": "To urządzenie nie obsługuje Apple Intelligence",
+ "5fbf74dc": "Model Apple na urządzeniu jest teraz niedostępny",
+ "72ffdc6f": "Gotowe — pobieranie niepotrzebne",
+ "78606970": "To za długie dla modelu Apple na urządzeniu. Spróbuj krótszego zaznaczenia.",
+ "b367cb7a": "Wymaga iOS 26 lub nowszego",
+ "cce7f630": "Model Apple na urządzeniu nie potrafi jeszcze czytać obrazów. Użyj modelu wizyjnego, np. Qwen.",
+ "e2ffbef1": "Model Apple jest jeszcze przygotowywany. Spróbuj ponownie później.",
+ "eeabb917": "Model Apple na urządzeniu nie obsługuje tego języka.",
+ "f9deed9a": "Wbudowany w Apple Intelligence — bez pobierania, w pełni offline"
 }

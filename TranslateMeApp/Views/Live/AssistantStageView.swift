@@ -428,6 +428,20 @@ struct AssistantStageView: View {
                 HStack(spacing: 8) {
                     if let chipLabel = session.qaChipLabel {
                         Menu {
+                            if AppleIntelligenceEngine.isAvailable {
+                                Section("Apple") {
+                                    Button {
+                                        session.selectAppleIntelligenceForQA()
+                                    } label: {
+                                        HStack {
+                                            Text(tr("Apple 本地模型", en: "Apple On-Device Model", in: l))
+                                            if session.isUsingAppleIntelligenceForQA {
+                                                Image(systemName: "checkmark")
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             if !session.orderedInstalledLocalModels.isEmpty {
                                 Section(
                                     session.isLiveLocalTranslationLockActive
@@ -465,7 +479,7 @@ struct AssistantStageView: View {
                                         } label: {
                                             HStack {
                                                 Text(profile.displayLabel)
-                                                if !session.isUsingLocalAIForQA && profile.id == activeProfile?.id {
+                                                if !session.isUsingLocalAIForQA && !session.isUsingAppleIntelligenceForQA && profile.id == activeProfile?.id {
                                                     Image(systemName: "checkmark")
                                                 }
                                             }
@@ -475,7 +489,7 @@ struct AssistantStageView: View {
                             }
                         } label: {
                             HStack(spacing: 4) {
-                                Image(systemName: session.isUsingLocalAIForQA ? "cpu" : "sparkles")
+                                Image(systemName: session.isUsingAppleIntelligenceForQA ? "apple.intelligence" : (session.isUsingLocalAIForQA ? "cpu" : "sparkles"))
                                     .font(.caption2)
                                 Text(chipLabel)
                                     .font(.caption.weight(.medium))
@@ -491,7 +505,7 @@ struct AssistantStageView: View {
                             .chipSurface(active: true)
                         }
 
-                        if !session.isUsingLocalAIForQA,
+                        if !session.isUsingLocalAIForQA, !session.isUsingAppleIntelligenceForQA,
                            let active = activeProfile,
                            active.showTokenUsage,
                            sessionTotalTokens > 0 {

@@ -25,7 +25,7 @@ struct ImportTranscribeSheet: View {
         switch chosenTranslatorCat {
         case .off: return .off
         case .apple: return .apple
-        case .ai: return chosenAIBackend == .localHyMT ? .hyMT : .openAICompatible
+        case .ai: return chosenAIBackend.engine
         }
     }
 
@@ -80,7 +80,7 @@ struct ImportTranscribeSheet: View {
 
                     if chosenTranslatorCat == .ai {
                         Picker(tr("AI 翻译引擎", en: "AI Backend", in: l), selection: $chosenAIBackend) {
-                            ForEach(AITranslationBackend.allCases) { backend in
+                            ForEach(AITranslationBackend.selectableCases) { backend in
                                 Text(backend.title(in: l)).tag(backend)
                             }
                         }

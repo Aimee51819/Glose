@@ -459,5 +459,20 @@
  "a8380ea2": "Süsteemi ülekande / ekraanijagamise leht avaneb kohe. Valige Glose Audio või ekraan, et jäädvustada teiste rakenduste heli. Salvestus peatub automaatselt, kui olete lõpetanud.\n\niOS-i piirangute tõttu ei saa Telefoni, FaceTime'i ja koosolekurakenduste kõneheli jäädvustada — koosolekutel kasutage mikrofoni. (Kuvatakse üks kord)",
  "a8992ec0": "Vähem tõlkepäringuid, seega vähem viivitust ja kuumenemist. Tõlked ilmuvad iga lause lõppedes.",
  "8c2f4ddb": "AI käivitub esimest korda",
- "3fcf3094": "Optimeerin selle seadme jaoks — umbes 30–40 sekundit. Palun oodake."
+ "3fcf3094": "Optimeerin selle seadme jaoks — umbes 30–40 sekundit. Palun oodake.",
+ "0a4a82c2": "AI tõlge · Apple seadmes",
+ "0bfea72f": "Sisseehitatud Apple Intelligence'i mudel — allalaadimist pole, vähem keeli",
+ "0e42949c": "Apple'i seadmesisene mudel",
+ "1962b359": "Lülita Apple Intelligence sätetes sisse",
+ "2cb42dce": "Apple'i seadmesisene mudel ei toeta seda sihtkeelt. Vali teine tõlkija.",
+ "514c8734": "Apple'i seadmesisene mudel keeldus selle sisu töötlemisest. Proovi teist AI mudelit.",
+ "5a1b2897": "See seade ei toeta Apple Intelligence'i",
+ "5fbf74dc": "Apple'i seadmesisene mudel pole praegu saadaval",
+ "72ffdc6f": "Valmis — allalaadimist pole vaja",
+ "78606970": "See on Apple'i seadmesisesele mudelile liiga pikk. Proovi lühemat valikut.",
+ "b367cb7a": "Nõuab iOS 26 või uuemat",
+ "cce7f630": "Apple'i seadmesisene mudel ei oska siin veel pilte lugeda. Kasuta nägemismudelit, nt Qwen.",
+ "e2ffbef1": "Apple'i mudel alles valmistub. Proovi hiljem uuesti.",
+ "eeabb917": "Apple'i seadmesisene mudel ei toeta seda keelt.",
+ "f9deed9a": "Apple Intelligence'i sisse ehitatud — allalaadimist pole, täiesti võrguühenduseta"
 }

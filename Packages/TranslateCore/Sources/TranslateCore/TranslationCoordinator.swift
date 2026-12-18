@@ -33,7 +33,7 @@ public final class TranslationCoordinator {
         switch settings.translatorEngine {
         case .hyMT:
             return forceLiveLocalAI ? false : settings.aiTranslateCommittedOnly
-        case .openAICompatible:
+        case .openAICompatible, .appleIntelligence:
             return settings.aiTranslateCommittedOnly
         case .apple, .off:
             return false

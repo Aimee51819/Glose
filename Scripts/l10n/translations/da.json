@@ -459,5 +459,20 @@
  "a8380ea2": "Systemets udsendelses-/skærmdelingsark åbnes med det samme. Vælg Glose Audio eller skærmen for at optage andre apps' lyd. Optagelsen stopper automatisk, når du er færdig.\n\nPå grund af iOS-begrænsninger kan opkaldslyd fra Telefon, FaceTime og møde-apps ikke optages — brug mikrofonen til møder. (Vises én gang)",
  "a8992ec0": "Færre oversættelsesanmodninger, så mindre forsinkelse og varme. Oversættelser vises, når hver sætning slutter.",
  "8c2f4ddb": "Starter AI for første gang",
- "3fcf3094": "Optimerer til denne enhed — cirka 30–40 sekunder. Vent venligst."
+ "3fcf3094": "Optimerer til denne enhed — cirka 30–40 sekunder. Vent venligst.",
+ "0a4a82c2": "AI-oversættelse · Apple på enheden",
+ "0bfea72f": "Indbygget Apple Intelligence-model — ingen download, færre sprog",
+ "0e42949c": "Apple-model på enheden",
+ "1962b359": "Slå Apple Intelligence til i Indstillinger",
+ "2cb42dce": "Apple-modellen på enheden understøtter ikke dette målsprog. Vælg en anden oversætter.",
+ "514c8734": "Apple-modellen på enheden afviste dette indhold. Prøv en anden AI-model.",
+ "5a1b2897": "Denne enhed understøtter ikke Apple Intelligence",
+ "5fbf74dc": "Apple-modellen på enheden er ikke tilgængelig lige nu",
+ "72ffdc6f": "Klar — ingen download nødvendig",
+ "78606970": "Dette er for langt til Apple-modellen på enheden. Prøv et kortere udvalg.",
+ "b367cb7a": "Kræver iOS 26 eller nyere",
+ "cce7f630": "Apple-modellen på enheden kan endnu ikke læse billeder her. Brug en visionsmodel som Qwen.",
+ "e2ffbef1": "Apple-modellen er stadig ved at blive klar. Prøv igen senere.",
+ "eeabb917": "Apple-modellen på enheden understøtter ikke dette sprog.",
+ "f9deed9a": "Indbygget i Apple Intelligence — ingen download, helt offline"
 }

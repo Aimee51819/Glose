@@ -459,5 +459,20 @@
  "a8380ea2": "Järjestelmän lähetys- / näytönjakoikkuna avautuu heti. Valitse Glose Audio tai näyttö tallentaaksesi muiden sovellusten ääntä. Tallennus loppuu automaattisesti, kun olet valmis.\n\niOS-rajoitusten vuoksi Puhelin-, FaceTime- ja kokoussovellusten puheluääntä ei voi tallentaa — käytä kokouksissa mikrofonia. (Näytetään kerran)",
  "a8992ec0": "Vähemmän käännöspyyntöjä, joten vähemmän viivettä ja lämpenemistä. Käännökset ilmestyvät, kun lause päättyy.",
  "8c2f4ddb": "AI käynnistyy ensimmäistä kertaa",
- "3fcf3094": "Optimoidaan tälle laitteelle — noin 30–40 sekuntia. Odota hetki."
+ "3fcf3094": "Optimoidaan tälle laitteelle — noin 30–40 sekuntia. Odota hetki.",
+ "0a4a82c2": "Tekoälykäännös · Applen laitteen malli",
+ "0bfea72f": "Sisäänrakennettu Apple Intelligence -malli — ei latausta, vähemmän kieliä",
+ "0e42949c": "Applen laitteen malli",
+ "1962b359": "Ota Apple Intelligence käyttöön Asetuksissa",
+ "2cb42dce": "Applen laitteen malli ei tue tätä kohdekieltä. Valitse toinen kääntäjä.",
+ "514c8734": "Applen laitteen malli hylkäsi tämän sisällön. Kokeile toista tekoälymallia.",
+ "5a1b2897": "Tämä laite ei tue Apple Intelligencea",
+ "5fbf74dc": "Applen laitteen malli ei ole nyt käytettävissä",
+ "72ffdc6f": "Valmis — latausta ei tarvita",
+ "78606970": "Tämä on liian pitkä Applen laitteen mallille. Kokeile lyhyempää valintaa.",
+ "b367cb7a": "Vaatii iOS 26:n tai uudemman",
+ "cce7f630": "Applen laitteen malli ei vielä osaa lukea kuvia. Käytä kuvia ymmärtävää mallia, kuten Qwen.",
+ "e2ffbef1": "Applen malli on vielä valmistumassa. Yritä myöhemmin uudelleen.",
+ "eeabb917": "Applen laitteen malli ei tue tätä kieltä.",
+ "f9deed9a": "Sisäänrakennettu Apple Intelligenceen — ei latausta, täysin offline"
 }

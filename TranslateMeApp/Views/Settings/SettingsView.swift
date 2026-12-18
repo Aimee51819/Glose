@@ -179,9 +179,15 @@ struct SettingsView: View {
                 }
                 if session.settings.translatorCategory == .ai {
                     Picker(tr("AI 翻译引擎", en: "AI Translation Backend", in: l), selection: $session.settings.effectiveAIBackend) {
-                        ForEach(AITranslationBackend.allCases) { backend in
+                        ForEach(AITranslationBackend.selectableCases) { backend in
                             Text(backend.title(in: l)).tag(backend)
                         }
+                    }
+                    if session.settings.effectiveAIBackend == .appleIntelligence
+                        && !AppleIntelligenceEngine.supports(languageCode: session.settings.targetLanguage) {
+                        Label(tr("Apple 本地模型不支持当前的目标语言，请改用其他翻译方式。", en: "The Apple on-device model doesn't support this target language. Choose another translator.", in: l), systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
                     }
                     if session.settings.effectiveAIBackend == .localHyMT && !session.orderedInstalledLocalModels.isEmpty {
                         Picker(tr("本地翻译模型", en: "Local Translation Model", in: l), selection: $session.settings.localTranslationModel) {

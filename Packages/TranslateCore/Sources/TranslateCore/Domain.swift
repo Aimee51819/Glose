@@ -171,6 +171,7 @@ public enum LocalAIModelID: String, Codable, CaseIterable, Identifiable, Sendabl
 
 public enum AITranslationBackend: String, Codable, CaseIterable, Identifiable, Sendable {
     case localHyMT
+    case appleIntelligence
     case openAICompatible
 
     public var id: String { rawValue }
@@ -178,6 +179,7 @@ public enum AITranslationBackend: String, Codable, CaseIterable, Identifiable, S
     public func title(in lang: AppLanguage) -> String {
         switch self {
         case .localHyMT: return tr("本地 AI", en: "Local AI", fr: "IA locale", es: "IA local", in: lang)
+        case .appleIntelligence: return tr("Apple 本地模型", en: "Apple On-Device Model", in: lang)
         case .openAICompatible: return tr("在线 / 局域网 AI", en: "Online / LAN AI", fr: "IA en ligne / LAN", es: "IA en línea / LAN", in: lang)
         }
     }
@@ -185,7 +187,19 @@ public enum AITranslationBackend: String, Codable, CaseIterable, Identifiable, S
     public func shortTitle(in lang: AppLanguage) -> String {
         switch self {
         case .localHyMT: return tr("本地 AI", en: "Local AI", fr: "IA locale", es: "IA local", in: lang)
+        case .appleIntelligence: return "Apple AI"
         case .openAICompatible: return tr("在线 AI", en: "Online AI", fr: "IA en ligne", es: "IA en línea", in: lang)
+        }
+    }
+}
+
+extension AITranslationBackend {
+    /// The live translator engine this AI backend runs on.
+    public var engine: TranslatorEngine {
+        switch self {
+        case .localHyMT: return .hyMT
+        case .appleIntelligence: return .appleIntelligence
+        case .openAICompatible: return .openAICompatible
         }
     }
 }
@@ -210,6 +224,7 @@ public enum TranslatorEngine: String, Codable, CaseIterable, Identifiable, Senda
     case off
     case apple
     case hyMT
+    case appleIntelligence
     case openAICompatible
 
     public var id: String { rawValue }
@@ -219,6 +234,7 @@ public enum TranslatorEngine: String, Codable, CaseIterable, Identifiable, Senda
         case .off: return tr("仅转录", en: "Off", fr: "Désactivée", es: "Desactivada", in: lang)
         case .apple: return tr("Apple 翻译", en: "Apple Translate", fr: "Apple Traduire", es: "Apple Traducir", in: lang)
         case .hyMT: return tr("AI 翻译 · 本地", en: "AI Translate · Local", fr: "IA · Locale", es: "IA · Local", in: lang)
+        case .appleIntelligence: return tr("AI 翻译 · Apple 本地模型", en: "AI Translate · Apple On-Device", in: lang)
         case .openAICompatible: return tr("AI 翻译 · 在线", en: "AI Translate · Online", fr: "IA · En ligne", es: "IA · En línea", in: lang)
         }
     }
@@ -231,6 +247,8 @@ public enum TranslatorEngine: String, Codable, CaseIterable, Identifiable, Senda
             return tr("系统离线翻译，零 GPU 占用与极低内存", en: "System offline packs with near-zero RAM", in: lang)
         case .hyMT:
             return modelText("translator.hymt.subtitle", zh: "本地 AI 模型高精度翻译（Hy-MT3 1.8B，Metal GPU）", en: "Local AI high-accuracy translation (Hy-MT3 1.8B, Metal GPU)", in: lang)
+        case .appleIntelligence:
+            return tr("系统自带的 Apple 智能模型，无需下载，支持语言较少", en: "Built-in Apple Intelligence model — no download, fewer languages", in: lang)
         case .openAICompatible:
             return tr("调用云端或局域网 AI 供应商进行翻译（共享 API Key，零手机显存占用）", en: "Use cloud or LAN AI providers for translation (shared API keys, 0 MB local GPU RAM)", in: lang)
         }
@@ -1171,6 +1189,8 @@ public struct Settings: Codable, Equatable, Sendable {
     // Single-Active LLM Assistant Profiles (supports optional local Hy-MT3 1.8B or verified online provider)
     public var replyLanguage: String = ""
     public var useLocalHyMTForQA: Bool = false
+    /// AI Q&A / summaries with Apple's built-in on-device model (no download).
+    public var useAppleIntelligenceForQA: Bool = false
     public var llmProfiles: [LLMProfile] = []
     public var activeLLMProfileID: UUID? = nil
     public var customQuickPrompts: [QuickPrompt]? = nil
@@ -1188,7 +1208,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1251,6 +1271,7 @@ public struct Settings: Codable, Equatable, Sendable {
 
         replyLanguage = try c.decodeIfPresent(String.self, forKey: .replyLanguage) ?? ""
         useLocalHyMTForQA = try c.decodeIfPresent(Bool.self, forKey: .useLocalHyMTForQA) ?? false
+        useAppleIntelligenceForQA = try c.decodeIfPresent(Bool.self, forKey: .useAppleIntelligenceForQA) ?? false
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
         activeLLMProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeLLMProfileID)
         customQuickPrompts = try c.decodeIfPresent([QuickPrompt].self, forKey: .customQuickPrompts)
@@ -1294,6 +1315,7 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(enableVoiceProcessing, forKey: .enableVoiceProcessing)
         try c.encode(replyLanguage, forKey: .replyLanguage)
         try c.encode(useLocalHyMTForQA, forKey: .useLocalHyMTForQA)
+        try c.encode(useAppleIntelligenceForQA, forKey: .useAppleIntelligenceForQA)
         try c.encode(llmProfiles, forKey: .llmProfiles)
         try c.encodeIfPresent(activeLLMProfileID, forKey: .activeLLMProfileID)
         try c.encodeIfPresent(customQuickPrompts, forKey: .customQuickPrompts)
@@ -1308,7 +1330,7 @@ public struct Settings: Codable, Equatable, Sendable {
         switch engine {
         case .openAICompatible:
             return clampedOnlineSoftClauseLimit
-        case .hyMT, .apple, .off:
+        case .hyMT, .appleIntelligence, .apple, .off:
             return clampedSoftClauseLimit
         }
     }
@@ -1330,14 +1352,14 @@ public struct Settings: Codable, Equatable, Sendable {
             switch translatorEngine {
             case .off: return .off
             case .apple: return .apple
-            case .hyMT, .openAICompatible: return .ai
+            case .hyMT, .appleIntelligence, .openAICompatible: return .ai
             }
         }
         set {
             switch newValue {
             case .off: translatorEngine = .off
             case .apple: translatorEngine = .apple
-            case .ai: translatorEngine = (aiTranslationBackend == .localHyMT) ? .hyMT : .openAICompatible
+            case .ai: translatorEngine = aiTranslationBackend.engine
             }
         }
     }
@@ -1346,6 +1368,7 @@ public struct Settings: Codable, Equatable, Sendable {
         get {
             switch translatorEngine {
             case .hyMT: return .localHyMT
+            case .appleIntelligence: return .appleIntelligence
             case .openAICompatible: return .openAICompatible
             default: return aiTranslationBackend
             }
@@ -1353,7 +1376,7 @@ public struct Settings: Codable, Equatable, Sendable {
         set {
             aiTranslationBackend = newValue
             if translatorCategory == .ai {
-                translatorEngine = (newValue == .localHyMT) ? .hyMT : .openAICompatible
+                translatorEngine = newValue.engine
             }
         }
     }

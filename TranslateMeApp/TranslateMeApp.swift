@@ -52,6 +52,9 @@ struct TranslateMeApp: App {
             print("DEBUG_COLD_METAL_CACHE")
         }
         Self.debugSimulateInterruptedNemotronDownload()
+        if ProcessInfo.processInfo.arguments.contains("--debug-apple-ai-probe") {
+            Task.detached { await AppleIntelligenceEngine.debugProbe() }
+        }
         // `--debug-show-warmup-card`: keep the first-AI-load card on screen (UI check).
         if ProcessInfo.processInfo.arguments.contains("--debug-show-warmup-card") {
             Task { @MainActor in LLMWarmupMonitor.shared.begin() }

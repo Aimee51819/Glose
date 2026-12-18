@@ -24,7 +24,7 @@ struct TextTranslatorView: View {
 
     private var activeEngine: TranslatorEngine {
         if !useAI { return .apple }
-        return aiBackend == .localHyMT ? .hyMT : .openAICompatible
+        return aiBackend.engine
     }
 
     var body: some View {
@@ -115,6 +115,9 @@ struct TextTranslatorView: View {
             case .hyMT:
                 useAI = true
                 aiBackend = .localHyMT
+            case .appleIntelligence:
+                useAI = true
+                aiBackend = .appleIntelligence
             case .openAICompatible:
                 useAI = true
                 aiBackend = .openAICompatible
@@ -173,7 +176,7 @@ struct TextTranslatorView: View {
                         aiBackend = (aiBackend == .localHyMT) ? .openAICompatible : .localHyMT
                     }
                 } label: {
-                    Image(systemName: aiBackend == .localHyMT ? deviceSymbol : "globe")
+                    Image(systemName: aiBackend == .localHyMT ? deviceSymbol : (aiBackend == .appleIntelligence ? "apple.intelligence" : "globe"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.jade)
                         .frame(width: 34, height: 34)

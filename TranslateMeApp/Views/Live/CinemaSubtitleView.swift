@@ -200,7 +200,7 @@ struct CinemaSubtitleView: View {
     private func subtitleArea(lang l: AppLanguage) -> some View {
         let showMutedPending: Bool = {
             switch session.settings.translatorEngine {
-            case .hyMT, .openAICompatible:
+            case .hyMT, .appleIntelligence, .openAICompatible:
                 return session.settings.aiTranslateCommittedOnly && session.settings.showUntranslatedPreviewInTranslation
             case .apple, .off:
                 return false

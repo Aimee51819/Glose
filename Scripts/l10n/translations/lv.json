@@ -459,5 +459,20 @@
  "a8380ea2": "Sistēmas pārraides / ekrāna kopīgošanas lapa atvērsies uzreiz. Izvēlieties Glose Audio vai ekrānu, lai ierakstītu citu lietotņu skaņu. Ieraksts apstāsies automātiski, kad beigsiet.\n\niOS ierobežojumu dēļ nav iespējams ierakstīt zvanu skaņu no lietotnēm Tālrunis, FaceTime un sanāksmju lietotnēm — sanāksmēs izmantojiet mikrofonu. (Tiek rādīts vienu reizi)",
  "a8992ec0": "Mazāk tulkošanas pieprasījumu, tāpēc mazāk aizkaves un uzkaršanas. Tulkojumi parādās, kad beidzas katrs teikums.",
  "8c2f4ddb": "AI tiek palaists pirmo reizi",
- "3fcf3094": "Notiek optimizācija šai ierīcei — apmēram 30–40 sekundes. Lūdzu, uzgaidiet."
+ "3fcf3094": "Notiek optimizācija šai ierīcei — apmēram 30–40 sekundes. Lūdzu, uzgaidiet.",
+ "0a4a82c2": "MI tulkošana · Apple ierīcē",
+ "0bfea72f": "Iebūvēts Apple Intelligence modelis — bez lejupielādes, mazāk valodu",
+ "0e42949c": "Apple ierīces modelis",
+ "1962b359": "Ieslēdziet Apple Intelligence iestatījumos",
+ "2cb42dce": "Apple ierīces modelis neatbalsta šo mērķa valodu. Izvēlieties citu tulkotāju.",
+ "514c8734": "Apple ierīces modelis noraidīja šo saturu. Izmēģiniet citu MI modeli.",
+ "5a1b2897": "Šī ierīce neatbalsta Apple Intelligence",
+ "5fbf74dc": "Apple ierīces modelis pašlaik nav pieejams",
+ "72ffdc6f": "Gatavs — lejupielāde nav nepieciešama",
+ "78606970": "Tas ir pārāk garš Apple ierīces modelim. Izmēģiniet īsāku izvēli.",
+ "b367cb7a": "Nepieciešama iOS 26 vai jaunāka versija",
+ "cce7f630": "Apple ierīces modelis vēl nevar lasīt attēlus. Izmantojiet redzes modeli, piemēram, Qwen.",
+ "e2ffbef1": "Apple modelis vēl tiek sagatavots. Mēģiniet vēlāk.",
+ "eeabb917": "Apple ierīces modelis neatbalsta šo valodu.",
+ "f9deed9a": "Iebūvēts Apple Intelligence — bez lejupielādes, pilnīgi bezsaistē"
 }

@@ -459,5 +459,20 @@
  "a8380ea2": "Systemets sändnings-/skärmdelningsark öppnas direkt. Välj Glose Audio eller skärmen för att fånga ljud från andra appar. Inspelningen stoppas automatiskt när du är klar.\n\nPå grund av iOS-begränsningar går det inte att fånga samtalsljud från Telefon, FaceTime och mötesappar — använd mikrofonen på möten. (Visas en gång)",
  "a8992ec0": "Färre översättningsbegäranden, så mindre fördröjning och värme. Översättningar visas när varje mening slutar.",
  "8c2f4ddb": "Startar AI för första gången",
- "3fcf3094": "Optimerar för den här enheten – cirka 30–40 sekunder. Vänta."
+ "3fcf3094": "Optimerar för den här enheten – cirka 30–40 sekunder. Vänta.",
+ "0a4a82c2": "AI-översättning · Apple på enheten",
+ "0bfea72f": "Inbyggd Apple Intelligence-modell — ingen nedladdning, färre språk",
+ "0e42949c": "Apple-modell på enheten",
+ "1962b359": "Aktivera Apple Intelligence i Inställningar",
+ "2cb42dce": "Apple-modellen på enheten stöder inte det här målspråket. Välj en annan översättare.",
+ "514c8734": "Apple-modellen på enheten avvisade det här innehållet. Prova en annan AI-modell.",
+ "5a1b2897": "Den här enheten stöder inte Apple Intelligence",
+ "5fbf74dc": "Apple-modellen på enheten är inte tillgänglig just nu",
+ "72ffdc6f": "Redo — ingen nedladdning behövs",
+ "78606970": "Det här är för långt för Apple-modellen på enheten. Prova ett kortare urval.",
+ "b367cb7a": "Kräver iOS 26 eller senare",
+ "cce7f630": "Apple-modellen på enheten kan inte läsa bilder här än. Använd en bildmodell som Qwen.",
+ "e2ffbef1": "Apple-modellen förbereds fortfarande. Försök igen senare.",
+ "eeabb917": "Apple-modellen på enheten stöder inte det här språket.",
+ "f9deed9a": "Inbyggd i Apple Intelligence — ingen nedladdning, helt offline"
 }

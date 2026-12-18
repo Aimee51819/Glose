@@ -459,5 +459,20 @@
  "a8380ea2": "Sistemin yayın / ekran paylaşımı sayfası hemen açılacak. Diğer uygulamaların sesini yakalamak için Glose Audio'yu veya ekranı seçin. Bitirdiğinizde kayıt otomatik olarak durur.\n\niOS kısıtlamaları nedeniyle Telefon, FaceTime ve toplantı uygulamalarındaki arama sesi yakalanamaz — toplantılar için mikrofonu kullanın. (Yalnızca bir kez gösterilir)",
  "a8992ec0": "Daha az çeviri isteği, dolayısıyla daha az gecikme ve ısınma. Çeviriler her cümle bittiğinde görünür.",
  "8c2f4ddb": "AI İlk Kez Başlatılıyor",
- "3fcf3094": "Bu cihaz için optimize ediliyor — yaklaşık 30–40 saniye. Lütfen bekleyin."
+ "3fcf3094": "Bu cihaz için optimize ediliyor — yaklaşık 30–40 saniye. Lütfen bekleyin.",
+ "0a4a82c2": "Yapay zeka çevirisi · Apple cihazda",
+ "0bfea72f": "Yerleşik Apple Intelligence modeli — indirme yok, daha az dil",
+ "0e42949c": "Apple cihaz içi model",
+ "1962b359": "Ayarlar'da Apple Intelligence'ı açın",
+ "2cb42dce": "Apple cihaz içi model bu hedef dili desteklemiyor. Başka bir çevirmen seçin.",
+ "514c8734": "Apple cihaz içi model bu içeriği reddetti. Başka bir yapay zeka modeli deneyin.",
+ "5a1b2897": "Bu aygıt Apple Intelligence'ı desteklemiyor",
+ "5fbf74dc": "Apple cihaz içi model şu anda kullanılamıyor",
+ "72ffdc6f": "Hazır — indirme gerekmez",
+ "78606970": "Bu, Apple cihaz içi model için çok uzun. Daha kısa bir seçim deneyin.",
+ "b367cb7a": "iOS 26 veya sonrası gerekir",
+ "cce7f630": "Apple cihaz içi model burada henüz görselleri okuyamıyor. Qwen gibi bir görüntü modeli kullanın.",
+ "e2ffbef1": "Apple modeli hâlâ hazırlanıyor. Daha sonra tekrar deneyin.",
+ "eeabb917": "Apple cihaz içi model bu dili desteklemiyor.",
+ "f9deed9a": "Apple Intelligence'a yerleşik — indirme yok, tamamen çevrimdışı"
 }

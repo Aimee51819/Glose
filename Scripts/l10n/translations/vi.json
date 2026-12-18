@@ -459,5 +459,20 @@
  "a8380ea2": "Bảng phát sóng / chia sẻ màn hình của hệ thống sẽ mở ngay. Chọn Glose Audio hoặc màn hình để thu âm thanh của các ứng dụng khác. Quá trình ghi tự động dừng khi bạn hoàn tất.\n\nDo hạn chế của iOS, không thể thu âm thanh cuộc gọi từ Điện thoại, FaceTime và các ứng dụng họp — hãy dùng micrô khi họp. (Chỉ hiển thị một lần)",
  "a8992ec0": "Ít yêu cầu dịch hơn, nên giảm trễ và nóng máy. Bản dịch xuất hiện khi mỗi câu kết thúc.",
  "8c2f4ddb": "Đang khởi động AI lần đầu",
- "3fcf3094": "Đang tối ưu hóa cho thiết bị này — khoảng 30–40 giây. Vui lòng chờ."
+ "3fcf3094": "Đang tối ưu hóa cho thiết bị này — khoảng 30–40 giây. Vui lòng chờ.",
+ "0a4a82c2": "Dịch AI · Apple trên thiết bị",
+ "0bfea72f": "Mô hình Apple Intelligence tích hợp — không cần tải, ít ngôn ngữ hơn",
+ "0e42949c": "Mô hình Apple trên thiết bị",
+ "1962b359": "Bật Apple Intelligence trong Cài đặt",
+ "2cb42dce": "Mô hình Apple trên thiết bị không hỗ trợ ngôn ngữ đích này. Hãy chọn trình dịch khác.",
+ "514c8734": "Mô hình Apple trên thiết bị đã từ chối nội dung này. Hãy thử mô hình AI khác.",
+ "5a1b2897": "Thiết bị này không hỗ trợ Apple Intelligence",
+ "5fbf74dc": "Mô hình Apple trên thiết bị hiện không khả dụng",
+ "72ffdc6f": "Sẵn sàng — không cần tải",
+ "78606970": "Nội dung quá dài đối với mô hình Apple trên thiết bị. Hãy thử chọn ngắn hơn.",
+ "b367cb7a": "Yêu cầu iOS 26 trở lên",
+ "cce7f630": "Mô hình Apple trên thiết bị chưa đọc được hình ảnh ở đây. Hãy dùng mô hình thị giác như Qwen.",
+ "e2ffbef1": "Mô hình Apple vẫn đang được chuẩn bị. Hãy thử lại sau.",
+ "eeabb917": "Mô hình Apple trên thiết bị không hỗ trợ ngôn ngữ này.",
+ "f9deed9a": "Tích hợp trong Apple Intelligence — không cần tải, hoàn toàn ngoại tuyến"
 }

@@ -459,5 +459,20 @@
  "a8380ea2": "El full d'emissió / compartició de pantalla del sistema s'obrirà de seguida. Tria Glose Audio o la pantalla per capturar l'àudio d'altres apps. L'enregistrament s'atura automàticament quan acabis.\n\nPer les restriccions d'iOS, no es pot capturar l'àudio de les trucades de Telèfon, FaceTime ni d'apps de reunions — fes servir el micròfon per a les reunions. (Es mostra una sola vegada)",
  "a8992ec0": "Menys sol·licituds de traducció, així que menys retard i escalfament. Les traduccions apareixen quan acaba cada frase.",
  "8c2f4ddb": "Iniciant l'AI per primera vegada",
- "3fcf3094": "S'està optimitzant per a aquest dispositiu — uns 30–40 segons. Espereu."
+ "3fcf3094": "S'està optimitzant per a aquest dispositiu — uns 30–40 segons. Espereu.",
+ "0a4a82c2": "Traducció amb IA · Apple al dispositiu",
+ "0bfea72f": "Model d'Apple Intelligence integrat — sense baixada, menys idiomes",
+ "0e42949c": "Model d'Apple al dispositiu",
+ "1962b359": "Activa Apple Intelligence a Configuració",
+ "2cb42dce": "El model d'Apple al dispositiu no admet aquest idioma de destinació. Tria un altre traductor.",
+ "514c8734": "El model d'Apple al dispositiu ha rebutjat aquest contingut. Prova un altre model d'IA.",
+ "5a1b2897": "Aquest dispositiu no admet Apple Intelligence",
+ "5fbf74dc": "El model d'Apple al dispositiu no està disponible ara mateix",
+ "72ffdc6f": "A punt — no cal baixar res",
+ "78606970": "Això és massa llarg per al model d'Apple al dispositiu. Prova una selecció més curta.",
+ "b367cb7a": "Requereix iOS 26 o posterior",
+ "cce7f630": "El model d'Apple al dispositiu encara no pot llegir imatges. Fes servir un model de visió com Qwen.",
+ "e2ffbef1": "El model d'Apple encara s'està preparant. Torna-ho a provar més tard.",
+ "eeabb917": "El model d'Apple al dispositiu no admet aquest idioma.",
+ "f9deed9a": "Integrat a Apple Intelligence — sense baixada, totalment sense connexió"
 }

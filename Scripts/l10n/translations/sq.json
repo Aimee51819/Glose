@@ -459,5 +459,20 @@
  "a8380ea2": "Fleta e transmetimit / ndarjes së ekranit të sistemit do të hapet menjëherë. Zgjidh Glose Audio ose ekranin për të kapur audion e aplikacioneve të tjera. Regjistrimi ndalon automatikisht kur të përfundosh.\n\nPër shkak të kufizimeve të iOS, audioja e thirrjeve nga Telefoni, FaceTime dhe aplikacionet e takimeve nuk mund të kapet — përdor mikrofonin për takime. (Shfaqet vetëm një herë)",
  "a8992ec0": "Më pak kërkesa përkthimi, pra më pak vonesë dhe ngrohje. Përkthimet shfaqen sapo të mbarojë çdo fjali.",
  "8c2f4ddb": "AI po niset për herë të parë",
- "3fcf3094": "Po optimizohet për këtë pajisje — rreth 30–40 sekonda. Prisni."
+ "3fcf3094": "Po optimizohet për këtë pajisje — rreth 30–40 sekonda. Prisni.",
+ "0a4a82c2": "Përkthim me AI · Apple në pajisje",
+ "0bfea72f": "Model i integruar Apple Intelligence — pa shkarkim, më pak gjuhë",
+ "0e42949c": "Modeli Apple në pajisje",
+ "1962b359": "Aktivizo Apple Intelligence te Cilësimet",
+ "2cb42dce": "Modeli Apple në pajisje nuk e mbështet këtë gjuhë të synuar. Zgjidh një përkthyes tjetër.",
+ "514c8734": "Modeli Apple në pajisje e refuzoi këtë përmbajtje. Provo një model tjetër AI.",
+ "5a1b2897": "Kjo pajisje nuk e mbështet Apple Intelligence",
+ "5fbf74dc": "Modeli Apple në pajisje nuk është i disponueshëm tani",
+ "72ffdc6f": "Gati — nuk nevojitet shkarkim",
+ "78606970": "Kjo është shumë e gjatë për modelin Apple në pajisje. Provo një përzgjedhje më të shkurtër.",
+ "b367cb7a": "Kërkon iOS 26 ose më të ri",
+ "cce7f630": "Modeli Apple në pajisje ende nuk mund t’i lexojë imazhet këtu. Përdor një model shikimi si Qwen.",
+ "e2ffbef1": "Modeli Apple ende po përgatitet. Provo përsëri më vonë.",
+ "eeabb917": "Modeli Apple në pajisje nuk e mbështet këtë gjuhë.",
+ "f9deed9a": "I integruar në Apple Intelligence — pa shkarkim, plotësisht offline"
 }

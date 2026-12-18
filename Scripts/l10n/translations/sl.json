@@ -459,5 +459,20 @@
  "a8380ea2": "Sistemski list za oddajanje / deljenje zaslona se bo odprl takoj. Izberite Glose Audio ali zaslon za zajem zvoka drugih aplikacij. Snemanje se samodejno ustavi, ko končate.\n\nZaradi omejitev iOS zvoka klicev iz aplikacij Telefon, FaceTime in aplikacij za sestanke ni mogoče zajeti — na sestankih uporabite mikrofon. (Prikaže se enkrat)",
  "a8992ec0": "Manj zahtev za prevod, zato manj zakasnitve in segrevanja. Prevodi se prikažejo, ko se konča vsak stavek.",
  "8c2f4ddb": "Prvi zagon AI",
- "3fcf3094": "Optimizacija za to napravo — približno 30–40 sekund. Počakajte."
+ "3fcf3094": "Optimizacija za to napravo — približno 30–40 sekund. Počakajte.",
+ "0a4a82c2": "Prevajanje z UI · Apple v napravi",
+ "0bfea72f": "Vgrajeni model Apple Intelligence — brez prenosa, manj jezikov",
+ "0e42949c": "Model Apple v napravi",
+ "1962b359": "V nastavitvah vklopite Apple Intelligence",
+ "2cb42dce": "Model Apple v napravi ne podpira tega ciljnega jezika. Izberite drug prevajalnik.",
+ "514c8734": "Model Apple v napravi je zavrnil to vsebino. Poskusite drug model UI.",
+ "5a1b2897": "Ta naprava ne podpira Apple Intelligence",
+ "5fbf74dc": "Model Apple v napravi trenutno ni na voljo",
+ "72ffdc6f": "Pripravljeno — prenos ni potreben",
+ "78606970": "To je predolgo za model Apple v napravi. Poskusite s krajšim izborom.",
+ "b367cb7a": "Zahteva iOS 26 ali novejši",
+ "cce7f630": "Model Apple v napravi še ne more brati slik. Uporabite model z vidom, npr. Qwen.",
+ "e2ffbef1": "Model Apple se še pripravlja. Poskusite pozneje.",
+ "eeabb917": "Model Apple v napravi ne podpira tega jezika.",
+ "f9deed9a": "Vgrajeno v Apple Intelligence — brez prenosa, povsem brez povezave"
 }

@@ -459,5 +459,20 @@
  "a8380ea2": "A rendszer közvetítési / képernyőmegosztási lapja azonnal megnyílik. Válaszd a Glose Audio lehetőséget vagy a képernyőt más appok hangjának rögzítéséhez. A felvétel automatikusan leáll, amikor végzel.\n\nAz iOS korlátozásai miatt a Telefon, a FaceTime és a megbeszélés-appok híváshangja nem rögzíthető — megbeszéléseken használd a mikrofont. (Egyszer jelenik meg)",
  "a8992ec0": "Kevesebb fordítási kérés, így kisebb késés és melegedés. A fordítások az egyes mondatok végén jelennek meg.",
  "8c2f4ddb": "Az AI első indítása",
- "3fcf3094": "Optimalizálás ehhez az eszközhöz — kb. 30–40 másodperc. Kérjük, várjon."
+ "3fcf3094": "Optimalizálás ehhez az eszközhöz — kb. 30–40 másodperc. Kérjük, várjon.",
+ "0a4a82c2": "AI-fordítás · Apple az eszközön",
+ "0bfea72f": "Beépített Apple Intelligence modell — letöltés nélkül, kevesebb nyelv",
+ "0e42949c": "Apple eszközön futó modell",
+ "1962b359": "Kapcsold be az Apple Intelligence-et a Beállításokban",
+ "2cb42dce": "Az eszközön futó Apple-modell nem támogatja ezt a célnyelvet. Válassz másik fordítót.",
+ "514c8734": "Az eszközön futó Apple-modell elutasította ezt a tartalmat. Próbálj másik AI-modellt.",
+ "5a1b2897": "Ez az eszköz nem támogatja az Apple Intelligence-et",
+ "5fbf74dc": "Az eszközön futó Apple-modell jelenleg nem érhető el",
+ "72ffdc6f": "Kész — nincs szükség letöltésre",
+ "78606970": "Ez túl hosszú az eszközön futó Apple-modellnek. Próbálj rövidebb kijelölést.",
+ "b367cb7a": "iOS 26 vagy újabb szükséges",
+ "cce7f630": "Az eszközön futó Apple-modell még nem tud képeket olvasni. Használj látásmodellt, például a Qwen-t.",
+ "e2ffbef1": "Az Apple-modell még készül. Próbáld később.",
+ "eeabb917": "Az eszközön futó Apple-modell nem támogatja ezt a nyelvet.",
+ "f9deed9a": "Az Apple Intelligence része — letöltés nélkül, teljesen offline"
 }

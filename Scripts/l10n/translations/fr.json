@@ -459,5 +459,20 @@
  "a8380ea2": "La feuille de diffusion / partage d'écran du système s'ouvrira immédiatement. Choisissez Glose Audio ou l'écran pour capturer le son des autres apps. L'enregistrement s'arrête automatiquement lorsque vous avez terminé.\n\nEn raison des restrictions d'iOS, le son des appels Téléphone, FaceTime et des apps de réunion ne peut pas être capturé — utilisez le microphone pour les réunions. (Affiché une seule fois)",
  "a8992ec0": "Moins de requêtes de traduction, donc moins de latence et de chauffe. Les traductions apparaissent à la fin de chaque phrase.",
  "8c2f4ddb": "Premier démarrage de l’IA",
- "3fcf3094": "Optimisation pour cet appareil — environ 30–40 secondes. Veuillez patienter."
+ "3fcf3094": "Optimisation pour cet appareil — environ 30–40 secondes. Veuillez patienter.",
+ "0a4a82c2": "Traduction IA · Apple sur l’appareil",
+ "0bfea72f": "Modèle Apple Intelligence intégré — sans téléchargement, moins de langues",
+ "0e42949c": "Modèle Apple sur l’appareil",
+ "1962b359": "Activez Apple Intelligence dans les Réglages",
+ "2cb42dce": "Le modèle Apple sur l’appareil ne prend pas en charge cette langue cible. Choisissez un autre traducteur.",
+ "514c8734": "Le modèle Apple sur l’appareil a refusé ce contenu. Essayez un autre modèle d’IA.",
+ "5a1b2897": "Cet appareil n’est pas compatible avec Apple Intelligence",
+ "5fbf74dc": "Le modèle Apple sur l’appareil n’est pas disponible pour le moment",
+ "72ffdc6f": "Prêt — aucun téléchargement requis",
+ "78606970": "Ce texte est trop long pour le modèle Apple sur l’appareil. Essayez une sélection plus courte.",
+ "b367cb7a": "Nécessite iOS 26 ou version ultérieure",
+ "cce7f630": "Le modèle Apple sur l’appareil ne peut pas encore lire les images ici. Utilisez un modèle de vision comme Qwen.",
+ "e2ffbef1": "Le modèle Apple est en cours de préparation. Réessayez plus tard.",
+ "eeabb917": "Le modèle Apple sur l’appareil ne prend pas en charge cette langue.",
+ "f9deed9a": "Intégré à Apple Intelligence — sans téléchargement, entièrement hors ligne"
 }

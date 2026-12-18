@@ -459,5 +459,20 @@
  "a8380ea2": "A folha de transmissão / partilha de ecrã do sistema abre-se de imediato. Escolha Glose Audio ou o ecrã para capturar o áudio de outras apps. A gravação para automaticamente quando terminar.\n\nDevido às restrições do iOS, não é possível capturar o áudio das chamadas do Telefone, do FaceTime e de apps de reuniões — use o microfone nas reuniões. (Mostrado uma só vez)",
  "a8992ec0": "Menos pedidos de tradução, logo menos atraso e aquecimento. As traduções aparecem quando cada frase termina.",
  "8c2f4ddb": "A iniciar a IA pela primeira vez",
- "3fcf3094": "A otimizar para este dispositivo — cerca de 30–40 segundos. Aguarde."
+ "3fcf3094": "A otimizar para este dispositivo — cerca de 30–40 segundos. Aguarde.",
+ "0a4a82c2": "Tradução com IA · Apple no dispositivo",
+ "0bfea72f": "Modelo Apple Intelligence integrado — sem transferência, menos idiomas",
+ "0e42949c": "Modelo da Apple no dispositivo",
+ "1962b359": "Ative o Apple Intelligence nas Definições",
+ "2cb42dce": "O modelo da Apple no dispositivo não suporta este idioma de destino. Escolha outro tradutor.",
+ "514c8734": "O modelo da Apple no dispositivo recusou este conteúdo. Experimente outro modelo de IA.",
+ "5a1b2897": "Este dispositivo não suporta o Apple Intelligence",
+ "5fbf74dc": "O modelo da Apple no dispositivo não está disponível neste momento",
+ "72ffdc6f": "Pronto — sem transferência necessária",
+ "78606970": "Isto é demasiado longo para o modelo da Apple no dispositivo. Experimente uma seleção mais curta.",
+ "b367cb7a": "Requer iOS 26 ou posterior",
+ "cce7f630": "O modelo da Apple no dispositivo ainda não consegue ler imagens aqui. Utilize um modelo de visão como o Qwen.",
+ "e2ffbef1": "O modelo da Apple ainda está a preparar-se. Tente novamente mais tarde.",
+ "eeabb917": "O modelo da Apple no dispositivo não suporta este idioma.",
+ "f9deed9a": "Integrado no Apple Intelligence — sem transferência, totalmente offline"
 }

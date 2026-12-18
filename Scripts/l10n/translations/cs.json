@@ -459,5 +459,20 @@
  "a8380ea2": "Okamžitě se otevře systémový panel vysílání / sdílení obrazovky. Vyberte Glose Audio nebo obrazovku a zachyťte zvuk jiných aplikací. Nahrávání se po dokončení automaticky zastaví.\n\nKvůli omezením iOS nelze zachytit zvuk hovorů z aplikací Telefon, FaceTime a aplikací pro schůzky — na schůzkách používejte mikrofon. (Zobrazí se jednou)",
  "a8992ec0": "Méně požadavků na překlad, takže menší zpoždění a zahřívání. Překlady se zobrazí po skončení každé věty.",
  "8c2f4ddb": "První spuštění AI",
- "3fcf3094": "Optimalizace pro toto zařízení — asi 30–40 sekund. Čekejte prosím."
+ "3fcf3094": "Optimalizace pro toto zařízení — asi 30–40 sekund. Čekejte prosím.",
+ "0a4a82c2": "AI překlad · Apple v zařízení",
+ "0bfea72f": "Vestavěný model Apple Intelligence — bez stahování, méně jazyků",
+ "0e42949c": "Model Apple v zařízení",
+ "1962b359": "Zapněte Apple Intelligence v Nastavení",
+ "2cb42dce": "Model Apple v zařízení nepodporuje tento cílový jazyk. Vyberte jiný překladač.",
+ "514c8734": "Model Apple v zařízení tento obsah odmítl. Zkuste jiný model AI.",
+ "5a1b2897": "Toto zařízení nepodporuje Apple Intelligence",
+ "5fbf74dc": "Model Apple v zařízení teď není dostupný",
+ "72ffdc6f": "Připraveno — stahování není nutné",
+ "78606970": "Text je pro model Apple v zařízení příliš dlouhý. Zkuste kratší výběr.",
+ "b367cb7a": "Vyžaduje iOS 26 nebo novější",
+ "cce7f630": "Model Apple v zařízení zatím nedokáže číst obrázky. Použijte model s viděním, např. Qwen.",
+ "e2ffbef1": "Model Apple se stále připravuje. Zkuste to později.",
+ "eeabb917": "Model Apple v zařízení tento jazyk nepodporuje.",
+ "f9deed9a": "Součást Apple Intelligence — bez stahování, plně offline"
 }
