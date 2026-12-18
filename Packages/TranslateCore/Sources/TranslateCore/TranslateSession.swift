@@ -311,6 +311,9 @@ public final class TranslateSession: ObservableObject {
     /// True ONLY when the currently active AI Q&A model supports image vision inputs
     /// (Qwen3.5-2B / Qwen3.5-0.8B with companion mmproj installed, OR a vision-capable online model).
     public var activeQAModelSupportsVision: Bool {
+        if isUsingAppleIntelligenceForQA {
+            return AppleIntelligenceEngine.supportsImages
+        }
         if isUsingLocalAIForQA {
             return installedLocalVisionModels.contains(effectiveLocalQAModel)
         }
