@@ -347,6 +347,17 @@ struct SettingsView: View {
                     .foregroundStyle(.orange)
                     .padding(.vertical, 2)
 
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle(tr("GPU 识别时禁止本地 AI", en: "No Local AI with GPU Speech Models", in: l),
+                               isOn: $session.settings.blockLocalAIWithGPUSpeech)
+                            .font(.subheadline)
+                        Text(tr("使用 GPU 运行的识别模型（如 Cohere 2B）时，不同时使用本地 AI 翻译和问答。关闭后两者会争用 GPU 和内存，可能变慢、发热或因内存不足被系统关闭。",
+                                en: "While a GPU speech model (e.g. Cohere 2B) is selected, local AI translation and Q&A stay off. Turning this off makes them share the GPU and memory: slower, hotter, and the system may close the app when memory runs out.",
+                                in: l))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text(tr("本地 LLM 推理切分阈值", en: "Local LLM Split Threshold", in: l))

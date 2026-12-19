@@ -1,0 +1,35 @@
+{
+  "base": "https://huggingface.co/mlx-community/cohere-transcribe-2.0-6bit/resolve/5084d9c8cb806833dbd92568fb333dfb12a4c49a/",
+  "files": [
+    {
+      "path": "config.json",
+      "size": 2424,
+      "sha256": "c51ecb2c4277eda94f6ecd3c07703331261585325ad7fabaec45eb4a61ec7032"
+    },
+    {
+      "path": "processor_config.json",
+      "size": 1187,
+      "sha256": "c6b8badb39b4621af0348edf9c2fca088ff178d8b6e664933c5023ced493b773"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 1816684,
+      "sha256": "e1d0e811976d86979b8d4320d26b52c626b45588b1d9bb39846613bdb054fee5"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 4238,
+      "sha256": "9acb489676f6933e83f121cb0974d1f055b283dca5b7bf7c99cc647c7942abc3"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 4086,
+      "sha256": "d385b32b139031cd70ae6d5010b6ad47803e4e5e672418a8e2a10353eddb09bf"
+    },
+    {
+      "path": "model.safetensors",
+      "size": 2095739688,
+      "sha256": "dcf851bfeab9fdba574b3427e75620da818b1ad3d6f56a2392b1c75f98dc6ba1"
+    }
+  ]
+}

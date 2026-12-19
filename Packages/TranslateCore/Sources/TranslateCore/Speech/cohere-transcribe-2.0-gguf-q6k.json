@@ -1,0 +1,10 @@
+{
+  "base": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/",
+  "files": [
+    {
+      "path": "cohere-transcribe-2.0-Q6_K.gguf",
+      "size": 1838045568,
+      "sha256": "917dce43b6fa76512bb33d1beb80b67e626e578b0fb7791639bf3de2ffb08f09"
+    }
+  ]
+}

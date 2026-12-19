@@ -1,0 +1,197 @@
+#if GLOSE_MLX
+import CohereMLX
+#endif
+import Foundation
+#if GLOSE_TRANSCRIBE_CPP
+import CTranscribe
+#endif
+
+// Cohere Transcribe 2.0 (2B) on the GPU, two runtimes for comparison (same 6-bit class of quantization):
+//  • MLX: mlx-community/cohere-transcribe-2.0-6bit (2.1 GB), the model Meeting Me 3.0 runs on the Mac.
+//  • GGUF: handy-computer/cohere-transcribe-2.0-gguf Q6_K (1.84 GB) on ggml Metal via transcribe.cpp.
+// Both are NonStreamingSpeechModels with `usesGPU`: foreground only, and they exclude local AI (llama.cpp).
+
+private let cohereLanguages: Set<String> = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"]
+
+/// Cohere Transcribe 2.0 (2B), 6-bit MLX on the GPU.
+public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
+    public static let shared = Cohere2BMLXEngine()
+
+    // 2B decodes ~3-4x slower than Nano: Meeting Me 3.0's 2B profile (first 0.8 s, then every 1.5 s).
+    public nonisolated let info = NonStreamingModelInfo(
+        id: "cohere-2.0-2b-mlx-6bit", displayName: "Cohere 2B · MLX",
+        languages: cohereLanguages, firstMS: 800, intervalMS: 1500, cooldownMS: 150,
+        downloadSizeLabel: "~2.1 GB", usesGPU: true, compileKind: "metal.mlx.cohere-2.0")
+
+    public let store: TranslateStore
+    private nonisolated let files: ManifestModelStore
+    #if GLOSE_MLX
+    private var model: CohereTranscribeV2Model?
+    private var loading: Task<CohereTranscribeV2Model, Error>?
+    #endif
+
+    public init(store: TranslateStore = .shared) {
+        self.store = store
+        files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-mlx-6bit",
+                                   folder: store.modelsDirectory.appendingPathComponent("Cohere2B-MLX-6bit", isDirectory: true),
+                                   label: "Cohere 2B · MLX")
+    }
+
+    public nonisolated var isInstalled: Bool { files.isInstalled }
+    public nonisolated var installedSizeBytes: Int64 { files.installedSizeBytes }
+    public nonisolated var expectedSizeBytes: Int64 { files.expectedSizeBytes }
+    public nonisolated var incompleteDownloadBytes: Int64 { files.incompleteDownloadBytes }
+    public func download(source: ModelDownloadSource, onProgress: @escaping @Sendable (Double, String) -> Void) async throws {
+        try await files.download(store: store, source: source, onProgress: onProgress)
+    }
+
+    public func removeModel() async throws {
+        await release()
+        try files.remove()
+    }
+
+    #if GLOSE_MLX
+    public var isLoaded: Bool { model != nil }
+
+    public func load() async throws {
+        _ = try await loaded()
+    }
+
+    private func loaded() async throws -> CohereTranscribeV2Model {
+        if let model { return model }
+        if let loading { return try await loading.value }
+        guard isInstalled else { throw Failure(tr("请先下载 Cohere 2B · MLX。", en: "Download Cohere 2B · MLX first.")) }
+        let folder = files.folder
+        let task = Task.detached(priority: .userInitiated) { () throws -> CohereTranscribeV2Model in
+            CohereMLXRuntime.limitCache(bytes: 256 * 1024 * 1024)
+            let model = try await CohereTranscribeV2Model.fromDirectory(folder)
+            // Warm the GPU kernels before the first live frame.
+            _ = model.transcribe(audio: [Float](repeating: 0, count: 16000), sampleRate: 16000, language: "en",
+                                 mode: .verbatim, maxTokens: 4)
+            return model
+        }
+        loading = task
+        defer { loading = nil }
+        let model = try await task.value
+        self.model = model
+        return model
+    }
+
+    public func release() async {
+        loading?.cancel()
+        loading = nil
+        model = nil
+        CohereMLXRuntime.clearCache()
+    }
+
+    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+        let model = try await loaded()
+        try Task.checkCancellation()
+        let text = model.transcribe(audio: samples, sampleRate: 16000, language: language, mode: .verbatim)
+        return NonStreamingASR.Result(text: text)
+    }
+    #else
+    public var isLoaded: Bool { false }
+    public func load() async throws { throw Failure("MLX is not built (Vendor/NO_MLX)") }
+    public func release() async {}
+    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+        throw Failure("MLX is not built (Vendor/NO_MLX)")
+    }
+    #endif
+}
+
+/// Cohere Transcribe 2.0 (2B), GGUF Q6_K on ggml Metal (transcribe.cpp).
+public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
+    public static let shared = Cohere2BGGUFEngine()
+
+    public nonisolated let info = NonStreamingModelInfo(
+        id: "cohere-2.0-2b-gguf-q6k", displayName: "Cohere 2B · GGUF",
+        languages: cohereLanguages, firstMS: 800, intervalMS: 1500, cooldownMS: 150,
+        downloadSizeLabel: "~1.84 GB", usesGPU: true, compileKind: "metal.ggml.transcribe")
+
+    public let store: TranslateStore
+    private nonisolated let files: ManifestModelStore
+    #if GLOSE_TRANSCRIBE_CPP
+    private var session: OpaquePointer?
+    #endif
+
+    public init(store: TranslateStore = .shared) {
+        self.store = store
+        files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-gguf-q6k",
+                                   folder: store.modelsDirectory.appendingPathComponent("Cohere2B-GGUF-Q6K", isDirectory: true),
+                                   label: "Cohere 2B · GGUF")
+    }
+
+    public nonisolated var isInstalled: Bool { files.isInstalled }
+    public nonisolated var installedSizeBytes: Int64 { files.installedSizeBytes }
+    public nonisolated var expectedSizeBytes: Int64 { files.expectedSizeBytes }
+    public nonisolated var incompleteDownloadBytes: Int64 { files.incompleteDownloadBytes }
+
+    public func download(source: ModelDownloadSource, onProgress: @escaping @Sendable (Double, String) -> Void) async throws {
+        try await files.download(store: store, source: source, onProgress: onProgress)
+    }
+
+    public func removeModel() async throws {
+        await release()
+        try files.remove()
+    }
+
+    #if GLOSE_TRANSCRIBE_CPP
+    public var isLoaded: Bool { session != nil }
+
+    private static func check(_ status: transcribe_status, _ what: String) throws {
+        guard status == TRANSCRIBE_OK else {
+            throw Failure("transcribe.cpp · \(what) · " + String(cString: transcribe_status_string(Int32(status.rawValue))))
+        }
+    }
+
+    public func load() async throws {
+        if session != nil { return }
+        guard isInstalled else { throw Failure(tr("请先下载 Cohere 2B · GGUF。", en: "Download Cohere 2B · GGUF first.")) }
+        let path = files.folder.appendingPathComponent("cohere-transcribe-2.0-Q6_K.gguf").path
+        try Self.check(transcribe_init_backends_default(), "backends")
+        var load = transcribe_model_load_params()
+        transcribe_model_load_params_init(&load)
+        load.backend = TRANSCRIBE_BACKEND_METAL
+        var opened: OpaquePointer?
+        try Self.check(transcribe_open(path, &load, nil, &opened), "open")
+        session = opened
+        // Warm the Metal pipelines before the first live frame.
+        _ = try run([Float](repeating: 0, count: 16000), language: "en")
+    }
+
+    public func release() async {
+        if let session { transcribe_session_free(session) }
+        session = nil
+    }
+
+    private func run(_ samples: [Float], language: String?) throws -> String {
+        guard let session else { throw Failure("Cohere 2B · GGUF not loaded") }
+        var params = transcribe_run_params()
+        transcribe_run_params_init(&params)
+        params.timestamps = TRANSCRIBE_TIMESTAMPS_NONE
+        let status: transcribe_status = (language ?? "").withCString { code in
+            params.language = language == nil ? nil : code
+            return samples.withUnsafeBufferPointer { transcribe_run(session, $0.baseAddress, Int32($0.count), &params) }
+        }
+        try Self.check(status, "run")
+        guard let text = transcribe_full_text(session) else { return "" }
+        return String(cString: text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+        try await load()
+        try Task.checkCancellation()
+        return NonStreamingASR.Result(text: try run(samples, language: language))
+    }
+    #else
+    public var isLoaded: Bool { false }
+    public func load() async throws {
+        throw Failure("transcribe.cpp is not built: run Scripts/build_transcribe_cpp.sh")
+    }
+    public func release() async {}
+    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+        throw Failure("transcribe.cpp is not built: run Scripts/build_transcribe_cpp.sh")
+    }
+    #endif
+}

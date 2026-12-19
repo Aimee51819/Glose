@@ -15,6 +15,15 @@ let llamaTarget: Target = FileManager.default.fileExists(atPath: localLlama.path
         checksum: "8b2f7a1da0dcdca91f7eb1d77b95d7f63ff66fe811cf33ca6219e59e0e455bfd"
     )
 
+// GGUF experiment (Cohere 2B on ggml Metal): transcribe.cpp, built locally by Scripts/build_transcribe_cpp.sh.
+let transcribeCpp = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .appendingPathComponent("Vendor/TranscribeCpp.xcframework")
+let hasTranscribeCpp = FileManager.default.fileExists(atPath: transcribeCpp.path)
+// MLX compiles Metal shaders at build time (Xcode's Metal Toolchain component). `touch Vendor/NO_MLX` builds
+// without the MLX experiment.
+let hasMLX = !FileManager.default.fileExists(atPath: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+    .appendingPathComponent("Vendor/NO_MLX").path)
+
 let package = Package(
     name: "TranslateCore",
     defaultLocalization: "en",
@@ -32,10 +41,27 @@ let package = Package(
         .package(
             url: "https://github.com/FluidInference/FluidAudio.git",
             revision: "7c22cc6131a618302283e6c13f92e7d66e432ddc"
-        )
+        ),
+        // MLX experiment (Cohere 2B on the GPU).
+        .package(url: "https://github.com/ml-explore/mlx-swift", from: "0.30.0"),
+        .package(url: "https://github.com/huggingface/swift-transformers", from: "1.1.6"),
     ],
     targets: [
         llamaTarget,
+        // Cohere Transcribe 2.0 on MLX, vendored from soniqo/speech-swift (Apache-2.0).
+        .target(
+            name: "CohereMLX",
+            dependencies: [
+                .product(name: "MLX", package: "mlx-swift"),
+                .product(name: "MLXNN", package: "mlx-swift"),
+                .product(name: "MLXFast", package: "mlx-swift"),
+                .product(name: "MLXFFT", package: "mlx-swift"),
+                .product(name: "Tokenizers", package: "swift-transformers"),
+            ],
+            path: "Sources/CohereMLX",
+            exclude: ["LICENSE-speech-swift.txt"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
         .target(
             name: "LlamaBridge",
             dependencies: ["llama"],
@@ -57,15 +83,18 @@ let package = Package(
             dependencies: [
                 "LlamaBridge",
                 .product(name: "FluidAudio", package: "FluidAudio"),
-            ],
+            ] + (hasTranscribeCpp ? ["CTranscribe"] : []) + (hasMLX ? ["CohereMLX"] : []),
             path: "Sources/TranslateCore",
             resources: [
                 .copy("L10n"),
                 .copy("Speech/silero-vad-unified-v6.0.0.mlmodelc"),
                 .copy("Speech/cohere-transcribe-2.0-nano-coreml.json"),
+                .copy("Speech/cohere-transcribe-2.0-mlx-6bit.json"),
+                .copy("Speech/cohere-transcribe-2.0-gguf-q6k.json"),
                 .copy("Speech/Silero-VAD-LICENSE.txt"),
             ],
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5)] + (hasTranscribeCpp ? [.define("GLOSE_TRANSCRIBE_CPP")] : [])
+                + (hasMLX ? [.define("GLOSE_MLX")] : [])
         ),
         .testTarget(
             name: "TranslateCoreTests",
@@ -76,3 +105,7 @@ let package = Package(
     ],
     cxxLanguageStandard: .cxx17
 )
+
+if hasTranscribeCpp {
+    package.targets.append(.binaryTarget(name: "CTranscribe", path: "Vendor/TranscribeCpp.xcframework"))
+}

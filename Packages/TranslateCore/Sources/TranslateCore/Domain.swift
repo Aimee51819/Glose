@@ -70,6 +70,9 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
     case apple
     case nemotron
     case cohereNano
+    /// Experiments (Cohere 2B on the GPU): MLX 6-bit and GGUF Q6_K.
+    case cohere2BMLX
+    case cohere2BGGUF
 
     public var id: String { rawValue }
 
@@ -78,6 +81,8 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         case .apple: return tr("Apple 语音", en: "Apple Speech", fr: "Apple Speech", es: "Apple Speech", in: lang)
         case .nemotron: return "Nemotron 3.5"
         case .cohereNano: return "Cohere Nano"
+        case .cohere2BMLX: return "Cohere 2B · MLX"
+        case .cohere2BGGUF: return "Cohere 2B · GGUF"
         }
     }
 
@@ -87,6 +92,8 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         case .apple: return "Apple Speech"
         case .nemotron: return "Nemotron 3.5 · Core ML"
         case .cohereNano: return "Cohere Transcribe 2.0 Nano · Core ML"
+        case .cohere2BMLX: return "Cohere Transcribe 2.0 (2B) · MLX 6-bit"
+        case .cohere2BGGUF: return "Cohere Transcribe 2.0 (2B) · GGUF Q6_K"
         }
     }
 
@@ -108,6 +115,12 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
             return tr("Cohere Transcribe 2.0 Nano · Core ML / ANE，14 种语言高精度识别（需下载 ~454 MB）",
                       en: "Cohere Transcribe 2.0 Nano · Core ML / ANE, 14 languages, high accuracy (~454 MB download)",
                       in: lang)
+        case .cohere2BMLX:
+            return tr("2B 高精度识别（MLX，GPU，需下载 ~2.1 GB）· 仅前台，不能同时使用本地 AI",
+                      en: "2B high accuracy (MLX, GPU, ~2.1 GB download) · foreground only, no local AI meanwhile", in: lang)
+        case .cohere2BGGUF:
+            return tr("2B 高精度识别（GGUF / ggml Metal，GPU，需下载 ~1.84 GB）· 仅前台，不能同时使用本地 AI",
+                      en: "2B high accuracy (GGUF / ggml Metal, GPU, ~1.84 GB download) · foreground only, no local AI meanwhile", in: lang)
         }
     }
 }
@@ -1192,6 +1205,9 @@ public struct Settings: Codable, Equatable, Sendable {
     public var nonStreamingVAD: Bool = true
     /// Whole-utterance ASR (Cohere): longest segment before it is committed, 5–30 s (default 20).
     public var nonStreamingSegmentSeconds: Int = NonStreamingASR.defaultSeconds
+    /// While a GPU speech model (Cohere 2B) is selected, local AI (llama.cpp) translation and Q&A are off.
+    /// Advanced setting; on by default (both on the GPU is slow and memory-heavy).
+    public var blockLocalAIWithGPUSpeech: Bool = true
     public var llmProfiles: [LLMProfile] = []
     public var activeLLMProfileID: UUID? = nil
     public var customQuickPrompts: [QuickPrompt]? = nil
@@ -1209,7 +1225,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1275,6 +1291,7 @@ public struct Settings: Codable, Equatable, Sendable {
         useAppleIntelligenceForQA = try c.decodeIfPresent(Bool.self, forKey: .useAppleIntelligenceForQA) ?? false
         nonStreamingVAD = try c.decodeIfPresent(Bool.self, forKey: .nonStreamingVAD) ?? true
         nonStreamingSegmentSeconds = try c.decodeIfPresent(Int.self, forKey: .nonStreamingSegmentSeconds) ?? NonStreamingASR.defaultSeconds
+        blockLocalAIWithGPUSpeech = try c.decodeIfPresent(Bool.self, forKey: .blockLocalAIWithGPUSpeech) ?? true
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
         activeLLMProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeLLMProfileID)
         customQuickPrompts = try c.decodeIfPresent([QuickPrompt].self, forKey: .customQuickPrompts)
@@ -1321,6 +1338,7 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(useAppleIntelligenceForQA, forKey: .useAppleIntelligenceForQA)
         try c.encode(nonStreamingVAD, forKey: .nonStreamingVAD)
         try c.encode(nonStreamingSegmentSeconds, forKey: .nonStreamingSegmentSeconds)
+        try c.encode(blockLocalAIWithGPUSpeech, forKey: .blockLocalAIWithGPUSpeech)
         try c.encode(llmProfiles, forKey: .llmProfiles)
         try c.encodeIfPresent(activeLLMProfileID, forKey: .activeLLMProfileID)
         try c.encodeIfPresent(customQuickPrompts, forKey: .customQuickPrompts)

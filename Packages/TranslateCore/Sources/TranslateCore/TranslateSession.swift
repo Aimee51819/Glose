@@ -102,6 +102,7 @@ public final class TranslateSession: ObservableObject {
 
     @Published public var settings: Settings {
         didSet {
+            enforceGPUSpeechExclusivity(oldValue)
             try? store.saveSettings(settings)
             L10n.current = settings.resolvedLanguage
             if isInBackground && isRecording && isBackgroundAppleTranslationActive && settings.translatorEngine == .hyMT {
@@ -1721,6 +1722,8 @@ public final class TranslateSession: ObservableObject {
 
     public var isUsingLocalAIForQA: Bool {
         if isUsingAppleIntelligenceForQA { return false }
+        // A GPU speech model (Cohere 2B) owns the GPU: no local AI (llama.cpp) Q&A meanwhile.
+        if settings.asrEngine.usesGPU && settings.blockLocalAIWithGPUSpeech { return false }
         if settings.useLocalHyMTForQA {
             return true
         }
@@ -2766,6 +2769,24 @@ public final class TranslateSession: ObservableObject {
     }
 
     // MARK: - Non-streaming speech models (Cohere Transcribe 2.0, …)
+
+    /// GPU speech models (Cohere 2B) and local AI (llama.cpp on Metal) can't share the GPU (memory and speed):
+    /// the newest choice wins and the other one is switched, with a notice.
+    private func enforceGPUSpeechExclusivity(_ old: Settings) {
+        guard settings.blockLocalAIWithGPUSpeech, settings.asrEngine.usesGPU, settings.translatorEngine == .hyMT else { return }
+        let name = settings.asrEngine.title(in: lang)
+        if settings.asrEngine != old.asrEngine {
+            settings.translatorCategory = .apple
+            noticeMessage = trf("{0} 使用 GPU，不能同时使用本地 AI 翻译和问答，已切换为 Apple 翻译。",
+                                en: "{0} uses the GPU, so local AI translation and Q&A are off. Switched to Apple Translate.", name, in: lang)
+        } else {
+            let fallback: ASREngine = status(of: .cohereNano).installed ? .cohereNano : (nemotronInstalled ? .nemotron : .apple)
+            settings.asrEngine = fallback
+            noticeMessage = trf("本地 AI 翻译不能与 {0}（GPU）同时使用，识别引擎已切换为 {1}。",
+                                en: "Local AI translation can't run with {0} (GPU). Switched speech recognition to {1}.",
+                                name, fallback.title(in: lang), in: lang)
+        }
+    }
 
     public func status(of engine: ASREngine) -> NonStreamingModelStatus {
         nonStreamingStatus[engine] ?? NonStreamingModelStatus()
