@@ -24,10 +24,8 @@ struct SettingsView: View {
 
         Form {
             // 1. Local Models (Zero bundled weights; installed & paused/incomplete models displayed directly, swipe-left to delete!)
+            // 1a. Speech recognition models
             Section {
-                if AppleIntelligenceEngine.status.isEligible {
-                    AppleIntelligenceStatusRow(lang: l)
-                }
                 ModelDownloadRow(
                     title: "Nemotron 3.5 · Core ML",
                     subtitle: modelText("asr.nemotron.row", zh: "多语种本地流式语音识别（ANE 加速，~600 MB）", en: "Multilingual local streaming ASR (ANE, ~600 MB)", in: l),
@@ -61,6 +59,15 @@ struct SettingsView: View {
                 // One fixed row per non-streaming speech model (NonStreamingModels registry).
                 ForEach(ASREngine.nonStreamingCases) { engine in
                     NonStreamingModelSettingsRow(session: session, engine: engine, lang: l)
+                }
+            } header: {
+                Text(tr("语音识别模型", en: "Speech Recognition Models", in: l))
+            }
+
+            // 1b. AI (LLM) models: translation and Q&A
+            Section {
+                if AppleIntelligenceEngine.status.isEligible {
+                    AppleIntelligenceStatusRow(lang: l)
                 }
 
                 // One fixed row per local AI model, always in the same order. Rows never appear, disappear or
@@ -164,7 +171,7 @@ struct SettingsView: View {
                     }
                 }
             } header: {
-                Text(tr("本地模型", en: "Local Models", in: l))
+                Text(tr("AI 大模型", en: "AI Models", in: l))
             }
 
             // 2. Unified AI Translation & Transcription Settings

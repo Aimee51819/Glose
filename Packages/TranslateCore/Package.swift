@@ -89,6 +89,7 @@ let package = Package(
                 .copy("L10n"),
                 .copy("Speech/silero-vad-unified-v6.0.0.mlmodelc"),
                 .copy("Speech/cohere-transcribe-2.0-nano-coreml.json"),
+                .copy("Speech/cohere-transcribe-2.0-coreml.json"),
                 .copy("Speech/cohere-transcribe-2.0-mlx-6bit.json"),
                 .copy("Speech/cohere-transcribe-2.0-gguf-q6k.json"),
                 .copy("Speech/Silero-VAD-LICENSE.txt"),

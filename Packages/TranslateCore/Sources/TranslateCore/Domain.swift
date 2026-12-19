@@ -70,6 +70,8 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
     case apple
     case nemotron
     case cohereNano
+    /// Cohere 2B on Core ML (Neural Engine, FP16, ~4.3 GB).
+    case cohere2BCoreML
     /// Experiments (Cohere 2B on the GPU): MLX 6-bit and GGUF Q6_K.
     case cohere2BMLX
     case cohere2BGGUF
@@ -81,6 +83,7 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         case .apple: return tr("Apple 语音", en: "Apple Speech", fr: "Apple Speech", es: "Apple Speech", in: lang)
         case .nemotron: return "Nemotron 3.5"
         case .cohereNano: return "Cohere Nano"
+        case .cohere2BCoreML: return "Cohere 2B · Core ML"
         case .cohere2BMLX: return "Cohere 2B · MLX"
         case .cohere2BGGUF: return "Cohere 2B · GGUF"
         }
@@ -92,6 +95,7 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         case .apple: return "Apple Speech"
         case .nemotron: return "Nemotron 3.5 · Core ML"
         case .cohereNano: return "Cohere Transcribe 2.0 Nano · Core ML"
+        case .cohere2BCoreML: return "Cohere Transcribe 2.0 (2B) · Core ML FP16"
         case .cohere2BMLX: return "Cohere Transcribe 2.0 (2B) · MLX 6-bit"
         case .cohere2BGGUF: return "Cohere Transcribe 2.0 (2B) · GGUF Q6_K"
         }
@@ -115,6 +119,9 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
             return tr("Cohere Transcribe 2.0 Nano · Core ML / ANE，14 种语言高精度识别（需下载 ~454 MB）",
                       en: "Cohere Transcribe 2.0 Nano · Core ML / ANE, 14 languages, high accuracy (~454 MB download)",
                       in: lang)
+        case .cohere2BCoreML:
+            return tr("2B 高精度识别（Core ML / ANE，FP16，需下载 ~4.3 GB）· 可后台运行，内存占用大",
+                      en: "2B high accuracy (Core ML / ANE, FP16, ~4.3 GB download) · runs in the background, memory-heavy", in: lang)
         case .cohere2BMLX:
             return tr("2B 高精度识别（MLX，GPU，需下载 ~2.1 GB）· 仅前台，不能同时使用本地 AI",
                       en: "2B high accuracy (MLX, GPU, ~2.1 GB download) · foreground only, no local AI meanwhile", in: lang)
