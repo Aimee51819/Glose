@@ -112,6 +112,20 @@ struct TranslateMeApp: App {
         s.settings.asrEngine = engine
         guard let model = engine.nonStreamingModel else { log("not a non-streaming engine"); return }
         log("engine=\(engine.rawValue) thermal=\(ProcessInfo.processInfo.thermalState.rawValue)")
+        if ProcessInfo.processInfo.arguments.contains("--redownload") {
+            try? await model.removeModel()
+            log("removed model for a fresh download")
+        }
+        if ProcessInfo.processInfo.arguments.contains("--pause-test") && !model.isInstalled {
+            s.downloadNonStreamingModel(engine)
+            try? await Task.sleep(for: .seconds(8))
+            log("pausing at " + s.status(of: engine).stage)
+            s.cancelNonStreamingDownload(engine)
+            try? await Task.sleep(for: .seconds(4))
+            s.refreshModelStates()
+            try? await Task.sleep(for: .seconds(1))
+            log(String(format: "paused: resumable %.1f MB", Double(s.status(of: engine).incompleteBytes) / 1e6))
+        }
         if !model.isInstalled {
             log("downloading")
             s.downloadNonStreamingModel(engine)

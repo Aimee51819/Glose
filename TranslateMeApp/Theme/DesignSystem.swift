@@ -762,15 +762,15 @@ struct ASRSettingsSheet: View {
                                 Text(tr("已就绪", en: "Ready", in: l))
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
+                            } else if !session.nemotronInstalled && session.nemotronDownloading {
+                                DownloadProgressView(fraction: session.nemotronProgress, status: session.nemotronStage)
                             } else if !session.nemotronInstalled {
                                 Text(tr("未下载", en: "Not Downloaded", in: l))
                                     .font(.subheadline)
                                     .foregroundStyle(.red)
                                 Spacer()
                                 if session.nemotronDownloading {
-                                    ProgressView(value: session.nemotronProgress)
-                                        .frame(width: 72)
-                                        .tint(.jade)
+                                    EmptyView()
                                 } else {
                                     Button(session.nemotronIncompleteBytes > 0
                                            ? tr("继续下载", en: "Resume", in: l)
@@ -882,6 +882,8 @@ struct NonStreamingReadinessRow: View {
         let model = engine.nonStreamingModel
         if status.installed && !status.loaded, let state = session.nonStreamingLoadState {
             ModelLoadStatusRow(state: state, lang: l)
+        } else if !status.installed && status.downloading {
+            DownloadProgressView(fraction: status.progress, status: status.stage)
         } else {
             HStack(spacing: 8) {
                 Circle()

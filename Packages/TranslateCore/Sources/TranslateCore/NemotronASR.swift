@@ -195,6 +195,9 @@ public actor NemotronASREngine {
         }
     }
 
+    /// Download size used for byte / speed estimates (FluidAudio reports a fraction only).
+    static let approximateDownloadBytes: Int64 = 620_000_000
+
     private func download(
         baseURL: String,
         onProgress: @escaping @Sendable (Double, String) -> Void
@@ -207,14 +210,15 @@ public actor NemotronASREngine {
                 ? tr("正在从中国大陆镜像 (HF-Mirror) 下载 Nemotron 3.5…", en: "Downloading Nemotron 3.5 from China Mirror (HF-Mirror)...")
                 : tr("正在从 Hugging Face 下载 Nemotron 3.5…", en: "Downloading Nemotron 3.5 from Hugging Face...")
         )
+        let meter = DownloadMeter()
         let dir = try await StreamingNemotronMultilingualAsrManager.downloadVariant(
             languageCode: "auto",
             chunkMs: 1120,
             to: store.nemotronModelsDirectory,
             progressHandler: { progress in
                 let frac = min(0.99, max(0, progress.fractionCompleted))
-                let pct = Int((frac * 100).rounded())
-                onProgress(frac, trf("正在下载 Nemotron 3.5 · {0}%", en: "Downloading Nemotron 3.5 · {0}%", "\(pct)"))
+                // FluidAudio reports a fraction only: bytes from the known download size (shared status line).
+                onProgress(frac, meter.status("Nemotron 3.5", fraction: frac, totalBytes: Self.approximateDownloadBytes))
             }
         )
         guard Self.isValidModelDirectory(dir) else {

@@ -937,15 +937,11 @@ struct AssistantModelSetupCard: View {
                 }
             }
             if downloading {
-                ProgressView(value: session.hyMTProgress).tint(.jade)
-                Text(session.hyMTStage)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                DownloadProgressView(fraction: session.hyMTProgress, status: session.hyMTStage)
             } else if let partial {
-                ProgressView(value: partial.fraction).tint(.jade.opacity(0.6))
-                Text(trf("已下载 {0}%，可继续下载或删除", en: "{0}% downloaded — resume or delete", "\(Int(partial.fraction * 100))", in: lang))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                DownloadProgressView(fraction: partial.fraction,
+                                     status: tr("已暂停，可继续下载或删除", en: "Paused — resume or delete", in: lang),
+                                     paused: true)
             }
         }
         .padding(.vertical, 8)

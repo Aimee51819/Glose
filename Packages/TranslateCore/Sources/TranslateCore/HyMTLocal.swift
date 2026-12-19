@@ -903,15 +903,13 @@ public actor HyMTLocalEngine {
         } else {
             activeDownloadDestination = destination
             defer { activeDownloadDestination = nil }
+            let meter = DownloadMeter()
             partURL = try await BackgroundModelDownloadHub.shared.downloadFile(
                 url: url,
                 destination: destination,
                 expectedBytes: expectedBytes
             ) { frac, written, expected in
-                let mbDone = Double(written) / (1024 * 1024)
-                let mbTotal = Double(expected) / (1024 * 1024)
-                let label = String(format: "%.0f / %.0f MB", mbDone, mbTotal)
-                onProgress(progressStart + frac * progressSpan * 0.95, trf("正在下载 {0} · {1}", en: "Downloading {0} · {1}", displayLabel, label))
+                onProgress(progressStart + frac * progressSpan * 0.95, meter.status(displayLabel, written: written, total: expected))
             }
         }
 

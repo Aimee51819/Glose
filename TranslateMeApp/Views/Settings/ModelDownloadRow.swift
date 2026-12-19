@@ -104,25 +104,45 @@ struct ModelDownloadRow: View {
             }
 
             if isDownloading {
-                VStack(alignment: .leading, spacing: 4) {
-                    ProgressView(value: progress)
-                        .tint(.jade)
-                    Text(stage)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+                DownloadProgressView(fraction: progress, status: stage)
             } else if let partial = incompleteProgress {
-                VStack(alignment: .leading, spacing: 4) {
-                    ProgressView(value: partial.fraction)
-                        .tint(.orange)
-                    let doneStr = ByteCountFormatter.string(fromByteCount: partial.writtenBytes, countStyle: .file)
-                    let totalStr = ByteCountFormatter.string(fromByteCount: partial.expectedBytes, countStyle: .file)
-                    Text("\(doneStr) / \(totalStr)")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
+                let doneStr = ByteCountFormatter.string(fromByteCount: partial.writtenBytes, countStyle: .file)
+                let totalStr = ByteCountFormatter.string(fromByteCount: partial.expectedBytes, countStyle: .file)
+                DownloadProgressView(fraction: partial.fraction,
+                                     status: "\(doneStr) / \(totalStr) · " + tr("已暂停", en: "Paused", in: lang),
+                                     paused: true)
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+
+/// The one progress display for every model download (Settings, speech sheet, onboarding, assistant, packs):
+/// a bar with a large percentage, and the shared status line from DownloadMeter
+/// ("Downloading X · 1.2 GB / 2.1 GB · 8.5 MB/s · about 2 min left"). Paused downloads show in orange.
+struct DownloadProgressView: View {
+    let fraction: Double
+    var status: String = ""
+    var paused = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                ProgressView(value: min(1, max(0, fraction)))
+                    .tint(paused ? .orange : .jade)
+                Text(verbatim: "\(Int((min(1, max(0, fraction)) * 100).rounded(.down)))%")
+                    .font(.footnote.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(paused ? Color.orange : Color.jade)
+                    .frame(minWidth: 38, alignment: .trailing)
+            }
+            if !status.isEmpty {
+                Text(status)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .animation(.linear(duration: 0.2), value: fraction)
     }
 }

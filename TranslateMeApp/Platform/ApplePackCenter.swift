@@ -202,14 +202,9 @@ struct ApplePackStatusRow: View {
                         Text(tr("正在下载语言包…", en: "Downloading language pack...", in: l))
                             .font(.footnote.weight(.semibold))
                         Spacer()
-                        if let fraction {
-                            Text("\(Int((fraction * 100).rounded()))%")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
                     }
                     if let fraction {
-                        ProgressView(value: fraction).tint(.jade)
+                        DownloadProgressView(fraction: fraction)
                     } else {
                         ProgressView().progressViewStyle(.linear).tint(.jade)
                         TimelineView(.periodic(from: .now, by: 5)) { context in
@@ -314,7 +309,7 @@ struct AITranslateAlternative: View {
                      : tr("或改用 AI 翻译：下载一次，即可翻译所有语言", en: "Or use AI translation: one download translates every language", in: l))
                     .font(.footnote.weight(.semibold))
                 if downloading {
-                    ProgressView(value: session.hyMTProgress).tint(.jade)
+                    DownloadProgressView(fraction: session.hyMTProgress, status: session.hyMTStage)
                 } else if !session.hyMTInstalled {
                     Text(trf("Hy-MT3 · {0}", en: "Hy-MT3 · {0}", model.approxSizeLabel, in: l))
                         .font(.caption2).foregroundStyle(.secondary)

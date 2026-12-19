@@ -692,6 +692,7 @@ struct OnboardingView: View {
             installed: session.nemotronInstalled,
             downloading: session.nemotronDownloading,
             progress: session.nemotronProgress,
+            stage: session.nemotronStage,
             lang: l,
             onDownload: { DownloadGate.shared.confirm(sizeLabel: "~600 MB", onDecline: { deferredToWiFi = true }) { session.downloadNemotron() } },
             onCancel: { session.cancelNemotronDownload() }
@@ -709,6 +710,7 @@ struct OnboardingView: View {
             installed: installed,
             downloading: downloading,
             progress: downloading ? session.hyMTProgress : 0,
+            stage: downloading ? session.hyMTStage : "",
             lang: l,
             onDownload: { DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel, onDecline: { deferredToWiFi = true }) { session.downloadLocalModel(model) } },
             onCancel: { session.cancelLocalModelDownload() }
@@ -716,7 +718,7 @@ struct OnboardingView: View {
     }
 
     private func modelRow(title: String, subtitle: String, required: Bool, installed: Bool, downloading: Bool,
-                          progress: Double, lang l: AppLanguage,
+                          progress: Double, stage: String, lang l: AppLanguage,
                           onDownload: @escaping () -> Void, onCancel: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
@@ -755,7 +757,7 @@ struct OnboardingView: View {
                 }
             }
             if downloading {
-                ProgressView(value: progress).tint(.jade)
+                DownloadProgressView(fraction: progress, status: stage)
             }
         }
         .padding(16)

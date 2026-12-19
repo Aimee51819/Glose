@@ -35,39 +35,75 @@ public struct ModelFileManifest: Decodable, Sendable {
         }
     }
 
-    /// Downloads every missing / mismatching file, verifying size and SHA-256 before moving it into place.
+    /// Staging file for an asset (unique name: the background download hub keys transfers by file name).
+    static func staging(_ asset: Asset, in folder: URL) -> URL {
+        folder.appendingPathComponent(".downloads", isDirectory: true)
+            .appendingPathComponent(asset.path.replacingOccurrences(of: "/", with: "__"))
+    }
+
+    /// Bytes of interrupted downloads that can be resumed.
+    func partialBytes(at folder: URL) -> Int64 {
+        files.reduce(0) { sum, asset in
+            let done = (try? folder.appendingPathComponent(asset.path).resourceValues(forKeys: [.fileSizeKey]).fileSize) == asset.size
+            if done { return sum }
+            return sum + (BackgroundModelDownloadHub.loadPartialProgress(for: Self.staging(asset, in: folder))?.writtenBytes ?? 0)
+        }
+    }
+
+    private static func verify(_ url: URL, _ asset: Asset) throws -> Bool {
+        guard (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) == asset.size else { return false }
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hash = SHA256()
+        while let data = try handle.read(upToCount: 1024 * 1024), !data.isEmpty {
+            try Task.checkCancellation()
+            hash.update(data: data)
+        }
+        return hash.finalize().map { String(format: "%02x", $0) }.joined() == asset.sha256
+    }
+
+    /// Downloads every missing / mismatching file through the background download hub (byte progress, resume
+    /// after pause / interruption / relaunch), verifies size + SHA-256, then moves it into place.
     func install(at folder: URL, label: String, baseOverride: URL?, progress: @escaping @Sendable (Double, String) -> Void) async throws {
         let fm = FileManager.default
-        let total = Double(max(1, totalBytes))
-        var done = Double(downloadedBytes(at: folder))
-        for (index, asset) in files.enumerated() {
+        let total = max(1, totalBytes)
+        let meter = DownloadMeter()
+        var done: Int64 = 0
+        for asset in files {
             try Task.checkCancellation()
             let destination = folder.appendingPathComponent(asset.path)
-            func verify(_ url: URL) throws -> Bool {
-                guard (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) == asset.size else { return false }
-                let handle = try FileHandle(forReadingFrom: url)
-                defer { try? handle.close() }
-                var hash = SHA256()
-                while let data = try handle.read(upToCount: 1024 * 1024), !data.isEmpty {
-                    try Task.checkCancellation()
-                    hash.update(data: data)
-                }
-                return hash.finalize().map { String(format: "%02x", $0) }.joined() == asset.sha256
+            if (try? destination.resourceValues(forKeys: [.fileSizeKey]).fileSize) == asset.size {
+                done += Int64(asset.size)
+                continue
             }
-            if try verify(destination) { continue }
-            progress(done / total, "\(label) · \(index + 1)/\(files.count) · \(asset.size / 1_000_000) MB")
-            let source = (baseOverride ?? base).appendingPathComponent(asset.path)
-            let (temp, response) = try await URLSession.shared.download(from: source)
-            defer { try? fm.removeItem(at: temp) }
-            guard (response as? HTTPURLResponse)?.statusCode == 200, try verify(temp) else {
+            let base = done
+            progress(Double(base) / Double(total), meter.status(label, written: base, total: total))
+            let source = (baseOverride ?? self.base).appendingPathComponent(asset.path)
+            let staging = Self.staging(asset, in: folder)
+            try fm.createDirectory(at: staging.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let part = try await BackgroundModelDownloadHub.shared.downloadFile(
+                url: source, destination: staging, expectedBytes: Int64(asset.size)
+            ) { _, written, _ in
+                let now = base + written
+                progress(min(0.99, Double(now) / Double(total)), meter.status(label, written: now, total: total))
+            }
+            try Task.checkCancellation()
+            if asset.size > 20_000_000 {
+                progress(min(0.99, Double(base + Int64(asset.size)) / Double(total)),
+                         tr("正在校验 SHA-256 完整性…", en: "Verifying SHA-256 checksum..."))
+            }
+            guard try Self.verify(part, asset) else {
+                try? fm.removeItem(at: part)
+                BackgroundModelDownloadHub.clearPartialFiles(for: staging)
                 throw Failure("\(label) · SHA-256 · \(asset.path)")
             }
             try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if fm.fileExists(atPath: destination.path) { _ = try fm.replaceItemAt(destination, withItemAt: temp) }
-            else { try fm.moveItem(at: temp, to: destination) }
-            done += Double(asset.size)
-            progress(min(0.99, done / total), "\(label) · \(index + 1)/\(files.count)")
+            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
+            try fm.moveItem(at: part, to: destination)
+            BackgroundModelDownloadHub.clearPartialFiles(for: staging)
+            done += Int64(asset.size)
         }
+        try? fm.removeItem(at: folder.appendingPathComponent(".downloads", isDirectory: true))
     }
 }
 
@@ -84,7 +120,7 @@ public struct ManifestModelStore: Sendable {
     public var expectedSizeBytes: Int64 { manifest?.totalBytes ?? 0 }
     public var incompleteDownloadBytes: Int64 {
         guard let m = manifest, !m.installed(at: folder) else { return 0 }
-        return m.downloadedBytes(at: folder)
+        return m.downloadedBytes(at: folder) + m.partialBytes(at: folder)
     }
 
     /// Hugging Face first, then the China mirror (as for every other Glose model).
