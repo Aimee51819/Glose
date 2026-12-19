@@ -440,6 +440,7 @@ struct AssistantStageView: View {
                                             }
                                         }
                                     }
+                                    .disabled(session.gpuSpeechBlocksOnDeviceAI)
                                 }
                             }
                             if !session.orderedInstalledLocalModels.isEmpty {
@@ -465,7 +466,7 @@ struct AssistantStageView: View {
                                                 }
                                             }
                                         }
-                                        .disabled(isLockedOther)
+                                        .disabled(isLockedOther || session.gpuSpeechBlocksOnDeviceAI)
                                     }
                                 }
                             }

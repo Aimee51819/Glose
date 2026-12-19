@@ -18,12 +18,17 @@ public struct NonStreamingModelInfo: Sendable {
     /// Class of the first-load compile (see FirstCompileMonitor): each runtime caches its own compiled
     /// artifacts per app build and OS version.
     public let compileKind: String
+    /// Returns word times: live transcription then commits a confirmed first sentence at a word boundary
+    /// mid-utterance (Meeting Me 3.0's local agreement cut) instead of waiting for a pause or the length cap.
+    public let wordTimestamps: Bool
 
     public init(id: String, displayName: String, languages: Set<String>, firstMS: Int, intervalMS: Int,
-                cooldownMS: Int, downloadSizeLabel: String, usesGPU: Bool, compileKind: String) {
+                cooldownMS: Int, downloadSizeLabel: String, usesGPU: Bool, compileKind: String,
+                wordTimestamps: Bool = false) {
         self.id = id; self.displayName = displayName; self.languages = languages
         self.firstMS = firstMS; self.intervalMS = intervalMS; self.cooldownMS = cooldownMS
         self.downloadSizeLabel = downloadSizeLabel; self.usesGPU = usesGPU; self.compileKind = compileKind
+        self.wordTimestamps = wordTimestamps
     }
 }
 
@@ -52,10 +57,10 @@ extension NonStreamingSpeechModel {
         code == "auto" || code.isEmpty || info.languages.contains(code.baseLanguage.lowercased())
     }
 
-    public nonisolated func liveProfile(useVAD: Bool, segmentSeconds: Int) -> NonStreamingASR.Profile {
+    public nonisolated func liveProfile(useVAD: Bool, segmentSeconds: Int, adaptive: Bool) -> NonStreamingASR.Profile {
         NonStreamingASR.Profile(firstMS: info.firstMS, intervalMS: info.intervalMS, cooldownMS: info.cooldownMS,
-                                wordTimestamps: false, useVAD: useVAD,
-                                segmentSeconds: NonStreamingASR.clampedSeconds(segmentSeconds))
+                                wordTimestamps: info.wordTimestamps, useVAD: useVAD,
+                                segmentSeconds: NonStreamingASR.clampedSeconds(segmentSeconds), adaptive: adaptive)
     }
 
     /// Live transcription when `profile` is set; file transcription (no previews, no re-decoding) when nil.
@@ -133,31 +138,37 @@ public enum ThermalPolicy {
     public static var isCritical: Bool { ProcessInfo.processInfo.thermalState == .critical }
 }
 
-/// Adaptive pacing for live re-decoding: keeps the model's duty cycle under ~60 % of real time (so a slow,
-/// hot or throttled device never falls behind the audio), and stretches intervals as the device heats up.
+/// Heat-aware pacing for live re-decoding (Settings.adaptivePerformance; disabled = Meeting Me timings):
+/// stretches intervals as the device heats up, and keeps re-decoding to ~60 % of the audio's duration
+/// (e.g. a pass that takes 0.6 s waits for 1 s of new audio) so a throttled device cools instead of
+/// re-decoding back to back.
 struct NonStreamingPacing {
+    let enabled: Bool
     private(set) var decodeMS: Double = 0
 
     mutating func record(_ elapsed: Duration) {
+        guard enabled else { return }
         let ms = Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15
         decodeMS = decodeMS == 0 ? ms : decodeMS * 0.6 + ms * 0.4
     }
 
     /// Bytes of new 16 kHz PCM16 audio before the next preview pass.
     func step(_ base: Int) -> Int {
+        guard enabled else { return base }
         let byLatency = Int(decodeMS / 0.6 * 32)      // 32 bytes per ms of audio
         return max(Int(Double(base) * ThermalPolicy.heatFactor), byLatency)
     }
 
     func cooldown(_ baseMS: Int) -> Duration {
-        .milliseconds(Int(Double(baseMS) * ThermalPolicy.heatFactor) + (decodeMS > 0 ? Int(decodeMS * 0.25) : 0))
+        guard enabled else { return .milliseconds(baseMS) }
+        return .milliseconds(Int(Double(baseMS) * ThermalPolicy.heatFactor) + (decodeMS > 0 ? Int(decodeMS * 0.25) : 0))
     }
 
     /// At critical heat only pauses and segment ends decode; no previews while speaking.
-    var allowsPreview: Bool { !ThermalPolicy.isCritical }
+    var allowsPreview: Bool { !enabled || !ThermalPolicy.isCritical }
 
     /// Shorter segments when hot: the decoder cost grows with the transcript length of the window.
-    func maxBytes(_ base: Int) -> Int { ThermalPolicy.isHot ? min(base, 12 * NonStreamingASR.rate) : base }
+    func maxBytes(_ base: Int) -> Int { enabled && ThermalPolicy.isHot ? min(base, 12 * NonStreamingASR.rate) : base }
 }
 
 /// Download / load state of one non-streaming model, for settings rows and readiness.

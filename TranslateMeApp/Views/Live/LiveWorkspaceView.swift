@@ -500,7 +500,7 @@ struct LiveQuickConfigSheet: View {
 
                     if session.settings.translatorCategory == .ai {
                         Picker(tr("AI 翻译引擎", en: "AI Backend", in: l), selection: $session.settings.effectiveAIBackend) {
-                            ForEach(AITranslationBackend.selectableCases) { backend in
+                            ForEach(session.selectableAIBackends) { backend in
                                 Text(backend.title(in: l)).tag(backend)
                             }
                         }

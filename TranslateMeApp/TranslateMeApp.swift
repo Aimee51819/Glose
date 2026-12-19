@@ -101,6 +101,11 @@ struct TranslateMeApp: App {
         s.settings.targetLanguage = "en"
         s.settings.aiTranslateCommittedOnly = false
         s.settings.nonStreamingVAD = !ProcessInfo.processInfo.arguments.contains("--no-vad")
+        if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "--seg"), let n = Int(ProcessInfo.processInfo.arguments[i + 1]) {
+            s.settings.nonStreamingSegmentSeconds = n
+        } else {
+            s.settings.nonStreamingSegmentSeconds = NonStreamingASR.defaultSeconds
+        }
         log("vad=\(s.settings.nonStreamingVAD) seg=\(s.settings.nonStreamingSegmentSeconds) translator=\(s.settings.translatorEngine)")
         let engine = ProcessInfo.processInfo.arguments.firstIndex(of: "--engine").flatMap {
             ASREngine(rawValue: ProcessInfo.processInfo.arguments[$0 + 1]) } ?? .cohereNano

@@ -20,11 +20,14 @@ public enum NonStreamingASR {
         public let wordTimestamps: Bool
         public var useVAD = false
         public var segmentSeconds = NonStreamingASR.defaultSeconds
+        /// Glose: heat-aware pacing (Settings.adaptivePerformance). Off = Meeting Me timings exactly.
+        public var adaptive = false
 
         public init(firstMS: Int, intervalMS: Int, cooldownMS: Int, wordTimestamps: Bool,
-                    useVAD: Bool = false, segmentSeconds: Int = NonStreamingASR.defaultSeconds) {
+                    useVAD: Bool = false, segmentSeconds: Int = NonStreamingASR.defaultSeconds, adaptive: Bool = false) {
             self.firstMS = firstMS; self.intervalMS = intervalMS; self.cooldownMS = cooldownMS
             self.wordTimestamps = wordTimestamps; self.useVAD = useVAD; self.segmentSeconds = segmentSeconds
+            self.adaptive = adaptive
         }
     }
 
@@ -93,6 +96,28 @@ public enum NonStreamingASR {
         return true
     }
 
+    /// Byte offset (sample-aligned) of the quietest 200 ms in the last 4 s of a segment, ignoring its final 0.3 s.
+    static func quietestCut(_ pcm: Data) -> Int {
+        let sampleCount = pcm.count / 2
+        let window = 3200, hop = 320                     // 200 ms windows, 20 ms hops (16 kHz)
+        let end = sampleCount - 4800                     // keep the last 0.3 s with the next segment
+        let begin = max(0, end - 64000)                  // search the last 4 s
+        guard end - begin > window else { return pcm.count }
+        return pcm.withUnsafeBytes { raw -> Int in
+            let samples = raw.bindMemory(to: Int16.self)
+            var best = Double.greatestFiniteMagnitude, bestAt = end
+            var offset = begin
+            while offset + window <= end {
+                var energy = 0.0
+                var i = offset
+                while i < offset + window { let v = Double(samples[i]); energy += v * v; i += 4 }
+                if energy < best { best = energy; bestAt = offset + window / 2 }
+                offset += hop
+            }
+            return bestAt * 2
+        }
+    }
+
     static func firstSentence(_ text: String) -> String? {
         let segments = TranslationSentenceStitcher.splitSentences(text, minSegmentChars: 1)
         guard segments.count > 1, let first = segments.first, complete(first),
@@ -103,16 +128,29 @@ public enum NonStreamingASR {
     static func cut(_ result: Result, previous: String, duration: Double) -> (String, Int)? {
         // Local agreement with right context on both passes. Reject uncertain alignments.
         guard let head = firstSentence(previous), head == firstSentence(result.text) else { return nil }
-        func key(_ value: String) -> String { value.lowercased().filter { $0.isLetter || $0.isNumber } }
-        let target = key(head)
-        guard !target.isEmpty, result.words.count > 1,
-              key(result.words.map(\.word).joined()) == key(result.text) else { return nil }
-        var matched = ""
+        func key(_ value: String) -> [Character] { Array(value.lowercased().filter { $0.isLetter || $0.isNumber }) }
+        let target = key(head).count
+        let text = key(result.text)
+        guard target > 0, result.words.count > 1 else { return nil }
+        // Glose: walk the timed words through the text in order. Word-timestamp heads may leave out a few
+        // pieces (FluidAudio's Chinese timings skip some characters), so a word may start a little after the
+        // previous one ended; a boundary that falls inside a missing piece is rejected.
+        var position = 0
         for i in 0..<(result.words.count - 1) {
-            let word = result.words[i]
-            matched += key(word.word)
-            if matched != target { continue }
-            let next = result.words[i + 1]
+            let piece = key(result.words[i].word)
+            if piece.isEmpty { continue }
+            var found: Int?
+            var at = position
+            while at <= min(position + 3, text.count - piece.count) {
+                if Array(text[at..<(at + piece.count)]) == piece { found = at; break }
+                at += 1
+            }
+            guard let start = found else { return nil }
+            if start > target { return nil }
+            position = start + piece.count
+            if position < target { continue }
+            if position > target { return nil }   // the sentence end falls inside this word
+            let word = result.words[i], next = result.words[i + 1]
             guard word.end > 0.25, next.start >= word.end, next.start < duration - 0.32 else { return nil }
             let boundary = (word.end + next.start) / 2
             return (head, Int(boundary * 16000) * 2)
@@ -151,7 +189,7 @@ public enum NonStreamingASR {
         // Never re-emit its text. If the prefix changes, retry with uncommitted audio alone.
         var context = Data(), confirmed = ""
         // Glose: adaptive pacing (decode latency + device heat) on top of the Meeting Me timings.
-        var pacing = NonStreamingPacing()
+        var pacing = NonStreamingPacing(enabled: profile.adaptive)
         func decode(_ aligned: Bool = false) async throws -> Result {
             try Task.checkCancellation()
             let began = ContinuousClock.now
@@ -189,6 +227,30 @@ public enum NonStreamingASR {
             quiet = 0; active = false; pause = .listening
             previous = ""; lastText = ""; lastVoicedSize = -1; next = first
         }
+        // Glose: a segment that hits the length cap during continuous speech is cut at its quietest moment
+        // in the last few seconds (a breath, a word gap), not mid-word at the cap. The audio after the cut
+        // starts the next segment, so no word is lost or recognized twice.
+        func finishAtQuietestPoint() async throws {
+            let cut = Self.quietestCut(pcm)
+            guard cut > rate / 2, cut < pcm.count - rate / 4 else { return try await finish(start + Double(pcm.count) / Double(rate)) }
+            let tail = Data(pcm.suffix(from: pcm.startIndex + cut))
+            pcm = Data(pcm.prefix(cut))
+            quiet = 0
+            _ = try await decode()
+            let cutTime = start + Double(cut) / Double(rate)
+            #if DEBUG
+            print(String(format: "NONSTREAMING_CUT quiet at %.2fs of %.2fs: %@", Double(cut) / Double(rate),
+                         Double(cut + tail.count) / Double(rate), lastText))
+            #endif
+            await emit(lastText, start, true)
+            await commit(cutTime)
+            context = Data(); confirmed = ""
+            pcm = tail
+            start = cutTime
+            quiet = 0; pause = .listening
+            previous = ""; lastText = ""; lastVoicedSize = -1
+            next = min(first, pcm.count + step)
+        }
         func consume(_ frame: AudioFrame, voiced: Bool) async throws {
             if !active && !voiced {
                 pcm.append(frame.data)
@@ -203,8 +265,12 @@ public enum NonStreamingASR {
             quiet = voiced ? 0 : quiet + frame.data.count
             if voiced { pause = .listening }
             // The legacy level-only path also prefers a pause after 12 seconds.
-            if quiet >= 48000 || pcm.count >= pacing.maxBytes(maxBytes) || (detector == nil && pcm.count >= 384000 && quiet >= 25600) {
+            if quiet >= 48000 || (detector == nil && pcm.count >= 384000 && quiet >= 25600) {
                 try await finish(frame.end)
+                return
+            }
+            if pcm.count >= pacing.maxBytes(maxBytes) {
+                try await finishAtQuietestPoint()
                 return
             }
             if quiet >= 11200 && pause == .listening {
@@ -234,6 +300,9 @@ public enum NonStreamingASR {
                 start += Double(bytes) / Double(rate)
                 let tailStart = start
                 let tail = String(result.text.dropFirst(head.count)).clean
+                #if DEBUG
+                print(String(format: "NONSTREAMING_CUT sentence at %.2fs: %@", Double(bytes) / Double(rate), head))
+                #endif
                 // Publish the confirmed head, then the tail preview, back to back.
                 await emit(head, headStart, true)
                 await commit(tailStart)

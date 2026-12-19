@@ -15,7 +15,7 @@ public actor CohereNanoEngine: NonStreamingSpeechModel {
         id: "cohere-2.0-nano-coreml", displayName: "Cohere Nano",
         languages: ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"],
         firstMS: 800, intervalMS: 700, cooldownMS: 150, downloadSizeLabel: "~454 MB",
-        usesGPU: false, compileKind: "coreml.cohere-2.0-nano")
+        usesGPU: false, compileKind: "coreml.cohere-2.0-nano.align", wordTimestamps: true)
 
     public let store: TranslateStore
     private nonisolated let files: ManifestModelStore
@@ -75,7 +75,9 @@ public actor CohereNanoEngine: NonStreamingSpeechModel {
                 model: .transcribe2Nano,
                 encoderComputeUnits: encoderUnits,
                 decoderComputeUnits: decoderUnits,
-                wordTimestamps: false)
+                wordTimestamps: true,
+                // Word-timestamp heads on the ANE (never the GPU: background transcription).
+                alignmentComputeUnits: .cpuAndNeuralEngine)
             // Exercise both encoder and decoder before the first live frame.
             _ = try await CoherePipeline().transcribe(audio: [Float](repeating: 0, count: 16000),
                                                        models: models, language: .english, maxNewTokens: 4)
@@ -98,6 +100,9 @@ public actor CohereNanoEngine: NonStreamingSpeechModel {
         let models = try await models()
         let lang = language.flatMap { CohereAsrConfig.Language(rawValue: $0) }
         let result = try await CoherePipeline().transcribe(audio: samples, models: models, language: lang)
-        return NonStreamingASR.Result(text: result.text)
+        let words = (result.wordTimings ?? []).map {
+            NonStreamingASR.Result.Word(word: $0.word, start: $0.startTime, end: $0.endTime)
+        }
+        return NonStreamingASR.Result(text: result.text, words: words)
     }
 }

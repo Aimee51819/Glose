@@ -187,7 +187,7 @@ struct SettingsView: View {
                 }
                 if session.settings.translatorCategory == .ai {
                     Picker(tr("AI 翻译引擎", en: "AI Translation Backend", in: l), selection: $session.settings.effectiveAIBackend) {
-                        ForEach(AITranslationBackend.selectableCases) { backend in
+                        ForEach(session.selectableAIBackends) { backend in
                             Text(backend.title(in: l)).tag(backend)
                         }
                     }
@@ -348,11 +348,22 @@ struct SettingsView: View {
                     .padding(.vertical, 2)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Toggle(tr("GPU 识别时禁止本地 AI", en: "No Local AI with GPU Speech Models", in: l),
+                        Toggle(tr("过热时自动降载", en: "Ease Off When Hot", in: l),
+                               isOn: $session.settings.adaptivePerformance)
+                            .font(.subheadline)
+                        Text(tr("设备发热时，整句识别模型放慢重新识别的频率，本地翻译只翻译已确认的句子。不影响联网 AI。关闭时按原始节奏运行。",
+                                en: "When the device gets hot, whole-utterance speech models re-recognize less often and on-device translation only translates confirmed sentences. Online AI is not affected. Off: original pacing.",
+                                in: l))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle(tr("GPU 识别时禁止本地 AI 和 Apple 智能", en: "No On-Device AI with GPU Speech Models", in: l),
                                isOn: $session.settings.blockLocalAIWithGPUSpeech)
                             .font(.subheadline)
-                        Text(tr("使用 GPU 运行的识别模型（如 Cohere 2B）时，不同时使用本地 AI 翻译和问答。关闭后两者会争用 GPU 和内存，可能变慢、发热或因内存不足被系统关闭。",
-                                en: "While a GPU speech model (e.g. Cohere 2B) is selected, local AI translation and Q&A stay off. Turning this off makes them share the GPU and memory: slower, hotter, and the system may close the app when memory runs out.",
+                        Text(tr("使用 GPU 运行的识别模型（如 Cohere 2B）时，本地 AI 和 Apple 智能的翻译与问答不可选，翻译自动改用 Apple 翻译。关闭后它们会争用 GPU 和内存，可能变慢、发热或因内存不足被系统关闭。",
+                                en: "While a GPU speech model (e.g. Cohere 2B) is selected, local AI and Apple Intelligence translation and Q&A are unavailable and translation uses Apple Translate. Turning this off makes them share the GPU and memory: slower, hotter, and the system may close the app when memory runs out.",
                                 in: l))
                             .font(.caption)
                             .foregroundStyle(.secondary)

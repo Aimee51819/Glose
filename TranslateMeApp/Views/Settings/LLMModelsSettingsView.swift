@@ -80,7 +80,7 @@ struct LLMModelsSettingsView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .disabled(isLockedOther)
+                        .disabled(isLockedOther || session.gpuSpeechBlocksOnDeviceAI)
                         .padding(.vertical, 3)
                     }
                 }
@@ -1183,7 +1183,7 @@ struct AppleIntelligenceQARow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(!status.isAvailable)
+            .disabled(!status.isAvailable || session.gpuSpeechBlocksOnDeviceAI)
         }
     }
 }

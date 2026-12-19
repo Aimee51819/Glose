@@ -216,6 +216,8 @@ public final class TranslateSession: ObservableObject {
     @Published public private(set) var nemotronStage = ""
     @Published public private(set) var nemotronLoaded = false
     // Whole-utterance (non-streaming) speech models: Cohere Transcribe 2.0 and any later model (NonStreamingModels).
+    private var heldNonStreamingFinal: Line?
+    private var heldFinalFlushTask: Task<Void, Never>?
     @Published public private(set) var nonStreamingStatus: [ASREngine: NonStreamingModelStatus] = [:]
     /// Load of the selected non-streaming model (background preload or waiting to record), for status rows / cards.
     @Published public private(set) var nonStreamingLoadState: ModelLoadState?
@@ -1081,7 +1083,8 @@ public final class TranslateSession: ObservableObject {
                         frames: asrFrames,
                         language: snapshot.speechLocale,
                         profile: model.liveProfile(useVAD: snapshot.nonStreamingVAD,
-                                                   segmentSeconds: snapshot.nonStreamingSegmentSeconds),
+                                                   segmentSeconds: snapshot.nonStreamingSegmentSeconds,
+                                                   adaptive: snapshot.adaptivePerformance),
                         warn: { [weak self] message in await MainActor.run { self?.noticeMessage = message } },
                         emit: emit
                     )
@@ -1122,6 +1125,9 @@ public final class TranslateSession: ObservableObject {
         }
         liveTask = nil
 
+        heldFinalFlushTask?.cancel()
+        heldFinalFlushTask = nil
+        heldNonStreamingFinal = nil   // still shown in livePartialLine, committed just below
         if let partial = livePartialLine {
             let finalLine = Line(id: partial.id, time: partial.time, text: partial.text, partial: false, createdAt: partial.createdAt ?? Date())
             livePartialLine = nil
@@ -1193,15 +1199,11 @@ public final class TranslateSession: ObservableObject {
 
     private func handleLiveTranscript(text: String, time: Double, isFinal: Bool) {
         let cleaned = text.clean
-        guard !cleaned.isEmpty else {
-            // Whole-utterance ASR (Cohere): an empty pass withdraws the revisable line and its preview translation.
-            if settings.asrEngine.isNonStreaming, livePartialLine != nil {
-                livePartialLine = nil
-                if coordinator?.withdrawPreview() == true { livePartialTranslation = nil }
-                pushLiveActivityUpdate()
-            }
+        if settings.asrEngine.isNonStreaming {
+            handleNonStreamingTranscript(cleaned, time: time, isFinal: isFinal)
             return
         }
+        guard !cleaned.isEmpty else { return }
         if nemotronNoSpeechLanguageWarning != nil {
             nemotronNoSpeechLanguageWarning = nil
         }
@@ -1215,6 +1217,73 @@ public final class TranslateSession: ObservableObject {
             livePartialLine = partial
             coordinator?.submit(partial)
         }
+        pushLiveActivityUpdate()
+    }
+
+    // MARK: Whole-utterance stitching
+    // A non-streaming model confirms text at every pause, often mid-sentence. Meeting Me 3.0 hides that by
+    // laying consecutive pieces out inline; Glose shows one row per line, so the pieces are stitched here:
+    // a confirmed piece that doesn't end a sentence is held (shown as the live line, with its preview
+    // translation) and joined with the next pieces until the sentence ends, 3 s of silence pass, or it grows
+    // past `heldFinalCharLimit`. Transcript rows and the translator then always get whole sentences.
+
+    private static let heldFinalFlushSeconds = 3.0
+    private static let heldFinalCharLimit = 160
+
+    private func handleNonStreamingTranscript(_ text: String, time: Double, isFinal: Bool) {
+        heldFinalFlushTask?.cancel()
+        heldFinalFlushTask = nil
+        let held = heldNonStreamingFinal
+        if text.isEmpty {
+            // An empty pass withdraws the revisable window (and its preview translation); held text stays.
+            if livePartialLine != nil, livePartialLine?.text != held?.text {
+                if coordinator?.withdrawPreview() == true { livePartialTranslation = nil }
+                livePartialLine = held.map { Line(id: $0.id, time: $0.time, text: $0.text, partial: true, createdAt: $0.createdAt) }
+                if let shown = livePartialLine { coordinator?.submit(shown) }
+                pushLiveActivityUpdate()
+            }
+            if held != nil { scheduleHeldFinalFlush() }
+            return
+        }
+        if nemotronNoSpeechLanguageWarning != nil { nemotronNoSpeechLanguageWarning = nil }
+        let joined = held.map { TranslationSentenceStitcher.join($0.text, text) } ?? text
+        let id = held?.id ?? livePartialLine?.id ?? UUID()
+        let start = held?.time ?? time
+        let created = held?.createdAt ?? livePartialLine?.createdAt ?? Date()
+        if isFinal && (TranslationSentenceStitcher.isCompleteSentence(joined) || joined.count >= Self.heldFinalCharLimit) {
+            heldNonStreamingFinal = nil
+            livePartialLine = nil
+            commitFinalTranscript(Line(id: id, time: start, text: joined, partial: false, createdAt: created))
+        } else {
+            if isFinal {
+                heldNonStreamingFinal = Line(id: id, time: start, text: joined, partial: false, createdAt: created)
+                scheduleHeldFinalFlush()
+            }
+            let partial = Line(id: id, time: start, text: joined, partial: true, createdAt: created)
+            livePartialLine = partial
+            coordinator?.submit(partial)
+        }
+        pushLiveActivityUpdate()
+    }
+
+    private func scheduleHeldFinalFlush() {
+        heldFinalFlushTask?.cancel()
+        heldFinalFlushTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.heldFinalFlushSeconds))
+            guard !Task.isCancelled, let self else { return }
+            self.flushHeldNonStreamingFinal()
+        }
+    }
+
+    /// Commits a held (unfinished) sentence: after silence, or when recording stops.
+    private func flushHeldNonStreamingFinal() {
+        heldFinalFlushTask?.cancel()
+        heldFinalFlushTask = nil
+        guard let held = heldNonStreamingFinal else { return }
+        heldNonStreamingFinal = nil
+        // The live line may already show held text + a newer revisable window: keep only what was confirmed.
+        livePartialLine = nil
+        commitFinalTranscript(held)
         pushLiveActivityUpdate()
     }
 
@@ -1715,7 +1784,7 @@ public final class TranslateSession: ObservableObject {
     /// AI Q&A runs on Apple's built-in on-device model: when chosen explicitly, or by default when no local
     /// GGUF model is downloaded and no online model is set up (works with zero downloads).
     public var isUsingAppleIntelligenceForQA: Bool {
-        guard AppleIntelligenceEngine.isAvailable else { return false }
+        guard AppleIntelligenceEngine.isAvailable, !gpuSpeechBlocksOnDeviceAI else { return false }
         if settings.useAppleIntelligenceForQA { return true }
         return !settings.useLocalHyMTForQA && settings.activeLLMProfile == nil && !hyMTInstalled
     }
@@ -1723,7 +1792,7 @@ public final class TranslateSession: ObservableObject {
     public var isUsingLocalAIForQA: Bool {
         if isUsingAppleIntelligenceForQA { return false }
         // A GPU speech model (Cohere 2B) owns the GPU: no local AI (llama.cpp) Q&A meanwhile.
-        if settings.asrEngine.usesGPU && settings.blockLocalAIWithGPUSpeech { return false }
+        if gpuSpeechBlocksOnDeviceAI { return false }
         if settings.useLocalHyMTForQA {
             return true
         }
@@ -2161,7 +2230,7 @@ public final class TranslateSession: ObservableObject {
                     guard let model = asrEngine.nonStreamingModel else { break }
                     try await self?.loadNonStreamingModel(asrEngine)
                     try await model.run(frames: asrFrames, language: localeCode,
-                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec),
+                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec, adaptive: snapshot.adaptivePerformance),
                                         emit: emit)
                 }
             } catch is CancellationError {
@@ -2453,7 +2522,7 @@ public final class TranslateSession: ObservableObject {
                     guard let model = asrEngine.nonStreamingModel else { break }
                     try await self?.loadNonStreamingModel(asrEngine)
                     try await model.run(frames: asrFrames, language: localeCode,
-                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec),
+                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec, adaptive: snapshot.adaptivePerformance),
                                         emit: emit)
                 }
             } catch is CancellationError {
@@ -2770,22 +2839,27 @@ public final class TranslateSession: ObservableObject {
 
     // MARK: - Non-streaming speech models (Cohere Transcribe 2.0, …)
 
-    /// GPU speech models (Cohere 2B) and local AI (llama.cpp on Metal) can't share the GPU (memory and speed):
-    /// the newest choice wins and the other one is switched, with a notice.
+    /// A GPU speech model (Cohere 2B) is selected and the advanced setting keeps on-device AI off meanwhile:
+    /// local AI (llama.cpp) and Apple Intelligence translation / Q&A are unavailable.
+    public var gpuSpeechBlocksOnDeviceAI: Bool {
+        settings.blockLocalAIWithGPUSpeech && settings.asrEngine.usesGPU
+    }
+
+    /// AI translation backends that can be picked now.
+    public var selectableAIBackends: [AITranslationBackend] {
+        let all = AITranslationBackend.selectableCases
+        return gpuSpeechBlocksOnDeviceAI ? all.filter { $0 == .openAICompatible } : all
+    }
+
+    /// GPU speech model selected: the speech engine is never changed; on-device AI translation (local AI or
+    /// Apple Intelligence) switches to Apple Translate, with a notice.
     private func enforceGPUSpeechExclusivity(_ old: Settings) {
-        guard settings.blockLocalAIWithGPUSpeech, settings.asrEngine.usesGPU, settings.translatorEngine == .hyMT else { return }
-        let name = settings.asrEngine.title(in: lang)
-        if settings.asrEngine != old.asrEngine {
-            settings.translatorCategory = .apple
-            noticeMessage = trf("{0} 使用 GPU，不能同时使用本地 AI 翻译和问答，已切换为 Apple 翻译。",
-                                en: "{0} uses the GPU, so local AI translation and Q&A are off. Switched to Apple Translate.", name, in: lang)
-        } else {
-            let fallback: ASREngine = status(of: .cohereNano).installed ? .cohereNano : (nemotronInstalled ? .nemotron : .apple)
-            settings.asrEngine = fallback
-            noticeMessage = trf("本地 AI 翻译不能与 {0}（GPU）同时使用，识别引擎已切换为 {1}。",
-                                en: "Local AI translation can't run with {0} (GPU). Switched speech recognition to {1}.",
-                                name, fallback.title(in: lang), in: lang)
-        }
+        guard gpuSpeechBlocksOnDeviceAI,
+              settings.translatorEngine == .hyMT || settings.translatorEngine == .appleIntelligence else { return }
+        settings.translatorCategory = .apple
+        noticeMessage = trf("{0} 使用 GPU，不能同时使用本地 AI 和 Apple 智能，翻译已切换为 Apple 翻译。",
+                            en: "{0} uses the GPU, so local AI and Apple Intelligence are off. Translation switched to Apple Translate.",
+                            settings.asrEngine.title(in: lang), in: lang)
     }
 
     public func status(of engine: ASREngine) -> NonStreamingModelStatus {

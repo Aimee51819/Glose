@@ -35,10 +35,12 @@ public final class TranslationCoordinator {
     private var revisablePreview: Bool { settings.asrEngine.isNonStreaming }
     private let forceLiveLocalAI: Bool
 
-    /// Committed-only: no preview translations, muted untranslated text instead. Also while the device is hot
-    /// (serious / critical thermal state): previews re-run the translator for every revision.
+    /// Committed-only: no preview translations, muted untranslated text instead. With the advanced heat setting
+    /// on, also for on-device translators while the device is hot (previews re-run the translator for every
+    /// revision); online (LAN / cloud) LLMs are never affected.
     private var isCommittedOnlyMode: Bool {
-        if settings.translatorEngine != .off && ThermalPolicy.isHot { return true }
+        if settings.adaptivePerformance && ThermalPolicy.isHot
+            && [.hyMT, .appleIntelligence, .apple].contains(settings.translatorEngine) { return true }
         return isCommittedOnlyBySettings
     }
 
@@ -117,6 +119,13 @@ public final class TranslationCoordinator {
             }
             revisableTail = ""
             latestPreview = nil
+            // The session stitches whole-utterance pieces into sentences (punctuation, a pause or a length cap),
+            // so a confirmed line is translated as it is, without waiting for more text.
+            for item in stitcher.ingest(line) { enqueueStitched(item) }
+            if let tail = stitcher.flush() { enqueueStitched(tail) }
+            emitPendingUntranslated()
+            pump()
+            return
         }
 
         let items = stitcher.ingest(line)
