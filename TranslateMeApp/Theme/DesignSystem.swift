@@ -733,7 +733,7 @@ struct ASRSettingsSheet: View {
             Form {
                 Section(tr("语音识别引擎", en: "Speech Recognition Engine", in: l)) {
                     Picker(tr("识别模型", en: "ASR Model", in: l), selection: $session.settings.asrEngine) {
-                        ForEach(ASREngine.allCases) { engine in
+                        ForEach(ASREngine.selectableCases) { engine in
                             Text(engine.title(in: l)).tag(engine)
                         }
                     }
@@ -791,7 +791,7 @@ struct ASRSettingsSheet: View {
                 }
 
                 Section(tr("语音语言", en: "Speech Language", in: l)) {
-                    SpeechLanguageFormRow(title: tr("识别语言", en: "Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine != .apple, lang: l)
+                    SpeechLanguageFormRow(title: tr("识别语言", en: "Language", in: l), selection: $session.settings.speechLocale, engine: session.settings.asrEngine, lang: l)
                     .disabled(session.isRecording)
 
                     if session.settings.asrEngine == .apple {

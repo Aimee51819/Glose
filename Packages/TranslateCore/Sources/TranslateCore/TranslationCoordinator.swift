@@ -300,7 +300,9 @@ public final class TranslationCoordinator {
                 let snapshot = self.settings
                 let generation = self.previewGeneration
                 do {
+                    let translateStarted = Date()
                     let translated = try await self.translator(src, snapshot)
+                    PerfCounters.shared.addTranslation(Date().timeIntervalSince(translateStarted))
                     guard !Task.isCancelled else { break }
                     if !isFinal && self.revisablePreview {
                         // Drop a preview translation that was withdrawn or revised (not merely extended) meanwhile.

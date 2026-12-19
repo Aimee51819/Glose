@@ -253,7 +253,7 @@ struct LLMProfileEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
-    @State private var provider: LLMProvider = .openai
+    @State private var provider: LLMProvider = LLMProvider.defaultCloudProvider
     @State private var baseURL = LLMProvider.openai.defaultBaseURL
     @State private var apiKey = ""
     @State private var model = ""
@@ -310,7 +310,7 @@ struct LLMProfileEditorSheet: View {
             Form {
                 Section(tr("供应商与连接", en: "Provider & Connection", in: l)) {
                     Picker(tr("供应商", en: "Provider", in: l), selection: $provider) {
-                        ForEach(LLMProvider.allCases) { p in
+                        ForEach(LLMProvider.availableCases + (LLMProvider.availableCases.contains(provider) ? [] : [provider])) { p in
                             Text(p.displayName(in: l)).tag(p)
                         }
                     }
@@ -742,7 +742,7 @@ struct OnlineTranslatorSettingsView: View {
 
             Section(tr("翻译供应商与模型", en: "Provider & Model", in: l)) {
                 Picker(tr("供应商", en: "Provider", in: l), selection: $provider) {
-                    ForEach(LLMProvider.allCases) { p in
+                    ForEach(LLMProvider.availableCases + (LLMProvider.availableCases.contains(provider) ? [] : [provider])) { p in
                         Text(p.displayName(in: l)).tag(p)
                     }
                 }

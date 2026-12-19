@@ -82,10 +82,9 @@ extension NonStreamingSpeechModel {
         try await NonStreamingASR.run(frames, profile: profile, automatic: automatic, emit: emit,
                                       commit: { _ in }, warn: warn) { pcm, _ in
             let samples = pcm.withUnsafeBytes { $0.bindMemory(to: Int16.self).map { Float($0) / 32768 } }
-            #if DEBUG
             let began = Date()
-            #endif
             let result = try await self.transcribe(samples: samples, language: code)
+            PerfCounters.shared.addPass(Date().timeIntervalSince(began))
             #if DEBUG
             print(String(format: "NONSTREAMING_DECODE %@ audio=%.2fs took=%.0fms thermal=%d text=%@", name,
                          Double(samples.count) / 16000, Date().timeIntervalSince(began) * 1000,
@@ -115,6 +114,45 @@ extension ASREngine {
     /// Runs on the GPU: foreground only, and local AI (llama.cpp) translation / Q&A is unavailable meanwhile.
     public var usesGPU: Bool { nonStreamingModel?.info.usesGPU ?? false }
     public static var nonStreamingCases: [ASREngine] { allCases.filter(\.isNonStreaming) }
+
+    /// Alternative builds of a model, listed under "Other models" in Settings (the MLX Transcribe 2.0).
+    public var isAlternativeBuild: Bool { self == .cohere2BMLX }
+
+    /// Engines offered in pickers: alternative builds only once downloaded.
+    public static var selectableCases: [ASREngine] {
+        allCases.filter { !$0.isAlternativeBuild || ($0.nonStreamingModel?.isInstalled ?? false) }
+    }
+
+    /// Base languages of Nemotron 3.5 multilingual (its model metadata `prompt_dictionary`, 1120 ms variant).
+    public static let nemotronBaseLanguages: Set<String> = [
+        "af", "am", "ar", "ay", "az", "bg", "bn", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "gn",
+        "gu", "ha", "haw", "he", "hi", "hr", "hu", "hy", "id", "ig", "it", "ja", "ka", "km", "kn", "ko", "ku", "ky",
+        "ln", "lt", "lv", "mi", "ml", "mr", "ms", "mt", "nah", "nb", "ne", "nl", "nn", "no", "ny", "or", "pl", "pt",
+        "qu", "ro", "ru", "rw", "si", "sk", "sl", "sm", "so", "sv", "sw", "ta", "te", "tg", "th", "to", "tr", "uk",
+        "ur", "uz", "vi", "yo", "zh", "zu",
+    ]
+
+    /// Detects the language itself ("auto").
+    public var supportsAutoLanguage: Bool { self != .apple }
+
+    /// Base language codes the engine transcribes; nil = Apple Speech, whose on-device list is queried at runtime.
+    public var speechLanguageBases: Set<String>? {
+        switch self {
+        case .apple: return nil
+        case .nemotron: return Self.nemotronBaseLanguages
+        default: return nonStreamingModel?.info.languages
+        }
+    }
+
+    /// The engine can transcribe this speech locale ("zh-CN", "auto", …). Apple Speech: checked by the caller
+    /// against the system list.
+    public func supportsSpeechLocale(_ code: String) -> Bool {
+        if code == "auto" { return supportsAutoLanguage }
+        guard let bases = speechLanguageBases else { return true }
+        let base = code.baseLanguage.lowercased()
+        // Norwegian Bokmål is "nb" in Glose and "no" / "nb" in the model.
+        return bases.contains(base) || (base == "no" && bases.contains("nb"))
+    }
 }
 
 /// Device heat / power policy shared by the speech and translation pipelines.

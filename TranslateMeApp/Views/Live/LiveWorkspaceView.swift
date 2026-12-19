@@ -477,13 +477,13 @@ struct LiveQuickConfigSheet: View {
                     .disabled(session.isRecording)
 
                     Picker(tr("转录引擎", en: "Engine", in: l), selection: $session.settings.asrEngine) {
-                        ForEach(ASREngine.allCases) { engine in
+                        ForEach(ASREngine.selectableCases) { engine in
                             Text(engine.title(in: l)).tag(engine)
                         }
                     }
                     .disabled(session.isRecording)
 
-                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine != .apple, lang: l)
+                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $session.settings.speechLocale, engine: session.settings.asrEngine, lang: l)
                     .disabled(session.isRecording)
 
                     if session.settings.asrEngine == .apple {

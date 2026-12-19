@@ -57,8 +57,14 @@ struct SettingsView: View {
                 }
 
                 // One fixed row per non-streaming speech model (NonStreamingModels registry).
-                ForEach(ASREngine.nonStreamingCases) { engine in
+                ForEach(ASREngine.nonStreamingCases.filter { !$0.isAlternativeBuild }) { engine in
                     NonStreamingModelSettingsRow(session: session, engine: engine, lang: l)
+                }
+                // Other builds of the same models (folded by default).
+                DisclosureGroup(tr("其他模型", en: "Other Models", in: l)) {
+                    ForEach(ASREngine.nonStreamingCases.filter(\.isAlternativeBuild)) { engine in
+                        NonStreamingModelSettingsRow(session: session, engine: engine, lang: l)
+                    }
                 }
             } header: {
                 Text(tr("语音识别模型", en: "Speech Recognition Models", in: l))
@@ -182,11 +188,11 @@ struct SettingsView: View {
                     }
                 }
                 Picker(tr("默认转录引擎", en: "ASR Engine", in: l), selection: $session.settings.asrEngine) {
-                    ForEach(ASREngine.allCases) { engine in
+                    ForEach(ASREngine.selectableCases) { engine in
                         Text(engine.title(in: l)).tag(engine)
                     }
                 }
-                SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine != .apple, lang: l)
+                SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale, engine: session.settings.asrEngine, lang: l)
                 Picker(tr("默认翻译方式", en: "Translator", in: l), selection: $session.settings.translatorCategory) {
                     ForEach(TranslatorCategory.allCases) { cat in
                         Text(cat.title(in: l)).tag(cat)
@@ -344,6 +350,22 @@ struct SettingsView: View {
                 }
                 #endif
 
+                if AppEnvironment.isTestBuild {
+                    // Test builds (Xcode debug, TestFlight) only.
+                    Button {
+                        NotificationCenter.default.post(name: .gloseReplayWhatsNew, object: nil)
+                    } label: {
+                        Label("开发者：重新显示升级欢迎页", systemImage: "sparkles")
+                            .foregroundStyle(.orange)
+                    }
+                    NavigationLink {
+                        PerfLogView(lang: l)
+                    } label: {
+                        Label("开发者：性能记录", systemImage: "chart.bar.doc.horizontal")
+                            .foregroundStyle(.orange)
+                    }
+                }
+
                 // Collapsed Advanced Settings inside General & About
                 DisclosureGroup(tr("高级设置", en: "Advanced Settings", in: l), isExpanded: $showAdvanced) {
                     Label(
@@ -377,11 +399,22 @@ struct SettingsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
+                        Toggle(tr("严重过热时切换到 Apple 语音和翻译", en: "Switch to Apple When Critically Hot", in: l),
+                               isOn: $session.settings.appleFallbackWhenCritical)
+                            .font(.subheadline)
+                        Text(tr("系统报告严重过热时，如 Apple 语音离线包和 Apple 翻译可用，实时转录和本地 AI 翻译会临时切换为 Apple 的方式（联网 AI 不受影响），降温后自动恢复，切换时会有提示。",
+                                en: "When the system reports critical heat, live transcription and on-device AI translation switch to Apple Speech and Apple Translate if available (online AI is not affected), and switch back once the device cools down, with a notice each time.",
+                                in: l))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
                         Toggle(tr("GPU 识别模型在后台时由 Apple 语音接手", en: "Apple Speech Takes Over GPU Models in the Background", in: l),
                                isOn: $session.settings.gpuSpeechBackgroundAppleTakeover)
                             .font(.subheadline)
-                        Text(tr("iOS 不允许在后台使用 GPU。使用 GPU 的识别模型（如 Cohere 2B）切到后台时，如已下载 Apple 语音离线包，由 Apple 语音继续转录；否则暂停识别、继续录音，回到前台后自动补上转录。关闭后一律暂停并补录。",
-                                en: "iOS doesn't allow GPU work in the background. When a GPU speech model (e.g. Cohere 2B) goes to the background, Apple Speech continues if its on-device pack is installed; otherwise recognition pauses while recording continues, and the gap is transcribed when you return. Off: always pause and catch up.",
+                        Text(tr("iOS 不允许在后台使用 GPU。使用 GPU 的识别模型（如 Transcribe 2.0）切到后台时，如已下载 Apple 语音离线包，由 Apple 语音继续转录；否则暂停识别、继续录音，回到前台后自动补上转录。关闭后一律暂停并补录。",
+                                en: "iOS doesn't allow GPU work in the background. When a GPU speech model (e.g. Transcribe 2.0) goes to the background, Apple Speech continues if its on-device pack is installed; otherwise recognition pauses while recording continues, and the gap is transcribed when you return. Off: always pause and catch up.",
                                 in: l))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -391,8 +424,8 @@ struct SettingsView: View {
                         Toggle(tr("GPU 识别时禁止本地 AI 和 Apple 智能", en: "No On-Device AI with GPU Speech Models", in: l),
                                isOn: $session.settings.blockLocalAIWithGPUSpeech)
                             .font(.subheadline)
-                        Text(tr("使用 GPU 运行的识别模型（如 Cohere 2B）时，本地 AI 和 Apple 智能的翻译与问答不可选，翻译自动改用 Apple 翻译。关闭后它们会争用 GPU 和内存，可能变慢、发热或因内存不足被系统关闭。",
-                                en: "While a GPU speech model (e.g. Cohere 2B) is selected, local AI and Apple Intelligence translation and Q&A are unavailable and translation uses Apple Translate. Turning this off makes them share the GPU and memory: slower, hotter, and the system may close the app when memory runs out.",
+                        Text(tr("使用 GPU 运行的识别模型（如 Transcribe 2.0）时，本地 AI 和 Apple 智能的翻译与问答不可选，翻译自动改用 Apple 翻译。关闭后它们会争用 GPU 和内存，可能变慢、发热或因内存不足被系统关闭。",
+                                en: "While a GPU speech model (e.g. Transcribe 2.0) is selected, local AI and Apple Intelligence translation and Q&A are unavailable and translation uses Apple Translate. Turning this off makes them share the GPU and memory: slower, hotter, and the system may close the app when memory runs out.",
                                 in: l))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -930,6 +963,8 @@ struct AppLanguagePickerView: View {
 extension Notification.Name {
     /// Debug: reset first-run flags and present onboarding again.
     static let gloseReplayOnboarding = Notification.Name("GloseReplayOnboarding")
+    /// Test builds: present the upgrade "what's new" page again.
+    static let gloseReplayWhatsNew = Notification.Name("GloseReplayWhatsNew")
 }
 
 
@@ -970,6 +1005,68 @@ struct NonStreamingModelSettingsRow: View {
                     Label(tr("删除", en: "Delete", in: l), systemImage: "trash")
                 }
             }
+        }
+    }
+}
+
+
+/// Test builds: every transcription and AI call with device heat, duration, passes and compute time.
+struct PerfLogView: View {
+    @ObservedObject var log: PerfLog = .shared
+    let lang: AppLanguage
+    @State private var confirmClear = false
+
+    var body: some View {
+        let l = lang
+        List {
+            if log.records.isEmpty {
+                Text("还没有记录。每次转录、文件转录、语音输入和 AI 问答都会自动记录在这里。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(log.records) { r in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(r.kind.title(in: l) + " · " + r.model)
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text(r.startedAt, format: .dateTime.month().day().hour().minute())
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(String(format: "耗时 %.1f 秒 · 温度 %@ → 最高 %@ → %@", r.durationSeconds,
+                                PerfRecord.thermalTitle(r.thermalStart, in: l), PerfRecord.thermalTitle(r.thermalMax, in: l),
+                                PerfRecord.thermalTitle(r.thermalEnd, in: l)))
+                        .font(.caption)
+                    if r.kind != .aiQuestion {
+                        Text(String(format: "识别 %d 次 · 计算 %.1f 秒 · 每秒计算 %.2f 秒", r.passes, r.computeSeconds, r.computePerSecond))
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        if r.translationCalls > 0 {
+                            Text(String(format: "翻译 %d 次 · 共 %.1f 秒 · 平均 %.2f 秒", r.translationCalls, r.translationSeconds,
+                                        r.translationSeconds / Double(r.translationCalls)))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+        .navigationTitle("性能记录")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                ShareLink(item: log.csv(), preview: SharePreview("Glose 性能记录.csv")) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .disabled(log.records.isEmpty)
+                Button(role: .destructive) { confirmClear = true } label: { Image(systemName: "trash") }
+                    .disabled(log.records.isEmpty)
+            }
+        }
+        .confirmationDialog("清空全部性能记录？", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("清空", role: .destructive) { log.clear() }
         }
     }
 }

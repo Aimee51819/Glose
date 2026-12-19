@@ -91,9 +91,9 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .apple: return tr("Apple 语音", en: "Apple Speech", fr: "Apple Speech", es: "Apple Speech", in: lang)
         case .nemotron: return "Nemotron 3.5"
-        case .cohereNano: return "Cohere Nano"
-        case .cohere2BMLX: return "Cohere 2B · MLX"
-        case .cohere2BGGUF: return "Cohere 2B · GGUF"
+        case .cohereNano: return "Transcribe 2.0 Nano"
+        case .cohere2BMLX: return "Transcribe 2.0 · MLX"
+        case .cohere2BGGUF: return "Transcribe 2.0"
         }
     }
 
@@ -102,9 +102,9 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .apple: return "Apple Speech"
         case .nemotron: return "Nemotron 3.5 · Core ML"
-        case .cohereNano: return "Cohere Transcribe 2.0 Nano · Core ML"
-        case .cohere2BMLX: return "Cohere Transcribe 2.0 (2B) · MLX 6-bit"
-        case .cohere2BGGUF: return "Cohere Transcribe 2.0 (2B) · GGUF Q6_K"
+        case .cohereNano: return "Transcribe 2.0 Nano"
+        case .cohere2BMLX: return "Transcribe 2.0 · MLX"
+        case .cohere2BGGUF: return "Transcribe 2.0"
         }
     }
 
@@ -123,15 +123,14 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
                 en: "Core ML / ANE multilingual streaming (~600 MB download)",
                 in: lang)
         case .cohereNano:
-            return tr("Cohere Transcribe 2.0 Nano · Core ML / ANE，14 种语言高精度识别（需下载 ~454 MB）",
-                      en: "Cohere Transcribe 2.0 Nano · Core ML / ANE, 14 languages, high accuracy (~454 MB download)",
-                      in: lang)
+            return tr("Cohere 轻量高精度识别 · 神经引擎 · 14 种语言（需下载 ~510 MB）",
+                      en: "Cohere, light and accurate · Neural Engine · 14 languages (~510 MB download)", in: lang)
         case .cohere2BMLX:
-            return tr("2B 高精度识别（MLX，GPU，需下载 ~2.1 GB）· 仅前台，不能同时使用本地 AI",
-                      en: "2B high accuracy (MLX, GPU, ~2.1 GB download) · foreground only, no local AI meanwhile", in: lang)
+            return tr("Transcribe 2.0 的 MLX 版本 · GPU · 14 种语言（需下载 ~2.1 GB）· 系统压力非常大；不能后台运行，运行时无法同时使用 AI 翻译和问答",
+                      en: "MLX build of Transcribe 2.0 · GPU · 14 languages (~2.1 GB) · very demanding; foreground only, no AI translation / Q&A meanwhile", in: lang)
         case .cohere2BGGUF:
-            return tr("2B 高精度识别（GGUF / ggml Metal，GPU，需下载 ~1.84 GB）· 仅前台，不能同时使用本地 AI",
-                      en: "2B high accuracy (GGUF / ggml Metal, GPU, ~1.84 GB download) · foreground only, no local AI meanwhile", in: lang)
+            return tr("Cohere 超高性能识别 · GPU · 14 种语言（需下载 ~1.84 GB）· 系统压力非常大，仅建议音质不佳或噪声极大时使用；不能后台运行，运行时无法同时使用 AI 翻译和问答",
+                      en: "Cohere, highest accuracy · GPU · 14 languages (~1.84 GB) · very demanding: only for poor audio or heavy noise; foreground only, no AI translation / Q&A meanwhile", in: lang)
         }
     }
 }
@@ -307,6 +306,17 @@ public enum LLMProvider: String, Codable, CaseIterable, Identifiable, Sendable {
     case customOpenAI = "CustomOpenAI"
 
     public var id: String { rawValue }
+
+    /// Providers offered for new models. In mainland China (device region CN) only those reachable there:
+    /// DeepSeek, Ollama and custom OpenAI-compatible endpoints.
+    public static var availableCases: [LLMProvider] {
+        ModelDownloadEndpoint.isMainlandChinaRegion ? [.deepseek, .ollama, .customOpenAI] : allCases
+    }
+
+    /// Default provider for a new cloud model.
+    public static var defaultCloudProvider: LLMProvider {
+        ModelDownloadEndpoint.isMainlandChinaRegion ? .deepseek : .openai
+    }
 
     /// Keychain account identifier shared between AI Q&A and AI Online Translation.
     public var keychainAccount: String { rawValue }
@@ -1229,6 +1239,10 @@ public struct Settings: Codable, Equatable, Sendable {
     /// background Apple Speech takes over when its on-device pack is installed. Off, or without the pack,
     /// recognition pauses while recording continues, and the GPU model transcribes the gap on return.
     public var gpuSpeechBackgroundAppleTakeover: Bool = true
+    /// Advanced: at critical heat, live recognition switches to Apple Speech and on-device AI translation to
+    /// Apple Translate when they're available for the languages (online AI is never touched); restored when
+    /// the device cools down.
+    public var appleFallbackWhenCritical: Bool = true
 
     /// Heat-aware easing is active right now.
     public var easesOffForHeat: Bool {
@@ -1251,7 +1265,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, gpuSpeechBackgroundAppleTakeover, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1321,6 +1335,7 @@ public struct Settings: Codable, Equatable, Sendable {
         adaptivePerformance = try c.decodeIfPresent(Bool.self, forKey: .adaptivePerformance) ?? false
         forceEaseOffWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .forceEaseOffWhenCritical) ?? true
         gpuSpeechBackgroundAppleTakeover = try c.decodeIfPresent(Bool.self, forKey: .gpuSpeechBackgroundAppleTakeover) ?? true
+        appleFallbackWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .appleFallbackWhenCritical) ?? true
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
         activeLLMProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeLLMProfileID)
         customQuickPrompts = try c.decodeIfPresent([QuickPrompt].self, forKey: .customQuickPrompts)
@@ -1371,6 +1386,7 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(adaptivePerformance, forKey: .adaptivePerformance)
         try c.encode(forceEaseOffWhenCritical, forKey: .forceEaseOffWhenCritical)
         try c.encode(gpuSpeechBackgroundAppleTakeover, forKey: .gpuSpeechBackgroundAppleTakeover)
+        try c.encode(appleFallbackWhenCritical, forKey: .appleFallbackWhenCritical)
         try c.encode(llmProfiles, forKey: .llmProfiles)
         try c.encodeIfPresent(activeLLMProfileID, forKey: .activeLLMProfileID)
         try c.encodeIfPresent(customQuickPrompts, forKey: .customQuickPrompts)

@@ -554,25 +554,31 @@ struct OnboardingView: View {
                 }
 
                 if let support {
-                    if AppleIntelligenceEngine.status.isEligible {
-                        appleIntelligenceCard(lang: l)
-                    }
                     supportSummary(support, lang: l)
 
                     let required = requiredModels(support)
-                    let optional = ModelChoice.allCases.filter { !required.contains($0) }
-                    if !required.isEmpty {
-                        Text(tr("需要下载", en: "Required", in: l))
-                            .font(.headline)
-                            .padding(.top, 4)
-                        modelCard(required, required: true, lang: l)
+                    // Speech recognition models
+                    Text(tr("语音识别模型", en: "Speech Recognition Models", in: l))
+                        .font(.headline)
+                        .padding(.top, 4)
+                    VStack(spacing: 0) {
+                        nemotronRow(lang: l, required: required.contains(.nemotron))
+                        Divider().padding(.leading, 16)
+                        nonStreamingRow(.cohereNano, lang: l)
+                        Divider().padding(.leading, 16)
+                        nonStreamingRow(.cohere2BGGUF, lang: l)
                     }
-                    if !optional.isEmpty {
-                        Text(tr("可选下载", en: "Optional", in: l))
-                            .font(.headline)
-                            .padding(.top, 4)
-                        modelCard(optional, required: false, lang: l)
+                    .glassCard(cornerRadius: 22, highlighted: required.contains(.nemotron))
+
+                    // Translation & AI (LLM) models
+                    Text(tr("翻译与 AI 大模型", en: "Translation & AI Models", in: l))
+                        .font(.headline)
+                        .padding(.top, 4)
+                    appleIntelligenceCard(lang: l)
+                    VStack(spacing: 0) {
+                        hyMTRow(lang: l, required: required.contains(.hyMT3))
                     }
+                    .glassCard(cornerRadius: 22, highlighted: required.contains(.hyMT3))
 
                     Label(tr("下载会在后台进行。之后也可以在「设置 → 本地模型」中下载或删除。",
                              en: "Downloads continue in the background. You can manage models anytime in Settings → Local Models.",
@@ -614,18 +620,72 @@ struct OnboardingView: View {
         appleAIOn && s.translationOn && AppleIntelligenceEngine.supports(languageCode: s.targetCode)
     }
 
+    /// Apple Intelligence: on → offered as translation and local AI; otherwise says it's unsupported or off.
     private func appleIntelligenceCard(lang l: AppLanguage) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            AppleIntelligenceStatusRow(lang: l)
-            if AppleIntelligenceEngine.isAvailable {
-                Toggle(trf("使用 {0}", en: "Use {0}", AppleIntelligenceEngine.name(in: l), in: l), isOn: $useAppleAI)
+        let status = AppleIntelligenceEngine.status
+        let name = AppleIntelligenceEngine.name(in: l)
+        return VStack(alignment: .leading, spacing: 10) {
+            if status.isAvailable {
+                AppleIntelligenceStatusRow(lang: l)
+                Toggle(trf("使用 {0} 翻译和问答", en: "Use {0} for translation and Q&A", name, in: l), isOn: $useAppleAI)
                     .font(.subheadline.weight(.semibold))
                     .tint(Color.jade)
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "apple.intelligence")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(trf("{0}不支持或尚未开启", en: "{0} is unsupported or turned off", name, in: l))
+                            .font(.subheadline.weight(.semibold))
+                        Text(status.message(in: l))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let guide = status.guide(in: l) {
+                            Text(guide)
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(cornerRadius: 22, highlighted: AppleIntelligenceEngine.isAvailable)
+        .glassCard(cornerRadius: 22, highlighted: status.isAvailable)
+    }
+
+    /// Download row for a non-streaming speech model (Transcribe 2.0 / Nano) with its system-pressure level.
+    private func nonStreamingRow(_ engine: ASREngine, lang l: AppLanguage) -> some View {
+        let status = session.status(of: engine)
+        let model = engine.nonStreamingModel
+        let isFull = engine.usesGPU
+        return modelRow(
+            title: engine.title(in: l),
+            subtitle: isFull
+                ? tr("Cohere 超高性能转录模型 · GPU · 14 种语言（~1.84 GB）", en: "Cohere's highest-accuracy model · GPU · 14 languages (~1.84 GB)", in: l)
+                : tr("Cohere 轻量高精度转录模型 · 神经引擎 · 14 种语言（~510 MB）", en: "Cohere's light, accurate model · Neural Engine · 14 languages (~510 MB)", in: l),
+            required: false,
+            installed: status.installed,
+            downloading: status.downloading,
+            progress: status.progress,
+            stage: status.stage,
+            lang: l,
+            pressure: isFull ? .veryHigh : .high,
+            note: isFull
+                ? tr("超高性能转录模型，系统压力非常大，仅建议当音质不佳或者环境噪声极大的时候使用，不建议日常使用，且运行时无法同时开启 AI 翻译和问答。",
+                     en: "Highest-accuracy model with very heavy system load: only for poor audio or heavy noise, not for everyday use; AI translation and Q&A are unavailable while it runs.",
+                     in: l)
+                : nil,
+            onDownload: {
+                DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "", onDecline: { deferredToWiFi = true }) {
+                    session.downloadNonStreamingModel(engine)
+                }
+            },
+            onCancel: { session.cancelNonStreamingDownload(engine) }
+        )
     }
 
     private func modelCard(_ models: [ModelChoice], required: Bool, lang l: AppLanguage) -> some View {
@@ -694,6 +754,7 @@ struct OnboardingView: View {
             progress: session.nemotronProgress,
             stage: session.nemotronStage,
             lang: l,
+            pressure: .medium,
             onDownload: { DownloadGate.shared.confirm(sizeLabel: "~600 MB", onDecline: { deferredToWiFi = true }) { session.downloadNemotron() } },
             onCancel: { session.cancelNemotronDownload() }
         )
@@ -719,6 +780,7 @@ struct OnboardingView: View {
 
     private func modelRow(title: String, subtitle: String, required: Bool, installed: Bool, downloading: Bool,
                           progress: Double, stage: String, lang l: AppLanguage,
+                          pressure: SystemPressure? = nil, note: String? = nil,
                           onDownload: @escaping () -> Void, onCancel: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
@@ -738,6 +800,15 @@ struct OnboardingView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let pressure {
+                        SystemPressureBadge(level: pressure, lang: l)
+                    }
+                    if let note {
+                        Text(note)
+                            .font(.caption2)
+                            .foregroundStyle(SystemPressure.veryHigh.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 8)
                 if installed {
@@ -962,5 +1033,159 @@ struct LanguageSupport: Equatable {
         let translationOK = appleCodes.contains(base(target)) && appleCodes.contains(base(speech))
         return LanguageSupport(speechCode: speech, targetCode: target, speechSupported: speechOK,
                                translationSupported: translationOK, translationOn: translationOn)
+    }
+}
+
+
+/// System pressure of a speech model while it runs (onboarding): Nemotron orange, Transcribe 2.0 Nano red,
+/// Transcribe 2.0 deep red.
+enum SystemPressure {
+    case medium, high, veryHigh
+
+    var color: Color {
+        switch self {
+        case .medium: return .orange
+        case .high: return .red
+        case .veryHigh: return Color(red: 0.6, green: 0.0, blue: 0.1)
+        }
+    }
+
+    var bars: Int {
+        switch self {
+        case .medium: return 2
+        case .high: return 3
+        case .veryHigh: return 4
+        }
+    }
+
+    func title(in lang: AppLanguage) -> String {
+        switch self {
+        case .medium: return tr("系统压力：中", en: "System load: medium", in: lang)
+        case .high: return tr("系统压力：较高", en: "System load: high", in: lang)
+        case .veryHigh: return tr("系统压力：非常大", en: "System load: very high", in: lang)
+        }
+    }
+}
+
+struct SystemPressureBadge: View {
+    let level: SystemPressure
+    let lang: AppLanguage
+
+    var body: some View {
+        HStack(spacing: 5) {
+            HStack(spacing: 2) {
+                ForEach(0..<4, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(i < level.bars ? level.color : Color.secondary.opacity(0.25))
+                        .frame(width: 4, height: CGFloat(5 + i * 2))
+                }
+            }
+            .frame(height: 11, alignment: .bottom)
+            Text(level.title(in: lang))
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(level.color)
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
+        .background(level.color.opacity(0.12), in: Capsule())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Debug / TestFlight-only tools are compiled into every build and shown only in Xcode debug builds and
+/// TestFlight installs (sandbox receipt); App Store users never see them.
+enum AppEnvironment {
+    static let isTestBuild: Bool = {
+        #if DEBUG
+        return true
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }()
+}
+
+/// One page for people upgrading from an earlier version (first launch after the update only):
+/// Apple Intelligence support and the two Cohere Transcribe 2.0 models. Same look as onboarding.
+struct WhatsNewView: View {
+    @ObservedObject var session: TranslateSession
+    let onFinish: () -> Void
+    let onOpenSettings: () -> Void
+
+    /// Bump for the next "what's new" page.
+    static let id = "2.1-apple-intelligence-transcribe2"
+
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    var body: some View {
+        let l = session.lang
+        ZStack {
+            AuroraBackdrop(intensity: 1.2)
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 22) {
+                        AuroraOrb(symbol: "sparkles", size: isPad ? 150 : 120)
+                            .padding(.top, 36)
+                        VStack(spacing: 8) {
+                            EyebrowLabel(text: tr("新功能", en: "What's New", in: l), tint: .jade)
+                            Text(tr("Glose 更新了", en: "Glose Has Been Updated", in: l))
+                                .font(.largeTitle.weight(.bold))
+                                .multilineTextAlignment(.center)
+                        }
+                        VStack(spacing: 12) {
+                            feature(icon: "apple.intelligence",
+                                    title: trf("支持 {0}", en: "{0} Support", AppleIntelligenceEngine.name(in: l), in: l),
+                                    detail: AppleIntelligenceEngine.status.isAvailable
+                                        ? trf("这台设备已开启 {0}，可直接用于 AI 翻译、问答和总结，无需下载模型。", en: "{0} is on for this device: use it for AI translation, Q&A and summaries with no download.", AppleIntelligenceEngine.name(in: l), in: l)
+                                        : trf("在支持的设备上开启 {0} 后，可直接用于 AI 翻译、问答和总结，无需下载模型。", en: "On supported devices with {0} turned on, use it for AI translation, Q&A and summaries with no download.", AppleIntelligenceEngine.name(in: l), in: l))
+                            feature(icon: "waveform.badge.mic",
+                                    title: tr("新增 Cohere Transcribe 2.0 转录模型", en: "New: Cohere Transcribe 2.0 Speech Models", in: l),
+                                    detail: tr("Transcribe 2.0 Nano：轻量、高精度，日常推荐。\nTranscribe 2.0：超高性能，适合音质不佳或噪声极大的场景，系统压力很大。\n可以在「设置 → 语音识别模型」中下载。",
+                                               en: "Transcribe 2.0 Nano: light and accurate, for everyday use.\nTranscribe 2.0: highest accuracy for poor audio or heavy noise; very demanding.\nDownload them in Settings → Speech Recognition Models.",
+                                               in: l))
+                        }
+                        .frame(maxWidth: isPad ? 620 : .infinity)
+                        .padding(.horizontal, 22)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollIndicators(.hidden)
+
+                VStack(spacing: 12) {
+                    Button(action: onFinish) {
+                        Text(tr("开始使用", en: "Get Started", in: l))
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(AuroraPrimaryButtonStyle())
+                    Button(tr("前往设置下载模型", en: "Download Models in Settings", in: l), action: onOpenSettings)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.jade)
+                }
+                .frame(maxWidth: isPad ? 520 : .infinity)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 18)
+                .padding(.top, 8)
+            }
+        }
+    }
+
+    private func feature(icon: String, title: String, detail: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundStyle(Color.jade)
+                .frame(width: 34)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 22)
     }
 }

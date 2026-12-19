@@ -725,7 +725,7 @@ struct ReTranscribeRecordSheet: View {
             Form {
                 Section(tr("选择新的转录模型", en: "Choose New Transcription Engine", in: l)) {
                     Picker(tr("转录引擎", en: "Engine", in: l), selection: $chosenASR) {
-                        ForEach(ASREngine.allCases) { engine in
+                        ForEach(ASREngine.selectableCases) { engine in
                             Text(engine.title(in: l)).tag(engine)
                         }
                     }
@@ -747,7 +747,7 @@ struct ReTranscribeRecordSheet: View {
                         .foregroundStyle(.orange)
                     }
 
-                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, nemotron: chosenASR == .nemotron, lang: l)
+                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, engine: chosenASR, lang: l)
                 }
 
                 Section(tr("同步重新翻译（可选）", en: "Re-Translate Transcript (Optional)", in: l)) {

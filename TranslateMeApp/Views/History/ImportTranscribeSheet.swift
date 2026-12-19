@@ -54,7 +54,7 @@ struct ImportTranscribeSheet: View {
 
                 Section(tr("选择本地转录引擎", en: "Choose Transcription Engine", in: l)) {
                     Picker(tr("转录引擎", en: "Engine", in: l), selection: $chosenASR) {
-                        ForEach(ASREngine.allCases) { engine in
+                        ForEach(ASREngine.selectableCases) { engine in
                             Text(engine.title(in: l)).tag(engine)
                         }
                     }
@@ -76,7 +76,7 @@ struct ImportTranscribeSheet: View {
                         .foregroundStyle(.orange)
                     }
 
-                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, nemotron: chosenASR == .nemotron, lang: l)
+                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, engine: chosenASR, lang: l)
                 }
 
                 Section(tr("转录后自动翻译（可选）", en: "Auto-Translate After Transcription (Optional)", in: l)) {

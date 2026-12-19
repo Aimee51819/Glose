@@ -13,6 +13,8 @@ struct TranslateMeApp: App {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage("hasShownFirstTranscribeSetup") private var hasShownFirstTranscribeSetup = false
     @State private var showOnboarding = false
+    @State private var showWhatsNew = false
+    @AppStorage("whatsNewSeen") private var whatsNewSeen = ""
     private let microphone = IOSMicrophoneCapture()
     private let systemAudio = IOSSystemAudioCapture()
     private let liveActivity = LiveActivityManager()
@@ -42,6 +44,7 @@ struct TranslateMeApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        PerfLog.shared.enabled = AppEnvironment.isTestBuild
         #if DEBUG
         // `--debug-cold-metal-cache`: drop compiled Metal shader caches, as on a fresh install (launch-watchdog test).
         if ProcessInfo.processInfo.arguments.contains("--debug-cold-metal-cache"),
@@ -189,8 +192,8 @@ struct TranslateMeApp: App {
                     .id("\(session.lang.isRTL)-\(theme.rawValue)")
                     // While onboarding is up, the app underneath must not react to touches or VoiceOver:
                     // taps used to reach the Live screen (transcription settings, Start) through the overlay.
-                    .allowsHitTesting(!showOnboarding)
-                    .accessibilityHidden(showOnboarding)
+                    .allowsHitTesting(!showOnboarding && !showWhatsNew)
+                    .accessibilityHidden(showOnboarding || showWhatsNew)
 
                 if !session.isCinemaModePresented {
                     AppleTranslationBridgeHostView(bridge: session.appleTranslationBridge)
@@ -207,10 +210,24 @@ struct TranslateMeApp: App {
                 .allowsHitTesting(false)
                 .zIndex(20)
 
+                if showWhatsNew && !showOnboarding {
+                    WhatsNewView(session: session) {
+                        whatsNewSeen = WhatsNewView.id
+                        withAnimation(.easeOut(duration: 0.35)) { showWhatsNew = false }
+                    } onOpenSettings: {
+                        whatsNewSeen = WhatsNewView.id
+                        selectedTab = .settings
+                        withAnimation(.easeOut(duration: 0.35)) { showWhatsNew = false }
+                    }
+                    .transition(.opacity)
+                    .zIndex(11)
+                }
+
                 if showOnboarding {
                     OnboardingView(session: session) {
                         hasCompletedOnboarding = true
                         hasShownFirstTranscribeSetup = true
+                        whatsNewSeen = WhatsNewView.id   // new users don't need the upgrade page
                         selectedTab = .live
                         withAnimation(.easeOut(duration: 0.35)) { showOnboarding = false }
                         applyAppIcon(for: session.settings.appTheme)
@@ -240,7 +257,12 @@ struct TranslateMeApp: App {
                 }
                 SpeechLanguageList.shared.loadIfNeeded()
                 TranslationLanguageList.shared.loadIfNeeded()
-                if shouldOfferOnboarding { showOnboarding = true }
+                if shouldOfferOnboarding {
+                    showOnboarding = true
+                } else if (hasCompletedOnboarding || hasShownFirstTranscribeSetup) && whatsNewSeen != WhatsNewView.id {
+                    // Upgraded from an earlier version: show what's new once.
+                    showWhatsNew = true
+                }
                 configureStageManagerWindowLimits()
                 updateIdleTimer()
                 // Re-sync the Home Screen icon with the saved theme (reinstalls/updates reset it to green).
@@ -296,6 +318,9 @@ struct TranslateMeApp: App {
             }
             .onReceive(NotificationCenter.default.publisher(for: .gloseReplayOnboarding)) { _ in
                 withAnimation(.easeInOut(duration: 0.3)) { showOnboarding = true }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .gloseReplayWhatsNew)) { _ in
+                withAnimation(.easeInOut(duration: 0.3)) { showWhatsNew = true }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
                 session.handleMemoryWarning()

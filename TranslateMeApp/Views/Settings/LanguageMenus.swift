@@ -53,7 +53,8 @@ enum AllLanguages {
 struct SpeechLanguageFormRow: View {
     let title: String
     @Binding var selection: String
-    let nemotron: Bool
+    /// Only languages this engine transcribes are offered (favorites may hold any language).
+    let engine: ASREngine
     let lang: AppLanguage
     @ObservedObject private var favorites = FavoriteLanguages.shared
     @ObservedObject private var appleList = SpeechLanguageList.shared
@@ -61,8 +62,8 @@ struct SpeechLanguageFormRow: View {
 
     private var menuCodes: [String] {
         let apple = Set(appleList.codes)
-        // Apple Speech can only use its own locales; Nemotron can take any favorite.
-        return favorites.speech.filter { nemotron || apple.contains($0) }
+        // Apple Speech: its own on-device locales; local models: the languages they transcribe.
+        return favorites.speech.filter { engine == .apple ? apple.contains($0) : engine.supportsSpeechLocale($0) }
     }
 
     var body: some View {
@@ -70,7 +71,7 @@ struct SpeechLanguageFormRow: View {
             Text(title)
             Spacer(minLength: 8)
             Menu {
-                if nemotron {
+                if engine.supportsAutoLanguage {
                     menuButton("auto")
                     Divider()
                 }
@@ -96,7 +97,7 @@ struct SpeechLanguageFormRow: View {
             }
         }
         .sheet(isPresented: $showMore) {
-            SpeechLanguageMoreSheet(selection: $selection, nemotron: nemotron, lang: lang)
+            SpeechLanguageMoreSheet(selection: $selection, engine: engine, lang: lang)
         }
     }
 
@@ -116,18 +117,22 @@ struct SpeechLanguageFormRow: View {
 /// Searchable list of every usable speech language: favorites first, then all others.
 struct SpeechLanguageMoreSheet: View {
     @Binding var selection: String
-    let nemotron: Bool
+    let engine: ASREngine
     let lang: AppLanguage
     @ObservedObject private var favorites = FavoriteLanguages.shared
     @ObservedObject private var appleList = SpeechLanguageList.shared
     @State private var query = ""
+
+    private func offered(_ code: String) -> Bool {
+        engine == .apple ? appleList.codes.contains(code) : engine.supportsSpeechLocale(code)
+    }
     @Environment(\.dismiss) private var dismiss
 
     private func title(_ code: String) -> String { LanguageCatalog.speechTitle(code, in: lang) }
 
     private var allCodes: [String] {
         let apple = appleList.codes.filter { $0 != "auto" }
-        let base = nemotron ? apple + AllLanguages.codes : apple
+        let base = engine == .apple ? apple : Array(Set(apple + AllLanguages.codes)).filter { $0 != "auto" && offered($0) }
         return AllLanguages.sorted(base, titled: title)
     }
 
@@ -142,10 +147,10 @@ struct SpeechLanguageMoreSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if nemotron, matches("auto") {
+                if engine.supportsAutoLanguage, matches("auto") {
                     Section { row("auto") }
                 }
-                let favs = favorites.speech.filter { (nemotron || appleList.codes.contains($0)) && matches($0) }
+                let favs = favorites.speech.filter { offered($0) && matches($0) }
                 if !favs.isEmpty {
                     Section(tr("常用语言", en: "Common Languages", in: lang)) {
                         ForEach(favs, id: \.self) { row($0) }
@@ -156,9 +161,9 @@ struct SpeechLanguageMoreSheet: View {
                 } header: {
                     Text(tr("所有语言", en: "All Languages", in: lang))
                 } footer: {
-                    Text(nemotron
-                         ? tr("Nemotron 可以识别多种语言；指定语言可以提高识别准确度。", en: "Nemotron recognizes many languages; choosing one improves accuracy.", in: lang)
-                         : tr("这里是 Apple 设备端语音识别支持的语言。其他语言请改用 Nemotron。", en: "These are the languages Apple's on-device recognition supports. For others, use Nemotron.", in: lang))
+                    Text(engine == .apple
+                         ? tr("这里是 Apple 设备端语音识别支持的语言。其他语言请改用 Nemotron。", en: "These are the languages Apple's on-device recognition supports. For others, use Nemotron.", in: lang)
+                         : trf("这里只列出 {0} 支持的语言；指定语言可以提高识别准确度。", en: "Only the languages {0} supports; choosing one improves accuracy.", engine.title(in: lang), in: lang))
                 }
             }
             .searchable(text: $query, prompt: tr("搜索语言", en: "Search language", in: lang))

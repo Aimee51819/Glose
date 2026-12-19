@@ -39,12 +39,12 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         case .nano:
             // Meeting Me 3.0 live profile for the Core ML Nano: first preview at 0.8 s, every 0.7 s, 150 ms cool-down.
             info = NonStreamingModelInfo(
-                id: "cohere-2.0-nano-coreml", displayName: "Cohere Nano", languages: Self.languages,
+                id: "cohere-2.0-nano-coreml", displayName: "Transcribe 2.0 Nano", languages: Self.languages,
                 firstMS: 800, intervalMS: 700, cooldownMS: 150, downloadSizeLabel: "~510 MB",
                 usesGPU: false, compileKind: "coreml.cohere-2.0-nano.align", wordTimestamps: true)
             files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-nano-coreml",
                                        folder: store.modelsDirectory.appendingPathComponent("CohereNano", isDirectory: true),
-                                       label: "Cohere Nano")
+                                       label: "Transcribe 2.0 Nano")
         }
     }
 

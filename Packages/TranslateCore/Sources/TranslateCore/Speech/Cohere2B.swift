@@ -19,7 +19,7 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
 
     // 2B decodes ~3-4x slower than Nano: Meeting Me 3.0's 2B profile (first 0.8 s, then every 1.5 s).
     public nonisolated let info = NonStreamingModelInfo(
-        id: "cohere-2.0-2b-mlx-6bit", displayName: "Cohere 2B · MLX",
+        id: "cohere-2.0-2b-mlx-6bit", displayName: "Transcribe 2.0 · MLX",
         languages: cohereLanguages, firstMS: 800, intervalMS: 1500, cooldownMS: 150,
         downloadSizeLabel: "~2.1 GB", usesGPU: true, compileKind: "metal.mlx.cohere-2.0")
 
@@ -34,7 +34,7 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
         self.store = store
         files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-mlx-6bit",
                                    folder: store.modelsDirectory.appendingPathComponent("Cohere2B-MLX-6bit", isDirectory: true),
-                                   label: "Cohere 2B · MLX")
+                                   label: "Transcribe 2.0 · MLX")
     }
 
     public nonisolated var isInstalled: Bool { files.isInstalled }
@@ -60,7 +60,7 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
     private func loaded() async throws -> CohereTranscribeV2Model {
         if let model { return model }
         if let loading { return try await loading.value }
-        guard isInstalled else { throw Failure(tr("请先下载 Cohere 2B · MLX。", en: "Download Cohere 2B · MLX first.")) }
+        guard isInstalled else { throw Failure(tr("请先下载 Transcribe 2.0 · MLX。", en: "Download Cohere 2B · MLX first.")) }
         let folder = files.folder
         let task = Task.detached(priority: .userInitiated) { () throws -> CohereTranscribeV2Model in
             CohereMLXRuntime.limitCache(bytes: 256 * 1024 * 1024)
@@ -105,7 +105,7 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
     public static let shared = Cohere2BGGUFEngine()
 
     public nonisolated let info = NonStreamingModelInfo(
-        id: "cohere-2.0-2b-gguf-q6k", displayName: "Cohere 2B · GGUF",
+        id: "cohere-2.0-2b-gguf-q6k", displayName: "Transcribe 2.0",
         languages: cohereLanguages, firstMS: 800, intervalMS: 1500, cooldownMS: 150,
         downloadSizeLabel: "~1.84 GB", usesGPU: true, compileKind: "metal.ggml.transcribe")
 
@@ -119,7 +119,7 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         self.store = store
         files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-gguf-q6k",
                                    folder: store.modelsDirectory.appendingPathComponent("Cohere2B-GGUF-Q6K", isDirectory: true),
-                                   label: "Cohere 2B · GGUF")
+                                   label: "Transcribe 2.0")
     }
 
     public nonisolated var isInstalled: Bool { files.isInstalled }
@@ -147,7 +147,7 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
 
     public func load() async throws {
         if session != nil { return }
-        guard isInstalled else { throw Failure(tr("请先下载 Cohere 2B · GGUF。", en: "Download Cohere 2B · GGUF first.")) }
+        guard isInstalled else { throw Failure(tr("请先下载 Transcribe 2.0。", en: "Download Cohere 2B · GGUF first.")) }
         let path = files.folder.appendingPathComponent("cohere-transcribe-2.0-Q6_K.gguf").path
         try Self.check(transcribe_init_backends_default(), "backends")
         var load = transcribe_model_load_params()
