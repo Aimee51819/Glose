@@ -130,6 +130,10 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         let models = try await models()
         let lang = language.flatMap { CohereAsrConfig.Language(rawValue: $0) }
         let result = try await CoherePipeline().transcribe(audio: samples, models: models, language: lang)
+        #if DEBUG
+        print(String(format: "COHERE_STAGES %@ encoder=%.0fms decoder=%.0fms tokens=%d", info.displayName,
+                     result.encoderSeconds * 1000, result.decoderSeconds * 1000, result.tokenIds.count))
+        #endif
         let words = (result.wordTimings ?? []).map {
             NonStreamingASR.Result.Word(word: $0.word, start: $0.startTime, end: $0.endTime)
         }

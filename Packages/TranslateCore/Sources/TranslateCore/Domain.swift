@@ -120,8 +120,8 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
                       en: "Cohere Transcribe 2.0 Nano · Core ML / ANE, 14 languages, high accuracy (~454 MB download)",
                       in: lang)
         case .cohere2BCoreML:
-            return tr("2B 高精度识别（Core ML / ANE，FP16，需下载 ~4.3 GB）· 可后台运行，内存占用大",
-                      en: "2B high accuracy (Core ML / ANE, FP16, ~4.3 GB download) · runs in the background, memory-heavy", in: lang)
+            return tr("实验 · 2B（Core ML FP16，需下载 ~4.3 GB）。iPad M2 实测编码器未能使用神经引擎，退回 CPU，每次识别约 20 秒，实时转录不可用；首次加载约 1–2 分钟",
+                      en: "Experimental · 2B (Core ML FP16, ~4.3 GB). On an iPad M2 the encoder fell back from the Neural Engine to the CPU: ~20 s per pass, too slow for live use; first load 1–2 min", in: lang)
         case .cohere2BMLX:
             return tr("2B 高精度识别（MLX，GPU，需下载 ~2.1 GB）· 仅前台，不能同时使用本地 AI",
                       en: "2B high accuracy (MLX, GPU, ~2.1 GB download) · foreground only, no local AI meanwhile", in: lang)
