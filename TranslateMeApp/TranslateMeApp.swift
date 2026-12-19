@@ -118,6 +118,10 @@ struct TranslateMeApp: App {
         s.settings.asrEngine = engine
         guard let model = engine.nonStreamingModel else { log("not a non-streaming engine"); return }
         log("engine=\(engine.rawValue) thermal=\(ProcessInfo.processInfo.thermalState.rawValue)")
+        if ProcessInfo.processInfo.arguments.contains("--require-cool") && ProcessInfo.processInfo.thermalState != .nominal {
+            log("TOO_WARM thermal=\(ProcessInfo.processInfo.thermalState.rawValue)")
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("--redownload") {
             try? await model.removeModel()
             log("removed model for a fresh download")
