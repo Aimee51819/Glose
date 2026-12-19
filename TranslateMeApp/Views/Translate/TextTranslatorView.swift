@@ -32,7 +32,7 @@ struct TextTranslatorView: View {
         VStack(spacing: 0) {
             compactControlsBar(lang: l)
 
-            if let nemoState = session.nemotronLoadState {
+            if let nemoState = session.speechLoadingCardState {
                 NemotronLoadingCard(state: nemoState, lang: l) {
                     session.switchToAppleSpeechImmediately()
                 }

@@ -59,6 +59,14 @@ struct ImportTranscribeSheet: View {
                         }
                     }
 
+                    if chosenASR.isNonStreaming && !session.isSpeechEngineInstalled(chosenASR) {
+                        Label(
+                            trf("{0} 尚未下载，请先在「设置 → 本地模型」下载。", en: "{0} is not downloaded yet. Download it in Settings first.", chosenASR.title(in: l), in: l),
+                            systemImage: "exclamationmark.triangle.fill"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                    }
                     if chosenASR == .nemotron && !session.nemotronInstalled {
                         Label(
                             tr("Nemotron 3.5 尚未下载，请先在「设置 → 本地模型」下载，或使用 Apple 语音。", en: "Nemotron 3.5 is not downloaded yet. Download in Settings or use Apple Speech.", in: l),
@@ -119,7 +127,7 @@ struct ImportTranscribeSheet: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.jade)
-                    .disabled(chosenASR == .nemotron && !session.nemotronInstalled)
+                    .disabled((chosenASR == .nemotron && !session.nemotronInstalled) || (chosenASR.isNonStreaming && !session.isSpeechEngineInstalled(chosenASR)))
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())

@@ -415,7 +415,7 @@ struct AssistantStageView: View {
 
     private func composerDock(activeProfile: LLMProfile?, hasModel: Bool, includeQuickPrompts: Bool, lang l: AppLanguage) -> some View {
         VStack(spacing: 0) {
-            if let nemoState = session.nemotronLoadState, !session.isRecording {
+            if let nemoState = session.speechLoadingCardState, !session.isRecording {
                 NemotronLoadingCard(state: nemoState, lang: l) {
                     session.switchToAppleSpeechImmediately()
                 }

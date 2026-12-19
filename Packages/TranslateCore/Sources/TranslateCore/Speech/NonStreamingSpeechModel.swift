@@ -1,0 +1,172 @@
+import Foundation
+
+/// Static description of a whole-utterance (non-streaming) speech model.
+public struct NonStreamingModelInfo: Sendable {
+    /// Stable key for persisted load times and first-compile state, e.g. "cohere-2.0-nano-coreml".
+    public let id: String
+    public let displayName: String
+    /// Base language codes the model transcribes ("auto" is always accepted).
+    public let languages: Set<String>
+    /// Live pacing (Meeting Me 3.0 profiles): first preview, preview interval and cool-down, in ms.
+    public let firstMS: Int
+    public let intervalMS: Int
+    public let cooldownMS: Int
+    public let downloadSizeLabel: String
+    /// Runs on the GPU (Metal). iOS forbids GPU work in the background, and the GPU is shared with the local
+    /// AI (llama.cpp) models, so such a model is foreground-only and excludes local AI translation / Q&A.
+    public let usesGPU: Bool
+    /// Class of the first-load compile (see FirstCompileMonitor): each runtime caches its own compiled
+    /// artifacts per app build and OS version.
+    public let compileKind: String
+
+    public init(id: String, displayName: String, languages: Set<String>, firstMS: Int, intervalMS: Int,
+                cooldownMS: Int, downloadSizeLabel: String, usesGPU: Bool, compileKind: String) {
+        self.id = id; self.displayName = displayName; self.languages = languages
+        self.firstMS = firstMS; self.intervalMS = intervalMS; self.cooldownMS = cooldownMS
+        self.downloadSizeLabel = downloadSizeLabel; self.usesGPU = usesGPU; self.compileKind = compileKind
+    }
+}
+
+/// A whole-utterance speech model. Live audio goes through NonStreamingASR (VAD, re-decode while speaking,
+/// confirm at pauses, local agreement); files are decoded directly, once per pause-delimited chunk.
+/// Every new non-streaming model only implements this protocol and registers in `NonStreamingModels`.
+public protocol NonStreamingSpeechModel: Actor {
+    nonisolated var info: NonStreamingModelInfo { get }
+    nonisolated var isInstalled: Bool { get }
+    nonisolated var installedSizeBytes: Int64 { get }
+    nonisolated var expectedSizeBytes: Int64 { get }
+    nonisolated var incompleteDownloadBytes: Int64 { get }
+    var isLoaded: Bool { get }
+    func download(source: ModelDownloadSource, onProgress: @escaping @Sendable (Double, String) -> Void) async throws
+    func removeModel() async throws
+    /// Loads and warms the model; concurrent calls share one load. The first load after an install,
+    /// app update or OS update compiles for this device.
+    func load() async throws
+    func release() async
+    /// One pass over at most ~35 s of 16 kHz mono audio. `language` nil = detect.
+    func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result
+}
+
+extension NonStreamingSpeechModel {
+    public nonisolated func supports(languageCode code: String) -> Bool {
+        code == "auto" || code.isEmpty || info.languages.contains(code.baseLanguage.lowercased())
+    }
+
+    public nonisolated func liveProfile(useVAD: Bool, segmentSeconds: Int) -> NonStreamingASR.Profile {
+        NonStreamingASR.Profile(firstMS: info.firstMS, intervalMS: info.intervalMS, cooldownMS: info.cooldownMS,
+                                wordTimestamps: false, useVAD: useVAD,
+                                segmentSeconds: NonStreamingASR.clampedSeconds(segmentSeconds))
+    }
+
+    /// Live transcription when `profile` is set; file transcription (no previews, no re-decoding) when nil.
+    public nonisolated func run(frames: AsyncStream<AudioFrame>,
+                                language: String,
+                                profile: NonStreamingASR.Profile?,
+                                warn: @escaping NonStreamingASR.Notice = { _ in },
+                                emit: @escaping TranscriptEmit) async throws {
+        let automatic = language == "auto" || language.isEmpty
+        guard supports(languageCode: language) else {
+            throw Failure(trf("{0} 不支持这种语言。", en: "{0} doesn't support this language.", info.displayName))
+        }
+        try await load()
+        try Task.checkCancellation()
+        let code: String? = automatic ? nil : language.baseLanguage.lowercased()
+        let name = info.displayName
+        try await NonStreamingASR.run(frames, profile: profile, automatic: automatic, emit: emit,
+                                      commit: { _ in }, warn: warn) { pcm, _ in
+            let samples = pcm.withUnsafeBytes { $0.bindMemory(to: Int16.self).map { Float($0) / 32768 } }
+            #if DEBUG
+            let began = Date()
+            #endif
+            let result = try await self.transcribe(samples: samples, language: code)
+            #if DEBUG
+            print(String(format: "NONSTREAMING_DECODE %@ audio=%.2fs took=%.0fms thermal=%d text=%@", name,
+                         Double(samples.count) / 16000, Date().timeIntervalSince(began) * 1000,
+                         ProcessInfo.processInfo.thermalState.rawValue, result.text))
+            #endif
+            return result
+        }
+    }
+}
+
+/// Registry: ASR engine → its non-streaming model. Add new whole-utterance models here.
+public enum NonStreamingModels {
+    public static func model(for engine: ASREngine) -> (any NonStreamingSpeechModel)? {
+        switch engine {
+        case .apple, .nemotron: return nil
+        case .cohereNano: return CohereNanoEngine.shared
+        }
+    }
+}
+
+extension ASREngine {
+    /// Whole-utterance model made live by re-decoding (NonStreamingASR); partial lines may be revised.
+    public var isNonStreaming: Bool { NonStreamingModels.model(for: self) != nil }
+    public var nonStreamingModel: (any NonStreamingSpeechModel)? { NonStreamingModels.model(for: self) }
+    /// Runs on the GPU: foreground only, and local AI (llama.cpp) translation / Q&A is unavailable meanwhile.
+    public var usesGPU: Bool { nonStreamingModel?.info.usesGPU ?? false }
+    public static var nonStreamingCases: [ASREngine] { allCases.filter(\.isNonStreaming) }
+}
+
+/// Device heat / power policy shared by the speech and translation pipelines.
+public enum ThermalPolicy {
+    /// Work multiplier: 1 when cool; longer intervals as the device heats up or in Low Power Mode.
+    public static var heatFactor: Double {
+        let thermal: Double
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: thermal = 1
+        case .fair: thermal = 1.3
+        case .serious: thermal = 2
+        case .critical: thermal = 3
+        @unknown default: thermal = 1
+        }
+        return thermal * (ProcessInfo.processInfo.isLowPowerModeEnabled ? 1.5 : 1)
+    }
+
+    /// Hot enough that optional work (revisable previews, preview translations) should pause.
+    public static var isHot: Bool {
+        ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+    }
+
+    public static var isCritical: Bool { ProcessInfo.processInfo.thermalState == .critical }
+}
+
+/// Adaptive pacing for live re-decoding: keeps the model's duty cycle under ~60 % of real time (so a slow,
+/// hot or throttled device never falls behind the audio), and stretches intervals as the device heats up.
+struct NonStreamingPacing {
+    private(set) var decodeMS: Double = 0
+
+    mutating func record(_ elapsed: Duration) {
+        let ms = Double(elapsed.components.seconds) * 1000 + Double(elapsed.components.attoseconds) / 1e15
+        decodeMS = decodeMS == 0 ? ms : decodeMS * 0.6 + ms * 0.4
+    }
+
+    /// Bytes of new 16 kHz PCM16 audio before the next preview pass.
+    func step(_ base: Int) -> Int {
+        let byLatency = Int(decodeMS / 0.6 * 32)      // 32 bytes per ms of audio
+        return max(Int(Double(base) * ThermalPolicy.heatFactor), byLatency)
+    }
+
+    func cooldown(_ baseMS: Int) -> Duration {
+        .milliseconds(Int(Double(baseMS) * ThermalPolicy.heatFactor) + (decodeMS > 0 ? Int(decodeMS * 0.25) : 0))
+    }
+
+    /// At critical heat only pauses and segment ends decode; no previews while speaking.
+    var allowsPreview: Bool { !ThermalPolicy.isCritical }
+
+    /// Shorter segments when hot: the decoder cost grows with the transcript length of the window.
+    func maxBytes(_ base: Int) -> Int { ThermalPolicy.isHot ? min(base, 12 * NonStreamingASR.rate) : base }
+}
+
+/// Download / load state of one non-streaming model, for settings rows and readiness.
+public struct NonStreamingModelStatus: Equatable, Sendable {
+    public var installed = false
+    public var sizeBytes: Int64 = 0
+    public var incompleteBytes: Int64 = 0
+    public var downloading = false
+    public var progress: Double = 0
+    public var stage = ""
+    public var loaded = false
+
+    public init() {}
+}

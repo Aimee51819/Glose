@@ -654,8 +654,16 @@ public actor HyMTLocalEngine {
         }
         let path = targetURL.path
         let b = bridge
-        let cold = !LLMWarmupMonitor.isWarm
-        if cold { await MainActor.run { LLMWarmupMonitor.shared.begin() } }
+        let kind = FirstCompileMonitor.llamaKind
+        let cold = !FirstCompileMonitor.isWarm(kind)
+        if cold {
+            await MainActor.run {
+                FirstCompileMonitor.shared.begin(
+                    kind: kind,
+                    title: tr("首次启用 AI 模型", en: "Starting AI for the First Time"),
+                    detail: tr("正在优化系统，大约需要 30–40 秒，请稍候。", en: "Optimizing for this device — about 30–40 seconds. Please wait."))
+            }
+        }
         do {
             try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
                 inferenceQueue.async {
@@ -668,10 +676,10 @@ public actor HyMTLocalEngine {
                 }
             }
         } catch {
-            if cold { await MainActor.run { LLMWarmupMonitor.shared.end(success: false) } }
+            if cold { await MainActor.run { FirstCompileMonitor.shared.end(kind: kind, success: false) } }
             throw error
         }
-        if cold { await MainActor.run { LLMWarmupMonitor.shared.end(success: true) } }
+        if cold { await MainActor.run { FirstCompileMonitor.shared.end(kind: kind, success: true) } }
     }
 
     public func translate(

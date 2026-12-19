@@ -1,0 +1,164 @@
+import Combine
+import Foundation
+
+// Reusable model-loading modules (any speech or AI model):
+//  • ModelLoadState / ModelLoadTimes — "Loading X · est. ~N s · elapsed M s", with separate remembered
+//    durations for a normal load and for the first load after an install / app update / OS update.
+//  • FirstCompileMonitor — that first load compiles for this device (Metal shaders, Core ML for the ANE)
+//    and can take a minute; the UI shows a small card with a timer while any such compile runs.
+//  • ModelLoadRun — runs one load with both of the above.
+
+/// Progress of one model load, for status rows and loading cards.
+public struct ModelLoadState: Equatable, Sendable {
+    public let modelName: String
+    public let startedAt: Date
+    public var elapsedSeconds: Double
+    public let estimatedSeconds: Double?
+    /// First load after an install / update: the runtime compiles for this device.
+    public let isFirstCompile: Bool
+
+    public init(modelName: String = "Nemotron 3.5", startedAt: Date = Date(), elapsedSeconds: Double = 0,
+                estimatedSeconds: Double?, isFirstCompile: Bool = false) {
+        self.modelName = modelName
+        self.startedAt = startedAt
+        self.elapsedSeconds = elapsedSeconds
+        self.estimatedSeconds = estimatedSeconds
+        self.isFirstCompile = isFirstCompile
+    }
+
+    public var isOvertime: Bool {
+        guard let est = estimatedSeconds else { return false }
+        return elapsedSeconds > est
+    }
+
+    public var progressFraction: Double {
+        guard let est = estimatedSeconds, est > 0.2 else { return 0 }
+        return min(0.98, max(0.02, elapsedSeconds / est))
+    }
+}
+
+/// Remembered load durations per model, kept apart for normal loads and first-compile loads.
+public enum ModelLoadTimes {
+    private static func key(_ id: String, _ firstCompile: Bool) -> String {
+        "glose.load.\(id).\(firstCompile ? "compile" : "warm")"
+    }
+
+    public static func estimate(id: String, firstCompile: Bool) -> Double? {
+        let value = UserDefaults.standard.double(forKey: key(id, firstCompile))
+        return value > 0 ? value : nil
+    }
+
+    public static func record(id: String, seconds: Double, firstCompile: Bool) {
+        guard seconds > 0.05 else { return }
+        UserDefaults.standard.set(seconds, forKey: key(id, firstCompile))
+    }
+}
+
+/// First-load compile tracking. Compiled artifacts are cached per app build and OS version, so each
+/// `kind` ("metal.llama", "coreml.cohere-2.0-nano", ...) is "warm" once it loaded under the current pair.
+@MainActor
+public final class FirstCompileMonitor: ObservableObject {
+    public static let shared = FirstCompileMonitor()
+
+    public struct Job: Identifiable, Equatable, Sendable {
+        public let id: String          // compile kind
+        public let title: String
+        public let detail: String
+        public let startedAt: Date
+    }
+
+    /// Compiles running now (the card shows the first one).
+    @Published public private(set) var jobs: [Job] = []
+
+    nonisolated static var warmToken: String {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return build + "|" + ProcessInfo.processInfo.operatingSystemVersionString
+    }
+
+    private nonisolated static func key(_ kind: String) -> String { "glose.compiled.\(kind)" }
+
+    nonisolated public static func isWarm(_ kind: String) -> Bool {
+        let defaults = UserDefaults.standard
+        // Build 8 stored the llama.cpp state under its own key.
+        if kind == llamaKind, defaults.string(forKey: "gloseLLMWarmedFor") == warmToken { return true }
+        return defaults.string(forKey: key(kind)) == warmToken
+    }
+
+    public func begin(kind: String, title: String, detail: String) {
+        guard !jobs.contains(where: { $0.id == kind }) else { return }
+        jobs.append(Job(id: kind, title: title, detail: detail, startedAt: Date()))
+        #if DEBUG
+        print("FIRST_COMPILE begin \(kind) · \(title)")
+        #endif
+    }
+
+    public func end(kind: String, success: Bool) {
+        #if DEBUG
+        if let job = jobs.first(where: { $0.id == kind }) {
+            print(String(format: "FIRST_COMPILE end %@ success=%d after %.1fs", kind, success ? 1 : 0, Date().timeIntervalSince(job.startedAt)))
+        }
+        #endif
+        jobs.removeAll { $0.id == kind }
+        if success { UserDefaults.standard.set(Self.warmToken, forKey: Self.key(kind)) }
+    }
+
+    /// Local AI (llama.cpp): ggml compiles its Metal shader library on the first load (≈30–40 s).
+    nonisolated public static let llamaKind = "metal.llama"
+}
+
+/// Runs one model load with the shared timer, remembered estimate and first-compile card.
+public enum ModelLoadRun {
+    /// - Parameters:
+    ///   - id: model key for remembered durations.
+    ///   - compileKind: first-compile class (nil = never shows the compile card).
+    ///   - update: receives the live state (nil when finished), on the main actor.
+    public static func perform<T: Sendable>(
+        id: String,
+        name: String,
+        compileKind: String?,
+        compileTitle: String? = nil,
+        compileDetail: String? = nil,
+        minimumEstimate: Double = 0,
+        update: @escaping @MainActor (ModelLoadState?) -> Void,
+        _ work: @escaping @Sendable () async throws -> T
+    ) async throws -> T {
+        let firstCompile = compileKind.map { !FirstCompileMonitor.isWarm($0) } ?? false
+        let started = Date()
+        let remembered = ModelLoadTimes.estimate(id: id, firstCompile: firstCompile)
+        let estimate = remembered.map { max($0, minimumEstimate) } ?? (minimumEstimate > 0 ? minimumEstimate : nil)
+        await MainActor.run {
+            update(ModelLoadState(modelName: name, startedAt: started, estimatedSeconds: estimate, isFirstCompile: firstCompile))
+            if firstCompile, let kind = compileKind {
+                FirstCompileMonitor.shared.begin(
+                    kind: kind,
+                    title: compileTitle ?? trf("首次启用 {0}", en: "Starting {0} for the First Time", name),
+                    detail: compileDetail ?? tr("正在为本设备优化模型，大约需要 1 分钟，请稍候。", en: "Optimizing the model for this device — about a minute. Please wait."))
+            }
+        }
+        let ticker = Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(250))
+                if Task.isCancelled { break }
+                update(ModelLoadState(modelName: name, startedAt: started, elapsedSeconds: Date().timeIntervalSince(started),
+                                      estimatedSeconds: estimate, isFirstCompile: firstCompile))
+            }
+        }
+        do {
+            let value = try await work()
+            ticker.cancel()
+            ModelLoadTimes.record(id: id, seconds: Date().timeIntervalSince(started), firstCompile: firstCompile)
+            await MainActor.run {
+                update(nil)
+                if let kind = compileKind { FirstCompileMonitor.shared.end(kind: kind, success: true) }
+            }
+            return value
+        } catch {
+            ticker.cancel()
+            await MainActor.run {
+                update(nil)
+                if firstCompile, let kind = compileKind { FirstCompileMonitor.shared.end(kind: kind, success: false) }
+            }
+            throw error
+        }
+    }
+}

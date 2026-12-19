@@ -183,9 +183,11 @@ struct AppleMissingPackInlineCard: View {
     }
 }
 
-/// Rich Nemotron loading indicator with remembered duration estimate, overtime alert,
-/// and 1-tap urgent switch to Apple Speech!
-struct NemotronLoadingCard: View {
+typealias NemotronLoadingCard = ModelLoadingCard
+
+/// Reusable speech-model loading card (Nemotron, Cohere, …): remembered duration estimate, overtime alert,
+/// first-compile wording, and a 1-tap switch to Apple Speech.
+struct ModelLoadingCard: View {
     let state: NemotronLoadState
     let lang: AppLanguage
     let onSwitchAppleSpeech: () -> Void
@@ -203,9 +205,9 @@ struct NemotronLoadingCard: View {
                         let estInt = max(1, Int(est.rounded()))
                         if state.isOvertime {
                             Text(trf(
-                                "Nemotron 加载已超出上次预估（约 {0} 秒）",
-                                en: "Nemotron load exceeded last estimate (~{0}s)",
-                                "\(estInt)",
+                                "{0} 加载已超出上次预估（约 {1} 秒）",
+                                en: "{0} load exceeded last estimate (~{1}s)",
+                                state.modelName, "\(estInt)",
                                 in: lang
                             ))
                             .font(.caption.weight(.semibold))
@@ -219,12 +221,11 @@ struct NemotronLoadingCard: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         } else {
-                            Text(trf(
-                                "正在加载 Nemotron 3.5 · 预计约 {0} 秒",
-                                en: "Loading Nemotron 3.5 · Est. ~{0}s",
-                                "\(estInt)",
-                                in: lang
-                            ))
+                            Text(state.isFirstCompile
+                                 ? trf("首次为本设备编译 {0} · 预计约 {1} 秒", en: "Compiling {0} for this device · Est. ~{1}s",
+                                       state.modelName, "\(estInt)", in: lang)
+                                 : trf("正在加载 {0} · 预计约 {1} 秒", en: "Loading {0} · Est. ~{1}s",
+                                       state.modelName, "\(estInt)", in: lang))
                             .font(.caption.weight(.semibold))
                             Text(trf(
                                 "已用 {0} 秒",
@@ -236,7 +237,9 @@ struct NemotronLoadingCard: View {
                             .foregroundStyle(.secondary)
                         }
                     } else {
-                        Text(tr("正在加载 Nemotron 3.5…", en: "Loading Nemotron 3.5...", in: lang))
+                        Text(state.isFirstCompile
+                             ? trf("首次为本设备编译 {0}…", en: "Compiling {0} for this device...", state.modelName, in: lang)
+                             : trf("正在加载 {0}…", en: "Loading {0}...", state.modelName, in: lang))
                             .font(.caption.weight(.semibold))
                         Text(trf(
                             "首次启动需要一点时间（已用 {0} 秒）",
@@ -660,6 +663,7 @@ struct ASRModelStatusPill: View {
         switch session.settings.asrEngine {
         case .apple: return "Apple"
         case .nemotron: return "Nemotron"
+        default: return session.settings.asrEngine.nonStreamingModel?.info.displayName ?? ""
         }
     }
 
@@ -741,48 +745,13 @@ struct ASRSettingsSheet: View {
                     }
 
                     // Live readiness status
-                    if session.settings.asrEngine == .nemotron && session.nemotronInstalled && !session.nemotronLoaded {
-                        let activeState = session.nemotronLoadState ?? session.backgroundNemotronLoadState
-                        let elapsed = activeState?.elapsedSeconds ?? 0
-                        let est = activeState?.estimatedSeconds ?? session.nemotronEstimatedLoadSeconds
-                        let estInt = max(15, Int(est.rounded()))
-                        let elapsedStr = String(format: "%.1f", elapsed)
-                        let isOvertime = activeState?.isOvertime ?? (elapsed > est)
-                        let fraction = min(0.98, max(0.02, elapsed / max(1, est)))
-
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 8) {
-                                Circle()
-                                    .fill(isOvertime ? Color.orange : Color.red)
-                                    .frame(width: 8, height: 8)
-                                if isOvertime {
-                                    Text(trf(
-                                        "Nemotron 加载已超出上次预估（约 {0} 秒）",
-                                        en: "Nemotron load exceeded last estimate (~{0}s)",
-                                        "\(estInt)",
-                                        in: l
-                                    ))
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.orange)
-                                } else {
-                                    Text(trf(
-                                        "正在加载 Nemotron 3.5 · 预计约 {0} 秒",
-                                        en: "Loading Nemotron 3.5 · Est. ~{0}s",
-                                        "\(estInt)",
-                                        in: l
-                                    ))
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(.primary)
-                                }
-                                Spacer()
-                                Text(trf("已用 {0} 秒", en: "Elapsed {0}s", elapsedStr, in: l))
-                                    .font(.caption.monospacedDigit().weight(.semibold))
-                                    .foregroundStyle(isOvertime ? .orange : .secondary)
-                            }
-                            ProgressView(value: isOvertime ? 1.0 : fraction)
-                                .tint(isOvertime ? .orange : .jade)
-                        }
-                        .padding(.vertical, 2)
+                    if session.settings.asrEngine.isNonStreaming {
+                        NonStreamingReadinessRow(session: session, engine: session.settings.asrEngine, lang: l)
+                    } else if session.settings.asrEngine == .nemotron && session.nemotronInstalled && !session.nemotronLoaded {
+                        ModelLoadStatusRow(
+                            state: session.nemotronLoadState ?? session.backgroundNemotronLoadState
+                                ?? ModelLoadState(modelName: "Nemotron 3.5", estimatedSeconds: session.nemotronEstimatedLoadSeconds),
+                            lang: l)
                     } else {
                         HStack(spacing: 8) {
                             Circle()
@@ -822,12 +791,22 @@ struct ASRSettingsSheet: View {
                 }
 
                 Section(tr("语音语言", en: "Speech Language", in: l)) {
-                    SpeechLanguageFormRow(title: tr("识别语言", en: "Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine == .nemotron, lang: l)
+                    SpeechLanguageFormRow(title: tr("识别语言", en: "Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine != .apple, lang: l)
                     .disabled(session.isRecording)
 
                     if session.settings.asrEngine == .apple {
                         ApplePackStatusRow(kind: .speech(session.settings.speechLocale), session: session, lang: l)
                     }
+                    if let model = session.settings.asrEngine.nonStreamingModel, !model.supports(languageCode: session.settings.speechLocale) {
+                        Label(trf("{0} 不支持这种语言，请换一种语言或使用 Nemotron。", en: "{0} doesn't support this language. Pick another language or use Nemotron.", model.info.displayName, in: l),
+                              systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
+                }
+
+                if session.settings.asrEngine.isNonStreaming {
+                    NonStreamingASRSection(session: session, lang: l)
                 }
             }
             .navigationTitle(tr("语音识别设置", en: "Speech Settings", in: l))
@@ -841,7 +820,136 @@ struct ASRSettingsSheet: View {
                 if session.settings.asrEngine == .nemotron && session.nemotronInstalled && !session.nemotronLoaded {
                     session.startNemotronBackgroundPreloadIfNeeded()
                 }
+                session.startNonStreamingPreloadIfNeeded()
             }
+        }
+    }
+}
+
+
+/// Reusable load progress row (any model): first-compile vs normal load, estimate, elapsed time, overtime.
+struct ModelLoadStatusRow: View {
+    let state: ModelLoadState
+    let lang: AppLanguage
+
+    var body: some View {
+        let l = lang
+        let estInt = state.estimatedSeconds.map { max(1, Int($0.rounded())) }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(state.isOvertime ? Color.orange : Color.red)
+                    .frame(width: 8, height: 8)
+                Group {
+                    if state.isOvertime, let estInt {
+                        Text(trf("{0} 加载已超出上次预估（约 {1} 秒）", en: "{0} load exceeded last estimate (~{1}s)",
+                                 state.modelName, "\(estInt)", in: l))
+                            .foregroundStyle(.orange)
+                    } else if state.isFirstCompile {
+                        Text(estInt.map { trf("首次为本设备编译 {0} · 预计约 {1} 秒", en: "Compiling {0} for this device · Est. ~{1}s", state.modelName, "\($0)", in: l) }
+                             ?? trf("首次为本设备编译 {0}…", en: "Compiling {0} for this device...", state.modelName, in: l))
+                    } else {
+                        Text(estInt.map { trf("正在加载 {0} · 预计约 {1} 秒", en: "Loading {0} · Est. ~{1}s", state.modelName, "\($0)", in: l) }
+                             ?? trf("正在加载 {0}…", en: "Loading {0}...", state.modelName, in: l))
+                    }
+                }
+                .font(.subheadline.weight(.medium))
+                Spacer()
+                Text(trf("已用 {0} 秒", en: "Elapsed {0}s", String(format: "%.1f", state.elapsedSeconds), in: l))
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(state.isOvertime ? .orange : .secondary)
+            }
+            if state.estimatedSeconds != nil {
+                ProgressView(value: state.isOvertime ? 1.0 : state.progressFraction)
+                    .tint(state.isOvertime ? .orange : .jade)
+            } else {
+                ProgressView().progressViewStyle(.linear).tint(.jade)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// Status of a non-streaming model in the speech sheet: download, load (shared timer row), ready.
+struct NonStreamingReadinessRow: View {
+    @ObservedObject var session: TranslateSession
+    let engine: ASREngine
+    let lang: AppLanguage
+
+    var body: some View {
+        let l = lang
+        let status = session.status(of: engine)
+        let model = engine.nonStreamingModel
+        if status.installed && !status.loaded, let state = session.nonStreamingLoadState {
+            ModelLoadStatusRow(state: state, lang: l)
+        } else {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(status.loaded ? Color.jade : Color.red)
+                    .frame(width: 8, height: 8)
+                if !status.installed {
+                    Text(tr("未下载", en: "Not Downloaded", in: l))
+                        .font(.subheadline)
+                        .foregroundStyle(.red)
+                    Spacer()
+                    if status.downloading {
+                        ProgressView(value: status.progress)
+                            .frame(width: 72)
+                            .tint(.jade)
+                    } else {
+                        Button(status.incompleteBytes > 0
+                               ? tr("继续下载", en: "Resume", in: l)
+                               : tr("下载", en: "Download", in: l)) {
+                            DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "") {
+                                session.downloadNonStreamingModel(engine)
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.jade)
+                        .controlSize(.small)
+                    }
+                } else if status.loaded {
+                    Text(tr("已加载就绪", en: "Loaded & Ready", in: l))
+                        .font(.subheadline)
+                        .foregroundStyle(Color.jade)
+                } else {
+                    Text(trf("正在加载 {0}…", en: "Loading {0}...", model?.info.displayName ?? "", in: l))
+                        .font(.subheadline)
+                    Spacer()
+                    ProgressView().controlSize(.small)
+                }
+            }
+        }
+    }
+}
+
+/// Meeting Me 3.0 settings for whole-utterance ASR: Silero voice activity detection and the segment cap.
+struct NonStreamingASRSection: View {
+    @ObservedObject var session: TranslateSession
+    let lang: AppLanguage
+
+    var body: some View {
+        let l = lang
+        Section {
+            Toggle(tr("人声检测（Silero VAD）", en: "Voice Activity Detection (Silero VAD)", in: l),
+                   isOn: $session.settings.nonStreamingVAD)
+                .disabled(session.isRecording)
+            Stepper(value: $session.settings.nonStreamingSegmentSeconds, in: 5...30, step: 1) {
+                HStack {
+                    Text(tr("最长分段", en: "Max Segment", in: l))
+                    Spacer()
+                    Text(trf("{0} 秒", en: "{0} s", "\(session.settings.nonStreamingSegmentSeconds)", in: l))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(session.isRecording)
+        } header: {
+            Text(tr("准流式识别", en: "Near-Streaming Recognition", in: l))
+        } footer: {
+            Text(tr("这是整句识别模型：说话时反复重新识别当前句子，停顿后确认并翻译；设备发热时会自动放慢重新识别的频率。开启人声检测可更准确地判断停顿；最长分段决定连续说话多久后强制断句。",
+                    en: "A whole-utterance model: while you speak it re-recognizes the current sentence, then confirms and translates it at a pause; it slows down automatically when the device gets hot. Voice activity detection finds pauses more reliably; the segment cap forces a break after continuous speech.",
+                    in: l))
         }
     }
 }

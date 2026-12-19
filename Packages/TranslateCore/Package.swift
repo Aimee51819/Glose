@@ -31,7 +31,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/FluidInference/FluidAudio.git",
-            revision: "503b4bd1bbf7220882de39fe8ae6716aae4132da"
+            revision: "7c22cc6131a618302283e6c13f92e7d66e432ddc"
         )
     ],
     targets: [
@@ -59,7 +59,12 @@ let package = Package(
                 .product(name: "FluidAudio", package: "FluidAudio"),
             ],
             path: "Sources/TranslateCore",
-            resources: [.copy("L10n")],
+            resources: [
+                .copy("L10n"),
+                .copy("Speech/silero-vad-unified-v6.0.0.mlmodelc"),
+                .copy("Speech/cohere-transcribe-2.0-nano-coreml.json"),
+                .copy("Speech/Silero-VAD-LICENSE.txt"),
+            ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(

@@ -136,6 +136,13 @@ public final class TranslateSession: ObservableObject {
                     await refreshLoadedFlags()
                 }
             }
+            if settings.asrEngine != oldValue.asrEngine {
+                // Keep only the selected whole-utterance model in memory; load it now (saves the cold start).
+                if !isRecording && !isTextVoiceRecording && !isAssistantVoiceRecording && !isImporting && !isReTranscribing {
+                    releaseNonStreamingModels(except: settings.asrEngine)
+                }
+                startNonStreamingPreloadIfNeeded()
+            }
             if settings.asrEngine == .nemotron {
                 startNemotronBackgroundPreloadIfNeeded()
             } else {
@@ -207,6 +214,12 @@ public final class TranslateSession: ObservableObject {
     @Published public private(set) var nemotronProgress: Double = 0
     @Published public private(set) var nemotronStage = ""
     @Published public private(set) var nemotronLoaded = false
+    // Whole-utterance (non-streaming) speech models: Cohere Transcribe 2.0 and any later model (NonStreamingModels).
+    @Published public private(set) var nonStreamingStatus: [ASREngine: NonStreamingModelStatus] = [:]
+    /// Load of the selected non-streaming model (background preload or waiting to record), for status rows / cards.
+    @Published public private(set) var nonStreamingLoadState: ModelLoadState?
+    private var nonStreamingDownloadTasks: [ASREngine: Task<Void, Never>] = [:]
+    private var nonStreamingPreloadTask: (engine: ASREngine, task: Task<Void, Never>)?
     @Published public private(set) var isNemotronPreloading = false
 
     @Published public private(set) var installedLocalModels: Set<LocalAIModelID> = []
@@ -301,10 +314,19 @@ public final class TranslateSession: ObservableObject {
         return orderedInstalledLocalModels.first ?? hyMT.installedModels.first ?? settings.localQAModel
     }
 
+    /// Loading card while a recording waits for its speech model (Nemotron or a non-streaming model).
+    public var speechLoadingCardState: ModelLoadState? {
+        if let nemotronLoadState { return nemotronLoadState }
+        guard settings.asrEngine.isNonStreaming, isRecording || isStartingOrStopping || isTextVoiceRecording
+                || isAssistantVoiceRecording else { return nil }
+        return nonStreamingLoadState
+    }
+
     public var isASRReadyForInstantStart: Bool {
         switch settings.asrEngine {
         case .apple: return true
         case .nemotron: return nemotronLoaded
+        default: return status(of: settings.asrEngine).loaded
         }
     }
 
@@ -347,7 +369,7 @@ public final class TranslateSession: ObservableObject {
 
         let badge: String
         if !isTranslating {
-            badge = settings.asrEngine == .nemotron ? "Nemotron" : "Apple"
+            badge = settings.asrEngine == .apple ? "Apple" : (settings.asrEngine == .nemotron ? "Nemotron" : settings.asrEngine.title(in: lang))
         } else if isBackgroundAppleTranslationActive || settings.translatorEngine == .apple {
             badge = "Apple"
         } else {
@@ -539,6 +561,7 @@ public final class TranslateSession: ObservableObject {
             if settings.asrEngine == .nemotron && nemotronInstalled && !nemotronLoaded {
                 startNemotronBackgroundPreloadIfNeeded()
             }
+            startNonStreamingPreloadIfNeeded()
             if isRecording {
                 pushLiveActivityUpdate()
             } else {
@@ -585,6 +608,11 @@ public final class TranslateSession: ObservableObject {
         loadedLocalModel = await hyMT.loadedModelID
         hyMTLoaded = loadedLocalModel != nil
         nemotronLoaded = await nemotron.isLoaded
+        for engine in ASREngine.nonStreamingCases {
+            guard let model = engine.nonStreamingModel else { continue }
+            let loaded = await model.isLoaded
+            if nonStreamingStatus[engine]?.loaded != loaded { nonStreamingStatus[engine, default: .init()].loaded = loaded }
+        }
         if nemotronLoaded {
             isNemotronPreloading = false
             nemotronPreloadStartedAt = nil
@@ -611,8 +639,9 @@ public final class TranslateSession: ObservableObject {
     // MARK: - Nemotron Background Auto-Preload
 
     public var nemotronEstimatedLoadSeconds: Double {
-        let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
-        return max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+        let savedEstimate = ModelLoadTimes.estimate(id: "nemotron-3.5-coreml", firstCompile: false)
+            ?? UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
+        return max(15.0, savedEstimate ?? 15.0)
     }
 
     public func startNemotronBackgroundPreloadIfNeeded() {
@@ -629,55 +658,28 @@ public final class TranslateSession: ObservableObject {
         guard !nemotronLoaded, nemotronBackgroundPreloadTask == nil else { return }
 
         isNemotronPreloading = true
-        let loadStart = nemotronPreloadStartedAt ?? Date()
-        nemotronPreloadStartedAt = loadStart
-        let estimated = nemotronEstimatedLoadSeconds
-        let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
-        backgroundNemotronLoadState = NemotronLoadState(
-            startedAt: loadStart,
-            elapsedSeconds: initialElapsed,
-            estimatedSeconds: estimated
-        )
-        nemotronBackgroundTimerTask?.cancel()
-        nemotronBackgroundTimerTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(200))
-                guard let self, self.isNemotronPreloading else { break }
-                self.backgroundNemotronLoadState?.elapsedSeconds = Date().timeIntervalSince(loadStart)
-            }
-        }
         let engine = nemotron
-
+        // Shared load module: remembered estimate (normal vs first compile), live timer, first-compile card.
         nemotronBackgroundPreloadTask = Task { [weak self] in
             do {
-                _ = try await engine.preload()
-                let actualDuration = Date().timeIntervalSince(loadStart)
-                if actualDuration >= 15.0 {
-                    UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
+                try await ModelLoadRun.perform(
+                    id: "nemotron-3.5-coreml", name: "Nemotron 3.5", compileKind: "coreml.nemotron-3.5",
+                    minimumEstimate: 15,
+                    update: { [weak self] state in self?.backgroundNemotronLoadState = state }
+                ) {
+                    _ = try await engine.preload()
                 }
-                await MainActor.run {
-                    guard let self else { return }
-                    self.nemotronLoaded = true
-                    self.isNemotronPreloading = false
-                    self.nemotronPreloadStartedAt = nil
-                    self.backgroundNemotronLoadState = nil
-                    self.nemotronBackgroundTimerTask?.cancel()
-                    self.nemotronBackgroundTimerTask = nil
-                    self.nemotronBackgroundPreloadTask = nil
-                }
+                guard let self else { return }
+                self.nemotronLoaded = true
             } catch {
-                let loaded = await engine.isLoaded
-                await MainActor.run {
-                    guard let self else { return }
-                    self.nemotronLoaded = loaded
-                    self.isNemotronPreloading = false
-                    self.nemotronPreloadStartedAt = nil
-                    self.backgroundNemotronLoadState = nil
-                    self.nemotronBackgroundTimerTask?.cancel()
-                    self.nemotronBackgroundTimerTask = nil
-                    self.nemotronBackgroundPreloadTask = nil
-                }
+                guard let self else { return }
+                self.nemotronLoaded = await engine.isLoaded
             }
+            guard let self else { return }
+            self.isNemotronPreloading = false
+            self.nemotronPreloadStartedAt = nil
+            self.backgroundNemotronLoadState = nil
+            self.nemotronBackgroundPreloadTask = nil
         }
     }
 
@@ -706,6 +708,17 @@ public final class TranslateSession: ObservableObject {
     /// Urgent 1-tap escape hatch when Nemotron is taking too long to load:
     /// aborts waiting for Nemotron immediately, switches ASR to Apple Speech, and starts live recording right away!
     public func switchToAppleSpeechImmediately() {
+        if settings.asrEngine.isNonStreaming {
+            // Still loading a whole-utterance model while recording: restart with Apple Speech.
+            Task {
+                let wasRecording = isRecording
+                if wasRecording { await stopRecording() }
+                settings.asrEngine = .apple
+                if settings.speechLocale == "auto" { settings.speechLocale = "en-US" }
+                if wasRecording { await startRecording() }
+            }
+            return
+        }
         cancelNemotronBackgroundPreload()
         guard nemotronLoadState != nil || isStartingOrStopping else {
             settings.asrEngine = .apple
@@ -752,6 +765,10 @@ public final class TranslateSession: ObservableObject {
 
         if settings.asrEngine == .nemotron && !nemotron.isInstalled {
             noticeMessage = tr("请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.", in: lang)
+            return
+        }
+        if let problem = nonStreamingStartProblem(settings.asrEngine, locale: settings.speechLocale) {
+            noticeMessage = problem
             return
         }
         if settings.asrEngine == .apple && settings.speechLocale == "auto" {
@@ -1056,6 +1073,17 @@ public final class TranslateSession: ObservableObject {
                         idleFinalizeSeconds: snapshot.clampedNemotronIdleSeconds,
                         emit: emit
                     )
+                default:
+                    guard let model = snapshot.asrEngine.nonStreamingModel else { break }
+                    try await self.loadNonStreamingModel(snapshot.asrEngine)
+                    try await model.run(
+                        frames: asrFrames,
+                        language: snapshot.speechLocale,
+                        profile: model.liveProfile(useVAD: snapshot.nonStreamingVAD,
+                                                   segmentSeconds: snapshot.nonStreamingSegmentSeconds),
+                        warn: { [weak self] message in await MainActor.run { self?.noticeMessage = message } },
+                        emit: emit
+                    )
                 }
             } catch is CancellationError {
                 // Normal stop
@@ -1164,7 +1192,15 @@ public final class TranslateSession: ObservableObject {
 
     private func handleLiveTranscript(text: String, time: Double, isFinal: Bool) {
         let cleaned = text.clean
-        guard !cleaned.isEmpty else { return }
+        guard !cleaned.isEmpty else {
+            // Whole-utterance ASR (Cohere): an empty pass withdraws the revisable line and its preview translation.
+            if settings.asrEngine.isNonStreaming, livePartialLine != nil {
+                livePartialLine = nil
+                if coordinator?.withdrawPreview() == true { livePartialTranslation = nil }
+                pushLiveActivityUpdate()
+            }
+            return
+        }
         if nemotronNoSpeechLanguageWarning != nil {
             nemotronNoSpeechLanguageWarning = nil
         }
@@ -1298,6 +1334,14 @@ public final class TranslateSession: ObservableObject {
             noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first or switch to Apple Speech.", in: lang)
             return
         }
+
+        if let problem = nonStreamingStartProblem(snapshot.asrEngine, locale: snapshot.speechLocale) {
+
+            noticeMessage = problem
+
+            return
+
+        }
         if snapshot.translateOnImport && snapshot.translatorEngine == .hyMT && !hyMT.isInstalled {
             noticeMessage = tr("请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换翻译引擎。", en: "Download the local AI translation model first or choose another translator.", in: lang)
             return
@@ -1387,6 +1431,10 @@ public final class TranslateSession: ObservableObject {
         }
         if asrEngine == .nemotron && !nemotron.isInstalled {
             noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型。", en: "Download Nemotron 3.5 in Settings first.", in: lang)
+            return
+        }
+        if let problem = nonStreamingStartProblem(asrEngine, locale: speechLocale) {
+            noticeMessage = problem
             return
         }
         if translatorEngine == .hyMT && !hyMT.isInstalled {
@@ -1601,6 +1649,11 @@ public final class TranslateSession: ObservableObject {
                 emit: emit
             )
             nemotronLoaded = await nemotron.isLoaded
+        default:
+            // Files: decoded directly, once per pause-delimited chunk (no live re-decoding).
+            guard let model = snapshot.asrEngine.nonStreamingModel else { break }
+            try await loadNonStreamingModel(snapshot.asrEngine)
+            try await model.run(frames: stream, language: snapshot.speechLocale, profile: nil, emit: emit)
         }
 
         var translatedLines = [Line]()
@@ -1987,6 +2040,10 @@ public final class TranslateSession: ObservableObject {
             noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings → Local Models, or switch to Apple Speech.", in: lang)
             return
         }
+        if let problem = nonStreamingStartProblem(snapshot.asrEngine, locale: snapshot.speechLocale) {
+            noticeMessage = problem
+            return
+        }
 
         assistantVoiceGeneration += 1
         let myGen = assistantVoiceGeneration
@@ -2083,6 +2140,8 @@ public final class TranslateSession: ObservableObject {
         let asrEngine = snapshot.asrEngine
         let localeCode = snapshot.speechLocale
         let idleSec = snapshot.clampedNemotronIdleSeconds
+        let vadOn = snapshot.nonStreamingVAD
+        let segSec = snapshot.nonStreamingSegmentSeconds
         let nemotronRef = self.nemotron
 
         assistantVoiceTask = Task { [weak self] in
@@ -2095,6 +2154,12 @@ public final class TranslateSession: ObservableObject {
                     try await AppleSpeechASR.run(frames: asrFrames, localeCode: localeCode, emit: emit)
                 case .nemotron:
                     try await nemotronRef.run(frames: asrFrames, language: localeCode, idleFinalizeSeconds: idleSec, emit: emit)
+                default:
+                    guard let model = asrEngine.nonStreamingModel else { break }
+                    try await self?.loadNonStreamingModel(asrEngine)
+                    try await model.run(frames: asrFrames, language: localeCode,
+                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec),
+                                        emit: emit)
                 }
             } catch is CancellationError {
                 // Normal stop
@@ -2187,6 +2252,10 @@ public final class TranslateSession: ObservableObject {
         let snapshot = settings
         if snapshot.asrEngine == .nemotron && !nemotron.isInstalled {
             noticeMessage = tr("请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings → Local Models, or switch to Apple Speech.", in: lang)
+            return
+        }
+        if let problem = nonStreamingStartProblem(snapshot.asrEngine, locale: snapshot.speechLocale) {
+            noticeMessage = problem
             return
         }
         if effectiveEngine == .hyMT && !hyMT.isInstalled {
@@ -2363,6 +2432,8 @@ public final class TranslateSession: ObservableObject {
         let asrEngine = snapshot.asrEngine
         let localeCode = snapshot.speechLocale
         let idleSec = snapshot.clampedNemotronIdleSeconds
+        let vadOn = snapshot.nonStreamingVAD
+        let segSec = snapshot.nonStreamingSegmentSeconds
         let nemotronRef = self.nemotron
 
         textVoiceTask = Task { [weak self] in
@@ -2375,6 +2446,12 @@ public final class TranslateSession: ObservableObject {
                     try await AppleSpeechASR.run(frames: asrFrames, localeCode: localeCode, emit: emit)
                 case .nemotron:
                     try await nemotronRef.run(frames: asrFrames, language: localeCode, idleFinalizeSeconds: idleSec, emit: emit)
+                default:
+                    guard let model = asrEngine.nonStreamingModel else { break }
+                    try await self?.loadNonStreamingModel(asrEngine)
+                    try await model.run(frames: asrFrames, language: localeCode,
+                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec),
+                                        emit: emit)
                 }
             } catch is CancellationError {
                 // Normal stop
@@ -2599,6 +2676,13 @@ public final class TranslateSession: ObservableObject {
                 let nInstalled = nemotronRef.isInstalled
                 let nBytes: Int64 = nInstalled ? nemotronRef.installedSizeBytes : 0
                 let nIncomplete: Int64 = nInstalled ? 0 : nemotronRef.incompleteDownloadBytes
+                var nonStreaming = [ASREngine: (Bool, Int64, Int64)]()
+                for engine in ASREngine.nonStreamingCases {
+                    guard let model = engine.nonStreamingModel else { continue }
+                    let installed = model.isInstalled
+                    nonStreaming[engine] = (installed, installed ? model.installedSizeBytes : 0,
+                                            installed ? 0 : model.incompleteDownloadBytes)
+                }
                 var installedSet = Set<LocalAIModelID>()
                 var visionSet = Set<LocalAIModelID>()
                 var sizes = [LocalAIModelID: Int64]()
@@ -2618,7 +2702,7 @@ public final class TranslateSession: ObservableObject {
                     }
                 }
                 let totalBytes = sizes.values.reduce(0, +)
-                return (nInstalled, nBytes, nIncomplete, installedSet, visionSet, sizes, incompleteMap, totalBytes)
+                return (nInstalled, nBytes, nIncomplete, installedSet, visionSet, sizes, incompleteMap, totalBytes, nonStreaming)
             }.value
             guard let self, !Task.isCancelled else { return }
             self.nemotronInstalled = state.0
@@ -2630,7 +2714,16 @@ public final class TranslateSession: ObservableObject {
             self.incompleteLocalModels = state.6
             self.hyMTInstalled = !state.3.isEmpty
             self.hyMTSizeBytes = state.7
+            for (engine, value) in state.8 {
+                var status = self.nonStreamingStatus[engine] ?? NonStreamingModelStatus()
+                status.installed = value.0
+                status.sizeBytes = value.1
+                status.incompleteBytes = value.2
+                if self.nonStreamingStatus[engine] != status { self.nonStreamingStatus[engine] = status }
+            }
             await self.refreshLoadedFlags()
+            // Selected models load in the background at launch, saving the cold start.
+            self.startNonStreamingPreloadIfNeeded()
 
             // Auto-preload Nemotron in background on app launch / model refresh when selected!
             if self.settings.asrEngine == .nemotron && state.0 && !self.nemotronLoaded {
@@ -2668,6 +2761,167 @@ public final class TranslateSession: ObservableObject {
                 self.nemotronStage = tr("已暂停下载", en: "Download paused", in: self.lang)
             } catch {
                 self.noticeMessage = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: - Non-streaming speech models (Cohere Transcribe 2.0, …)
+
+    public func status(of engine: ASREngine) -> NonStreamingModelStatus {
+        nonStreamingStatus[engine] ?? NonStreamingModelStatus()
+    }
+
+    /// Installed check for any engine (Apple Speech needs no download).
+    public func isSpeechEngineInstalled(_ engine: ASREngine) -> Bool {
+        switch engine {
+        case .apple: return true
+        case .nemotron: return nemotronInstalled
+        default: return status(of: engine).installed
+        }
+    }
+
+    /// Why a non-streaming engine can't start for this language right now (nil = fine, or not such an engine).
+    private func nonStreamingStartProblem(_ engine: ASREngine, locale: String) -> String? {
+        guard let model = engine.nonStreamingModel else { return nil }
+        let name = model.info.displayName
+        if !model.isInstalled {
+            return trf("请先在「设置」中下载 {0} 模型，或切换为其他识别引擎。", en: "Download {0} in Settings first, or switch engines.", name, in: lang)
+        }
+        if !model.supports(languageCode: locale) {
+            return trf("{0} 不支持这种语言，请换一种语言或使用 Nemotron。", en: "{0} doesn't support this language. Pick another language or use Nemotron.", name, in: lang)
+        }
+        if model.info.usesGPU && isInBackground {
+            return trf("{0} 使用 GPU，只能在前台运行。", en: "{0} uses the GPU and only runs in the foreground.", name, in: lang)
+        }
+        return nil
+    }
+
+    private func updateStatus(_ engine: ASREngine, _ change: (inout NonStreamingModelStatus) -> Void) {
+        var status = self.status(of: engine)
+        change(&status)
+        if nonStreamingStatus[engine] != status { nonStreamingStatus[engine] = status }
+    }
+
+    public func downloadNonStreamingModel(_ engine: ASREngine) {
+        guard let model = engine.nonStreamingModel, nonStreamingDownloadTasks[engine] == nil else { return }
+        let current = status(of: engine)
+        let expected = Double(max(1, model.expectedSizeBytes))
+        updateStatus(engine) {
+            $0.downloading = true
+            $0.progress = current.incompleteBytes > 0 ? min(0.95, Double(current.incompleteBytes) / expected) : 0
+            $0.stage = trf("准备下载 {0}…", en: "Preparing {0} download...", model.info.displayName, in: lang)
+        }
+        noticeMessage = nil
+        nonStreamingDownloadTasks[engine] = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.updateStatus(engine) { $0.downloading = false }
+                self.nonStreamingDownloadTasks[engine] = nil
+                self.refreshModelStates()
+            }
+            do {
+                try await model.download(source: self.settings.modelDownloadSource) { [weak self] frac, msg in
+                    Task { @MainActor in
+                        self?.updateStatus(engine) { $0.progress = frac; $0.stage = msg }
+                    }
+                }
+            } catch {
+                if error is CancellationError || ModelDownloadEndpoint.isUserCancellation(error) {
+                    self.updateStatus(engine) { $0.stage = tr("已暂停下载", en: "Download paused", in: self.lang) }
+                } else {
+                    self.noticeMessage = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    public func cancelNonStreamingDownload(_ engine: ASREngine) {
+        nonStreamingDownloadTasks[engine]?.cancel()
+    }
+
+    public func deleteNonStreamingModel(_ engine: ASREngine) {
+        guard let model = engine.nonStreamingModel, !isRecording, !isImporting, !isReTranscribing else { return }
+        let activeTask = nonStreamingDownloadTasks[engine]
+        activeTask?.cancel()
+        if nonStreamingPreloadTask?.engine == engine {
+            nonStreamingPreloadTask?.task.cancel()
+            nonStreamingPreloadTask = nil
+            nonStreamingLoadState = nil
+        }
+        Task {
+            _ = await activeTask?.value
+            try? await model.removeModel()
+            updateStatus(engine) { $0.loaded = false }
+            refreshModelStates()
+            refreshMemory()
+        }
+    }
+
+    /// Loads the model with the shared load timer and first-compile card; concurrent callers share one load.
+    private func loadNonStreamingModel(_ engine: ASREngine) async throws {
+        guard let model = engine.nonStreamingModel else { return }
+        if await model.isLoaded {
+            updateStatus(engine) { $0.loaded = true }
+            return
+        }
+        if let pending = nonStreamingPreloadTask, pending.engine == engine {
+            await pending.task.value
+            if await model.isLoaded {
+                updateStatus(engine) { $0.loaded = true }
+                return
+            }
+        }
+        try await performNonStreamingLoad(engine, model)
+    }
+
+    private func performNonStreamingLoad(_ engine: ASREngine, _ model: any NonStreamingSpeechModel) async throws {
+        let info = model.info
+        try await ModelLoadRun.perform(
+            id: info.id, name: info.displayName, compileKind: info.compileKind,
+            update: { [weak self] state in self?.nonStreamingLoadState = state }
+        ) {
+            try await model.load()
+        }
+        updateStatus(engine) { $0.loaded = true }
+        refreshMemory()
+    }
+
+    /// Loads the selected non-streaming model in the background (at launch and when selected).
+    public func startNonStreamingPreloadIfNeeded() {
+        let engine = settings.asrEngine
+        guard !isScreenshotDemoMode, let model = engine.nonStreamingModel, model.isInstalled,
+              !status(of: engine).loaded, nonStreamingPreloadTask == nil else { return }
+        // GPU work is not allowed in the background.
+        if model.info.usesGPU && isInBackground { return }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            do {
+                if await model.isLoaded {
+                    self.updateStatus(engine) { $0.loaded = true }
+                } else {
+                    try await self.performNonStreamingLoad(engine, model)
+                }
+            } catch is CancellationError {
+            } catch {
+                self.noticeMessage = error.localizedDescription
+            }
+            self.nonStreamingPreloadTask = nil
+        }
+        nonStreamingPreloadTask = (engine, task)
+    }
+
+    private func releaseNonStreamingModels(except keep: ASREngine?) {
+        if let pending = nonStreamingPreloadTask, pending.engine != keep {
+            pending.task.cancel()
+            nonStreamingPreloadTask = nil
+            nonStreamingLoadState = nil
+        }
+        for engine in ASREngine.nonStreamingCases where engine != keep && status(of: engine).loaded {
+            guard let model = engine.nonStreamingModel else { continue }
+            Task {
+                await model.release()
+                updateStatus(engine) { $0.loaded = false }
+                refreshMemory()
             }
         }
     }

@@ -33,7 +33,7 @@ struct LiveWorkspaceView: View {
                         topBar(lang: l)
                     }
 
-                    if let nemoState = session.nemotronLoadState {
+                    if let nemoState = session.speechLoadingCardState {
                         NemotronLoadingCard(state: nemoState, lang: l) {
                             session.switchToAppleSpeechImmediately()
                         }
@@ -483,7 +483,7 @@ struct LiveQuickConfigSheet: View {
                     }
                     .disabled(session.isRecording)
 
-                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine == .nemotron, lang: l)
+                    SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine != .apple, lang: l)
                     .disabled(session.isRecording)
 
                     if session.settings.asrEngine == .apple {

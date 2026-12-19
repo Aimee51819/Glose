@@ -64,7 +64,11 @@ struct TranslateMeApp: App {
         }
         // `--debug-show-warmup-card`: keep the first-AI-load card on screen (UI check).
         if ProcessInfo.processInfo.arguments.contains("--debug-show-warmup-card") {
-            Task { @MainActor in LLMWarmupMonitor.shared.begin() }
+            Task { @MainActor in
+                FirstCompileMonitor.shared.begin(kind: FirstCompileMonitor.llamaKind,
+                                                 title: tr("首次启用 AI 模型", en: "Starting AI for the First Time"),
+                                                 detail: tr("正在优化系统，大约需要 30–40 秒，请稍候。", en: "Optimizing for this device — about 30–40 seconds. Please wait."))
+            }
         }
         if ScreenshotCaptureRunner.isEnabled && !ProcessInfo.processInfo.arguments.contains("--debug-record-playback") {
             let demoRoot = FileManager.default.temporaryDirectory.appendingPathComponent("ScreenshotDemoStore", isDirectory: true)
@@ -75,7 +79,69 @@ struct TranslateMeApp: App {
         #endif
         let s = TranslateSession()
         _session = StateObject(wrappedValue: s)
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--debug-cohere-live") {
+            Task { @MainActor in await Self.debugCohereLive(s) }
+        }
+        #endif
     }
+
+    #if DEBUG
+    /// `--debug-cohere-live`: download + load Cohere Nano, then 90 s of live zh → en (Apple Intelligence) from the
+    /// microphone, printing every transcript / translation change with a timestamp.
+    @MainActor
+    private static func debugCohereLive(_ s: TranslateSession) async {
+        let t0 = Date()
+        func log(_ m: String) { print(String(format: "COHERE_LIVE %6.2f ", Date().timeIntervalSince(t0)) + m) }
+        try? await Task.sleep(for: .seconds(2))
+        s.settings.speechLocale = "zh-CN"
+        s.settings.audioSource = .microphone
+        s.settings.aiTranslationBackend = .appleIntelligence
+        s.settings.translatorCategory = .ai
+        s.settings.targetLanguage = "en"
+        s.settings.aiTranslateCommittedOnly = false
+        s.settings.nonStreamingVAD = !ProcessInfo.processInfo.arguments.contains("--no-vad")
+        log("vad=\(s.settings.nonStreamingVAD) seg=\(s.settings.nonStreamingSegmentSeconds) translator=\(s.settings.translatorEngine)")
+        let engine = ProcessInfo.processInfo.arguments.firstIndex(of: "--engine").flatMap {
+            ASREngine(rawValue: ProcessInfo.processInfo.arguments[$0 + 1]) } ?? .cohereNano
+        s.settings.asrEngine = engine
+        guard let model = engine.nonStreamingModel else { log("not a non-streaming engine"); return }
+        log("engine=\(engine.rawValue) thermal=\(ProcessInfo.processInfo.thermalState.rawValue)")
+        if !model.isInstalled {
+            log("downloading")
+            s.downloadNonStreamingModel(engine)
+            while !model.isInstalled {
+                try? await Task.sleep(for: .seconds(2))
+                let st = s.status(of: engine)
+                log(String(format: "download %.0f%% %@", st.progress * 100, st.stage))
+                if !st.downloading && !model.isInstalled { log("download failed: \(s.noticeMessage ?? "")"); return }
+            }
+        }
+        let loadStart = Date()
+        do { try await model.load() } catch { log("load failed: \(error)"); return }
+        log(String(format: "loaded in %.1fs, memory %@", Date().timeIntervalSince(loadStart), "\(MemoryGuard.snapshot())"))
+        await s.startRecording()
+        guard s.isRecording else { log("not recording: \(s.noticeMessage ?? "")"); return }
+        log("LISTENING")
+        var last = ""
+        let end = Date().addingTimeInterval(90)
+        while Date() < end {
+            try? await Task.sleep(for: .milliseconds(100))
+            let state = "lines=\(s.lines.count) partial=[\(s.livePartialLine?.text ?? "")] tr=\(s.translations.count) trPartial=[\(s.livePartialTranslation?.text ?? "")]"
+            if state != last {
+                last = state
+                log(state)
+                if let n = s.noticeMessage { log("notice: \(n)") }
+            }
+        }
+        await s.stopRecording()
+        log("FINAL lines:")
+        for l in s.lines { log("  [\(String(format: "%.1f", l.time))] \(l.text)") }
+        log("FINAL translations:")
+        for l in s.translations { log("  [\(String(format: "%.1f", l.time))] \(l.text)") }
+        log(String(format: "memory %@", "\(MemoryGuard.snapshot())"))
+    }
+    #endif
 
     var body: some Scene {
         WindowGroup {
@@ -105,7 +171,7 @@ struct TranslateMeApp: App {
                 // previewing a theme color inside it never resets the flow.
                 // First local-AI load after install/update: "optimizing" card with a timer (never blocks touches).
                 VStack {
-                    LLMWarmupCard(lang: session.lang)
+                    FirstCompileCard(lang: session.lang)
                     Spacer()
                 }
                 .padding(.top, 8)

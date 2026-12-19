@@ -27,9 +27,22 @@ public final class TranslationCoordinator {
     private var workerTask: Task<Void, Never>?
     private var paused = false
     private var closed = false
+    /// Whole-utterance ASR (Cohere, Meeting Me 3.0 port): the current window's revisable text, outside the stitcher.
+    private var revisableTail = ""
+    private var previewGeneration = 0
+    /// A non-streaming model revises its entire window on every pass, so its partial lines must never
+    /// advance the stitcher; only confirmed (final) audio may.
+    private var revisablePreview: Bool { settings.asrEngine.isNonStreaming }
     private let forceLiveLocalAI: Bool
 
+    /// Committed-only: no preview translations, muted untranslated text instead. Also while the device is hot
+    /// (serious / critical thermal state): previews re-run the translator for every revision.
     private var isCommittedOnlyMode: Bool {
+        if settings.translatorEngine != .off && ThermalPolicy.isHot { return true }
+        return isCommittedOnlyBySettings
+    }
+
+    private var isCommittedOnlyBySettings: Bool {
         switch settings.translatorEngine {
         case .hyMT:
             return forceLiveLocalAI ? false : settings.aiTranslateCommittedOnly
@@ -90,6 +103,22 @@ public final class TranslationCoordinator {
         flushTask?.cancel()
         flushTask = nil
 
+        if revisablePreview {
+            if line.partial {
+                // Preview = confirmed-but-unfinished stitcher text + the revisable window.
+                revisableTail = line.text.clean
+                var tentative = line
+                tentative.text = TranslationSentenceStitcher.join(stitcher.openText, line.text)
+                tentative.time = stitcher.openTime ?? line.time
+                if !isCommittedOnlyMode { latestPreview = tentative }
+                emitPendingUntranslated()
+                pump()
+                return
+            }
+            revisableTail = ""
+            latestPreview = nil
+        }
+
         let items = stitcher.ingest(line)
         for item in items {
             enqueueStitched(item)
@@ -99,6 +128,20 @@ public final class TranslationCoordinator {
         }
         emitPendingUntranslated()
         pump()
+    }
+
+    /// The ASR dropped its current (revisable) window, e.g. the final pass found no speech.
+    /// Returns true when a preview translation was withdrawn and should disappear.
+    @discardableResult
+    public func withdrawPreview() -> Bool {
+        guard revisablePreview else { return false }
+        previewGeneration += 1
+        revisableTail = ""
+        latestPreview = nil
+        lastPreviewResult = nil
+        if stitcher.hasOpenSentence { scheduleSilenceFlush() }
+        emitPendingUntranslated()
+        return true
     }
 
     public func pauseForBackground() {
@@ -140,6 +183,7 @@ public final class TranslationCoordinator {
         inFlightSource = nil
         latestPreview = nil
         lastPreviewResult = nil
+        revisableTail = ""
         stitcher.reset()
         onPendingUntranslated("")
     }
@@ -171,7 +215,9 @@ public final class TranslationCoordinator {
             let t = queued.text.clean
             if !t.isEmpty { parts.append(t) }
         }
-        let open = stitcher.pendingUntranslatedText
+        let open = revisableTail.isEmpty
+            ? stitcher.pendingUntranslatedText
+            : TranslationSentenceStitcher.join(stitcher.openText, revisableTail)
         if !open.isEmpty {
             parts.append(open)
         }
@@ -243,9 +289,15 @@ public final class TranslationCoordinator {
                 }
 
                 let snapshot = self.settings
+                let generation = self.previewGeneration
                 do {
                     let translated = try await self.translator(src, snapshot)
                     guard !Task.isCancelled else { break }
+                    if !isFinal && self.revisablePreview {
+                        // Drop a preview translation that was withdrawn or revised (not merely extended) meanwhile.
+                        if generation != self.previewGeneration { continue }
+                        if let newer = self.latestPreview, newer.time != nextItem.time || !newer.text.clean.hasPrefix(src) { continue }
+                    }
                     let cleanOut = translated.clean
                     self.inFlightSource = nil
                     guard !cleanOut.isEmpty else {

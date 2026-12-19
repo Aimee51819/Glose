@@ -730,6 +730,14 @@ struct ReTranscribeRecordSheet: View {
                         }
                     }
 
+                    if chosenASR.isNonStreaming && !session.isSpeechEngineInstalled(chosenASR) {
+                        Label(
+                            trf("{0} 尚未下载，请先在「设置 → 本地模型」下载。", en: "{0} is not downloaded yet. Download it in Settings first.", chosenASR.title(in: l), in: l),
+                            systemImage: "exclamationmark.triangle.fill"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                    }
                     if chosenASR == .nemotron && !session.nemotronInstalled {
                         Label(
                             tr("Nemotron 3.5 尚未下载，请先在「设置 → 本地模型」下载。", en: "Nemotron 3.5 is not downloaded yet. Download it in Settings first.", in: l),
@@ -775,6 +783,7 @@ struct ReTranscribeRecordSheet: View {
 
                 Section {
                     let reTranscribeDisabled = (chosenASR == .nemotron && !session.nemotronInstalled)
+                        || (chosenASR.isNonStreaming && !session.isSpeechEngineInstalled(chosenASR))
                         || (resolvedTranslator == .hyMT && !session.hyMTInstalled)
                     Button {
                         dismiss()

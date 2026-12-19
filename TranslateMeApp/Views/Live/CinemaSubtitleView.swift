@@ -40,7 +40,7 @@ struct CinemaSubtitleView: View {
             AppleTranslationBridgeHostView(bridge: session.appleTranslationBridge)
 
             VStack(spacing: 0) {
-                if let nemoState = session.nemotronLoadState {
+                if let nemoState = session.speechLoadingCardState {
                     cinemaNemotronBanner(state: nemoState, lang: l)
                         .padding(.horizontal, 20)
                         .padding(.top, showHUD ? 56 : 12)

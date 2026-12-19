@@ -69,6 +69,7 @@ public enum LiveViewMode: String, Codable, CaseIterable, Identifiable, Sendable 
 public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
     case apple
     case nemotron
+    case cohereNano
 
     public var id: String { rawValue }
 
@@ -76,6 +77,16 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .apple: return tr("Apple 语音", en: "Apple Speech", fr: "Apple Speech", es: "Apple Speech", in: lang)
         case .nemotron: return "Nemotron 3.5"
+        case .cohereNano: return "Cohere Nano"
+        }
+    }
+
+    /// Row title in Settings → Local Models (model + runtime).
+    public var settingsTitle: String {
+        switch self {
+        case .apple: return "Apple Speech"
+        case .nemotron: return "Nemotron 3.5 · Core ML"
+        case .cohereNano: return "Cohere Transcribe 2.0 Nano · Core ML"
         }
     }
 
@@ -93,6 +104,10 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
                 zh: "Core ML / ANE 多语种流式识别（需下载 ~600 MB）",
                 en: "Core ML / ANE multilingual streaming (~600 MB download)",
                 in: lang)
+        case .cohereNano:
+            return tr("Cohere Transcribe 2.0 Nano · Core ML / ANE，14 种语言高精度识别（需下载 ~454 MB）",
+                      en: "Cohere Transcribe 2.0 Nano · Core ML / ANE, 14 languages, high accuracy (~454 MB download)",
+                      in: lang)
         }
     }
 }
@@ -695,27 +710,8 @@ public struct AppleTranslationMissingPack: Equatable, Sendable {
     }
 }
 
-public struct NemotronLoadState: Equatable, Sendable {
-    public let startedAt: Date
-    public var elapsedSeconds: Double
-    public let estimatedSeconds: Double?
-
-    public init(startedAt: Date = Date(), elapsedSeconds: Double = 0, estimatedSeconds: Double?) {
-        self.startedAt = startedAt
-        self.elapsedSeconds = elapsedSeconds
-        self.estimatedSeconds = estimatedSeconds
-    }
-
-    public var isOvertime: Bool {
-        guard let est = estimatedSeconds else { return false }
-        return elapsedSeconds > est
-    }
-
-    public var progressFraction: Double {
-        guard let est = estimatedSeconds, est > 0.2 else { return 0 }
-        return min(0.98, max(0.02, elapsedSeconds / est))
-    }
-}
+/// Kept for existing call sites: Nemotron uses the shared model-load state.
+public typealias NemotronLoadState = ModelLoadState
 
 public enum RecordOrigin: String, Codable, Sendable {
     case live
@@ -1191,6 +1187,11 @@ public struct Settings: Codable, Equatable, Sendable {
     public var useLocalHyMTForQA: Bool = false
     /// AI Q&A / summaries with Apple's built-in on-device model (no download).
     public var useAppleIntelligenceForQA: Bool = false
+    /// Whole-utterance ASR (Cohere): Silero voice activity detection for pauses. On by default on iOS
+    /// (Meeting Me defaults to off): on iPhone it removed silence hallucinations ("嗯。") and split sentences cleanly.
+    public var nonStreamingVAD: Bool = true
+    /// Whole-utterance ASR (Cohere): longest segment before it is committed, 5–30 s (default 20).
+    public var nonStreamingSegmentSeconds: Int = NonStreamingASR.defaultSeconds
     public var llmProfiles: [LLMProfile] = []
     public var activeLLMProfileID: UUID? = nil
     public var customQuickPrompts: [QuickPrompt]? = nil
@@ -1208,7 +1209,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1272,6 +1273,8 @@ public struct Settings: Codable, Equatable, Sendable {
         replyLanguage = try c.decodeIfPresent(String.self, forKey: .replyLanguage) ?? ""
         useLocalHyMTForQA = try c.decodeIfPresent(Bool.self, forKey: .useLocalHyMTForQA) ?? false
         useAppleIntelligenceForQA = try c.decodeIfPresent(Bool.self, forKey: .useAppleIntelligenceForQA) ?? false
+        nonStreamingVAD = try c.decodeIfPresent(Bool.self, forKey: .nonStreamingVAD) ?? true
+        nonStreamingSegmentSeconds = try c.decodeIfPresent(Int.self, forKey: .nonStreamingSegmentSeconds) ?? NonStreamingASR.defaultSeconds
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
         activeLLMProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeLLMProfileID)
         customQuickPrompts = try c.decodeIfPresent([QuickPrompt].self, forKey: .customQuickPrompts)
@@ -1316,6 +1319,8 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(replyLanguage, forKey: .replyLanguage)
         try c.encode(useLocalHyMTForQA, forKey: .useLocalHyMTForQA)
         try c.encode(useAppleIntelligenceForQA, forKey: .useAppleIntelligenceForQA)
+        try c.encode(nonStreamingVAD, forKey: .nonStreamingVAD)
+        try c.encode(nonStreamingSegmentSeconds, forKey: .nonStreamingSegmentSeconds)
         try c.encode(llmProfiles, forKey: .llmProfiles)
         try c.encodeIfPresent(activeLLMProfileID, forKey: .activeLLMProfileID)
         try c.encodeIfPresent(customQuickPrompts, forKey: .customQuickPrompts)

@@ -405,35 +405,35 @@ struct AppleIntelligenceStatusRow: View {
     }
 }
 
-/// Small card shown while the first local AI model load compiles Metal shaders (≈30–40 s), with a live timer.
-/// Purely informational: it never blocks touches.
-struct LLMWarmupCard: View {
-    @ObservedObject var monitor: LLMWarmupMonitor = .shared
+/// Reusable card shown while any first-load compile runs (llama.cpp Metal shaders, Core ML for the ANE, …),
+/// with a live timer. Purely informational: it never blocks touches. Normal (warm) loads never show it.
+struct FirstCompileCard: View {
+    @ObservedObject var monitor: FirstCompileMonitor = .shared
     let lang: AppLanguage
 
     var body: some View {
         ZStack {
-            if let started = monitor.startedAt {
-                card(started: started)
+            if let job = monitor.jobs.first {
+                card(job)
             }
         }
-        .animation(.snappy(duration: 0.3), value: monitor.startedAt)
+        .animation(.snappy(duration: 0.3), value: monitor.jobs.first?.id)
     }
 
-    private func card(started: Date) -> some View {
+    private func card(_ job: FirstCompileMonitor.Job) -> some View {
             HStack(alignment: .center, spacing: 12) {
                 AISparkleBadge(size: 30)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(tr("首次启用 AI 模型", en: "Starting AI for the First Time", in: lang))
+                    Text(job.title)
                         .font(.subheadline.weight(.semibold))
-                    Text(tr("正在优化系统，大约需要 30–40 秒，请稍候。", en: "Optimizing for this device — about 30–40 seconds. Please wait.", in: lang))
+                    Text(job.detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                TimelineView(.periodic(from: started, by: 1)) { context in
-                    let secs = max(0, Int(context.date.timeIntervalSince(started)))
+                TimelineView(.periodic(from: job.startedAt, by: 1)) { context in
+                    let secs = max(0, Int(context.date.timeIntervalSince(job.startedAt)))
                     HStack(spacing: 4) {
                         Image(systemName: "timer")
                         Text(verbatim: String(format: "%d:%02d", secs / 60, secs % 60))

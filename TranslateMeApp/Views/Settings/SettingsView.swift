@@ -58,6 +58,11 @@ struct SettingsView: View {
                     }
                 }
 
+                // One fixed row per non-streaming speech model (NonStreamingModels registry).
+                ForEach(ASREngine.nonStreamingCases) { engine in
+                    NonStreamingModelSettingsRow(session: session, engine: engine, lang: l)
+                }
+
                 // One fixed row per local AI model, always in the same order. Rows never appear, disappear or
                 // move while downloads start / finish / fail — List row-count changes racing with download state
                 // updates crashed UICollectionView ("invalid number of items in section").
@@ -174,7 +179,7 @@ struct SettingsView: View {
                         Text(engine.title(in: l)).tag(engine)
                     }
                 }
-                SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine == .nemotron, lang: l)
+                SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale, nemotron: session.settings.asrEngine != .apple, lang: l)
                 Picker(tr("默认翻译方式", en: "Translator", in: l), selection: $session.settings.translatorCategory) {
                     ForEach(TranslatorCategory.allCases) { cat in
                         Text(cat.title(in: l)).tag(cat)
@@ -874,4 +879,46 @@ struct AppLanguagePickerView: View {
 extension Notification.Name {
     /// Debug: reset first-run flags and present onboarding again.
     static let gloseReplayOnboarding = Notification.Name("GloseReplayOnboarding")
+}
+
+
+/// Download row for a non-streaming speech model (swipe left to delete).
+struct NonStreamingModelSettingsRow: View {
+    @ObservedObject var session: TranslateSession
+    let engine: ASREngine
+    let lang: AppLanguage
+
+    var body: some View {
+        let l = lang
+        let status = session.status(of: engine)
+        let model = engine.nonStreamingModel
+        let partial: PartialDownloadProgress? = (!status.installed && status.incompleteBytes > 0)
+            ? PartialDownloadProgress(writtenBytes: status.incompleteBytes, expectedBytes: model?.expectedSizeBytes ?? 0)
+            : nil
+        ModelDownloadRow(
+            title: engine.settingsTitle,
+            subtitle: engine.subtitle(in: l),
+            installed: status.installed,
+            installedBytes: status.sizeBytes,
+            isDownloading: status.downloading,
+            progress: status.progress,
+            stage: status.stage,
+            isLoaded: status.loaded,
+            lang: l,
+            incompleteProgress: partial,
+            onDownload: {
+                DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "") { session.downloadNonStreamingModel(engine) }
+            },
+            onCancel: { session.cancelNonStreamingDownload(engine) }
+        )
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if status.installed || status.incompleteBytes > 0 || status.downloading {
+                Button(role: .destructive) {
+                    session.deleteNonStreamingModel(engine)
+                } label: {
+                    Label(tr("删除", en: "Delete", in: l), systemImage: "trash")
+                }
+            }
+        }
+    }
 }
