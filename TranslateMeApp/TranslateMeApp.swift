@@ -87,7 +87,7 @@ struct TranslateMeApp: App {
     }
 
     #if DEBUG
-    /// `--debug-cohere-live`: download + load Cohere Nano, then 90 s of live zh → en (Apple Intelligence) from the
+    /// `--debug-cohere-live`: download + load Cohere Nano, then 90 s of live zh → en (Apple Translate) from the
     /// microphone, printing every transcript / translation change with a timestamp.
     @MainActor
     private static func debugCohereLive(_ s: TranslateSession) async {
@@ -96,8 +96,13 @@ struct TranslateMeApp: App {
         try? await Task.sleep(for: .seconds(2))
         s.settings.speechLocale = "zh-CN"
         s.settings.audioSource = .microphone
-        s.settings.aiTranslationBackend = .appleIntelligence
-        s.settings.translatorCategory = .ai
+        // Apple Translate (the app default); `--ai-translate` tests Apple Intelligence translation instead.
+        if ProcessInfo.processInfo.arguments.contains("--ai-translate") {
+            s.settings.aiTranslationBackend = .appleIntelligence
+            s.settings.translatorCategory = .ai
+        } else {
+            s.settings.translatorCategory = .apple
+        }
         s.settings.targetLanguage = "en"
         s.settings.aiTranslateCommittedOnly = false
         s.settings.nonStreamingVAD = !ProcessInfo.processInfo.arguments.contains("--no-vad")

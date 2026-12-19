@@ -67,11 +67,20 @@ public enum LiveViewMode: String, Codable, CaseIterable, Identifiable, Sendable 
 }
 
 public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
+    /// Tolerant decoding: an engine a later or earlier build removed (e.g. the experimental "cohere2BCoreML")
+    /// must not make the whole Settings or a saved Record undecodable.
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        if let engine = ASREngine(rawValue: raw) {
+            self = engine
+        } else {
+            self = raw.lowercased().hasPrefix("cohere") ? .cohereNano : .apple
+        }
+    }
+
     case apple
     case nemotron
     case cohereNano
-    /// Cohere 2B on Core ML (Neural Engine, FP16, ~4.3 GB).
-    case cohere2BCoreML
     /// Experiments (Cohere 2B on the GPU): MLX 6-bit and GGUF Q6_K.
     case cohere2BMLX
     case cohere2BGGUF
@@ -83,7 +92,6 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         case .apple: return tr("Apple 语音", en: "Apple Speech", fr: "Apple Speech", es: "Apple Speech", in: lang)
         case .nemotron: return "Nemotron 3.5"
         case .cohereNano: return "Cohere Nano"
-        case .cohere2BCoreML: return "Cohere 2B · Core ML"
         case .cohere2BMLX: return "Cohere 2B · MLX"
         case .cohere2BGGUF: return "Cohere 2B · GGUF"
         }
@@ -95,7 +103,6 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         case .apple: return "Apple Speech"
         case .nemotron: return "Nemotron 3.5 · Core ML"
         case .cohereNano: return "Cohere Transcribe 2.0 Nano · Core ML"
-        case .cohere2BCoreML: return "Cohere Transcribe 2.0 (2B) · Core ML FP16"
         case .cohere2BMLX: return "Cohere Transcribe 2.0 (2B) · MLX 6-bit"
         case .cohere2BGGUF: return "Cohere Transcribe 2.0 (2B) · GGUF Q6_K"
         }
@@ -119,9 +126,6 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
             return tr("Cohere Transcribe 2.0 Nano · Core ML / ANE，14 种语言高精度识别（需下载 ~454 MB）",
                       en: "Cohere Transcribe 2.0 Nano · Core ML / ANE, 14 languages, high accuracy (~454 MB download)",
                       in: lang)
-        case .cohere2BCoreML:
-            return tr("实验 · 2B（Core ML FP16，需下载 ~4.3 GB）。iPad M2 实测编码器未能使用神经引擎，退回 CPU，每次识别约 20 秒，实时转录不可用；首次加载约 1–2 分钟",
-                      en: "Experimental · 2B (Core ML FP16, ~4.3 GB). On an iPad M2 the encoder fell back from the Neural Engine to the CPU: ~20 s per pass, too slow for live use; first load 1–2 min", in: lang)
         case .cohere2BMLX:
             return tr("2B 高精度识别（MLX，GPU，需下载 ~2.1 GB）· 仅前台，不能同时使用本地 AI",
                       en: "2B high accuracy (MLX, GPU, ~2.1 GB download) · foreground only, no local AI meanwhile", in: lang)

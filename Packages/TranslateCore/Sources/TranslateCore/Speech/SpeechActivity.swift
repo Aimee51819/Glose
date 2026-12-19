@@ -14,13 +14,33 @@ final class SpeechActivity: @unchecked Sendable {
     private var speaking = false
 
     init() throws {
+        model = try Self.sharedModel()
+    }
+
+    // Glose: one Silero model for the whole app, loaded once (it is small; each stream keeps its own state).
+    // Loading it per recording could queue behind a long Core ML compile of a speech model after an app
+    // update, which held up the first recording's audio.
+    private static let lock = NSLock()
+    private static var loaded: MLModel?
+
+    private static func sharedModel() throws -> MLModel {
+        lock.lock()
+        defer { lock.unlock() }
+        if let loaded { return loaded }
         // Bundled with TranslateCore (FluidInference/silero-vad-coreml, MIT; see Speech/Silero-VAD-LICENSE.txt).
         guard let url = Bundle.module.url(forResource: "silero-vad-unified-v6.0.0", withExtension: "mlmodelc", subdirectory: "Speech")
                 ?? Bundle.module.url(forResource: "silero-vad-unified-v6.0.0", withExtension: "mlmodelc")
         else { throw Failure("Silero VAD") }
         let config = MLModelConfiguration()
         config.computeUnits = .cpuOnly
-        model = try MLModel(contentsOf: url, configuration: config)
+        let model = try MLModel(contentsOf: url, configuration: config)
+        loaded = model
+        return model
+    }
+
+    /// Loads the shared model early (at launch), before any speech model compile.
+    static func preload() {
+        DispatchQueue.global(qos: .userInitiated).async { _ = try? sharedModel() }
     }
 
     /// Keep a frame if any window contains speech. Preserve the unconsumed suffix

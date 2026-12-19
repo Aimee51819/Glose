@@ -505,15 +505,17 @@ public final class TranslateSession: ObservableObject {
 
     public func handleDidEnterBackground() {
         isInBackground = true
+        if isRecording, let active = activeLiveASREngine, active.usesGPU {
+            // iOS refuses GPU work in the background: Apple Speech (or a loaded engine) takes over, else pause.
+            suspendGPURecognizerForBackground()
+        }
         if isRecording {
             // Keep live audio capture & ASR running in background!
             // If using Local Metal AI translation, unload GPU weights immediately and seamlessly
             // switch live translation to Apple Translation so Dynamic Island keeps showing live translations!
             if settings.translatorEngine == .hyMT {
-                var bgSettings = settings
-                bgSettings.translatorEngine = .apple
                 isBackgroundAppleTranslationActive = true
-                coordinator?.updateSettings(bgSettings)
+                coordinator?.updateSettings(liveCoordinatorSettings())
                 Task {
                     await hyMT.setBackgrounded(true, unloadImmediately: true)
                     await refreshLoadedFlags()
@@ -545,6 +547,17 @@ public final class TranslateSession: ObservableObject {
 
     public func handleDidBecomeActive() {
         isInBackground = false
+        if isRecording, let chosen = liveSnapshot?.asrEngine, chosen.usesGPU, activeLiveASREngine != chosen,
+           let snapshot = liveSnapshot {
+            if pendingLiveInput != nil && activeLiveASREngine == nil {
+                // Paused in the background: the GPU model catches up on the buffered audio.
+                runLiveASR(chosen, snapshot: snapshot)
+                coordinator?.updateSettings(liveCoordinatorSettings())
+            } else {
+                swapLiveASR(to: chosen)
+            }
+            noticeMessage = nil
+        }
         if isRecording && settings.audioSource == .systemAudio {
             systemAudio?.ensureActiveIfCapturing()
         }
@@ -1039,23 +1052,59 @@ public final class TranslateSession: ObservableObject {
         coordinator = coord
 
         let writer = wavWriter
-        let (asrFrames, continuation) = AsyncStream<AudioFrame>.makeStream()
-        self.asrContinuation = continuation
-        let ft = Task {
+        liveSnapshot = snapshot
+        let ft = Task { [weak self] in
             for await frame in audioStream {
                 if Task.isCancelled { break }
                 try? writer?.append(frame.data)
-                continuation.yield(frame)
+                // Always the current recognizer's input: the engine can be swapped mid-recording.
+                self?.asrContinuation?.yield(frame)
             }
-            continuation.finish()
+            self?.asrContinuation?.finish()
         }
         self.feedTask = ft
+        startLiveASR(snapshot.asrEngine, snapshot: snapshot)
+    }
 
+    // MARK: Live recognizer (swappable)
+
+    /// Settings of the running live session; `activeLiveASREngine` may differ from its `asrEngine` while a
+    /// GPU model is swapped for a background-capable one.
+    private var liveSnapshot: Settings?
+    private var activeLiveASREngine: ASREngine?
+    private var liveASRGeneration = 0
+
+    /// Input of the next recognizer: frames buffer here until a recognizer consumes them.
+    private var pendingLiveInput: AsyncStream<AudioFrame>?
+    /// Recording continues with no recognizer (background, nothing can run there); the buffered audio is
+    /// transcribed when the app returns.
+    @Published public private(set) var liveRecognitionPaused = false
+
+    private func makeLiveInput() -> AsyncStream<AudioFrame> {
+        let (frames, continuation) = AsyncStream<AudioFrame>.makeStream()
+        asrContinuation = continuation
+        pendingLiveInput = frames
+        return frames
+    }
+
+    /// Starts the live recognizer for `engine` on a fresh input stream (frames arriving meanwhile are buffered).
+    private func startLiveASR(_ engine: ASREngine, snapshot: Settings) {
+        _ = makeLiveInput()
+        runLiveASR(engine, snapshot: snapshot)
+    }
+
+    /// Runs `engine` on the pending input (with everything buffered in it so far).
+    private func runLiveASR(_ engine: ASREngine, snapshot: Settings) {
+        guard let asrFrames = pendingLiveInput, let continuation = asrContinuation else { return }
+        pendingLiveInput = nil
+        liveRecognitionPaused = false
+        activeLiveASREngine = engine
+        liveASRGeneration += 1
+        let generation = liveASRGeneration
+        var snapshot = snapshot
+        snapshot.asrEngine = engine
         liveTask = Task { [weak self] in
-            defer {
-                ft.cancel()
-                continuation.finish()
-            }
+            defer { continuation.finish() }
             guard let self else { return }
             let emit: TranscriptEmit = { text, time, isFinal in
                 await self.handleLiveTranscript(text: text, time: time, isFinal: isFinal)
@@ -1086,11 +1135,115 @@ public final class TranslateSession: ObservableObject {
                     )
                 }
             } catch is CancellationError {
-                // Normal stop
+                // Normal stop, or swapped for another engine
             } catch {
-                self.noticeMessage = error.localizedDescription
+                if self.liveASRGeneration == generation { self.noticeMessage = error.localizedDescription }
             }
+            // A recognizer that ends on its own (error) stops the audio feed, as before; a swapped one doesn't.
+            if self.liveASRGeneration == generation { self.feedTask?.cancel() }
         }
+    }
+
+    /// The engine that takes over while a GPU speech model can't run (app in the background): Apple Speech
+    /// (nothing to load) when its on-device pack for the language is installed; otherwise a local engine that
+    /// is already in memory; otherwise nil (recognition pauses and catches up on return).
+    private func backgroundTakeover(for locale: String) async -> ASREngine? {
+        if locale != "auto", case .installed = await AppleSpeechASR.packState(for: locale) { return .apple }
+        if nemotronLoaded { return .nemotron }
+        for engine in ASREngine.nonStreamingCases where status(of: engine).loaded {
+            if let model = engine.nonStreamingModel, !model.info.usesGPU, model.supports(languageCode: locale) { return engine }
+        }
+        return nil
+    }
+
+    /// App went to the background while a GPU model was transcribing: stop it at once (no GPU work in the
+    /// background), keep what it recognized, buffer the audio, then hand over to `backgroundTakeover`.
+    private func suspendGPURecognizerForBackground() {
+        guard isRecording, let snapshot = liveSnapshot, let gpuEngine = activeLiveASREngine, gpuEngine.usesGPU else { return }
+        liveASRGeneration += 1
+        liveTask?.cancel()
+        asrContinuation?.finish()
+        commitOpenLiveLine()
+        _ = makeLiveInput()                // audio keeps recording into this buffer
+        activeLiveASREngine = nil
+        liveRecognitionPaused = true
+        let generation = liveASRGeneration
+        let name = gpuEngine.title(in: lang)
+        Task { [weak self] in
+            guard let self else { return }
+            let takeover = await self.backgroundTakeover(for: snapshot.speechLocale)
+            guard self.isRecording, self.isInBackground, self.liveASRGeneration == generation,
+                  self.pendingLiveInput != nil else { return }
+            if let takeover {
+                self.runLiveASR(takeover, snapshot: snapshot)
+                self.coordinator?.updateSettings(self.liveCoordinatorSettings())
+                self.noticeMessage = trf("{0} 使用 GPU，后台无法运行，已临时改用 {1} 继续转录，回到前台后自动恢复。",
+                                         en: "{0} uses the GPU and can't run in the background: continuing with {1}, restored when you return.",
+                                         name, takeover.title(in: self.lang), in: self.lang)
+            } else {
+                self.noticeMessage = trf("{0} 使用 GPU，后台无法运行，且没有可用的 Apple 语音离线包：录音继续，回到前台后自动补上转录。",
+                                         en: "{0} uses the GPU and can't run in the background, and no Apple Speech pack is installed: recording continues and is transcribed when you return.",
+                                         name, in: self.lang)
+            }
+            self.pushLiveActivityUpdate()
+        }
+    }
+
+    /// Commits the open live line (held or partial) as a final line.
+    private func commitOpenLiveLine() {
+        heldFinalFlushTask?.cancel()
+        heldFinalFlushTask = nil
+        heldNonStreamingFinal = nil
+        if let partial = livePartialLine {
+            livePartialLine = nil
+            commitFinalTranscript(Line(id: partial.id, time: partial.time, text: partial.text, partial: false,
+                                       createdAt: partial.createdAt ?? Date()))
+        }
+    }
+
+    /// Swaps the live recognizer without stopping the recording. The old recognizer is cancelled at once (a GPU
+    /// model can't decode in the background); what it had recognized of the open sentence is kept as a line.
+    private func swapLiveASR(to engine: ASREngine) {
+        guard isRecording, let snapshot = liveSnapshot, engine != activeLiveASREngine else { return }
+        let oldEngine = activeLiveASREngine
+        let oldTask = liveTask
+        liveASRGeneration += 1        // the old task's ending must not stop the feed or post its errors
+        asrContinuation?.finish()
+        // A recognizer that can still run here (not a GPU model going to the background) first transcribes the
+        // audio it already has (up to 10 s); new audio waits in the next recognizer's buffer meanwhile.
+        if let oldEngine, !(oldEngine.usesGPU && isInBackground), let oldTask {
+            let nextGeneration = liveASRGeneration
+            Task { [weak self] in
+                let finished = await withTaskGroup(of: Bool.self) { group in
+                    group.addTask { await oldTask.value; return true }
+                    group.addTask { try? await Task.sleep(for: .seconds(10)); return false }
+                    let first = await group.next() ?? false
+                    group.cancelAll()
+                    return first
+                }
+                if !finished { oldTask.cancel() }
+                guard let self, self.isRecording, self.liveASRGeneration == nextGeneration else { return }
+                self.finishSwap(to: engine, snapshot: snapshot)
+            }
+            return
+        }
+        oldTask?.cancel()
+        finishSwap(to: engine, snapshot: snapshot)
+    }
+
+    private func finishSwap(to engine: ASREngine, snapshot: Settings) {
+        commitOpenLiveLine()
+        startLiveASR(engine, snapshot: snapshot)
+        coordinator?.updateSettings(liveCoordinatorSettings())
+        pushLiveActivityUpdate()
+    }
+
+    /// Coordinator settings for the live session: background translation fallback and the active recognizer.
+    private func liveCoordinatorSettings() -> Settings {
+        var s = settings
+        if isBackgroundAppleTranslationActive { s.translatorEngine = .apple }
+        s.asrEngine = activeLiveASREngine ?? settings.asrEngine
+        return s
     }
 
     public func stopRecording() async {
@@ -1136,6 +1289,10 @@ public final class TranslateSession: ObservableObject {
             await coordinator?.finish()
         }
         coordinator = nil
+        liveSnapshot = nil
+        activeLiveASREngine = nil
+        pendingLiveInput = nil
+        liveRecognitionPaused = false
         livePartialTranslation = nil
         pendingUntranslatedText = ""
 
@@ -1195,7 +1352,7 @@ public final class TranslateSession: ObservableObject {
 
     private func handleLiveTranscript(text: String, time: Double, isFinal: Bool) {
         let cleaned = text.clean
-        if settings.asrEngine.isNonStreaming {
+        if (activeLiveASREngine ?? settings.asrEngine).isNonStreaming {
             handleNonStreamingTranscript(cleaned, time: time, isFinal: isFinal)
             return
         }
@@ -2731,10 +2888,19 @@ public final class TranslateSession: ObservableObject {
     public func refreshModelStates() {
         guard !isScreenshotDemoMode else { return }
         modelStateRefreshTask?.cancel()
+        SpeechActivity.preload()
         let nemotronRef = nemotron
         let hyMTRef = hyMT
         modelStateRefreshTask = Task { [weak self] in
+            let modelsRoot = self?.store.modelsDirectory
             let state = await Task.detached(priority: .userInitiated) {
+                // Free the space of removed models (e.g. the 4.3 GB Core ML Cohere 2B).
+                if let modelsRoot {
+                    for name in CohereCoreMLEngine.retiredModelFolders {
+                        let folder = modelsRoot.appendingPathComponent(name, isDirectory: true)
+                        if FileManager.default.fileExists(atPath: folder.path) { try? FileManager.default.removeItem(at: folder) }
+                    }
+                }
                 let nInstalled = nemotronRef.isInstalled
                 let nBytes: Int64 = nInstalled ? nemotronRef.installedSizeBytes : 0
                 let nIncomplete: Int64 = nInstalled ? 0 : nemotronRef.incompleteDownloadBytes

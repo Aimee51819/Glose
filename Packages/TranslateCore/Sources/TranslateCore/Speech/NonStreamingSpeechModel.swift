@@ -102,7 +102,6 @@ public enum NonStreamingModels {
         switch engine {
         case .apple, .nemotron: return nil
         case .cohereNano: return CohereCoreMLEngine.shared
-        case .cohere2BCoreML: return CohereCoreMLEngine.full2B
         case .cohere2BMLX: return Cohere2BMLXEngine.shared
         case .cohere2BGGUF: return Cohere2BGGUFEngine.shared
         }

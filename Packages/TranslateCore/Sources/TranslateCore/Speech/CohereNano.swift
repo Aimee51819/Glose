@@ -9,17 +9,19 @@ import Foundation
 /// Kept for call sites from the Nano-only version.
 public typealias CohereNanoEngine = CohereCoreMLEngine
 
-/// Cohere Transcribe 2.0 on Core ML via FluidAudio (encoder and word-timestamp heads on the Neural Engine).
-///  • Nano: FluidInference/cohere-transcribe-2.0-nano-coreml q8 (INT8 encoder, ~510 MB).
-///  • 2B: FluidInference/cohere-transcribe-2.0-coreml f16 (FP16 encoder only — INT8 destroys its output —
-///    ~4.3 GB; needs the increased-memory-limit entitlement, which Glose has).
+/// Cohere Transcribe 2.0 Nano on Core ML via FluidAudio (FluidInference/cohere-transcribe-2.0-nano-coreml q8,
+/// INT8 encoder, ~510 MB): encoder and word-timestamp heads on the Neural Engine.
+/// The Core ML 2B (FP16 encoder, 4.3 GB) was tried and removed: on an iPad M2 its encoder fell back to the CPU
+/// (~20 s per pass) and its Neural Engine compile blocked later Core ML compiles until a restart.
 public actor CohereCoreMLEngine: NonStreamingSpeechModel {
     public static let shared = CohereCoreMLEngine(variant: .nano)
-    public static let full2B = CohereCoreMLEngine(variant: .full2B)
 
     public enum Variant: Sendable {
-        case nano, full2B
+        case nano
     }
+
+    /// Folders of removed models, deleted at launch.
+    public static let retiredModelFolders = ["Cohere2B-CoreML"]
 
     private static let languages: Set<String> = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"]
 
@@ -43,15 +45,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
             files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-nano-coreml",
                                        folder: store.modelsDirectory.appendingPathComponent("CohereNano", isDirectory: true),
                                        label: "Cohere Nano")
-        case .full2B:
-            // Meeting Me 3.0 profile for the Core ML 2B: first preview at 0.8 s, then every 1.5 s.
-            info = NonStreamingModelInfo(
-                id: "cohere-2.0-2b-coreml", displayName: "Cohere 2B · Core ML", languages: Self.languages,
-                firstMS: 800, intervalMS: 1500, cooldownMS: 150, downloadSizeLabel: "~4.3 GB",
-                usesGPU: false, compileKind: "coreml.cohere-2.0-2b.align", wordTimestamps: true)
-            files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-coreml",
-                                       folder: store.modelsDirectory.appendingPathComponent("Cohere2B-CoreML", isDirectory: true),
-                                       label: "Cohere 2B · Core ML")
         }
     }
 
@@ -82,22 +75,23 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
             throw Failure(trf("请先在「设置 → 本地模型」下载 {0}。", en: "Download {0} in Settings → Local Models first.", info.displayName))
         }
         let folder = files.folder
-        let model: CohereAsrConfig.Model = variant == .nano ? .transcribe2Nano : .transcribe2
-        // Decoder: CPU, as on the Mac (on iPhone 15 Pro Max / iOS 27 the CPU step beat the ANE: 52 tokens in
-        // ~1.0 s vs ~1.6 s). On iPadOS 26.5 (M2) the INT8 decoder on the CPU produced garbage (broken UTF-8
-        // byte tokens, 251-token runaways) while the ANE and GPU were correct and fast, so below iOS 27 it runs
-        // on the Neural Engine (never the GPU: Glose transcribes in the background, where Metal is not allowed).
-        var decoderUnits: MLComputeUnits = .cpuOnly
-        if #unavailable(iOS 27) { decoderUnits = .cpuAndNeuralEngine }
-        // 2B: FP16 decoder (8 layers), the Neural Engine's native format; Meeting Me puts it on the GPU, which
-        // iOS forbids in the background.
-        if variant == .full2B { decoderUnits = .cpuAndNeuralEngine }
+        let model: CohereAsrConfig.Model = .transcribe2Nano
+        // Decoder on the Neural Engine. Measured at normal temperature (iOS 27, same 4 sentences): iPad M2 4.1 ms
+        // per token on the ANE vs 5.9 on the CPU, iPhone 15 Pro Max 4.9 vs 6.4 (an earlier CPU win on the iPhone
+        // was measured on a hot device). On iPadOS 26 the CPU INT8 decoder also produced garbage.
+        var decoderUnits: MLComputeUnits = .cpuAndNeuralEngine
         var encoderUnits: MLComputeUnits = .cpuAndNeuralEngine
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--cohere-encoder-gpu") { encoderUnits = .cpuAndGPU }
         if ProcessInfo.processInfo.arguments.contains("--cohere-encoder-cpu") { encoderUnits = .cpuOnly }
-        if ProcessInfo.processInfo.arguments.contains("--cohere-decoder-ane") { decoderUnits = .cpuAndNeuralEngine }
+        if ProcessInfo.processInfo.arguments.contains("--cohere-decoder-cpu") { decoderUnits = .cpuOnly }
         if ProcessInfo.processInfo.arguments.contains("--cohere-decoder-gpu") { decoderUnits = .cpuAndGPU }
+        #endif
+        // Word-timestamp heads: measured the same on the CPU and the Neural Engine (30-34 ms per pass on iPad M2
+        // and iPhone 15 Pro Max), so the more power-efficient ANE; never the GPU (background transcription).
+        var alignmentUnits: MLComputeUnits = .cpuAndNeuralEngine
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--cohere-align-cpu") { alignmentUnits = .cpuOnly }
         #endif
         let task = Task.detached(priority: .userInitiated) { () throws -> CoherePipeline.LoadedModels in
             let models = try await CoherePipeline.loadModels(
@@ -106,8 +100,7 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
                 encoderComputeUnits: encoderUnits,
                 decoderComputeUnits: decoderUnits,
                 wordTimestamps: true,
-                // Word-timestamp heads on the ANE (never the GPU: background transcription).
-                alignmentComputeUnits: .cpuAndNeuralEngine)
+                alignmentComputeUnits: alignmentUnits)
             // Exercise both encoder and decoder before the first live frame.
             _ = try await CoherePipeline().transcribe(audio: [Float](repeating: 0, count: 16000),
                                                        models: models, language: .english, maxNewTokens: 4)
@@ -131,8 +124,9 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         let lang = language.flatMap { CohereAsrConfig.Language(rawValue: $0) }
         let result = try await CoherePipeline().transcribe(audio: samples, models: models, language: lang)
         #if DEBUG
-        print(String(format: "COHERE_STAGES %@ encoder=%.0fms decoder=%.0fms tokens=%d", info.displayName,
-                     result.encoderSeconds * 1000, result.decoderSeconds * 1000, result.tokenIds.count))
+        print(String(format: "COHERE_STAGES %@ encoder=%.0fms decoder=%.0fms align=%.0fms total=%.0fms tokens=%d", info.displayName,
+                     result.encoderSeconds * 1000, result.decoderSeconds * 1000, result.alignmentSeconds * 1000,
+                     result.totalSeconds * 1000, result.tokenIds.count))
         #endif
         let words = (result.wordTimings ?? []).map {
             NonStreamingASR.Result.Word(word: $0.word, start: $0.startTime, end: $0.endTime)

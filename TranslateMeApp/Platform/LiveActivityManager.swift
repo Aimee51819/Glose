@@ -4,13 +4,24 @@ import Foundation
 /// Manages the iOS Dynamic Island & Lock Screen Live Activity during live transcription/translation.
 /// - Automatically starts when live transcription begins so backgrounding immediately shows Dynamic Island.
 /// - Displays live translation when translation is active, or live speech transcription when translation is off.
-/// - Throttles rapid partial updates to keep ActivityKit responsive and battery-friendly.
+/// - Updates are serialized (one in flight, always the newest state, never a stale one landing last) and paced
+///   to at most one per `minimumInterval`: ActivityKit throttles an activity that updates too often, which looked
+///   like the Dynamic Island freezing after a while.
+/// - A watchdog recreates the activity when the system ended / dismissed it or marked it stale, or when an update
+///   hangs, while recording continues.
 @MainActor
 final class LiveActivityManager {
     private var currentActivity: Activity<GloseLiveActivityAttributes>?
     private var lastUpdateAt: Date = .distantPast
     private var lastSentState: GloseLiveActivityAttributes.ContentState?
     private var pendingUpdateTask: Task<Void, Never>?
+    /// Newest state not yet sent; the single sender always takes the latest.
+    private var queuedState: GloseLiveActivityAttributes.ContentState?
+    private var sending = false
+    private var sendStartedAt: Date?
+    private var stateObserver: Task<Void, Never>?
+    private static let minimumInterval: TimeInterval = 1.0
+    private static let hungUpdateSeconds: TimeInterval = 8
 
     init() {
         cleanupOrphanedActivities()
@@ -51,30 +62,87 @@ final class LiveActivityManager {
             startedAt: startedAt
         )
 
+        // Watchdog: an update that never returns means ActivityKit stopped taking this activity's updates.
+        if sending, let started = sendStartedAt, Date().timeIntervalSince(started) > Self.hungUpdateSeconds {
+            #if DEBUG
+            print("LIVE_ACTIVITY update hung for \(Int(Date().timeIntervalSince(started))) s: recreating the activity")
+            #endif
+            restartActivity(with: state)
+            return
+        }
+
         if currentActivity == nil || currentActivity?.activityState != .active {
             startActivity(initialState: state)
             return
         }
 
-        if state == lastSentState {
+        if state == lastSentState && queuedState == nil {
             return
         }
+        queuedState = state
+        scheduleSend()
+    }
 
-        let now = Date()
-        let elapsed = now.timeIntervalSince(lastUpdateAt)
-        let modeChanged = (lastSentState?.isTranslating != state.isTranslating)
-            || (lastSentState?.engineBadge != state.engineBadge)
-            || (lastSentState?.isBackgroundApple != state.isBackgroundApple)
-
-        if modeChanged || elapsed >= 0.45 {
-            pushNow(state)
-        } else {
-            pendingUpdateTask?.cancel()
-            let delay = max(0.08, 0.45 - elapsed)
+    /// Sends the newest queued state when no update is in flight and the pacing interval has passed.
+    private func scheduleSend() {
+        guard !sending, queuedState != nil, pendingUpdateTask == nil else { return }
+        let wait = Self.minimumInterval - Date().timeIntervalSince(lastUpdateAt)
+        if wait > 0 {
             pendingUpdateTask = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(delay))
+                try? await Task.sleep(for: .seconds(wait))
                 guard let self, !Task.isCancelled else { return }
-                self.pushNow(state)
+                self.pendingUpdateTask = nil
+                self.scheduleSend()
+            }
+            return
+        }
+        guard let state = queuedState, let activity = currentActivity, activity.activityState == .active else { return }
+        queuedState = nil
+        guard state != lastSentState else { return }
+        sending = true
+        sendStartedAt = Date()
+        lastSentState = state
+        lastUpdateAt = Date()
+        Task { [weak self] in
+            await activity.update(ActivityContent(state: state, staleDate: nil))
+            guard let self else { return }
+            #if DEBUG
+            if let started = self.sendStartedAt, Date().timeIntervalSince(started) > 0.5 {
+                print(String(format: "LIVE_ACTIVITY slow update %.1f s", Date().timeIntervalSince(started)))
+            }
+            #endif
+            // Ignore completions from an activity that was replaced meanwhile.
+            guard self.currentActivity?.id == activity.id else { return }
+            self.sending = false
+            self.sendStartedAt = nil
+            self.scheduleSend()
+        }
+    }
+
+    private func restartActivity(with state: GloseLiveActivityAttributes.ContentState) {
+        let old = currentActivity
+        currentActivity = nil
+        sending = false
+        sendStartedAt = nil
+        queuedState = nil
+        if let old { Task { await old.end(nil, dismissalPolicy: .immediate) } }
+        startActivity(initialState: state)
+    }
+
+    /// Recreates the activity if the system ends, dismisses or stales it while recording.
+    private func observe(_ activity: Activity<GloseLiveActivityAttributes>) {
+        stateObserver?.cancel()
+        stateObserver = Task { [weak self] in
+            for await state in activity.activityStateUpdates {
+                guard let self, !Task.isCancelled else { return }
+                guard self.currentActivity?.id == activity.id else { return }
+                if state != .active, let last = self.queuedState ?? self.lastSentState {
+                    #if DEBUG
+                    print("LIVE_ACTIVITY state \(state): recreating the activity")
+                    #endif
+                    self.restartActivity(with: last)
+                    return
+                }
             }
         }
     }
@@ -93,27 +161,21 @@ final class LiveActivityManager {
             currentActivity = activity
             lastSentState = initialState
             lastUpdateAt = Date()
+            observe(activity)
         } catch {
             // Silently ignore if Dynamic Island / Live Activities are disabled by user or unsupported on device.
-        }
-    }
-
-    private func pushNow(_ state: GloseLiveActivityAttributes.ContentState) {
-        pendingUpdateTask?.cancel()
-        pendingUpdateTask = nil
-        guard let activity = currentActivity, activity.activityState == .active else { return }
-        lastSentState = state
-        lastUpdateAt = Date()
-        let content = ActivityContent(state: state, staleDate: nil)
-        Task {
-            await activity.update(content)
         }
     }
 
     func endActivity() {
         pendingUpdateTask?.cancel()
         pendingUpdateTask = nil
+        stateObserver?.cancel()
+        stateObserver = nil
         lastSentState = nil
+        queuedState = nil
+        sending = false
+        sendStartedAt = nil
         guard let activity = currentActivity else { return }
         currentActivity = nil
         Task {
