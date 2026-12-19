@@ -370,6 +370,14 @@ public final class TranslateSession: ObservableObject {
             secondaryText = ""
         }
 
+        if liveRecognitionPaused, let chosen = liveSnapshot?.asrEngine {
+            callback(true,
+                     trf("{0} 不支持后台运行", en: "{0} can't run in the background", chosen.title(in: lang)),
+                     tr("录音继续 · 回到前台后继续转录", en: "Still recording · transcription resumes when you return"),
+                     false, chosen.title(in: lang), false, liveSessionStartedAt)
+            return
+        }
+
         let badge: String
         if !isTranslating {
             badge = settings.asrEngine == .apple ? "Apple" : (settings.asrEngine == .nemotron ? "Nemotron" : settings.asrEngine.title(in: lang))
@@ -1144,15 +1152,12 @@ public final class TranslateSession: ObservableObject {
         }
     }
 
-    /// The engine that takes over while a GPU speech model can't run (app in the background): Apple Speech
-    /// (nothing to load) when its on-device pack for the language is installed; otherwise a local engine that
-    /// is already in memory; otherwise nil (recognition pauses and catches up on return).
+    /// The engine that takes over while a GPU speech model can't run (app in the background), for every GPU
+    /// speech model: Apple Speech (nothing to load) when the advanced setting allows it and its on-device pack
+    /// for the language is installed; otherwise nil: recognition pauses and the GPU model catches up on return.
     private func backgroundTakeover(for locale: String) async -> ASREngine? {
-        if locale != "auto", case .installed = await AppleSpeechASR.packState(for: locale) { return .apple }
-        if nemotronLoaded { return .nemotron }
-        for engine in ASREngine.nonStreamingCases where status(of: engine).loaded {
-            if let model = engine.nonStreamingModel, !model.info.usesGPU, model.supports(languageCode: locale) { return engine }
-        }
+        guard settings.gpuSpeechBackgroundAppleTakeover, locale != "auto" else { return nil }
+        if case .installed = await AppleSpeechASR.packState(for: locale) { return .apple }
         return nil
     }
 
@@ -1181,8 +1186,8 @@ public final class TranslateSession: ObservableObject {
                                          en: "{0} uses the GPU and can't run in the background: continuing with {1}, restored when you return.",
                                          name, takeover.title(in: self.lang), in: self.lang)
             } else {
-                self.noticeMessage = trf("{0} 使用 GPU，后台无法运行，且没有可用的 Apple 语音离线包：录音继续，回到前台后自动补上转录。",
-                                         en: "{0} uses the GPU and can't run in the background, and no Apple Speech pack is installed: recording continues and is transcribed when you return.",
+                self.noticeMessage = trf("{0} 不支持后台运行：录音继续，回到前台后自动补上转录。",
+                                         en: "{0} can't run in the background: recording continues and is transcribed when you return.",
                                          name, in: self.lang)
             }
             self.pushLiveActivityUpdate()

@@ -119,10 +119,21 @@ public final class WAVTrackWriter {
         try self.handle.seekToEnd()
     }
 
+    private var bytesSinceHeader: UInt32 = 0
+
     public func append(_ pcm16: Data) throws {
         guard !closed, !pcm16.isEmpty else { return }
         try handle.write(contentsOf: pcm16)
         dataBytes &+= UInt32(clamping: pcm16.count)
+        bytesSinceHeader &+= UInt32(clamping: pcm16.count)
+        // Keep the header current every ~5 s: if the app is killed mid-recording (force-quit in the background,
+        // jetsam), the file stays a valid WAV missing at most the last few seconds.
+        if bytesSinceHeader >= 160_000 {
+            bytesSinceHeader = 0
+            try handle.seek(toOffset: 0)
+            try handle.write(contentsOf: Self.makeHeader(dataBytes: dataBytes))
+            try handle.seekToEnd()
+        }
     }
 
     public func close() throws {

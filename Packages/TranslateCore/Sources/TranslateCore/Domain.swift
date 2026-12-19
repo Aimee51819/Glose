@@ -1225,6 +1225,10 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Advanced: ease off anyway at critical heat (iOS `thermalState == .critical`), even with
     /// `adaptivePerformance` off. On by default.
     public var forceEaseOffWhenCritical: Bool = true
+    /// Advanced, for every speech model that runs on the GPU (iOS forbids GPU work in the background): in the
+    /// background Apple Speech takes over when its on-device pack is installed. Off, or without the pack,
+    /// recognition pauses while recording continues, and the GPU model transcribes the gap on return.
+    public var gpuSpeechBackgroundAppleTakeover: Bool = true
 
     /// Heat-aware easing is active right now.
     public var easesOffForHeat: Bool {
@@ -1247,7 +1251,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, gpuSpeechBackgroundAppleTakeover, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1316,6 +1320,7 @@ public struct Settings: Codable, Equatable, Sendable {
         blockLocalAIWithGPUSpeech = try c.decodeIfPresent(Bool.self, forKey: .blockLocalAIWithGPUSpeech) ?? true
         adaptivePerformance = try c.decodeIfPresent(Bool.self, forKey: .adaptivePerformance) ?? false
         forceEaseOffWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .forceEaseOffWhenCritical) ?? true
+        gpuSpeechBackgroundAppleTakeover = try c.decodeIfPresent(Bool.self, forKey: .gpuSpeechBackgroundAppleTakeover) ?? true
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
         activeLLMProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeLLMProfileID)
         customQuickPrompts = try c.decodeIfPresent([QuickPrompt].self, forKey: .customQuickPrompts)
@@ -1365,6 +1370,7 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(blockLocalAIWithGPUSpeech, forKey: .blockLocalAIWithGPUSpeech)
         try c.encode(adaptivePerformance, forKey: .adaptivePerformance)
         try c.encode(forceEaseOffWhenCritical, forKey: .forceEaseOffWhenCritical)
+        try c.encode(gpuSpeechBackgroundAppleTakeover, forKey: .gpuSpeechBackgroundAppleTakeover)
         try c.encode(llmProfiles, forKey: .llmProfiles)
         try c.encodeIfPresent(activeLLMProfileID, forKey: .activeLLMProfileID)
         try c.encodeIfPresent(customQuickPrompts, forKey: .customQuickPrompts)

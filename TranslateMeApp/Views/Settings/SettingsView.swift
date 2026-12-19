@@ -377,6 +377,17 @@ struct SettingsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
+                        Toggle(tr("GPU 识别模型在后台时由 Apple 语音接手", en: "Apple Speech Takes Over GPU Models in the Background", in: l),
+                               isOn: $session.settings.gpuSpeechBackgroundAppleTakeover)
+                            .font(.subheadline)
+                        Text(tr("iOS 不允许在后台使用 GPU。使用 GPU 的识别模型（如 Cohere 2B）切到后台时，如已下载 Apple 语音离线包，由 Apple 语音继续转录；否则暂停识别、继续录音，回到前台后自动补上转录。关闭后一律暂停并补录。",
+                                en: "iOS doesn't allow GPU work in the background. When a GPU speech model (e.g. Cohere 2B) goes to the background, Apple Speech continues if its on-device pack is installed; otherwise recognition pauses while recording continues, and the gap is transcribed when you return. Off: always pause and catch up.",
+                                in: l))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
                         Toggle(tr("GPU 识别时禁止本地 AI 和 Apple 智能", en: "No On-Device AI with GPU Speech Models", in: l),
                                isOn: $session.settings.blockLocalAIWithGPUSpeech)
                             .font(.subheadline)

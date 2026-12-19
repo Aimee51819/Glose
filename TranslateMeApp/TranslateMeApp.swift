@@ -106,6 +106,7 @@ struct TranslateMeApp: App {
         s.settings.targetLanguage = "en"
         s.settings.aiTranslateCommittedOnly = false
         s.settings.nonStreamingVAD = !ProcessInfo.processInfo.arguments.contains("--no-vad")
+        s.settings.gpuSpeechBackgroundAppleTakeover = !ProcessInfo.processInfo.arguments.contains("--no-apple-takeover")
         if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "--seg"), let n = Int(ProcessInfo.processInfo.arguments[i + 1]) {
             s.settings.nonStreamingSegmentSeconds = n
         } else {
