@@ -38,18 +38,24 @@ public struct ModelLoadState: Equatable, Sendable {
 }
 
 /// Remembered load durations per model, kept apart for normal loads and first-compile loads.
+/// Same rule as Nemotron always had: only loads of at least `minimumSeconds` are remembered (a cache hit
+/// that finishes in a second never lowers the estimate), and the estimate is never below that minimum.
 public enum ModelLoadTimes {
+    public static let minimumSeconds = 15.0
+
     private static func key(_ id: String, _ firstCompile: Bool) -> String {
         "glose.load.\(id).\(firstCompile ? "compile" : "warm")"
     }
 
-    public static func estimate(id: String, firstCompile: Bool) -> Double? {
+    /// Remembered duration, or `fallback` (e.g. a legacy key); never below `minimumSeconds`.
+    public static func estimate(id: String, firstCompile: Bool, fallback: Double? = nil) -> Double {
         let value = UserDefaults.standard.double(forKey: key(id, firstCompile))
-        return value > 0 ? value : nil
+        let remembered = value > 0 ? value : fallback
+        return max(minimumSeconds, remembered ?? minimumSeconds)
     }
 
     public static func record(id: String, seconds: Double, firstCompile: Bool) {
-        guard seconds > 0.05 else { return }
+        guard seconds >= minimumSeconds else { return }
         UserDefaults.standard.set(seconds, forKey: key(id, firstCompile))
     }
 }
@@ -118,14 +124,12 @@ public enum ModelLoadRun {
         compileKind: String?,
         compileTitle: String? = nil,
         compileDetail: String? = nil,
-        minimumEstimate: Double = 0,
         update: @escaping @MainActor (ModelLoadState?) -> Void,
         _ work: @escaping @Sendable () async throws -> T
     ) async throws -> T {
         let firstCompile = compileKind.map { !FirstCompileMonitor.isWarm($0) } ?? false
         let started = Date()
-        let remembered = ModelLoadTimes.estimate(id: id, firstCompile: firstCompile)
-        let estimate = remembered.map { max($0, minimumEstimate) } ?? (minimumEstimate > 0 ? minimumEstimate : nil)
+        let estimate: Double? = ModelLoadTimes.estimate(id: id, firstCompile: firstCompile)
         await MainActor.run {
             update(ModelLoadState(modelName: name, startedAt: started, estimatedSeconds: estimate, isFirstCompile: firstCompile))
             if firstCompile, let kind = compileKind {

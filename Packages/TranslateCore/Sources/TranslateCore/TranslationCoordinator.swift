@@ -35,12 +35,12 @@ public final class TranslationCoordinator {
     private var revisablePreview: Bool { settings.asrEngine.isNonStreaming }
     private let forceLiveLocalAI: Bool
 
-    /// Committed-only: no preview translations, muted untranslated text instead. With the advanced heat setting
-    /// on, also for on-device translators while the device is hot (previews re-run the translator for every
-    /// revision); online (LAN / cloud) LLMs are never affected.
+    /// Committed-only: no preview translations, muted untranslated text instead. Also while easing off for heat
+    /// (Settings.easesOffForHeat), for the on-device LLM translators only (local AI, Apple Intelligence):
+    /// previews re-run the model for every revision. Apple Translate (light, and already a beat behind) and
+    /// online (LAN / cloud) LLMs are never affected.
     private var isCommittedOnlyMode: Bool {
-        if settings.adaptivePerformance && ThermalPolicy.isHot
-            && [.hyMT, .appleIntelligence, .apple].contains(settings.translatorEngine) { return true }
+        if settings.easesOffForHeat && [.hyMT, .appleIntelligence].contains(settings.translatorEngine) { return true }
         return isCommittedOnlyBySettings
     }
 

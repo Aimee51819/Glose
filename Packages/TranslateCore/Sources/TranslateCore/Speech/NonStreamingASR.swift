@@ -22,12 +22,15 @@ public enum NonStreamingASR {
         public var segmentSeconds = NonStreamingASR.defaultSeconds
         /// Glose: heat-aware pacing (Settings.adaptivePerformance). Off = Meeting Me timings exactly.
         public var adaptive = false
+        /// Glose: ease off at critical heat even when `adaptive` is off (Settings.forceEaseOffWhenCritical).
+        public var forceWhenCritical = false
 
         public init(firstMS: Int, intervalMS: Int, cooldownMS: Int, wordTimestamps: Bool,
-                    useVAD: Bool = false, segmentSeconds: Int = NonStreamingASR.defaultSeconds, adaptive: Bool = false) {
+                    useVAD: Bool = false, segmentSeconds: Int = NonStreamingASR.defaultSeconds,
+                    adaptive: Bool = false, forceWhenCritical: Bool = false) {
             self.firstMS = firstMS; self.intervalMS = intervalMS; self.cooldownMS = cooldownMS
             self.wordTimestamps = wordTimestamps; self.useVAD = useVAD; self.segmentSeconds = segmentSeconds
-            self.adaptive = adaptive
+            self.adaptive = adaptive; self.forceWhenCritical = forceWhenCritical
         }
     }
 
@@ -189,7 +192,7 @@ public enum NonStreamingASR {
         // Never re-emit its text. If the prefix changes, retry with uncommitted audio alone.
         var context = Data(), confirmed = ""
         // Glose: adaptive pacing (decode latency + device heat) on top of the Meeting Me timings.
-        var pacing = NonStreamingPacing(enabled: profile.adaptive)
+        var pacing = NonStreamingPacing(adaptive: profile.adaptive, forceWhenCritical: profile.forceWhenCritical)
         func decode(_ aligned: Bool = false) async throws -> Result {
             try Task.checkCancellation()
             let began = ContinuousClock.now

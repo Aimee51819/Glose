@@ -1211,6 +1211,14 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Advanced: slow on-device speech re-decoding and pause on-device preview translations as the device
     /// heats up. Off = Meeting Me 3.0 behavior exactly. Never affects online (LAN / cloud) LLM requests.
     public var adaptivePerformance: Bool = false
+    /// Advanced: ease off anyway at critical heat (iOS `thermalState == .critical`), even with
+    /// `adaptivePerformance` off. On by default.
+    public var forceEaseOffWhenCritical: Bool = true
+
+    /// Heat-aware easing is active right now.
+    public var easesOffForHeat: Bool {
+        (adaptivePerformance && ThermalPolicy.isHot) || (forceEaseOffWhenCritical && ThermalPolicy.isCritical)
+    }
     public var llmProfiles: [LLMProfile] = []
     public var activeLLMProfileID: UUID? = nil
     public var customQuickPrompts: [QuickPrompt]? = nil
@@ -1228,7 +1236,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1296,6 +1304,7 @@ public struct Settings: Codable, Equatable, Sendable {
         nonStreamingSegmentSeconds = try c.decodeIfPresent(Int.self, forKey: .nonStreamingSegmentSeconds) ?? NonStreamingASR.defaultSeconds
         blockLocalAIWithGPUSpeech = try c.decodeIfPresent(Bool.self, forKey: .blockLocalAIWithGPUSpeech) ?? true
         adaptivePerformance = try c.decodeIfPresent(Bool.self, forKey: .adaptivePerformance) ?? false
+        forceEaseOffWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .forceEaseOffWhenCritical) ?? true
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
         activeLLMProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeLLMProfileID)
         customQuickPrompts = try c.decodeIfPresent([QuickPrompt].self, forKey: .customQuickPrompts)
@@ -1344,6 +1353,7 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(nonStreamingSegmentSeconds, forKey: .nonStreamingSegmentSeconds)
         try c.encode(blockLocalAIWithGPUSpeech, forKey: .blockLocalAIWithGPUSpeech)
         try c.encode(adaptivePerformance, forKey: .adaptivePerformance)
+        try c.encode(forceEaseOffWhenCritical, forKey: .forceEaseOffWhenCritical)
         try c.encode(llmProfiles, forKey: .llmProfiles)
         try c.encodeIfPresent(activeLLMProfileID, forKey: .activeLLMProfileID)
         try c.encodeIfPresent(customQuickPrompts, forKey: .customQuickPrompts)

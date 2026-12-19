@@ -351,8 +351,19 @@ struct SettingsView: View {
                         Toggle(tr("过热时自动降载", en: "Ease Off When Hot", in: l),
                                isOn: $session.settings.adaptivePerformance)
                             .font(.subheadline)
-                        Text(tr("设备发热时，整句识别模型放慢重新识别的频率，本地翻译只翻译已确认的句子。不影响联网 AI。关闭时按原始节奏运行。",
-                                en: "When the device gets hot, whole-utterance speech models re-recognize less often and on-device translation only translates confirmed sentences. Online AI is not affected. Off: original pacing.",
+                        Text(tr("设备发热时，整句识别模型放慢重新识别的频率，本地 AI 和 Apple 智能翻译只翻译已确认的句子。不影响 Apple 翻译和联网 AI。关闭时按原始节奏运行。",
+                                en: "When the device gets hot, whole-utterance speech models re-recognize less often and local AI / Apple Intelligence translation only translates confirmed sentences. Apple Translate and online AI are not affected. Off: original pacing.",
+                                in: l))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle(tr("严重过热时强制降载", en: "Always Ease Off When Critically Hot", in: l),
+                               isOn: $session.settings.forceEaseOffWhenCritical)
+                            .font(.subheadline)
+                        Text(tr("系统报告严重过热时，即使关闭了上面的自动降载也会降载，避免卡顿或被系统降频。关闭后严重过热也不降载。",
+                                en: "When the system reports critical heat, ease off even with the setting above off, to avoid stutters and throttling. Off: never ease off.",
                                 in: l))
                             .font(.caption)
                             .foregroundStyle(.secondary)

@@ -642,9 +642,8 @@ public final class TranslateSession: ObservableObject {
     // MARK: - Nemotron Background Auto-Preload
 
     public var nemotronEstimatedLoadSeconds: Double {
-        let savedEstimate = ModelLoadTimes.estimate(id: "nemotron-3.5-coreml", firstCompile: false)
-            ?? UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
-        return max(15.0, savedEstimate ?? 15.0)
+        ModelLoadTimes.estimate(id: "nemotron-3.5-coreml", firstCompile: false,
+                                fallback: UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double)
     }
 
     public func startNemotronBackgroundPreloadIfNeeded() {
@@ -667,7 +666,6 @@ public final class TranslateSession: ObservableObject {
             do {
                 try await ModelLoadRun.perform(
                     id: "nemotron-3.5-coreml", name: "Nemotron 3.5", compileKind: "coreml.nemotron-3.5",
-                    minimumEstimate: 15,
                     update: { [weak self] state in self?.backgroundNemotronLoadState = state }
                 ) {
                     _ = try await engine.preload()
@@ -875,8 +873,7 @@ public final class TranslateSession: ObservableObject {
                 if alreadyLoaded {
                     nemotronLoaded = true
                 } else {
-                    let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
-                    let estimated = max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+                    let estimated = nemotronEstimatedLoadSeconds
                     let loadStart = nemotronPreloadStartedAt ?? Date()
                     nemotronPreloadStartedAt = loadStart
                     let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
@@ -899,9 +896,7 @@ public final class TranslateSession: ObservableObject {
                             do {
                                 _ = try await engine.preload()
                                 let actualDuration = Date().timeIntervalSince(loadStart)
-                                if actualDuration >= 15.0 {
-                                    UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
-                                }
+                                ModelLoadTimes.record(id: "nemotron-3.5-coreml", seconds: actualDuration, firstCompile: false)
                                 await MainActor.run {
                                     self.nemotronLoaded = true
                                     self.isNemotronPreloading = false
@@ -1084,7 +1079,8 @@ public final class TranslateSession: ObservableObject {
                         language: snapshot.speechLocale,
                         profile: model.liveProfile(useVAD: snapshot.nonStreamingVAD,
                                                    segmentSeconds: snapshot.nonStreamingSegmentSeconds,
-                                                   adaptive: snapshot.adaptivePerformance),
+                                                   adaptive: snapshot.adaptivePerformance,
+                                                   forceWhenCritical: snapshot.forceEaseOffWhenCritical),
                         warn: { [weak self] message in await MainActor.run { self?.noticeMessage = message } },
                         emit: emit
                     )
@@ -2129,8 +2125,7 @@ public final class TranslateSession: ObservableObject {
                 if alreadyLoaded {
                     nemotronLoaded = true
                 } else {
-                    let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
-                    let estimated = max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+                    let estimated = nemotronEstimatedLoadSeconds
                     let loadStart = nemotronPreloadStartedAt ?? Date()
                     nemotronPreloadStartedAt = loadStart
                     let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
@@ -2148,9 +2143,7 @@ public final class TranslateSession: ObservableObject {
 
                     _ = try await nemotron.preload()
                     let actualDuration = Date().timeIntervalSince(loadStart)
-                    if actualDuration >= 15.0 {
-                        UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
-                    }
+                    ModelLoadTimes.record(id: "nemotron-3.5-coreml", seconds: actualDuration, firstCompile: false)
                     nemotronLoaded = true
                     isNemotronPreloading = false
                     nemotronPreloadStartedAt = nil
@@ -2230,7 +2223,7 @@ public final class TranslateSession: ObservableObject {
                     guard let model = asrEngine.nonStreamingModel else { break }
                     try await self?.loadNonStreamingModel(asrEngine)
                     try await model.run(frames: asrFrames, language: localeCode,
-                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec, adaptive: snapshot.adaptivePerformance),
+                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec, adaptive: snapshot.adaptivePerformance, forceWhenCritical: snapshot.forceEaseOffWhenCritical),
                                         emit: emit)
                 }
             } catch is CancellationError {
@@ -2355,8 +2348,7 @@ public final class TranslateSession: ObservableObject {
                 if alreadyLoaded {
                     nemotronLoaded = true
                 } else {
-                    let savedEstimate = UserDefaults.standard.object(forKey: Self.nemotronLoadDurationKey) as? Double
-                    let estimated = max(15.0, (savedEstimate ?? 0) >= 15.0 ? (savedEstimate ?? 15.0) : 15.0)
+                    let estimated = nemotronEstimatedLoadSeconds
                     let loadStart = nemotronPreloadStartedAt ?? Date()
                     nemotronPreloadStartedAt = loadStart
                     let initialElapsed = max(0, Date().timeIntervalSince(loadStart))
@@ -2374,9 +2366,7 @@ public final class TranslateSession: ObservableObject {
 
                     _ = try await nemotron.preload()
                     let actualDuration = Date().timeIntervalSince(loadStart)
-                    if actualDuration >= 15.0 {
-                        UserDefaults.standard.set(actualDuration, forKey: Self.nemotronLoadDurationKey)
-                    }
+                    ModelLoadTimes.record(id: "nemotron-3.5-coreml", seconds: actualDuration, firstCompile: false)
                     nemotronLoaded = true
                     isNemotronPreloading = false
                     nemotronPreloadStartedAt = nil
@@ -2522,7 +2512,7 @@ public final class TranslateSession: ObservableObject {
                     guard let model = asrEngine.nonStreamingModel else { break }
                     try await self?.loadNonStreamingModel(asrEngine)
                     try await model.run(frames: asrFrames, language: localeCode,
-                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec, adaptive: snapshot.adaptivePerformance),
+                                        profile: model.liveProfile(useVAD: vadOn, segmentSeconds: segSec, adaptive: snapshot.adaptivePerformance, forceWhenCritical: snapshot.forceEaseOffWhenCritical),
                                         emit: emit)
                 }
             } catch is CancellationError {
