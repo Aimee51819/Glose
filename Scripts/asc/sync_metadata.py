@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Push metadata/<locale>.json to App Store Connect for the editable iOS version.
-Existing locales: only whatsNew is updated (live copy is kept). New locales: everything.
-Usage: python3 sync_metadata.py [--dry-run] [locale ...]"""
+Existing locales: only whatsNew is updated (live copy is kept) unless --full (description, keywords,
+promotional text, What's New and URLs of the new version). New locales: everything.
+Usage: python3 sync_metadata.py [--dry-run] [--full] [locale ...]"""
 import json, os, sys
 from asc_client import get_all, req
 from locales import ASC_LOCALES
 
 APP = "6845801950"
 dry = "--dry-run" in sys.argv
+full = "--full" in sys.argv
 only = [a for a in sys.argv[1:] if not a.startswith("--")] or list(ASC_LOCALES)
 
 ver = next(v for v in get_all(f"/apps/{APP}/appStoreVersions", {"filter[platform]": "IOS"})
@@ -21,10 +23,11 @@ for loc in only:
     d = json.load(open(f"metadata/{loc}.json"))
     vattrs = {k: d[k] for k in ("description", "keywords", "promotionalText", "whatsNew", "supportUrl", "marketingUrl")}
     if loc in vlocs:
-        action = "update whatsNew"
+        attrs = vattrs if full else {"whatsNew": d["whatsNew"]}
+        action = "update " + ("all copy" if full else "whatsNew")
         if not dry:
             req("PATCH", f"/appStoreVersionLocalizations/{vlocs[loc]['id']}", json={"data": {
-                "type": "appStoreVersionLocalizations", "id": vlocs[loc]["id"], "attributes": {"whatsNew": d["whatsNew"]}}})
+                "type": "appStoreVersionLocalizations", "id": vlocs[loc]["id"], "attributes": attrs}})
     else:
         action = "create"
         if not dry:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Replace the iPhone 6.9" and iPad 13" screenshots of every locale with the posters, in priority order.
-Usage: python3 sync_screenshots.py [--dry-run] [locale ...]"""
+Usage: python3 sync_screenshots.py [--dry-run] [--iphone-only] [locale ...]"""
 import hashlib, os, sys, pathlib, requests
 from asc_client import get_all, req
 from locales import ASC_LOCALES
@@ -14,6 +14,8 @@ ORDER = {
                                        "06_privacy_archive_ipad", "05_ondevice_models_ipad", "04_vision_chat_ipad"]),
 }
 dry = "--dry-run" in sys.argv
+if "--iphone-only" in sys.argv:
+    ORDER = {k: v for k, v in ORDER.items() if k == "APP_IPHONE_67"}
 only = [a for a in sys.argv[1:] if not a.startswith("--")] or list(ASC_LOCALES)
 
 ver = next(v for v in get_all(f"/apps/{APP}/appStoreVersions", {"filter[platform]": "IOS"})
