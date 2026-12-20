@@ -7,7 +7,7 @@
 ### 专为 iPhone 与 iPad 打造的 100% 端侧实时双语字幕、电影字幕板与本地部署离线 AI 助手
 
 <p>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-057D66.svg?style=flat-square" alt="MIT 开源协议" /></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-057D66.svg?style=flat-square" alt="GPL-3.0 开源协议" /></a>
   <img src="https://img.shields.io/badge/Platform-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="系统要求" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20端侧本地%20%C2%B7%20零账号-057D66.svg?style=flat-square" alt="隐私保护" />
   <img src="https://img.shields.io/badge/Price-完全免费开源-8F4F24.svg?style=flat-square" alt="完全免费" />
@@ -121,7 +121,7 @@
 | 语音识别 | Apple 语音 · **NVIDIA Nemotron** | Apple 语音 · **NVIDIA Nemotron** · Qwen ASR |
 | 翻译引擎 | Apple 翻译 · **腾讯 Hy-MT** · **阿里 Qwen** · 自有 API | Apple 翻译 · **Hy-MT** · Ollama / llama-server · 在线 API |
 | 特色体验 | **电影物理字幕板** · **iPad 3/4+1/4 分屏** · **Qwen 视觉** | **隐身浮窗模式** · **本地 RAG 知识库** · 桌面会议辅助 |
-| 开源协议 | MIT License | GitHub 开源 |
+| 开源协议 | GPL-3.0 License | GitHub 开源 |
 
 ---
 
@@ -153,4 +153,4 @@ swift test --package-path Packages/TranslateCore
 
 - **隐私政策**：[PRIVACY.md](../PRIVACY.md) — 开发者不收集任何数据，无后台服务器与追踪器。
 - **使用支持与反馈**：[SUPPORT.md](../SUPPORT.md) · [GitHub Issues](https://github.com/Zonghang-FU/Glose/issues) · 联系邮箱：`infra-13paper@icloud.com`
-- **开源协议**：本项目本体采用 [**MIT License**](../LICENSE) 开源（兼容 Apple App Store 分发），第三方组件与可选下载模型各自遵守对应原始开源协议。
+- **开源协议**：本项目本体采用 [**GPL-3.0 License**](../LICENSE) 开源，第三方组件与可选下载模型各自遵守对应原始开源协议。

@@ -7,7 +7,7 @@
 ### 100% On-Device Live Bilingual Subtitles, Cinema Mode & Offline Local LLM Assistant for iPhone and iPad
 
 <p>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-057D66.svg?style=flat-square" alt="MIT License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-057D66.svg?style=flat-square" alt="GPL-3.0 License" /></a>
   <img src="https://img.shields.io/badge/Platform-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20On--Device%20%C2%B7%20Zero%20Accounts-057D66.svg?style=flat-square" alt="Privacy" />
   <img src="https://img.shields.io/badge/Price-100%25%20Free-8F4F24.svg?style=flat-square" alt="Free" />
@@ -131,7 +131,7 @@ Glose and [**Meeting Me**](https://github.com/Zonghang-FU/Meeting-Me) share the 
 | Speech Recognition | Apple Speech · **NVIDIA Nemotron** | Apple Speech · **NVIDIA Nemotron** · Qwen ASR |
 | Local & Cloud Translation | Apple Translate · **Tencent Hy-MT** · **Alibaba Qwen** · BYOK APIs | Apple Translate · **Hy-MT** · Ollama / llama-server · Cloud APIs |
 | Signature Experience | **Cinema Mode**, **iPad Split View**, **Qwen Vision** | **Stealth Window**, **Local RAG Knowledge Base**, Floating Caption Bar |
-| License | MIT License | Open Source on GitHub |
+| License | GPL-3.0 License | Open Source on GitHub |
 
 ---
 
@@ -188,4 +188,4 @@ Translate_Me/
 
 - **Privacy Policy:** [PRIVACY.md](PRIVACY.md) — Zero developer servers, zero analytics, API keys stored strictly in Apple Keychain.
 - **Support & Feedback:** [SUPPORT.md](SUPPORT.md) · [GitHub Issues](https://github.com/Zonghang-FU/Glose/issues) · Email: `infra-13paper@icloud.com`
-- **License:** Released under the [**MIT License**](LICENSE). Third-party open-source components and downloadable model weights retain their respective licenses (Apache 2.0, MIT, NVIDIA Open Model License).
+- **License:** Released under the [**GPL-3.0 License**](LICENSE). Third-party open-source components and downloadable model weights retain their respective licenses (Apache 2.0, MIT, NVIDIA Open Model License).

@@ -7,7 +7,7 @@
 ### ترجمة ثنائية اللغة مباشرة، وضع السينما، ومساعد LLM محلي بالكامل بدون إنترنت على iPhone و iPad
 
 <p>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-057D66.svg?style=flat-square" alt="MIT License" /></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-057D66.svg?style=flat-square" alt="GPL-3.0 License" /></a>
   <img src="https://img.shields.io/badge/Platform-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20محلي%20%C2%B7%20بدون%20حساب-057D66.svg?style=flat-square" alt="Privacy" />
   <img src="https://img.shields.io/badge/Price-مجاني%20بالكامل-8F4F24.svg?style=flat-square" alt="Free" />
@@ -129,6 +129,6 @@ swift test --package-path Packages/TranslateCore
 
 - **سياسة الخصوصية:** [PRIVACY.md](../PRIVACY.md)
 - **الدعم والملاحظات:** [SUPPORT.md](../SUPPORT.md) · [GitHub Issues](https://github.com/Zonghang-FU/Glose/issues) · البريد: `infra-13paper@icloud.com`
-- **الترخيص:** منشور بموجب [**رخصة MIT**](../LICENSE).
+- **الترخيص:** منشور بموجب [**رخصة GPL-3.0**](../LICENSE).
 
 </div>

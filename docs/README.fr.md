@@ -7,7 +7,7 @@
 ### Sous-titres bilingues en direct, Mode Cinéma et Assistant LLM local 100 % hors ligne sur iPhone et iPad
 
 <p>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/Licence-MIT-057D66.svg?style=flat-square" alt="Licence MIT" /></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/Licence-GPL--3.0-057D66.svg?style=flat-square" alt="Licence GPL-3.0" /></a>
   <img src="https://img.shields.io/badge/Plateforme-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Plateforme" />
   <img src="https://img.shields.io/badge/Confidentialit%C3%A9-100%25%20Local%20%C2%B7%20Sans%20compte-057D66.svg?style=flat-square" alt="Confidentialité" />
   <img src="https://img.shields.io/badge/Prix-100%25%20Gratuit-8F4F24.svg?style=flat-square" alt="Gratuit" />
@@ -130,4 +130,4 @@ Ouvrez `TranslateMe.xcodeproj` dans **Xcode 16+**, sélectionnez votre équipe d
 
 - **Confidentialité :** [PRIVACY.md](../PRIVACY.md)
 - **Support :** [SUPPORT.md](../SUPPORT.md) · [GitHub Issues](https://github.com/Zonghang-FU/Glose/issues) · Contact : `infra-13paper@icloud.com`
-- **Licence :** Publié sous [**Licence MIT**](../LICENSE).
+- **Licence :** Publié sous [**Licence GPL-3.0**](../LICENSE).

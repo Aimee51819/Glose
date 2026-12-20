@@ -347,6 +347,7 @@ public final class TranslateSession: ObservableObject {
     }
 
     public var isASRReadyForInstantStart: Bool {
+        if isScreenshotDemoMode { return true }      // store screenshots show the model ready (green)
         switch settings.asrEngine {
         case .apple: return true
         case .nemotron: return nemotronLoaded

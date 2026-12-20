@@ -533,7 +533,7 @@ struct SettingsView: View {
                         .tint(.jade)
                         .padding(.top, 4)
 
-                    Text(tr("本软件采用 MIT 开源协议发布 · Copyright © 2026 Zonghang FU", en: "Released under the MIT License · Copyright © 2026 Zonghang FU", in: l))
+                    Text(trLegal("本软件采用 GPL-3.0 开源协议发布 · Copyright © 2026 Zonghang FU", en: "Released under the GPL-3.0 License · Copyright © 2026 Zonghang FU", in: l))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                         .padding(.top, 2)
@@ -593,7 +593,7 @@ struct AboutLicensesView: View {
                     Text("Stand with Jensen.")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.jade)
-                    Text("Copyright © 2026 Zonghang FU · MIT License")
+                    Text("Copyright © 2026 Zonghang FU · GPL-3.0 License")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -657,10 +657,10 @@ struct AboutLicensesView: View {
             Section(trLegal("开源组件与模型许可", en: "Open-Source Components & Model Licenses", in: lang)) {
                 licenseItem(
                     name: "Glose: Transcribe & Translate",
-                    license: "MIT License",
+                    license: "GPL-3.0 License",
                     detail: trLegal(
-                        "Copyright © 2026 Zonghang FU。\n许可说明：本应用本体源代码采用 MIT 开源协议发布（兼容 Apple App Store 分发），允许在保留原始版权与许可声明的前提下自由使用、复制、修改、合并与再分发；联系邮箱：infra-13paper@icloud.com。",
-                        en: "Copyright © 2026 Zonghang FU.\nLicense terms: Glose application source code is released under the MIT License (compatible with Apple App Store distribution), permitting use, modification, and redistribution provided the copyright and permission notices are retained. Contact: infra-13paper@icloud.com.",
+                        "Copyright © 2026 Zonghang FU。\n许可说明：本应用本体源代码采用 GPL-3.0 开源协议发布（https://github.com/Zonghang-FU/Glose#GPL-3.0-1-ov-file）。可以自由使用、研究、修改与再分发；再分发本软件或其修改版时，须以相同的 GPL-3.0 协议公开源代码，并保留版权与许可声明。联系邮箱：infra-13paper@icloud.com。",
+                        en: "Copyright © 2026 Zonghang FU.\nLicense terms: Glose application source code is released under the GPL-3.0 License (https://github.com/Zonghang-FU/Glose#GPL-3.0-1-ov-file). You may use, study, modify and redistribute it; anyone who redistributes Glose or a modified version must release the source under the same GPL-3.0 terms and keep the copyright and license notices. Contact: infra-13paper@icloud.com.",
                         in: lang
                     )
                 )
@@ -1062,16 +1062,16 @@ struct PerfLogView: View {
         let l = lang
         List {
             if log.records.isEmpty {
-                Text("还没有记录。每次实时转录、文件转录、语音输入和 AI 问答都会自动记录在这里。")
+                Text(tr("还没有记录。每次实时转录、文件转录、语音输入和 AI 问答都会自动记录在这里。", en: "No records yet. Every live transcription, file transcription, voice input and AI question is logged here automatically.", in: l))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
-                Section("按模型汇总") {
+                Section(tr("按模型汇总", en: "Summary by Model", in: l)) {
                     ForEach(models.filter { modelFilter == nil || $0 == modelFilter }, id: \.self) { model in
                         PerfModelSummaryRow(model: model, records: log.records.filter { $0.model == model }, lang: l)
                     }
                 }
-                Section("记录（\(filtered.count)）") {
+                Section(trf("记录（{0}）", en: "Records ({0})", String(filtered.count), in: l)) {
                     ForEach(filtered) { r in
                         NavigationLink {
                             PerfRecordDetailView(record: r, lang: l)
@@ -1082,13 +1082,13 @@ struct PerfLogView: View {
                 }
             }
         }
-        .navigationTitle("性能记录")
+        .navigationTitle(tr("性能记录", en: "Performance Log", in: l))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
                     Button { modelFilter = nil } label: {
-                        Label("全部模型", systemImage: modelFilter == nil ? "checkmark" : "")
+                        Label(tr("全部模型", en: "All Models", in: l), systemImage: modelFilter == nil ? "checkmark" : "")
                     }
                     ForEach(models, id: \.self) { m in
                         Button { modelFilter = m } label: { Label(m, systemImage: modelFilter == m ? "checkmark" : "") }
@@ -1097,11 +1097,11 @@ struct PerfLogView: View {
                     Image(systemName: modelFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
                 }
                 Menu {
-                    ShareLink(item: log.csv(), preview: SharePreview("Glose 性能记录.csv")) {
-                        Label("导出记录（CSV）", systemImage: "tablecells")
+                    ShareLink(item: log.csv(), preview: SharePreview(tr("Glose 性能记录.csv", en: "Glose Performance Log.csv", in: l))) {
+                        Label(tr("导出记录（CSV）", en: "Export Records (CSV)", in: l), systemImage: "tablecells")
                     }
-                    ShareLink(item: log.timelineCSV(), preview: SharePreview("Glose 每分钟明细.csv")) {
-                        Label("导出每分钟明细（CSV）", systemImage: "chart.xyaxis.line")
+                    ShareLink(item: log.timelineCSV(), preview: SharePreview(tr("Glose 每分钟明细.csv", en: "Glose Per-Minute Details.csv", in: l))) {
+                        Label(tr("导出每分钟明细（CSV）", en: "Export Per-Minute Details (CSV)", in: l), systemImage: "chart.xyaxis.line")
                     }
                 } label: {
                     Image(systemName: "square.and.arrow.up")
@@ -1111,14 +1111,14 @@ struct PerfLogView: View {
                     .disabled(log.records.isEmpty)
             }
         }
-        .confirmationDialog("清空全部性能记录？", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("清空", role: .destructive) { log.clear() }
+        .confirmationDialog(tr("清空全部性能记录？", en: "Clear all performance records?", in: l), isPresented: $confirmClear, titleVisibility: .visible) {
+            Button(tr("清空", en: "Clear", in: l), role: .destructive) { log.clear() }
         }
     }
 }
 
-private func perfMinutes(_ seconds: Double) -> String {
-    seconds >= 60 ? String(format: "%.1f 分钟", seconds / 60) : String(format: "%.0f 秒", seconds)
+private func perfMinutes(_ seconds: Double, in lang: AppLanguage = L10n.current) -> String {
+    seconds >= 60 ? String(format: tr("%.1f 分钟", en: "%.1f min", in: lang), seconds / 60) : String(format: tr("%.0f 秒", en: "%.0f s", in: lang), seconds)
 }
 
 /// Averages of one model over all its records.
@@ -1128,6 +1128,7 @@ struct PerfModelSummaryRow: View {
     let lang: AppLanguage
 
     var body: some View {
+        let l = lang
         let transcriptions = records.filter { $0.kind != .aiQuestion }
         let ai = records.filter { $0.kind == .aiQuestion }
         let totalTime = transcriptions.reduce(0) { $0 + $1.durationSeconds }
@@ -1142,27 +1143,27 @@ struct PerfModelSummaryRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(model).font(.subheadline.weight(.semibold))
             if !transcriptions.isEmpty {
-                Text("\(transcriptions.count) 次转录 · 共 \(perfMinutes(totalTime))")
+                Text(trf("{0} 次转录 · 共 {1}", en: "{0} transcriptions · {1} total", String(transcriptions.count), perfMinutes(totalTime, in: l), in: l))
                     .font(.caption)
                 if passes > 0 {
-                    Text(String(format: "每秒计算 %.2f 秒 · 每次识别 %.0f ms", totalTime > 0 ? compute / totalTime : 0, compute * 1000 / Double(passes))
-                         + (rtfs.isEmpty ? "" : String(format: " · 实时系数 %.2f", rtfs.reduce(0, +) / Double(rtfs.count))))
+                    Text(String(format: tr("每秒计算 %.2f 秒 · 每次识别 %.0f ms", en: "%.2f s compute per second · %.0f ms per pass", in: l), totalTime > 0 ? compute / totalTime : 0, compute * 1000 / Double(passes))
+                         + (rtfs.isEmpty ? "" : String(format: tr(" · 实时系数 %.2f", en: " · real-time factor %.2f", in: l), rtfs.reduce(0, +) / Double(rtfs.count))))
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
-                Text(String(format: "温度：正常 %.0f%% · 偏热 %.0f%% · 热 %.0f%% · 严重 %.0f%%",
+                Text(String(format: tr("温度：正常 %.0f%% · 偏热 %.0f%% · 热 %.0f%% · 严重 %.0f%%", en: "Thermal: nominal %.0f%% · fair %.0f%% · serious %.0f%% · critical %.0f%%", in: l),
                             thermal[0] * 100 / thermalTotal, thermal[1] * 100 / thermalTotal,
                             thermal[2] * 100 / thermalTotal, thermal[3] * 100 / thermalTotal))
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 if !battery.isEmpty || translations > 0 {
-                    Text((battery.isEmpty ? "" : String(format: "耗电 %.0f%%/小时", battery.reduce(0, +) / Double(battery.count)))
+                    Text((battery.isEmpty ? "" : String(format: tr("耗电 %.0f%%/小时", en: "Battery %.0f%%/h", in: l), battery.reduce(0, +) / Double(battery.count)))
                          + (battery.isEmpty || translations == 0 ? "" : " · ")
-                         + (translations > 0 ? String(format: "翻译平均 %.0f ms", translationTime * 1000 / Double(translations)) : ""))
+                         + (translations > 0 ? String(format: tr("翻译平均 %.0f ms", en: "Translation avg %.0f ms", in: l), translationTime * 1000 / Double(translations)) : ""))
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
             }
             if !ai.isEmpty {
                 let avg = ai.reduce(0) { $0 + $1.durationSeconds } / Double(ai.count)
-                Text(String(format: "%d 次 AI 问答 · 平均 %.1f 秒", ai.count, avg))
+                Text(String(format: tr("%d 次 AI 问答 · 平均 %.1f 秒", en: "%d AI questions · avg %.1f s", in: l), ai.count, avg))
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
         }
@@ -1176,6 +1177,7 @@ struct PerfRecordRow: View {
 
     var body: some View {
         let r = record
+        let l = lang
         VStack(alignment: .leading, spacing: 3) {
             HStack {
                 Text(r.kind.title(in: lang) + " · " + r.model)
@@ -1185,11 +1187,11 @@ struct PerfRecordRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            Text("\(perfMinutes(r.durationSeconds)) · 温度 \(PerfRecord.thermalTitle(r.thermalStart, in: lang)) → 最高 \(PerfRecord.thermalTitle(r.thermalMax, in: lang))"
-                 + (r.batteryPerHour.map { String(format: " · 耗电 %.0f%%/小时", $0) } ?? ""))
+            Text(trf("{0} · 温度 {1} → 最高 {2}", en: "{0} · thermal {1} → peak {2}", perfMinutes(r.durationSeconds, in: l), PerfRecord.thermalTitle(r.thermalStart, in: l), PerfRecord.thermalTitle(r.thermalMax, in: l), in: l)
+                 + (r.batteryPerHour.map { String(format: tr(" · 耗电 %.0f%%/小时", en: " · battery %.0f%%/h", in: l), $0) } ?? ""))
                 .font(.caption)
             if r.kind != .aiQuestion && r.passes > 0 {
-                Text(String(format: "识别 %d 次 · 每次 %.0f ms · 每秒计算 %.2f 秒", r.passes, r.passAvgMS ?? 0, r.computePerSecond))
+                Text(String(format: tr("识别 %d 次 · 每次 %.0f ms · 每秒计算 %.2f 秒", en: "%d passes · %.0f ms each · %.2f s compute per second", in: l), r.passes, r.passAvgMS ?? 0, r.computePerSecond))
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
@@ -1218,79 +1220,79 @@ struct PerfRecordDetailView: View {
         let r = record
         let l = lang
         List {
-            Section("概况") {
-                row("类型", r.kind.title(in: l))
-                row("模型", r.model)
-                row("开始", r.startedAt.formatted(date: .abbreviated, time: .standard))
-                row("耗时", perfMinutes(r.durationSeconds))
+            Section(tr("概况", en: "Overview", in: l)) {
+                row(tr("类型", en: "Type", in: l), r.kind.title(in: l))
+                row(tr("模型", en: "Model", in: l), r.model)
+                row(tr("开始", en: "Started", in: l), r.startedAt.formatted(date: .abbreviated, time: .standard))
+                row(tr("耗时", en: "Duration", in: l), perfMinutes(r.durationSeconds, in: l))
                 if r.kind != .aiQuestion {
-                    row("识别语言", r.speechLanguage)
-                    row("音频来源", r.audioSource)
-                    row("翻译", r.translatorModel ?? r.translator ?? "关闭")
+                    row(tr("识别语言", en: "Recognition Language", in: l), r.speechLanguage)
+                    row(tr("音频来源", en: "Audio Source", in: l), r.audioSource)
+                    row(tr("翻译", en: "Translation", in: l), r.translatorModel ?? r.translator ?? tr("关闭", en: "Off", in: l))
                 }
             }
-            Section("设备与配置") {
-                row("设备", r.device)
-                row("系统", r.osVersion)
-                row("App 版本", r.appVersion)
+            Section(tr("设备与配置", en: "Device & Settings", in: l)) {
+                row(tr("设备", en: "Device", in: l), r.device)
+                row(tr("系统", en: "System", in: l), r.osVersion)
+                row(tr("App 版本", en: "App Version", in: l), r.appVersion)
                 if let settings = r.settingsSummary { Text(settings).font(.caption).foregroundStyle(.secondary) }
             }
-            Section("温度") {
-                row("开始 → 最高 → 结束", "\(PerfRecord.thermalTitle(r.thermalStart, in: l)) → \(PerfRecord.thermalTitle(r.thermalMax, in: l)) → \(PerfRecord.thermalTitle(r.thermalEnd, in: l))")
+            Section(tr("温度", en: "Thermal", in: l)) {
+                row(tr("开始 → 最高 → 结束", en: "Start → Peak → End", in: l), "\(PerfRecord.thermalTitle(r.thermalStart, in: l)) → \(PerfRecord.thermalTitle(r.thermalMax, in: l)) → \(PerfRecord.thermalTitle(r.thermalEnd, in: l))")
                 if let t = r.thermalSeconds, t.count == 4 {
-                    row("各状态时长", "正常 \(perfMinutes(t[0]))\n偏热 \(perfMinutes(t[1]))\n热 \(perfMinutes(t[2]))\n严重 \(perfMinutes(t[3]))")
+                    row(tr("各状态时长", en: "Time in Each State", in: l), (0..<4).map { "\(PerfRecord.thermalTitle($0, in: l)) \(perfMinutes(t[$0], in: l))" }.joined(separator: "\n"))
                 }
             }
-            Section("电量与内存") {
-                row("电量", r.batteryStart.map { s in String(format: "%.0f%% → %.0f%%", s * 100, (r.batteryEnd ?? s) * 100) })
-                row("充电中", r.charging.map { $0 ? "是" : "否" })
-                row("每小时耗电", f(r.batteryPerHour, "%.1f%%"))
-                row("内存峰值", r.peakMemoryMB.map { "\($0) MB" })
-                row("最低可用内存", r.minAvailableMemoryMB.map { "\($0) MB" })
+            Section(tr("电量与内存", en: "Battery & Memory", in: l)) {
+                row(tr("电量", en: "Battery", in: l), r.batteryStart.map { s in String(format: "%.0f%% → %.0f%%", s * 100, (r.batteryEnd ?? s) * 100) })
+                row(tr("充电中", en: "Charging", in: l), r.charging.map { $0 ? tr("是", en: "Yes", in: l) : tr("否", en: "No", in: l) })
+                row(tr("每小时耗电", en: "Battery Drain per Hour", in: l), f(r.batteryPerHour, "%.1f%%"))
+                row(tr("内存峰值", en: "Peak Memory", in: l), r.peakMemoryMB.map { "\($0) MB" })
+                row(tr("最低可用内存", en: "Lowest Available Memory", in: l), r.minAvailableMemoryMB.map { "\($0) MB" })
             }
             if r.kind == .aiQuestion {
-                Section("AI 问答") {
-                    row("问题字数", r.promptCharacters.map(String.init))
-                    row("回答字数", r.answerCharacters.map(String.init))
-                    row("回答速度", r.answerCharacters.map { String(format: "%.1f 字/秒", Double($0) / max(0.1, r.durationSeconds)) })
-                    row("带图片", r.withImage.map { $0 ? "是" : "否" })
+                Section(tr("AI 问答", en: "AI Question", in: l)) {
+                    row(tr("问题字数", en: "Question Length", in: l), r.promptCharacters.map(String.init))
+                    row(tr("回答字数", en: "Answer Length", in: l), r.answerCharacters.map(String.init))
+                    row(tr("回答速度", en: "Answer Speed", in: l), r.answerCharacters.map { String(format: tr("%.1f 字/秒", en: "%.1f chars/s", in: l), Double($0) / max(0.1, r.durationSeconds)) })
+                    row(tr("带图片", en: "With Image", in: l), r.withImage.map { $0 ? tr("是", en: "Yes", in: l) : tr("否", en: "No", in: l) })
                 }
             } else {
-                Section("识别") {
-                    row("加载模型", f(r.loadSeconds, "%.1f 秒"))
-                    row("首句出现", f(r.firstTextSeconds, "%.1f 秒"))
-                    row("识别次数", "\(r.passes)")
-                    row("总计算时间", String(format: "%.1f 秒", r.computeSeconds))
-                    row("每秒计算", String(format: "%.3f 秒", r.computePerSecond))
-                    row("每次耗时（最短 / 平均 / P95 / 最长）",
+                Section(tr("识别", en: "Recognition", in: l)) {
+                    row(tr("加载模型", en: "Model Load Time", in: l), f(r.loadSeconds, tr("%.1f 秒", en: "%.1f s", in: l)))
+                    row(tr("首句出现", en: "Time to First Text", in: l), f(r.firstTextSeconds, tr("%.1f 秒", en: "%.1f s", in: l)))
+                    row(tr("识别次数", en: "Recognition Passes", in: l), "\(r.passes)")
+                    row(tr("总计算时间", en: "Total Compute Time", in: l), String(format: tr("%.1f 秒", en: "%.1f s", in: l), r.computeSeconds))
+                    row(tr("每秒计算", en: "Compute per Second", in: l), String(format: tr("%.3f 秒", en: "%.3f s", in: l), r.computePerSecond))
+                    row(tr("每次耗时（最短 / 平均 / P95 / 最长）", en: "Time per Pass (min / avg / P95 / max)", in: l),
                         r.passAvgMS.map { _ in String(format: "%.0f / %.0f / %.0f / %.0f ms", r.passMinMS ?? 0, r.passAvgMS ?? 0, r.passP95MS ?? 0, r.passMaxMS ?? 0) })
-                    row("平均窗口", f(r.avgWindowSeconds, "%.1f 秒"))
-                    row("实时系数", f(r.avgRealTimeFactor, "%.3f"))
-                    row("转录行数 / 字数", r.lines.map { "\($0) / \(r.characters ?? 0)" })
+                    row(tr("平均窗口", en: "Average Window", in: l), f(r.avgWindowSeconds, tr("%.1f 秒", en: "%.1f s", in: l)))
+                    row(tr("实时系数", en: "Real-Time Factor", in: l), f(r.avgRealTimeFactor, "%.3f"))
+                    row(tr("转录行数 / 字数", en: "Lines / Characters", in: l), r.lines.map { "\($0) / \(r.characters ?? 0)" })
                 }
-                Section("翻译") {
-                    row("翻译次数", "\(r.translationCalls)")
-                    row("翻译总耗时", String(format: "%.1f 秒", r.translationSeconds))
-                    row("平均 / 最长", r.translationCalls > 0
+                Section(tr("翻译", en: "Translation", in: l)) {
+                    row(tr("翻译次数", en: "Translation Calls", in: l), "\(r.translationCalls)")
+                    row(tr("翻译总耗时", en: "Total Translation Time", in: l), String(format: tr("%.1f 秒", en: "%.1f s", in: l), r.translationSeconds))
+                    row(tr("平均 / 最长", en: "Average / Max", in: l), r.translationCalls > 0
                         ? String(format: "%.0f / %.0f ms", r.translationSeconds * 1000 / Double(r.translationCalls), r.translationMaxMS ?? 0) : nil)
                 }
                 if let events = r.events, !events.isEmpty {
-                    Section("事件") {
+                    Section(tr("事件", en: "Events", in: l)) {
                         ForEach(events, id: \.self) { Text($0).font(.caption) }
                     }
                 }
                 if let timeline = r.timeline, !timeline.isEmpty {
-                    Section("每分钟") {
+                    Section(tr("每分钟", en: "Per Minute", in: l)) {
                         ForEach(timeline, id: \.minute) { m in
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("第 \(m.minute) 分钟 · 温度 \(PerfRecord.thermalTitle(m.thermal, in: l))"
-                                     + (m.thermalMax != m.thermal ? "（最高 \(PerfRecord.thermalTitle(m.thermalMax, in: l))）" : ""))
+                                Text(trf("第 {0} 分钟 · 温度 {1}", en: "Minute {0} · thermal {1}", String(m.minute), PerfRecord.thermalTitle(m.thermal, in: l), in: l)
+                                     + (m.thermalMax != m.thermal ? trf("（最高 {0}）", en: " (peak {0})", PerfRecord.thermalTitle(m.thermalMax, in: l), in: l) : ""))
                                     .font(.caption.weight(.semibold))
-                                Text(String(format: "识别 %d 次 · 计算 %.1f 秒", m.passes, m.computeSeconds)
-                                     + (m.avgPassMS.map { String(format: " · 每次 %.0f ms", $0) } ?? "")
-                                     + (m.translations > 0 ? String(format: " · 翻译 %d 次 %.1f 秒", m.translations, m.translationSeconds) : "")
-                                     + (m.battery.map { String(format: " · 电量 %.0f%%", $0 * 100) } ?? "")
-                                     + " · 内存 \(m.memoryMB) MB")
+                                Text(String(format: tr("识别 %d 次 · 计算 %.1f 秒", en: "%d passes · compute %.1f s", in: l), m.passes, m.computeSeconds)
+                                     + (m.avgPassMS.map { String(format: tr(" · 每次 %.0f ms", en: " · %.0f ms each", in: l), $0) } ?? "")
+                                     + (m.translations > 0 ? String(format: tr(" · 翻译 %d 次 %.1f 秒", en: " · %d translations, %.1f s", in: l), m.translations, m.translationSeconds) : "")
+                                     + (m.battery.map { String(format: tr(" · 电量 %.0f%%", en: " · battery %.0f%%", in: l), $0 * 100) } ?? "")
+                                     + trf(" · 内存 {0} MB", en: " · memory {0} MB", String(m.memoryMB), in: l))
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }

@@ -7,7 +7,7 @@
 ### Subtítulos bilingües en vivo, Modo Cine y Asistente LLM local 100 % sin conexión para iPhone y iPad
 
 <p>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-057D66.svg?style=flat-square" alt="Licencia MIT" /></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/Licencia-GPL--3.0-057D66.svg?style=flat-square" alt="Licencia GPL-3.0" /></a>
   <img src="https://img.shields.io/badge/Plataforma-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Plataforma" />
   <img src="https://img.shields.io/badge/Privacidad-100%25%20En%20el%20dispositivo-057D66.svg?style=flat-square" alt="Privacidad" />
   <img src="https://img.shields.io/badge/Precio-100%25%20Gratis-8F4F24.svg?style=flat-square" alt="Gratis" />
@@ -126,4 +126,4 @@ Abre `TranslateMe.xcodeproj` en **Xcode 16+**, configura tu equipo de firma en `
 
 - **Privacidad:** [PRIVACY.md](../PRIVACY.md)
 - **Soporte:** [SUPPORT.md](../SUPPORT.md) · [GitHub Issues](https://github.com/Zonghang-FU/Glose/issues) · Contacto: `infra-13paper@icloud.com`
-- **Licencia:** Publicado bajo la [**Licencia MIT**](../LICENSE).
+- **Licencia:** Publicado bajo la [**Licencia GPL-3.0**](../LICENSE).

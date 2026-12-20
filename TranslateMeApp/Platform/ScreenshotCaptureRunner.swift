@@ -1223,16 +1223,18 @@ enum ScreenshotCaptureRunner {
         s.audioSource = .systemAudio
         s.asrEngine = .cohereNano
         s.hybridSpeech = true
-        s.speechLocale = sc.speechLocale
+        s.speechLocale = "en-US"
         s.translatorCategory = .apple
-        s.targetLanguage = sc.targetLang
+        // The English scenario translates the English lines into French.
+        s.targetLanguage = sc.targetLang.hasPrefix("en") ? "fr" : sc.targetLang
+        // The iPad's home design conversation (as in the Split View shot).
         session.applyScreenshotDemo(ScreenshotDemoState(
             settings: s,
             isRecording: true,
             elapsedSeconds: 862,
             loadedLocalModel: nil,
-            lines: cinemaLines(sc, extended: true, translation: false),
-            translations: cinemaLines(sc, extended: true, translation: true)
+            lines: [Line(time: 8, text: sc.splitOrig1), Line(time: 14, text: sc.splitOrig2)],
+            translations: [Line(time: 8, text: sc.splitTrans1), Line(time: 14, text: sc.splitTrans2)]
         ))
     }
 

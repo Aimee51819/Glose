@@ -2604,12 +2604,6 @@
   "id": "978896c4"
  },
  {
-  "zh": "AI 问答",
-  "en": "AI question",
-  "where": "PerfLog.swift:19",
-  "id": "4e0478a9"
- },
- {
   "zh": "正常",
   "en": "nominal",
   "where": "PerfLog.swift:90",
@@ -3138,12 +3132,6 @@
   "id": "367db462"
  },
  {
-  "zh": "本软件采用 MIT 开源协议发布 · Copyright © 2026 Zonghang FU",
-  "en": "Released under the MIT License · Copyright © 2026 Zonghang FU",
-  "where": "SettingsView.swift:536",
-  "id": "f0b109cb"
- },
- {
   "zh": "开源许可与法律声明",
   "en": "Open-Source Licenses & Legal Notices",
   "where": "SettingsView.swift:546",
@@ -3166,6 +3154,408 @@
   "en": " ({0} download)",
   "where": "SettingsView.swift:1023",
   "id": "20e477e1"
+ },
+ {
+  "zh": "还没有记录。每次实时转录、文件转录、语音输入和 AI 问答都会自动记录在这里。",
+  "en": "No records yet. Every live transcription, file transcription, voice input and AI question is logged here automatically.",
+  "where": "SettingsView.swift:1065",
+  "id": "cbc72c5d"
+ },
+ {
+  "zh": "按模型汇总",
+  "en": "Summary by Model",
+  "where": "SettingsView.swift:1069",
+  "id": "005a6994"
+ },
+ {
+  "zh": "记录（{0}）",
+  "en": "Records ({0})",
+  "where": "SettingsView.swift:1074",
+  "id": "d864a138"
+ },
+ {
+  "zh": "全部模型",
+  "en": "All Models",
+  "where": "SettingsView.swift:1091",
+  "id": "688facc5"
+ },
+ {
+  "zh": "Glose 性能记录.csv",
+  "en": "Glose Performance Log.csv",
+  "where": "SettingsView.swift:1100",
+  "id": "ce766222"
+ },
+ {
+  "zh": "导出记录（CSV）",
+  "en": "Export Records (CSV)",
+  "where": "SettingsView.swift:1101",
+  "id": "f974863c"
+ },
+ {
+  "zh": "Glose 每分钟明细.csv",
+  "en": "Glose Per-Minute Details.csv",
+  "where": "SettingsView.swift:1103",
+  "id": "50901d1f"
+ },
+ {
+  "zh": "导出每分钟明细（CSV）",
+  "en": "Export Per-Minute Details (CSV)",
+  "where": "SettingsView.swift:1104",
+  "id": "8e6d9e1f"
+ },
+ {
+  "zh": "清空全部性能记录？",
+  "en": "Clear all performance records?",
+  "where": "SettingsView.swift:1114",
+  "id": "6175c760"
+ },
+ {
+  "zh": "清空",
+  "en": "Clear",
+  "where": "SettingsView.swift:1115",
+  "id": "84fcd70d"
+ },
+ {
+  "zh": "%.1f 分钟",
+  "en": "%.1f min",
+  "where": "SettingsView.swift:1121",
+  "id": "1126f275"
+ },
+ {
+  "zh": "%.0f 秒",
+  "en": "%.0f s",
+  "where": "SettingsView.swift:1121",
+  "id": "02b74af6"
+ },
+ {
+  "zh": "{0} 次转录 · 共 {1}",
+  "en": "{0} transcriptions · {1} total",
+  "where": "SettingsView.swift:1146",
+  "id": "310bda2e"
+ },
+ {
+  "zh": "每秒计算 %.2f 秒 · 每次识别 %.0f ms",
+  "en": "%.2f s compute per second · %.0f ms per pass",
+  "where": "SettingsView.swift:1149",
+  "id": "8ee477a6"
+ },
+ {
+  "zh": " · 实时系数 %.2f",
+  "en": " · real-time factor %.2f",
+  "where": "SettingsView.swift:1150",
+  "id": "b876dcbd"
+ },
+ {
+  "zh": "温度：正常 %.0f%% · 偏热 %.0f%% · 热 %.0f%% · 严重 %.0f%%",
+  "en": "Thermal: nominal %.0f%% · fair %.0f%% · serious %.0f%% · critical %.0f%%",
+  "where": "SettingsView.swift:1153",
+  "id": "c53b48e1"
+ },
+ {
+  "zh": "耗电 %.0f%%/小时",
+  "en": "Battery %.0f%%/h",
+  "where": "SettingsView.swift:1158",
+  "id": "cd77fe69"
+ },
+ {
+  "zh": "翻译平均 %.0f ms",
+  "en": "Translation avg %.0f ms",
+  "where": "SettingsView.swift:1160",
+  "id": "752c4ae7"
+ },
+ {
+  "zh": "%d 次 AI 问答 · 平均 %.1f 秒",
+  "en": "%d AI questions · avg %.1f s",
+  "where": "SettingsView.swift:1166",
+  "id": "c0091172"
+ },
+ {
+  "zh": "{0} · 温度 {1} → 最高 {2}",
+  "en": "{0} · thermal {1} → peak {2}",
+  "where": "SettingsView.swift:1190",
+  "id": "27c22622"
+ },
+ {
+  "zh": " · 耗电 %.0f%%/小时",
+  "en": " · battery %.0f%%/h",
+  "where": "SettingsView.swift:1191",
+  "id": "888be9a5"
+ },
+ {
+  "zh": "识别 %d 次 · 每次 %.0f ms · 每秒计算 %.2f 秒",
+  "en": "%d passes · %.0f ms each · %.2f s compute per second",
+  "where": "SettingsView.swift:1194",
+  "id": "2308e631"
+ },
+ {
+  "zh": "概况",
+  "en": "Overview",
+  "where": "SettingsView.swift:1223",
+  "id": "b2096fe3"
+ },
+ {
+  "zh": "类型",
+  "en": "Type",
+  "where": "SettingsView.swift:1224",
+  "id": "e4e46c72"
+ },
+ {
+  "zh": "耗时",
+  "en": "Duration",
+  "where": "SettingsView.swift:1227",
+  "id": "a9704e19"
+ },
+ {
+  "zh": "音频来源",
+  "en": "Audio Source",
+  "where": "SettingsView.swift:1230",
+  "id": "40234439"
+ },
+ {
+  "zh": "设备与配置",
+  "en": "Device & Settings",
+  "where": "SettingsView.swift:1234",
+  "id": "76ab067a"
+ },
+ {
+  "zh": "设备",
+  "en": "Device",
+  "where": "SettingsView.swift:1235",
+  "id": "01f2c16c"
+ },
+ {
+  "zh": "系统",
+  "en": "System",
+  "where": "SettingsView.swift:1236",
+  "id": "1a1f6dff"
+ },
+ {
+  "zh": "App 版本",
+  "en": "App Version",
+  "where": "SettingsView.swift:1237",
+  "id": "eccc51bf"
+ },
+ {
+  "zh": "开始 → 最高 → 结束",
+  "en": "Start → Peak → End",
+  "where": "SettingsView.swift:1241",
+  "id": "fec6bd4b"
+ },
+ {
+  "zh": "各状态时长",
+  "en": "Time in Each State",
+  "where": "SettingsView.swift:1243",
+  "id": "c15d3a81"
+ },
+ {
+  "zh": "电量与内存",
+  "en": "Battery & Memory",
+  "where": "SettingsView.swift:1246",
+  "id": "c7de2a8a"
+ },
+ {
+  "zh": "电量",
+  "en": "Battery",
+  "where": "SettingsView.swift:1247",
+  "id": "8a03e2fc"
+ },
+ {
+  "zh": "充电中",
+  "en": "Charging",
+  "where": "SettingsView.swift:1248",
+  "id": "c09680de"
+ },
+ {
+  "zh": "是",
+  "en": "Yes",
+  "where": "SettingsView.swift:1248",
+  "id": "30160a21"
+ },
+ {
+  "zh": "否",
+  "en": "No",
+  "where": "SettingsView.swift:1248",
+  "id": "8bf5c10a"
+ },
+ {
+  "zh": "每小时耗电",
+  "en": "Battery Drain per Hour",
+  "where": "SettingsView.swift:1249",
+  "id": "acda1d88"
+ },
+ {
+  "zh": "内存峰值",
+  "en": "Peak Memory",
+  "where": "SettingsView.swift:1250",
+  "id": "564214be"
+ },
+ {
+  "zh": "最低可用内存",
+  "en": "Lowest Available Memory",
+  "where": "SettingsView.swift:1251",
+  "id": "68d2db14"
+ },
+ {
+  "zh": "AI 问答",
+  "en": "AI Question",
+  "where": "SettingsView.swift:1254",
+  "id": "4e0478a9"
+ },
+ {
+  "zh": "问题字数",
+  "en": "Question Length",
+  "where": "SettingsView.swift:1255",
+  "id": "db6b9dfc"
+ },
+ {
+  "zh": "回答字数",
+  "en": "Answer Length",
+  "where": "SettingsView.swift:1256",
+  "id": "26ef562f"
+ },
+ {
+  "zh": "回答速度",
+  "en": "Answer Speed",
+  "where": "SettingsView.swift:1257",
+  "id": "cbf757d8"
+ },
+ {
+  "zh": "%.1f 字/秒",
+  "en": "%.1f chars/s",
+  "where": "SettingsView.swift:1257",
+  "id": "7fa1e8f4"
+ },
+ {
+  "zh": "带图片",
+  "en": "With Image",
+  "where": "SettingsView.swift:1258",
+  "id": "9e419890"
+ },
+ {
+  "zh": "识别",
+  "en": "Recognition",
+  "where": "SettingsView.swift:1261",
+  "id": "1b7b00f5"
+ },
+ {
+  "zh": "加载模型",
+  "en": "Model Load Time",
+  "where": "SettingsView.swift:1262",
+  "id": "997772ce"
+ },
+ {
+  "zh": "%.1f 秒",
+  "en": "%.1f s",
+  "where": "SettingsView.swift:1262",
+  "id": "8be79bd4"
+ },
+ {
+  "zh": "首句出现",
+  "en": "Time to First Text",
+  "where": "SettingsView.swift:1263",
+  "id": "339a3d57"
+ },
+ {
+  "zh": "总计算时间",
+  "en": "Total Compute Time",
+  "where": "SettingsView.swift:1265",
+  "id": "72a9391f"
+ },
+ {
+  "zh": "每秒计算",
+  "en": "Compute per Second",
+  "where": "SettingsView.swift:1266",
+  "id": "07555463"
+ },
+ {
+  "zh": "%.3f 秒",
+  "en": "%.3f s",
+  "where": "SettingsView.swift:1266",
+  "id": "7f184fb1"
+ },
+ {
+  "zh": "每次耗时（最短 / 平均 / P95 / 最长）",
+  "en": "Time per Pass (min / avg / P95 / max)",
+  "where": "SettingsView.swift:1267",
+  "id": "78cc5605"
+ },
+ {
+  "zh": "平均窗口",
+  "en": "Average Window",
+  "where": "SettingsView.swift:1269",
+  "id": "c49ceb03"
+ },
+ {
+  "zh": "实时系数",
+  "en": "Real-Time Factor",
+  "where": "SettingsView.swift:1270",
+  "id": "31005fbc"
+ },
+ {
+  "zh": "转录行数 / 字数",
+  "en": "Lines / Characters",
+  "where": "SettingsView.swift:1271",
+  "id": "7f03401f"
+ },
+ {
+  "zh": "翻译总耗时",
+  "en": "Total Translation Time",
+  "where": "SettingsView.swift:1275",
+  "id": "9bbeb067"
+ },
+ {
+  "zh": "平均 / 最长",
+  "en": "Average / Max",
+  "where": "SettingsView.swift:1276",
+  "id": "2b7dcd18"
+ },
+ {
+  "zh": "每分钟",
+  "en": "Per Minute",
+  "where": "SettingsView.swift:1285",
+  "id": "af874698"
+ },
+ {
+  "zh": "第 {0} 分钟 · 温度 {1}",
+  "en": "Minute {0} · thermal {1}",
+  "where": "SettingsView.swift:1288",
+  "id": "7efd184b"
+ },
+ {
+  "zh": "（最高 {0}）",
+  "en": " (peak {0})",
+  "where": "SettingsView.swift:1289",
+  "id": "fb4118c3"
+ },
+ {
+  "zh": "识别 %d 次 · 计算 %.1f 秒",
+  "en": "%d passes · compute %.1f s",
+  "where": "SettingsView.swift:1291",
+  "id": "4988d1e8"
+ },
+ {
+  "zh": " · 每次 %.0f ms",
+  "en": " · %.0f ms each",
+  "where": "SettingsView.swift:1292",
+  "id": "7f1c866d"
+ },
+ {
+  "zh": " · 翻译 %d 次 %.1f 秒",
+  "en": " · %d translations, %.1f s",
+  "where": "SettingsView.swift:1293",
+  "id": "bc6d3fd1"
+ },
+ {
+  "zh": " · 电量 %.0f%%",
+  "en": " · battery %.0f%%",
+  "where": "SettingsView.swift:1294",
+  "id": "1a174c7b"
+ },
+ {
+  "zh": " · 内存 {0} MB",
+  "en": " · memory {0} MB",
+  "where": "SettingsView.swift:1295",
+  "id": "0b576628"
  },
  {
   "zh": "未配置 App Group（group.com.zonghangfu.translateme.shared），请在 Xcode Signing & Capabilities 中启用。",
@@ -3220,12 +3610,6 @@
   "en": "Recent Translations",
   "where": "TextTranslatorView.swift:460",
   "id": "ab5a8ea7"
- },
- {
-  "zh": "清空",
-  "en": "Clear",
-  "where": "TextTranslatorView.swift:464",
-  "id": "84fcd70d"
  },
  {
   "zh": "首次启用 AI 模型",
@@ -3284,253 +3668,253 @@
  {
   "zh": "系统内存紧张，已自动释放闲置本地模型以防止闪退。",
   "en": "System memory is low; idle local models were unloaded to keep the app running.",
-  "where": "TranslateSession.swift:592",
+  "where": "TranslateSession.swift:593",
   "id": "c6d347df"
  },
  {
   "zh": "自动识别语言：已改用 {0}（已下载的模型中系统压力最小）。",
   "en": "Auto-detect: switched to {0} (the downloaded model with the lightest system load).",
-  "where": "TranslateSession.swift:710",
+  "where": "TranslateSession.swift:711",
   "id": "961b5ebb"
  },
  {
   "zh": "当前设备不支持系统声音采集，请使用麦克风。",
   "en": "System audio capture is unavailable on this device. Please use Microphone.",
-  "where": "TranslateSession.swift:769",
+  "where": "TranslateSession.swift:770",
   "id": "4e93e6c1"
  },
  {
   "zh": "麦克风模块未连接。",
   "en": "Microphone capture is unavailable.",
-  "where": "TranslateSession.swift:773",
+  "where": "TranslateSession.swift:774",
   "id": "11b0b385"
  },
  {
   "zh": "自动识别语言需要先下载其他语音识别模型（Nemotron 3.5 或 Transcribe 2.0）。",
   "en": "Auto-detect needs another speech model first (Nemotron 3.5 or Transcribe 2.0).",
-  "where": "TranslateSession.swift:780",
+  "where": "TranslateSession.swift:781",
   "id": "cdc9074e"
  },
  {
   "zh": "请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。",
   "en": "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.",
-  "where": "TranslateSession.swift:790",
+  "where": "TranslateSession.swift:791",
   "id": "2c50bc8d"
  },
  {
   "zh": "该语言的 Apple 语音识别包还没有下载。请在「语音识别设置」中下载后再开始。",
   "en": "The Apple Speech pack for this language isn't downloaded yet. Download it in Speech Settings, then start again.",
-  "where": "TranslateSession.swift:803",
+  "where": "TranslateSession.swift:804",
   "id": "72547bda"
  },
  {
   "zh": "Apple 语音不支持这种语言的设备端识别，请换一种语言或使用 Nemotron。",
   "en": "Apple Speech can't recognize this language on-device. Pick another language or use Nemotron.",
-  "where": "TranslateSession.swift:806",
+  "where": "TranslateSession.swift:807",
   "id": "7bca6a1f"
  },
  {
   "zh": "请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换为 Apple 翻译 / 在线 AI。",
   "en": "Download the local AI translation model in Settings first, or switch to Apple Translate / Online AI.",
-  "where": "TranslateSession.swift:811",
+  "where": "TranslateSession.swift:812",
   "id": "ef94bc4c"
  },
  {
   "zh": "正在加载 Nemotron 3.5 模型…",
   "en": "Loading Nemotron 3.5 model...",
-  "where": "TranslateSession.swift:896",
+  "where": "TranslateSession.swift:897",
   "id": "d56d1509"
  },
  {
   "zh": "{0} 使用 GPU，后台无法运行，已临时改用 {1} 继续转录，回到前台后自动恢复。",
   "en": "{0} uses the GPU and can't run in the background: continuing with {1}, restored when you return.",
-  "where": "TranslateSession.swift:1263",
+  "where": "TranslateSession.swift:1264",
   "id": "f637e1ed"
  },
  {
   "zh": "{0} 不支持后台运行：录音继续，回到前台后自动补上转录。",
   "en": "{0} can't run in the background: recording continues and is transcribed when you return.",
-  "where": "TranslateSession.swift:1267",
+  "where": "TranslateSession.swift:1268",
   "id": "f943a39c"
  },
  {
   "zh": "Apple 语音和 Apple 翻译",
   "en": "Apple Speech and Apple Translate",
-  "where": "TranslateSession.swift:1369",
+  "where": "TranslateSession.swift:1370",
   "id": "e3918596"
  },
  {
   "zh": "Apple 语音",
   "en": "Apple Speech",
-  "where": "TranslateSession.swift:1370",
+  "where": "TranslateSession.swift:1371",
   "id": "34364119"
  },
  {
   "zh": "设备严重过热，已临时切换为 {0}，降温后自动恢复。",
   "en": "The device is critically hot: switched to {0} for now, restored when it cools down.",
-  "where": "TranslateSession.swift:1371",
+  "where": "TranslateSession.swift:1372",
   "id": "8289416c"
  },
  {
   "zh": "设备已降温，已恢复原来的识别和翻译模型。",
   "en": "The device has cooled down: the original speech and translation models are back.",
-  "where": "TranslateSession.swift:1385",
+  "where": "TranslateSession.swift:1386",
   "id": "99a32ef5"
  },
  {
   "zh": "{0} 是高性能模型，建议在音质不佳或环境噪声极大时使用；它对系统压力较大，可能卡顿、发热。收音环境良好时可以改用其他轻量模型。\n\n使用此模型时无法后台转录：切到后台会自动改用 Apple 语音，如不可用，回到前台后补上转录。\n\n运行时无法同时使用本地 AI 翻译和本地问答。",
   "en": "{0} is a high-performance model, best for poor audio or heavy noise; it strains the system and may stutter or heat up. In a quiet room, a lighter model works well.\n\nIt can't transcribe in the background: Apple Speech takes over, or the gap is transcribed when you return.\n\nLocal AI translation and local Q&A are unavailable while it runs.",
-  "where": "TranslateSession.swift:1434",
+  "where": "TranslateSession.swift:1435",
   "id": "89261514"
  },
  {
   "zh": "请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。",
   "en": "Download Nemotron 3.5 in Settings first or switch to Apple Speech.",
-  "where": "TranslateSession.swift:1927",
+  "where": "TranslateSession.swift:1928",
   "id": "03aa2210"
  },
  {
   "zh": "请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换翻译引擎。",
   "en": "Download the local AI translation model first or choose another translator.",
-  "where": "TranslateSession.swift:1939",
+  "where": "TranslateSession.swift:1940",
   "id": "3de6a66d"
  },
  {
   "zh": "正在准备导入音频…",
   "en": "Preparing audio import...",
-  "where": "TranslateSession.swift:1945",
+  "where": "TranslateSession.swift:1946",
   "id": "dd42b77e"
  },
  {
   "zh": "正在转码音频…",
   "en": "Decoding audio...",
-  "where": "TranslateSession.swift:1977",
+  "where": "TranslateSession.swift:1978",
   "id": "665ef720"
  },
  {
   "zh": "正在取消…",
   "en": "Cancelling...",
-  "where": "TranslateSession.swift:2009",
+  "where": "TranslateSession.swift:2010",
   "id": "6bc0d687"
  },
  {
   "zh": "该档案未保存录音文件，无法重新转录。",
   "en": "This record has no saved audio file to re-transcribe.",
-  "where": "TranslateSession.swift:2026",
+  "where": "TranslateSession.swift:2027",
   "id": "ebad4fd9"
  },
  {
   "zh": "正在准备重新转录…",
   "en": "Preparing re-transcription...",
-  "where": "TranslateSession.swift:2053",
+  "where": "TranslateSession.swift:2054",
   "id": "9b912bc9"
  },
  {
   "zh": "该档案没有可翻译的原文内容。",
   "en": "This record has no transcript text to translate.",
-  "where": "TranslateSession.swift:2106",
+  "where": "TranslateSession.swift:2107",
   "id": "e1557698"
  },
  {
   "zh": "正在准备重新翻译…",
   "en": "Preparing re-translation...",
-  "where": "TranslateSession.swift:2128",
+  "where": "TranslateSession.swift:2129",
   "id": "885ba45b"
  },
  {
   "zh": "正在翻译 ({0}/{1})…",
   "en": "Translating ({0}/{1})...",
-  "where": "TranslateSession.swift:2185",
+  "where": "TranslateSession.swift:2186",
   "id": "92a1007b"
  },
  {
   "zh": "正在使用 {0} 转录…",
   "en": "Transcribing with {0}...",
-  "where": "TranslateSession.swift:2225",
+  "where": "TranslateSession.swift:2226",
   "id": "cc27b9be"
  },
  {
   "zh": "正在本地转录…",
   "en": "Transcribing locally...",
-  "where": "TranslateSession.swift:2229",
+  "where": "TranslateSession.swift:2230",
   "id": "d3e5e571"
  },
  {
   "zh": "正在翻译转录结果…",
   "en": "Translating transcript...",
-  "where": "TranslateSession.swift:2265",
+  "where": "TranslateSession.swift:2266",
   "id": "63f0382f"
  },
  {
   "zh": "请描述并分析这张图片。",
   "en": "Please describe and analyze this image.",
-  "where": "TranslateSession.swift:2395",
+  "where": "TranslateSession.swift:2396",
   "id": "acf84f23"
  },
  {
   "zh": "本地 AI 模型尚未下载，请在设置中下载模型。",
   "en": "Local AI model is not downloaded yet. Download it in Settings.",
-  "where": "TranslateSession.swift:2488",
+  "where": "TranslateSession.swift:2489",
   "id": "4a2bece9"
  },
  {
   "zh": "麦克风正在用于实时转录，请先暂停实时转录再使用语音输入。",
   "en": "Microphone is currently used by live transcription. Stop recording first to dictate.",
-  "where": "TranslateSession.swift:2638",
+  "where": "TranslateSession.swift:2639",
   "id": "e956f197"
  },
  {
   "zh": "本地 AI 翻译模型尚未下载，请前往设置下载，或选择 Apple 翻译 / 在线 AI。",
   "en": "Local AI translation model is not downloaded. Download it in Settings or pick Apple Translate / Online AI.",
-  "where": "TranslateSession.swift:2874",
+  "where": "TranslateSession.swift:2875",
   "id": "51f01ea0"
  },
  {
   "zh": "继续下载 Nemotron 3.5…",
   "en": "Resuming Nemotron 3.5 download...",
-  "where": "TranslateSession.swift:3363",
+  "where": "TranslateSession.swift:3364",
   "id": "48198feb"
  },
  {
   "zh": "准备下载 Nemotron 3.5…",
   "en": "Preparing Nemotron 3.5 download...",
-  "where": "TranslateSession.swift:3364",
+  "where": "TranslateSession.swift:3365",
   "id": "7a9ac3cd"
  },
  {
   "zh": "已暂停下载",
   "en": "Download paused",
-  "where": "TranslateSession.swift:3383",
+  "where": "TranslateSession.swift:3384",
   "id": "f65e1cd4"
  },
  {
   "zh": "{0} 使用 GPU，不能同时使用本地 AI 和 Apple 智能，翻译已切换为 Apple 翻译。",
   "en": "{0} uses the GPU, so local AI and Apple Intelligence are off. Translation switched to Apple Translate.",
-  "where": "TranslateSession.swift:3419",
+  "where": "TranslateSession.swift:3420",
   "id": "1f6638ac"
  },
  {
   "zh": "请先在「设置」中下载 {0} 模型，或切换为其他识别引擎。",
   "en": "Download {0} in Settings first, or switch engines.",
-  "where": "TranslateSession.swift:3451",
+  "where": "TranslateSession.swift:3452",
   "id": "94a6be84"
  },
  {
   "zh": "{0} 使用 GPU，只能在前台运行。",
   "en": "{0} uses the GPU and only runs in the foreground.",
-  "where": "TranslateSession.swift:3457",
+  "where": "TranslateSession.swift:3458",
   "id": "55b97b92"
  },
  {
   "zh": "准备下载 {0}…",
   "en": "Preparing {0} download...",
-  "where": "TranslateSession.swift:3476",
+  "where": "TranslateSession.swift:3477",
   "id": "ca079689"
  },
  {
   "zh": "继续下载 {0}…",
   "en": "Resuming {0} download...",
-  "where": "TranslateSession.swift:3626",
+  "where": "TranslateSession.swift:3627",
   "id": "f90fb071"
  }
 ]
