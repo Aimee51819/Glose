@@ -176,11 +176,18 @@ final class LiveActivityManager {
         queuedState = nil
         sending = false
         sendStartedAt = nil
-        guard let activity = currentActivity else { return }
         currentActivity = nil
-        Task {
-            await activity.end(nil, dismissalPolicy: .immediate)
+        // End every activity of ours, not only the tracked one: a recreated (watchdog) or orphaned activity
+        // must not stay on the Lock Screen / Dynamic Island after transcription stops.
+        for activity in Activity<GloseLiveActivityAttributes>.activities {
+            Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
+    }
+
+    /// Ends leftovers when nothing is recording (app returned to the foreground).
+    func endIfIdle(isRecording: Bool) {
+        guard !isRecording, !Activity<GloseLiveActivityAttributes>.activities.isEmpty else { return }
+        endActivity()
     }
 
     /// Keeps a tight rolling tail sized by visual width (CJK/fullwidth = 2 units, Latin = 1 unit)

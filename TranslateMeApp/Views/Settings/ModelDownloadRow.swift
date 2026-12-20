@@ -18,6 +18,8 @@ struct ModelDownloadRow: View {
     let onDownload: () -> Void
     let onCancel: () -> Void
     var onUnload: (() -> Void)? = nil
+    /// System load while the model runs (shared badge with onboarding).
+    var pressure: SystemPressure? = nil
 
     var body: some View {
         let hasIncomplete = !isDownloading && incompleteProgress != nil
@@ -63,6 +65,9 @@ struct ModelDownloadRow: View {
                     Text(subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let pressure {
+                        SystemPressureBadge(level: pressure, lang: lang)
+                    }
                     if installed && installedBytes > 0 {
                         Text(ByteCountFormatter.string(fromByteCount: installedBytes, countStyle: .file))
                             .font(.caption2.monospacedDigit())

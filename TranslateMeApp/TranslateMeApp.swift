@@ -153,6 +153,10 @@ struct TranslateMeApp: App {
         do { try await model.load() } catch { log("load failed: \(error)"); return }
         log(String(format: "loaded in %.1fs, memory %@", Date().timeIntervalSince(loadStart), "\(MemoryGuard.snapshot())"))
         await s.startRecording()
+        if s.gpuStartConfirmation != nil {      // the probe confirms the high-performance model alert itself
+            s.confirmGPUStart()
+            for _ in 0..<50 where !s.isRecording { try? await Task.sleep(for: .milliseconds(200)) }
+        }
         guard s.isRecording else { log("not recording: \(s.noticeMessage ?? "")"); return }
         log("LISTENING")
         var last = ""
@@ -238,6 +242,7 @@ struct TranslateMeApp: App {
             }
             .tint(.jade)
             .downloadGateAlert(lang: session.lang)
+            .gpuStartConfirmationAlert(session: session, isActiveHost: !session.isCinemaModePresented)
             .environment(\.locale, Locale(identifier: session.lang.localeIdentifier))
             .environment(\.layoutDirection, session.lang.isRTL ? .rightToLeft : .leftToRight)
             .onAppear {
@@ -299,7 +304,8 @@ struct TranslateMeApp: App {
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background:
-                    if session.nemotronDownloading || session.hyMTDownloading {
+                    if session.nemotronDownloading || session.hyMTDownloading
+                        || session.nonStreamingStatus.values.contains(where: \.downloading) {
                         beginDownloadBackgroundTask()
                     }
                     session.handleDidEnterBackground()
@@ -307,6 +313,7 @@ struct TranslateMeApp: App {
                 case .active:
                     endDownloadBackgroundTask()
                     session.handleDidBecomeActive()
+                    liveActivity.endIfIdle(isRecording: session.isRecording)
                     updateIdleTimer()
                     applyLayoutDirection(isRTL: session.lang.isRTL)
                     WindowKeyboardDismissController.shared.installOnAllWindows()

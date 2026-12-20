@@ -60,3 +60,34 @@ public final class DownloadMeter: @unchecked Sendable {
         return trf("剩余约 {0} 小时", en: "about {0} h left", String(format: "%.1f", seconds / 3600))
     }
 }
+
+/// Shared UI pacing for every model download: byte-progress lines at most once per second (faster updates
+/// made the progress text ghost); phase messages (preparing, verifying, mirror switch, installed) and the
+/// final update pass through at once.
+public final class DownloadProgressThrottle: @unchecked Sendable {
+    private let lock = NSLock()
+    private var last: CFAbsoluteTime = 0
+    private let interval: CFAbsoluteTime
+
+    public init(interval: TimeInterval = 1.0) { self.interval = interval }
+
+    public func shouldEmit(fraction: Double, status: String) -> Bool {
+        let isByteProgress = status.contains(" / ")
+        lock.lock(); defer { lock.unlock() }
+        let now = CFAbsoluteTimeGetCurrent()
+        if !isByteProgress || fraction >= 0.999 || now - last >= interval {
+            last = now
+            return true
+        }
+        return false
+    }
+
+    /// Wraps a progress callback.
+    public static func wrap(_ callback: @escaping @Sendable (Double, String) -> Void,
+                            interval: TimeInterval = 1.0) -> @Sendable (Double, String) -> Void {
+        let throttle = DownloadProgressThrottle(interval: interval)
+        return { fraction, status in
+            if throttle.shouldEmit(fraction: fraction, status: status) { callback(fraction, status) }
+        }
+    }
+}

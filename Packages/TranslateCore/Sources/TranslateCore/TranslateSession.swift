@@ -773,6 +773,7 @@ public final class TranslateSession: ObservableObject {
 
     public func startRecording() async {
         guard !isRecording, !isStartingOrStopping, !isImporting, !isReTranscribing else { return }
+        if needsGPUStartConfirmation(.live) { return }
         if isTextVoiceRecording {
             await stopTextVoiceInput()
         }
@@ -1079,9 +1080,8 @@ public final class TranslateSession: ObservableObject {
         self.feedTask = ft
         startLiveASR(snapshot.asrEngine, snapshot: snapshot)
         PerfLog.shared.beginTranscription(.liveTranscription, model: snapshot.asrEngine.title(in: lang),
-                                          translator: snapshot.translatorEngine == .off ? nil : snapshot.translatorEngine.rawValue)
+                                          context: perfContext(snapshot, translate: true))
         handleThermalChange()     // already critically hot at the start
-        showGPUModelStartNotice(snapshot.asrEngine)
     }
 
     // MARK: Live recognizer (swappable)
@@ -1180,6 +1180,7 @@ public final class TranslateSession: ObservableObject {
         asrContinuation?.finish()
         commitOpenLiveLine()
         _ = makeLiveInput()                // audio keeps recording into this buffer
+        PerfLog.shared.noteEvent("进入后台：停止 \(gpuEngine.title(in: lang))")
         activeLiveASREngine = nil
         liveRecognitionPaused = true
         let generation = liveASRGeneration
@@ -1189,6 +1190,7 @@ public final class TranslateSession: ObservableObject {
             let takeover = await self.backgroundTakeover(for: snapshot.speechLocale)
             guard self.isRecording, self.isInBackground, self.liveASRGeneration == generation,
                   self.pendingLiveInput != nil else { return }
+            PerfLog.shared.noteEvent(takeover.map { "后台由 \($0.title(in: self.lang)) 接手" } ?? "后台暂停识别，回到前台补录")
             if let takeover {
                 self.runLiveASR(takeover, snapshot: snapshot)
                 self.coordinator?.updateSettings(self.liveCoordinatorSettings())
@@ -1247,6 +1249,7 @@ public final class TranslateSession: ObservableObject {
     }
 
     private func finishSwap(to engine: ASREngine, snapshot: Settings) {
+        PerfLog.shared.noteEvent("切换识别引擎为 \(engine.title(in: lang))")
         commitOpenLiveLine()
         startLiveASR(engine, snapshot: snapshot)
         coordinator?.updateSettings(liveCoordinatorSettings())
@@ -1288,6 +1291,7 @@ public final class TranslateSession: ObservableObject {
                     translation = true
                 }
                 guard self.isRecording, ProcessInfo.processInfo.thermalState == .critical, speech || translation else { return }
+                PerfLog.shared.noteEvent("严重过热：切换为 Apple" + (speech ? " 语音" : "") + (translation ? " 翻译" : ""))
                 if speech {
                     self.criticalAppleASRActive = true
                     self.swapLiveASR(to: .apple)
@@ -1312,17 +1316,87 @@ public final class TranslateSession: ObservableObject {
                 swapLiveASR(to: snapshot.asrEngine)
             }
             coordinator?.updateSettings(liveCoordinatorSettings())
+            PerfLog.shared.noteEvent("降温：恢复原模型")
             noticeMessage = tr("设备已降温，已恢复原来的识别和翻译模型。", en: "The device has cooled down: the original speech and translation models are back.", in: lang)
         }
     }
 
-    /// Shown every time transcription (or voice translation) starts with a GPU speech model.
-    private func showGPUModelStartNotice(_ engine: ASREngine) {
-        guard engine.usesGPU else { return }
-        noticeMessage = trf(
-            "{0} 是高性能模型，建议在音质不佳或环境噪声极大时使用；它对系统压力较大，可能卡顿、发热。收音环境良好时可以改用其他轻量模型。使用此模型时无法后台转录：切到后台会自动改用 Apple 语音，如不可用，回到前台后补上转录。运行时无法同时使用 AI 翻译和问答。",
-            en: "{0} is a high-performance model, best for poor audio or heavy noise; it strains the system and may stutter or heat up. In a quiet room, a lighter model works well. It can't transcribe in the background: Apple Speech takes over, or the gap is transcribed when you return. AI translation and Q&A are unavailable while it runs.",
-            engine.title(in: lang), in: lang)
+    /// What a transcription runs with, for the test-build performance log.
+    private func perfContext(_ s: Settings, translate: Bool) -> PerfLog.Context {
+        var translator: String?, translatorModel: String?
+        if translate && s.translatorEngine != .off {
+            translator = s.translatorEngine.rawValue
+            switch s.translatorEngine {
+            case .apple: translatorModel = "Apple 翻译"
+            case .appleIntelligence: translatorModel = AppleIntelligenceEngine.name(in: lang)
+            case .hyMT: translatorModel = s.localTranslationModel.displayName
+            case .openAICompatible: translatorModel = s.onlineTranslator.model
+            case .off: break
+            }
+        }
+        func onOff(_ b: Bool) -> String { b ? "开" : "关" }
+        var parts = ["识别 \(s.asrEngine.title(in: lang))"]
+        if s.asrEngine.isNonStreaming {
+            parts.append("人声检测 \(onOff(s.nonStreamingVAD))")
+            parts.append("分段 \(s.nonStreamingSegmentSeconds) 秒")
+        }
+        parts.append("过热降载 \(onOff(s.adaptivePerformance))")
+        parts.append("严重过热强制降载 \(onOff(s.forceEaseOffWhenCritical))")
+        parts.append("严重过热切 Apple \(onOff(s.appleFallbackWhenCritical))")
+        if s.asrEngine.usesGPU { parts.append("后台 Apple 接手 \(onOff(s.gpuSpeechBackgroundAppleTakeover))") }
+        if translate && [.hyMT, .openAICompatible, .appleIntelligence].contains(s.translatorEngine) {
+            parts.append("断句后翻译 \(onOff(s.aiTranslateCommittedOnly))")
+        }
+        return PerfLog.Context(translator: translator, translatorModel: translatorModel, speechLanguage: s.speechLocale,
+                               audioSource: s.audioSource.rawValue, settingsSummary: parts.joined(separator: " · "))
+    }
+
+    // MARK: GPU speech model start confirmation
+
+    /// What a confirmed start resumes.
+    public enum GPUStartAction: Equatable, Sendable {
+        case live
+        case assistantVoice
+        case textVoice(TranslatorEngine)
+    }
+
+    /// Set when a start with a GPU speech model waits for the user's confirmation (alert).
+    @Published public private(set) var gpuStartConfirmation: GPUStartAction?
+    private var gpuStartConfirmed: GPUStartAction?
+
+    /// The alert text (every start with a GPU speech model).
+    public var gpuStartConfirmationMessage: String {
+        trf("{0} 是高性能模型，建议在音质不佳或环境噪声极大时使用；它对系统压力较大，可能卡顿、发热。收音环境良好时可以改用其他轻量模型。\n\n使用此模型时无法后台转录：切到后台会自动改用 Apple 语音，如不可用，回到前台后补上转录。\n\n运行时无法同时使用本地 AI 翻译和本地问答。",
+            en: "{0} is a high-performance model, best for poor audio or heavy noise; it strains the system and may stutter or heat up. In a quiet room, a lighter model works well.\n\nIt can't transcribe in the background: Apple Speech takes over, or the gap is transcribed when you return.\n\nLocal AI translation and local Q&A are unavailable while it runs.",
+            settings.asrEngine.title(in: lang), in: lang)
+    }
+
+    /// True when the start must wait for confirmation (the alert is then shown); consumes a confirmation.
+    private func needsGPUStartConfirmation(_ action: GPUStartAction) -> Bool {
+        guard settings.asrEngine.usesGPU else { return false }
+        if gpuStartConfirmed == action {
+            gpuStartConfirmed = nil
+            return false
+        }
+        gpuStartConfirmation = action
+        return true
+    }
+
+    public func confirmGPUStart() {
+        guard let action = gpuStartConfirmation else { return }
+        gpuStartConfirmation = nil
+        gpuStartConfirmed = action
+        Task {
+            switch action {
+            case .live: await startRecording()
+            case .assistantVoice: await startAssistantVoiceInput()
+            case .textVoice(let engine): await startTextVoiceInput(engine: engine)
+            }
+        }
+    }
+
+    public func cancelGPUStart() {
+        gpuStartConfirmation = nil
     }
 
     /// Coordinator settings for the live session: background translation fallback and the active recognizer.
@@ -1376,7 +1450,7 @@ public final class TranslateSession: ObservableObject {
             await coordinator?.finish()
         }
         coordinator = nil
-        PerfLog.shared.endTranscription(.liveTranscription)
+        PerfLog.shared.endTranscription(.liveTranscription, lines: lines.count, characters: lines.reduce(0) { $0 + $1.text.count })
         liveSnapshot = nil
         activeLiveASREngine = nil
         pendingLiveInput = nil
@@ -1442,6 +1516,7 @@ public final class TranslateSession: ObservableObject {
 
     private func handleLiveTranscript(text: String, time: Double, isFinal: Bool) {
         let cleaned = text.clean
+        if !cleaned.isEmpty { PerfLog.shared.noteFirstText() }
         if (activeLiveASREngine ?? settings.asrEngine).isNonStreaming {
             handleNonStreamingTranscript(cleaned, time: time, isFinal: isFinal)
             return
@@ -1664,7 +1739,8 @@ public final class TranslateSession: ObservableObject {
         importProgress = 0
         importStage = tr("正在准备导入音频…", en: "Preparing audio import...", in: lang)
         noticeMessage = nil
-        PerfLog.shared.beginTranscription(.fileTranscription, model: settings.asrEngine.title(in: lang), translator: nil)
+        PerfLog.shared.beginTranscription(.fileTranscription, model: settings.asrEngine.title(in: lang),
+                                          context: perfContext(settings, translate: settings.translateOnImport))
 
         importTask = Task { [weak self] in
             guard let self else { return }
@@ -2148,6 +2224,9 @@ public final class TranslateSession: ObservableObject {
         let perfStarted = Date()
         let perfThermal = ProcessInfo.processInfo.thermalState.rawValue
         let perfModel = activeQAModelShortName ?? "AI"
+        let perfBattery = PerfLog.shared.currentBattery()
+        let perfPrompt = displayQuestion.count
+        let perfImage = !attachments.isEmpty
 
         let snapshot = settings
         let useAppleAI = isUsingAppleIntelligenceForQA
@@ -2163,7 +2242,9 @@ public final class TranslateSession: ObservableObject {
                 self.coordinator?.pauseForBackground()
             }
             defer {
-                PerfLog.shared.recordAICall(model: perfModel, started: perfStarted, thermalStart: perfThermal)
+                PerfLog.shared.recordAICall(model: perfModel, started: perfStarted, thermalStart: perfThermal,
+                                            batteryStart: perfBattery, promptCharacters: perfPrompt,
+                                            answerCharacters: self.streamingAnswer.count, withImage: perfImage)
                 if pausedLiveHyMT && self.isRecording {
                     self.coordinator?.resumeFromForeground()
                 }
@@ -2344,6 +2425,7 @@ public final class TranslateSession: ObservableObject {
 
     public func startAssistantVoiceInput() async {
         guard !isAssistantVoiceRecording, !isStartingOrStopping else { return }
+        if needsGPUStartConfirmation(.assistantVoice) { return }
         if isRecording && settings.audioSource == .microphone {
             noticeMessage = tr("麦克风正在用于实时转录，请先暂停实时转录再使用语音输入。", en: "Microphone is currently used by live transcription. Stop recording first to dictate.", in: lang)
             return
@@ -2369,8 +2451,8 @@ public final class TranslateSession: ObservableObject {
         assistantVoiceGeneration += 1
         let myGen = assistantVoiceGeneration
         noticeMessage = nil
-        PerfLog.shared.beginTranscription(.voiceInput, model: snapshot.asrEngine.title(in: lang), translator: nil)
-        showGPUModelStartNotice(snapshot.asrEngine)
+        PerfLog.shared.beginTranscription(.voiceInput, model: snapshot.asrEngine.title(in: lang),
+                                          context: perfContext(snapshot, translate: false))
         assistantVoicePrefixText = questionInput.clean
         assistantVoiceFinalChunks = []
 
@@ -2558,6 +2640,7 @@ public final class TranslateSession: ObservableObject {
 
     public func startTextVoiceInput(engine: TranslatorEngine) async {
         guard !isTextVoiceRecording, !isStartingOrStopping else { return }
+        if needsGPUStartConfirmation(.textVoice(engine)) { return }
         if isAssistantVoiceRecording {
             stopAssistantVoiceInputSync()
         }
@@ -2591,8 +2674,8 @@ public final class TranslateSession: ObservableObject {
         textVoiceGeneration += 1
         let myGen = textVoiceGeneration
         noticeMessage = nil
-        PerfLog.shared.beginTranscription(.voiceInput, model: snapshot.asrEngine.title(in: lang), translator: nil)
-        showGPUModelStartNotice(snapshot.asrEngine)
+        PerfLog.shared.beginTranscription(.voiceInput, model: snapshot.asrEngine.title(in: lang),
+                                          context: perfContext(snapshot, translate: false))
         missingAppleLanguagePack = nil
         textTranslateTask?.cancel()
         textVoiceActiveEngine = effectiveEngine
@@ -3081,12 +3164,12 @@ public final class TranslateSession: ObservableObject {
             }
             do {
                 let source = self.settings.modelDownloadSource
-                try await self.nemotron.download(source: source) { [weak self] frac, msg in
+                try await self.nemotron.download(source: source, onProgress: DownloadProgressThrottle.wrap({ [weak self] frac, msg in
                     Task { @MainActor in
                         self?.nemotronProgress = frac
                         self?.nemotronStage = msg
                     }
-                }
+                }))
             } catch is CancellationError {
                 self.nemotronStage = tr("已暂停下载", en: "Download paused", in: self.lang)
             } catch {
@@ -3114,6 +3197,15 @@ public final class TranslateSession: ObservableObject {
     private func enforceGPUSpeechExclusivity(_ old: Settings) {
         guard gpuSpeechBlocksOnDeviceAI,
               settings.translatorEngine == .hyMT || settings.translatorEngine == .appleIntelligence else { return }
+        if settings.asrEngine == old.asrEngine {
+            // The user chose AI translation while a GPU model is selected: online AI is the AI backend left.
+            settings.aiTranslationBackend = .openAICompatible
+            settings.translatorEngine = .openAICompatible
+            if settings.onlineTranslator.model.clean.isEmpty {
+                noticeMessage = tr("请先在「设置 → AI 联网 / 局域网翻译」配置并验证模型。", en: "Configure and verify a model in Settings → Online / LAN AI Translation first.", in: lang)
+            }
+            return
+        }
         settings.translatorCategory = .apple
         noticeMessage = trf("{0} 使用 GPU，不能同时使用本地 AI 和 Apple 智能，翻译已切换为 Apple 翻译。",
                             en: "{0} uses the GPU, so local AI and Apple Intelligence are off. Translation switched to Apple Translate.",
@@ -3173,11 +3265,11 @@ public final class TranslateSession: ObservableObject {
                 self.refreshModelStates()
             }
             do {
-                try await model.download(source: self.settings.modelDownloadSource) { [weak self] frac, msg in
+                try await model.download(source: self.settings.modelDownloadSource, onProgress: DownloadProgressThrottle.wrap({ [weak self] frac, msg in
                     Task { @MainActor in
                         self?.updateStatus(engine) { $0.progress = frac; $0.stage = msg }
                     }
-                }
+                }))
             } catch {
                 if error is CancellationError || ModelDownloadEndpoint.isUserCancellation(error) {
                     self.updateStatus(engine) { $0.stage = tr("已暂停下载", en: "Download paused", in: self.lang) }
@@ -3229,6 +3321,9 @@ public final class TranslateSession: ObservableObject {
 
     private func performNonStreamingLoad(_ engine: ASREngine, _ model: any NonStreamingSpeechModel) async throws {
         let info = model.info
+        let loadStarted = Date()
+        let firstCompile = !FirstCompileMonitor.isWarm(info.compileKind)
+        defer { PerfLog.shared.noteLoad(seconds: Date().timeIntervalSince(loadStarted), firstCompile: firstCompile) }
         try await ModelLoadRun.perform(
             id: info.id, name: info.displayName, compileKind: info.compileKind,
             update: { [weak self] state in self?.nonStreamingLoadState = state }
@@ -3337,12 +3432,12 @@ public final class TranslateSession: ObservableObject {
             }
             do {
                 let source = self.settings.modelDownloadSource
-                try await self.hyMT.download(model, source: source) { [weak self] frac, msg in
+                try await self.hyMT.download(model, source: source, onProgress: DownloadProgressThrottle.wrap({ [weak self] frac, msg in
                     Task { @MainActor in
                         self?.hyMTProgress = frac
                         self?.hyMTStage = msg
                     }
-                }
+                }))
                 succeeded = true
             } catch is CancellationError {
                 self.hyMTStage = tr("已暂停下载", en: "Download paused", in: self.lang)

@@ -664,21 +664,15 @@ struct OnboardingView: View {
         let isFull = engine.usesGPU
         return modelRow(
             title: engine.title(in: l),
-            subtitle: isFull
-                ? tr("Cohere 超高性能转录模型 · GPU · 14 种语言（~1.84 GB）", en: "Cohere's highest-accuracy model · GPU · 14 languages (~1.84 GB)", in: l)
-                : tr("Cohere 轻量高精度转录模型 · 神经引擎 · 14 种语言（~510 MB）", en: "Cohere's light, accurate model · Neural Engine · 14 languages (~510 MB)", in: l),
+            subtitle: engine.introduction(in: l),
             required: false,
             installed: status.installed,
             downloading: status.downloading,
             progress: status.progress,
             stage: status.stage,
             lang: l,
-            pressure: isFull ? .veryHigh : .high,
-            note: isFull
-                ? tr("超高性能转录模型，系统压力非常大，仅建议当音质不佳或者环境噪声极大的时候使用，不建议日常使用，且运行时无法同时开启 AI 翻译和问答。",
-                     en: "Highest-accuracy model with very heavy system load: only for poor audio or heavy noise, not for everyday use; AI translation and Q&A are unavailable while it runs.",
-                     in: l)
-                : nil,
+            pressure: SystemPressure.of(engine),
+            note: engine.restrictionNote(in: l),
             onDownload: {
                 DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "", onDecline: { deferredToWiFi = true }) {
                     session.downloadNonStreamingModel(engine)
@@ -747,7 +741,7 @@ struct OnboardingView: View {
     private func nemotronRow(lang l: AppLanguage, required: Bool) -> some View {
         modelRow(
             title: "NVIDIA Nemotron 3.5",
-            subtitle: modelText("asr.nemotron.row", zh: "多语种本地流式语音识别（ANE 加速，~600 MB）", en: "Multilingual local streaming ASR (ANE, ~600 MB)", in: l),
+            subtitle: ASREngine.nemotron.introduction(in: l),
             required: required,
             installed: session.nemotronInstalled,
             downloading: session.nemotronDownloading,
@@ -773,6 +767,7 @@ struct OnboardingView: View {
             progress: downloading ? session.hyMTProgress : 0,
             stage: downloading ? session.hyMTStage : "",
             lang: l,
+            pressure: SystemPressure.of(model),
             onDownload: { DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel, onDecline: { deferredToWiFi = true }) { session.downloadLocalModel(model) } },
             onCancel: { session.cancelLocalModelDownload() }
         )
@@ -1040,10 +1035,11 @@ struct LanguageSupport: Equatable {
 /// System pressure of a speech model while it runs (onboarding): Nemotron orange, Transcribe 2.0 Nano red,
 /// Transcribe 2.0 deep red.
 enum SystemPressure {
-    case medium, high, veryHigh
+    case light, medium, high, veryHigh
 
     var color: Color {
         switch self {
+        case .light: return .green
         case .medium: return .orange
         case .high: return .red
         case .veryHigh: return Color(red: 0.6, green: 0.0, blue: 0.1)
@@ -1052,6 +1048,7 @@ enum SystemPressure {
 
     var bars: Int {
         switch self {
+        case .light: return 1
         case .medium: return 2
         case .high: return 3
         case .veryHigh: return 4
@@ -1060,9 +1057,30 @@ enum SystemPressure {
 
     func title(in lang: AppLanguage) -> String {
         switch self {
-        case .medium: return tr("系统压力：中", en: "System load: medium", in: lang)
-        case .high: return tr("系统压力：较高", en: "System load: high", in: lang)
-        case .veryHigh: return tr("系统压力：非常大", en: "System load: very high", in: lang)
+        case .light: return tr("系统压力：轻度", en: "System load: light", in: lang)
+        case .medium: return tr("系统压力：中等", en: "System load: moderate", in: lang)
+        case .high: return tr("系统压力：较大", en: "System load: high", in: lang)
+        case .veryHigh: return tr("系统压力：极大", en: "System load: very high", in: lang)
+        }
+    }
+}
+
+extension SystemPressure {
+    /// Speech models: Nemotron moderate, Transcribe 2.0 Nano high, Transcribe 2.0 (any build) very high.
+    static func of(_ engine: ASREngine) -> SystemPressure? {
+        switch engine {
+        case .apple: return nil
+        case .nemotron: return .medium
+        case .cohereNano: return .high
+        case .cohere2BGGUF, .cohere2BMLX: return .veryHigh
+        }
+    }
+
+    /// AI models: Qwen3.5 0.8B light; Hy-MT3 1.8B and Qwen3.5 2B moderate.
+    static func of(_ model: LocalAIModelID) -> SystemPressure {
+        switch model {
+        case .qwen35_08b: return .light
+        case .hyMT3, .qwen35_2b: return .medium
         }
     }
 }
@@ -1139,8 +1157,8 @@ struct WhatsNewView: View {
                                         : trf("在支持的设备上开启 {0} 后，可直接用于 AI 翻译、问答和总结，无需下载模型。", en: "On supported devices with {0} turned on, use it for AI translation, Q&A and summaries with no download.", AppleIntelligenceEngine.name(in: l), in: l))
                             feature(icon: "waveform.badge.mic",
                                     title: tr("新增 Cohere Transcribe 2.0 转录模型", en: "New: Cohere Transcribe 2.0 Speech Models", in: l),
-                                    detail: tr("Transcribe 2.0 Nano：轻量、高精度，日常推荐。\nTranscribe 2.0：超高性能，适合音质不佳或噪声极大的场景，系统压力很大。\n可以在「设置 → 语音识别模型」中下载。",
-                                               en: "Transcribe 2.0 Nano: light and accurate, for everyday use.\nTranscribe 2.0: highest accuracy for poor audio or heavy noise; very demanding.\nDownload them in Settings → Speech Recognition Models.",
+                                    detail: tr("Transcribe 2.0 Nano：支持 14 种语言，非流式识别，实时转录压力较大，建议需要高性能的场景使用或者转录音频文件使用。\nTranscribe 2.0：超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用；运行时无法同时使用本地 AI 翻译和本地问答。\n可以在「设置 → 语音识别模型」中下载。",
+                                               en: "Transcribe 2.0 Nano: 14 languages, non-streaming; demanding for live use. Best when you need high accuracy, or for audio files.\nTranscribe 2.0: highest accuracy, very heavy system load. Best for poor audio or audio files; local AI translation and Q&A are unavailable while it runs.\nDownload them in Settings → Speech Recognition Models.",
                                                in: l))
                         }
                         .frame(maxWidth: isPad ? 620 : .infinity)

@@ -126,6 +126,7 @@ struct CinemaSubtitleView: View {
             orientation.exitCinemaMode()
         }
         .aiLagCheckAlert(session: session, isActiveHost: session.isCinemaModePresented)
+        .gpuStartConfirmationAlert(session: session, isActiveHost: session.isCinemaModePresented)
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
             orientation.refreshCurrentOrientation()
         }

@@ -314,6 +314,22 @@ struct NoticeBannerView: View {
 }
 
 extension View {
+    /// Confirmation before transcription / voice input starts with a GPU (high-performance) speech model.
+    func gpuStartConfirmationAlert(session: TranslateSession, isActiveHost: Bool) -> some View {
+        alert(
+            trf("使用 {0}？", en: "Use {0}?", session.settings.asrEngine.title(in: session.lang), in: session.lang),
+            isPresented: Binding(
+                get: { isActiveHost && session.gpuStartConfirmation != nil },
+                set: { if !$0 { session.cancelGPUStart() } }
+            )
+        ) {
+            Button(tr("取消", en: "Cancel", in: session.lang), role: .cancel) { session.cancelGPUStart() }
+            Button(tr("开始", en: "Start", in: session.lang)) { session.confirmGPUStart() }
+        } message: {
+            Text(session.gpuStartConfirmationMessage)
+        }
+    }
+
     func aiLagCheckAlert(session: TranslateSession, isActiveHost: Bool) -> some View {
         alert(
             tr("AI 翻译是否流畅？", en: "Is AI Translation Running Smoothly?", in: session.lang),

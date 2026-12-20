@@ -28,7 +28,7 @@ struct SettingsView: View {
             Section {
                 ModelDownloadRow(
                     title: "Nemotron 3.5 · Core ML",
-                    subtitle: modelText("asr.nemotron.row", zh: "多语种本地流式语音识别（ANE 加速，~600 MB）", en: "Multilingual local streaming ASR (ANE, ~600 MB)", in: l),
+                    subtitle: ASREngine.nemotron.introduction(in: l) + tr("（下载约 600 MB）", en: " (~600 MB download)", in: l),
                     installed: session.nemotronInstalled,
                     installedBytes: session.nemotronSizeBytes,
                     isDownloading: session.nemotronDownloading,
@@ -44,7 +44,8 @@ struct SettingsView: View {
                             DownloadGate.shared.confirm(sizeLabel: "~600 MB") { session.downloadNemotron() }
                         }
                     },
-                    onCancel: { session.cancelNemotronDownload() }
+                    onCancel: { session.cancelNemotronDownload() },
+                    pressure: SystemPressure.of(.nemotron)
                 )
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     if session.nemotronInstalled || session.nemotronIncompleteBytes > 0 || session.nemotronDownloading {
@@ -112,7 +113,8 @@ struct SettingsView: View {
                             onExtraAction: needsVisionUpgrade ? { DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) } } : nil,
                             onDownload: startDownload,
                             onCancel: { session.cancelLocalModelDownload() },
-                            onUnload: { session.unloadHyMTNow() }
+                            onUnload: { session.unloadHyMTNow() },
+                            pressure: SystemPressure.of(model)
                         )
                         if lowRAMWarning && partial == nil && !isDownloading {
                             Label(
@@ -709,6 +711,15 @@ struct AboutLicensesView: View {
                     )
                 )
                 licenseItem(
+                    name: "Cohere Transcribe 2.0 / 2.0 Nano",
+                    license: "Apache License 2.0",
+                    detail: trLegal(
+                        "来源：Cohere 开源语音识别模型（Hugging Face: CohereLabs/cohere-transcribe-2.0、CohereLabs/cohere-transcribe-2.0-nano）。应用内按需下载其转换版本并进行 SHA-256 校验：Transcribe 2.0 Nano 使用 FluidInference/cohere-transcribe-2.0-nano-coreml（Core ML），Transcribe 2.0 使用 handy-computer/cohere-transcribe-2.0-gguf（GGUF），其 MLX 版本使用 mlx-community/cohere-transcribe-2.0-6bit。\n许可说明：遵循 Apache License 2.0，允许自由使用、修改与分发，需保留版权与许可声明，按「现状」提供。",
+                        en: "Source: Cohere's open speech recognition models (Hugging Face: CohereLabs/cohere-transcribe-2.0, CohereLabs/cohere-transcribe-2.0-nano), downloaded on demand as converted builds with SHA-256 verification: Transcribe 2.0 Nano from FluidInference/cohere-transcribe-2.0-nano-coreml (Core ML), Transcribe 2.0 from handy-computer/cohere-transcribe-2.0-gguf (GGUF), and its MLX build from mlx-community/cohere-transcribe-2.0-6bit.\nLicense terms: Licensed under the Apache License 2.0; requires retaining copyright and license notices and is provided on an AS-IS basis.",
+                        in: lang
+                    )
+                )
+                licenseItem(
                     name: "llama.cpp & libmtmd (ggml-org/llama.cpp)",
                     license: "MIT License",
                     detail: trLegal(
@@ -723,6 +734,51 @@ struct AboutLicensesView: View {
                     detail: trLegal(
                         "来源：https://github.com/FluidInference/FluidAudio。\n用途与许可：提供 Core ML / Apple Neural Engine (ANE) 流式音频识别 Swift SDK；遵循 Apache License 2.0。其传递依赖包含 fastcluster（BSD 2-Clause License）与 NemoTextProcessing（Apache License 2.0），均保留各自原始版权与许可声明。",
                         en: "Source: https://github.com/FluidInference/FluidAudio.\nUsage & terms: Core ML / Apple Neural Engine (ANE) streaming speech inference Swift SDK under Apache License 2.0. Transitive components include fastcluster (BSD 2-Clause License) and NemoTextProcessing (Apache License 2.0), each retaining its original copyright and license notices.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "transcribe.cpp (handy-computer/transcribe.cpp)",
+                    license: "MIT License",
+                    detail: trLegal(
+                        "来源：https://github.com/handy-computer/transcribe.cpp（Copyright © The transcribe.cpp authors），内含 ggml（MIT）。\n用途与许可：用于 Transcribe 2.0 在设备端 Metal GPU 上的 GGUF 推理。遵循 MIT 开源许可。",
+                        en: "Source: https://github.com/handy-computer/transcribe.cpp (Copyright © The transcribe.cpp authors), including ggml (MIT).\nUsage & terms: Runs Transcribe 2.0 (GGUF) on the device's Metal GPU. Licensed under the MIT License.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "MLX Swift (ml-explore/mlx-swift)",
+                    license: "MIT License",
+                    detail: trLegal(
+                        "来源：https://github.com/ml-explore/mlx-swift（Copyright © Apple Inc.）。\n用途与许可：用于 Transcribe 2.0 MLX 版本的 GPU 推理。遵循 MIT 开源许可。",
+                        en: "Source: https://github.com/ml-explore/mlx-swift (Copyright © Apple Inc.).\nUsage & terms: GPU inference for the MLX build of Transcribe 2.0. Licensed under the MIT License.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "speech-swift (soniqo/speech-swift)",
+                    license: "Apache License 2.0",
+                    detail: trLegal(
+                        "来源：https://github.com/soniqo/speech-swift，部分代码改编自 mlx-audio-swift（MIT）。\n用途与许可：应用内包含其 Cohere Transcribe 2.0 MLX 实现（经修改）。遵循 Apache License 2.0，保留原版权与许可声明。",
+                        en: "Source: https://github.com/soniqo/speech-swift, with portions adapted from mlx-audio-swift (MIT).\nUsage & terms: Includes its Cohere Transcribe 2.0 MLX implementation (modified). Licensed under the Apache License 2.0; original copyright and license notices retained.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "swift-transformers (huggingface/swift-transformers)",
+                    license: "Apache License 2.0",
+                    detail: trLegal(
+                        "来源：https://github.com/huggingface/swift-transformers。\n用途与许可：为 MLX 版本提供分词器。遵循 Apache License 2.0。",
+                        en: "Source: https://github.com/huggingface/swift-transformers.\nUsage & terms: Tokenizer for the MLX build. Licensed under the Apache License 2.0.",
+                        in: lang
+                    )
+                )
+                licenseItem(
+                    name: "Silero VAD (snakers4/silero-vad, FluidInference/silero-vad-coreml)",
+                    license: "MIT License",
+                    detail: trLegal(
+                        "来源：Silero VAD 人声检测模型的 Core ML 转换版本（FluidInference/silero-vad-coreml），随应用内置。\n用途与许可：用于整句识别模型的停顿判断。遵循 MIT 开源许可。",
+                        en: "Source: Core ML conversion of the Silero VAD voice activity model (FluidInference/silero-vad-coreml), bundled with the app.\nUsage & terms: Pause detection for whole-utterance speech models. Licensed under the MIT License.",
                         in: lang
                     )
                 )
@@ -752,7 +808,7 @@ struct AboutLicensesView: View {
                 )
                 legalBlock(
                     title: trLegal("第三方商标声明", en: "Trademarks", in: lang),
-                    body: trLegal("Apple、iPhone、iPad、iOS、iPadOS、NVIDIA、Nemotron、Alibaba Qwen、Tencent、OpenAI、Anthropic、Claude、Gemini、DeepSeek、Groq、OpenRouter、Ollama 等名称及标识均为各自权利人的注册商标，本应用与其无官方隶属或背书关系。", en: "Apple, iPhone, iPad, iOS, iPadOS, NVIDIA, Nemotron, Alibaba Qwen, Tencent, OpenAI, Anthropic, Claude, Gemini, DeepSeek, Groq, OpenRouter, and Ollama are trademarks of their respective owners. This app is independent and unaffiliated with them.", in: lang)
+                    body: trLegal("Apple、iPhone、iPad、iOS、iPadOS、NVIDIA、Nemotron、Cohere、Alibaba Qwen、Tencent、OpenAI、Anthropic、Claude、Gemini、DeepSeek、Groq、OpenRouter、Ollama 等名称及标识均为各自权利人的注册商标，本应用与其无官方隶属或背书关系。", en: "Apple, iPhone, iPad, iOS, iPadOS, NVIDIA, Nemotron, Cohere, Alibaba Qwen, Tencent, OpenAI, Anthropic, Claude, Gemini, DeepSeek, Groq, OpenRouter, and Ollama are trademarks of their respective owners. This app is independent and unaffiliated with them.", in: lang)
                 )
             }
         }
@@ -983,7 +1039,7 @@ struct NonStreamingModelSettingsRow: View {
             : nil
         ModelDownloadRow(
             title: engine.settingsTitle,
-            subtitle: engine.subtitle(in: l),
+            subtitle: engine.subtitle(in: l) + trf("（下载约 {0}）", en: " ({0} download)", (model?.info.downloadSizeLabel ?? "").replacingOccurrences(of: "~", with: ""), in: l),
             installed: status.installed,
             installedBytes: status.sizeBytes,
             isDownloading: status.downloading,
@@ -995,7 +1051,8 @@ struct NonStreamingModelSettingsRow: View {
             onDownload: {
                 DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "") { session.downloadNonStreamingModel(engine) }
             },
-            onCancel: { session.cancelNonStreamingDownload(engine) }
+            onCancel: { session.cancelNonStreamingDownload(engine) },
+            pressure: SystemPressure.of(engine)
         )
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             if status.installed || status.incompleteBytes > 0 || status.downloading {
@@ -1010,54 +1067,62 @@ struct NonStreamingModelSettingsRow: View {
 }
 
 
-/// Test builds: every transcription and AI call with device heat, duration, passes and compute time.
+/// Test builds: every transcription and AI call, filterable by model, with per-model averages and details.
 struct PerfLogView: View {
     @ObservedObject var log: PerfLog = .shared
     let lang: AppLanguage
     @State private var confirmClear = false
+    @State private var modelFilter: String?
+
+    private var models: [String] { Array(Set(log.records.map(\.model))).sorted() }
+    private var filtered: [PerfRecord] { log.records.filter { modelFilter == nil || $0.model == modelFilter } }
 
     var body: some View {
         let l = lang
         List {
             if log.records.isEmpty {
-                Text("还没有记录。每次转录、文件转录、语音输入和 AI 问答都会自动记录在这里。")
+                Text("还没有记录。每次实时转录、文件转录、语音输入和 AI 问答都会自动记录在这里。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-            }
-            ForEach(log.records) { r in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(r.kind.title(in: l) + " · " + r.model)
-                            .font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text(r.startedAt, format: .dateTime.month().day().hour().minute())
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+            } else {
+                Section("按模型汇总") {
+                    ForEach(models.filter { modelFilter == nil || $0 == modelFilter }, id: \.self) { model in
+                        PerfModelSummaryRow(model: model, records: log.records.filter { $0.model == model }, lang: l)
                     }
-                    Text(String(format: "耗时 %.1f 秒 · 温度 %@ → 最高 %@ → %@", r.durationSeconds,
-                                PerfRecord.thermalTitle(r.thermalStart, in: l), PerfRecord.thermalTitle(r.thermalMax, in: l),
-                                PerfRecord.thermalTitle(r.thermalEnd, in: l)))
-                        .font(.caption)
-                    if r.kind != .aiQuestion {
-                        Text(String(format: "识别 %d 次 · 计算 %.1f 秒 · 每秒计算 %.2f 秒", r.passes, r.computeSeconds, r.computePerSecond))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        if r.translationCalls > 0 {
-                            Text(String(format: "翻译 %d 次 · 共 %.1f 秒 · 平均 %.2f 秒", r.translationCalls, r.translationSeconds,
-                                        r.translationSeconds / Double(r.translationCalls)))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                }
+                Section("记录（\(filtered.count)）") {
+                    ForEach(filtered) { r in
+                        NavigationLink {
+                            PerfRecordDetailView(record: r, lang: l)
+                        } label: {
+                            PerfRecordRow(record: r, lang: l)
                         }
                     }
                 }
-                .padding(.vertical, 2)
             }
         }
         .navigationTitle("性能记录")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                ShareLink(item: log.csv(), preview: SharePreview("Glose 性能记录.csv")) {
+                Menu {
+                    Button { modelFilter = nil } label: {
+                        Label("全部模型", systemImage: modelFilter == nil ? "checkmark" : "")
+                    }
+                    ForEach(models, id: \.self) { m in
+                        Button { modelFilter = m } label: { Label(m, systemImage: modelFilter == m ? "checkmark" : "") }
+                    }
+                } label: {
+                    Image(systemName: modelFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                }
+                Menu {
+                    ShareLink(item: log.csv(), preview: SharePreview("Glose 性能记录.csv")) {
+                        Label("导出记录（CSV）", systemImage: "tablecells")
+                    }
+                    ShareLink(item: log.timelineCSV(), preview: SharePreview("Glose 每分钟明细.csv")) {
+                        Label("导出每分钟明细（CSV）", systemImage: "chart.xyaxis.line")
+                    }
+                } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
                 .disabled(log.records.isEmpty)
@@ -1068,5 +1133,192 @@ struct PerfLogView: View {
         .confirmationDialog("清空全部性能记录？", isPresented: $confirmClear, titleVisibility: .visible) {
             Button("清空", role: .destructive) { log.clear() }
         }
+    }
+}
+
+private func perfMinutes(_ seconds: Double) -> String {
+    seconds >= 60 ? String(format: "%.1f 分钟", seconds / 60) : String(format: "%.0f 秒", seconds)
+}
+
+/// Averages of one model over all its records.
+struct PerfModelSummaryRow: View {
+    let model: String
+    let records: [PerfRecord]
+    let lang: AppLanguage
+
+    var body: some View {
+        let transcriptions = records.filter { $0.kind != .aiQuestion }
+        let ai = records.filter { $0.kind == .aiQuestion }
+        let totalTime = transcriptions.reduce(0) { $0 + $1.durationSeconds }
+        let compute = transcriptions.reduce(0) { $0 + $1.computeSeconds }
+        let passes = transcriptions.reduce(0) { $0 + $1.passes }
+        let rtfs = transcriptions.compactMap(\.avgRealTimeFactor)
+        let thermal = (0..<4).map { i in transcriptions.reduce(0.0) { $0 + (($1.thermalSeconds ?? []).count > i ? $1.thermalSeconds![i] : 0) } }
+        let thermalTotal = max(1, thermal.reduce(0, +))
+        let battery = transcriptions.compactMap(\.batteryPerHour)
+        let translations = transcriptions.reduce(0) { $0 + $1.translationCalls }
+        let translationTime = transcriptions.reduce(0) { $0 + $1.translationSeconds }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(model).font(.subheadline.weight(.semibold))
+            if !transcriptions.isEmpty {
+                Text("\(transcriptions.count) 次转录 · 共 \(perfMinutes(totalTime))")
+                    .font(.caption)
+                if passes > 0 {
+                    Text(String(format: "每秒计算 %.2f 秒 · 每次识别 %.0f ms", totalTime > 0 ? compute / totalTime : 0, compute * 1000 / Double(passes))
+                         + (rtfs.isEmpty ? "" : String(format: " · 实时系数 %.2f", rtfs.reduce(0, +) / Double(rtfs.count))))
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                Text(String(format: "温度：正常 %.0f%% · 偏热 %.0f%% · 热 %.0f%% · 严重 %.0f%%",
+                            thermal[0] * 100 / thermalTotal, thermal[1] * 100 / thermalTotal,
+                            thermal[2] * 100 / thermalTotal, thermal[3] * 100 / thermalTotal))
+                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                if !battery.isEmpty || translations > 0 {
+                    Text((battery.isEmpty ? "" : String(format: "耗电 %.0f%%/小时", battery.reduce(0, +) / Double(battery.count)))
+                         + (battery.isEmpty || translations == 0 ? "" : " · ")
+                         + (translations > 0 ? String(format: "翻译平均 %.0f ms", translationTime * 1000 / Double(translations)) : ""))
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+            if !ai.isEmpty {
+                let avg = ai.reduce(0) { $0 + $1.durationSeconds } / Double(ai.count)
+                Text(String(format: "%d 次 AI 问答 · 平均 %.1f 秒", ai.count, avg))
+                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+struct PerfRecordRow: View {
+    let record: PerfRecord
+    let lang: AppLanguage
+
+    var body: some View {
+        let r = record
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(r.kind.title(in: lang) + " · " + r.model)
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(r.startedAt, format: .dateTime.month().day().hour().minute())
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            Text("\(perfMinutes(r.durationSeconds)) · 温度 \(PerfRecord.thermalTitle(r.thermalStart, in: lang)) → 最高 \(PerfRecord.thermalTitle(r.thermalMax, in: lang))"
+                 + (r.batteryPerHour.map { String(format: " · 耗电 %.0f%%/小时", $0) } ?? ""))
+                .font(.caption)
+            if r.kind != .aiQuestion && r.passes > 0 {
+                Text(String(format: "识别 %d 次 · 每次 %.0f ms · 每秒计算 %.2f 秒", r.passes, r.passAvgMS ?? 0, r.computePerSecond))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// Everything recorded for one session.
+struct PerfRecordDetailView: View {
+    let record: PerfRecord
+    let lang: AppLanguage
+
+    private func row(_ title: String, _ value: String?) -> some View {
+        HStack(alignment: .top) {
+            Text(title).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(value ?? "—").multilineTextAlignment(.trailing)
+        }
+        .font(.callout)
+    }
+
+    private func f(_ v: Double?, _ fmt: String) -> String? { v.map { String(format: fmt, $0) } }
+
+    var body: some View {
+        let r = record
+        let l = lang
+        List {
+            Section("概况") {
+                row("类型", r.kind.title(in: l))
+                row("模型", r.model)
+                row("开始", r.startedAt.formatted(date: .abbreviated, time: .standard))
+                row("耗时", perfMinutes(r.durationSeconds))
+                if r.kind != .aiQuestion {
+                    row("识别语言", r.speechLanguage)
+                    row("音频来源", r.audioSource)
+                    row("翻译", r.translatorModel ?? r.translator ?? "关闭")
+                }
+            }
+            Section("设备与配置") {
+                row("设备", r.device)
+                row("系统", r.osVersion)
+                row("App 版本", r.appVersion)
+                if let settings = r.settingsSummary { Text(settings).font(.caption).foregroundStyle(.secondary) }
+            }
+            Section("温度") {
+                row("开始 → 最高 → 结束", "\(PerfRecord.thermalTitle(r.thermalStart, in: l)) → \(PerfRecord.thermalTitle(r.thermalMax, in: l)) → \(PerfRecord.thermalTitle(r.thermalEnd, in: l))")
+                if let t = r.thermalSeconds, t.count == 4 {
+                    row("各状态时长", "正常 \(perfMinutes(t[0]))\n偏热 \(perfMinutes(t[1]))\n热 \(perfMinutes(t[2]))\n严重 \(perfMinutes(t[3]))")
+                }
+            }
+            Section("电量与内存") {
+                row("电量", r.batteryStart.map { s in String(format: "%.0f%% → %.0f%%", s * 100, (r.batteryEnd ?? s) * 100) })
+                row("充电中", r.charging.map { $0 ? "是" : "否" })
+                row("每小时耗电", f(r.batteryPerHour, "%.1f%%"))
+                row("内存峰值", r.peakMemoryMB.map { "\($0) MB" })
+                row("最低可用内存", r.minAvailableMemoryMB.map { "\($0) MB" })
+            }
+            if r.kind == .aiQuestion {
+                Section("AI 问答") {
+                    row("问题字数", r.promptCharacters.map(String.init))
+                    row("回答字数", r.answerCharacters.map(String.init))
+                    row("回答速度", r.answerCharacters.map { String(format: "%.1f 字/秒", Double($0) / max(0.1, r.durationSeconds)) })
+                    row("带图片", r.withImage.map { $0 ? "是" : "否" })
+                }
+            } else {
+                Section("识别") {
+                    row("加载模型", f(r.loadSeconds, "%.1f 秒"))
+                    row("首句出现", f(r.firstTextSeconds, "%.1f 秒"))
+                    row("识别次数", "\(r.passes)")
+                    row("总计算时间", String(format: "%.1f 秒", r.computeSeconds))
+                    row("每秒计算", String(format: "%.3f 秒", r.computePerSecond))
+                    row("每次耗时（最短 / 平均 / P95 / 最长）",
+                        r.passAvgMS.map { _ in String(format: "%.0f / %.0f / %.0f / %.0f ms", r.passMinMS ?? 0, r.passAvgMS ?? 0, r.passP95MS ?? 0, r.passMaxMS ?? 0) })
+                    row("平均窗口", f(r.avgWindowSeconds, "%.1f 秒"))
+                    row("实时系数", f(r.avgRealTimeFactor, "%.3f"))
+                    row("转录行数 / 字数", r.lines.map { "\($0) / \(r.characters ?? 0)" })
+                }
+                Section("翻译") {
+                    row("翻译次数", "\(r.translationCalls)")
+                    row("翻译总耗时", String(format: "%.1f 秒", r.translationSeconds))
+                    row("平均 / 最长", r.translationCalls > 0
+                        ? String(format: "%.0f / %.0f ms", r.translationSeconds * 1000 / Double(r.translationCalls), r.translationMaxMS ?? 0) : nil)
+                }
+                if let events = r.events, !events.isEmpty {
+                    Section("事件") {
+                        ForEach(events, id: \.self) { Text($0).font(.caption) }
+                    }
+                }
+                if let timeline = r.timeline, !timeline.isEmpty {
+                    Section("每分钟") {
+                        ForEach(timeline, id: \.minute) { m in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("第 \(m.minute) 分钟 · 温度 \(PerfRecord.thermalTitle(m.thermal, in: l))"
+                                     + (m.thermalMax != m.thermal ? "（最高 \(PerfRecord.thermalTitle(m.thermalMax, in: l))）" : ""))
+                                    .font(.caption.weight(.semibold))
+                                Text(String(format: "识别 %d 次 · 计算 %.1f 秒", m.passes, m.computeSeconds)
+                                     + (m.avgPassMS.map { String(format: " · 每次 %.0f ms", $0) } ?? "")
+                                     + (m.translations > 0 ? String(format: " · 翻译 %d 次 %.1f 秒", m.translations, m.translationSeconds) : "")
+                                     + (m.battery.map { String(format: " · 电量 %.0f%%", $0 * 100) } ?? "")
+                                     + " · 内存 \(m.memoryMB) MB")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(r.model)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

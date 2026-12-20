@@ -84,7 +84,7 @@ extension NonStreamingSpeechModel {
             let samples = pcm.withUnsafeBytes { $0.bindMemory(to: Int16.self).map { Float($0) / 32768 } }
             let began = Date()
             let result = try await self.transcribe(samples: samples, language: code)
-            PerfCounters.shared.addPass(Date().timeIntervalSince(began))
+            PerfCounters.shared.addPass(Date().timeIntervalSince(began), audioSeconds: Double(samples.count) / 16000)
             #if DEBUG
             print(String(format: "NONSTREAMING_DECODE %@ audio=%.2fs took=%.0fms thermal=%d text=%@", name,
                          Double(samples.count) / 16000, Date().timeIntervalSince(began) * 1000,

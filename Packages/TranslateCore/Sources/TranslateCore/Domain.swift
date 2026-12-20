@@ -116,22 +116,37 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
                 zh: "系统原生离线识别，几乎不占应用内存",
                 en: "Native on-device recognition with minimal app RAM",
                 in: lang)
-        case .nemotron:
-            return modelText(
-                "asr.nemotron.subtitle",
-                zh: "Core ML / ANE 多语种流式识别（需下载 ~600 MB）",
-                en: "Core ML / ANE multilingual streaming (~600 MB download)",
-                in: lang)
-        case .cohereNano:
-            return tr("Cohere 轻量高精度识别 · 神经引擎 · 14 种语言（需下载 ~510 MB）",
-                      en: "Cohere, light and accurate · Neural Engine · 14 languages (~510 MB download)", in: lang)
-        case .cohere2BMLX:
-            return tr("Transcribe 2.0 的 MLX 版本 · GPU · 14 种语言（需下载 ~2.1 GB）· 系统压力非常大；不能后台运行，运行时无法同时使用 AI 翻译和问答",
-                      en: "MLX build of Transcribe 2.0 · GPU · 14 languages (~2.1 GB) · very demanding; foreground only, no AI translation / Q&A meanwhile", in: lang)
-        case .cohere2BGGUF:
-            return tr("Cohere 超高性能识别 · GPU · 14 种语言（需下载 ~1.84 GB）· 系统压力非常大，仅建议音质不佳或噪声极大时使用；不能后台运行，运行时无法同时使用 AI 翻译和问答",
-                      en: "Cohere, highest accuracy · GPU · 14 languages (~1.84 GB) · very demanding: only for poor audio or heavy noise; foreground only, no AI translation / Q&A meanwhile", in: lang)
+        case .nemotron, .cohereNano, .cohere2BMLX, .cohere2BGGUF:
+            if let note = restrictionNote(in: lang) { return introduction(in: lang) + note }
+            return introduction(in: lang)
         }
+    }
+
+    /// What the model is for (onboarding, Settings, pickers).
+    public func introduction(in lang: AppLanguage) -> String {
+        switch self {
+        case .apple:
+            return subtitle(in: lang)
+        case .nemotron:
+            return tr("支持多种语言，流式识别，系统压力中等，建议日常使用。",
+                      en: "Many languages, streaming recognition, moderate system load. Recommended for everyday use.", in: lang)
+        case .cohereNano:
+            return tr("支持 14 种语言，非流式识别，实时转录压力较大，建议需要高性能的场景使用或者转录音频文件使用。",
+                      en: "14 languages, non-streaming recognition; live transcription is demanding. Best when you need high accuracy, or for transcribing audio files.", in: lang)
+        case .cohere2BGGUF:
+            return tr("超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用。",
+                      en: "Highest-accuracy model with a very heavy system load. Best for poor audio, or for transcribing audio files.", in: lang)
+        case .cohere2BMLX:
+            return tr("Transcribe 2.0 的 MLX 版本。超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用。",
+                      en: "MLX build of Transcribe 2.0. Highest-accuracy model with a very heavy system load. Best for poor audio, or for transcribing audio files.", in: lang)
+        }
+    }
+
+    /// GPU models: no local AI (llama.cpp) translation / Q&A while running.
+    public func restrictionNote(in lang: AppLanguage) -> String? {
+        guard usesGPU else { return nil }
+        return tr("运行时无法同时使用本地 AI 翻译和本地问答。",
+                  en: "Local AI translation and local Q&A are unavailable while it runs.", in: lang)
     }
 }
 
