@@ -412,6 +412,21 @@ struct NemotronLanguageCheckBanner: View {
     }
 }
 
+/// A Menu whose content is rebuilt only when `key` changes. Views watching the session re-render
+/// often (live captions, memory readings); rebuilding an open Menu's content scrolls it back to the
+/// top. Put everything the content depends on into `key`, and apply `.equatable()`.
+struct StableMenu<Content: View, MenuLabel: View>: View, Equatable {
+    let key: [String]
+    @ViewBuilder let content: () -> Content
+    @ViewBuilder let label: () -> MenuLabel
+
+    static func == (a: Self, b: Self) -> Bool { a.key == b.key }
+
+    var body: some View {
+        Menu(content: content, label: label)
+    }
+}
+
 /// Reusable Form row for Target Language with quick menu + "More Languages..." expanding
 /// ALL Apple-supported translation languages and custom free-text language entry for AI translation!
 struct TargetLanguageFormRow: View {
@@ -431,7 +446,7 @@ struct TargetLanguageFormRow: View {
             Text(tr("目标语言", en: "Target Language", in: lang))
                 .foregroundStyle(.primary)
             Spacer()
-            Menu {
+            StableMenu(key: [selection, lang.rawValue] + favorites.target) {
                 if isCustomOrExtended {
                     Button {
                         // already selected
@@ -470,6 +485,7 @@ struct TargetLanguageFormRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .equatable()
         }
         .sheet(isPresented: $showMoreSheet) {
             TargetLanguageMoreSheet(selection: $selection, allowCustom: allowCustom, lang: lang)

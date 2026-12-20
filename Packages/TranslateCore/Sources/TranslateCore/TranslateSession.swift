@@ -625,10 +625,19 @@ public final class TranslateSession: ObservableObject {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(4))
                 guard let self else { break }
-                self.memory = MemoryGuard.snapshot()
-                self.loadedLocalModel = await self.hyMT.loadedModelID
-                self.hyMTLoaded = self.loadedLocalModel != nil
-                self.nemotronLoaded = await self.nemotron.isLoaded
+                // Assign only real changes: every @Published set re-renders all views watching the
+                // session, and that resets the scroll of any open Menu (e.g. a language list).
+                let snap = MemoryGuard.snapshot()
+                if snap.pressure != self.memory.pressure
+                    || abs(snap.footprintMB - self.memory.footprintMB) >= 8
+                    || abs(snap.availableMB - self.memory.availableMB) >= 32 {
+                    self.memory = snap
+                }
+                let loadedID = await self.hyMT.loadedModelID
+                if loadedID != self.loadedLocalModel { self.loadedLocalModel = loadedID }
+                if (loadedID != nil) != self.hyMTLoaded { self.hyMTLoaded = loadedID != nil }
+                let nemo = await self.nemotron.isLoaded
+                if nemo != self.nemotronLoaded { self.nemotronLoaded = nemo }
             }
         }
     }
