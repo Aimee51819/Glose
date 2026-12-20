@@ -699,7 +699,7 @@ def build_iphone_p2(c: dict, ui_lang: str) -> str:
           {status_overlay(airplane=False, compact=False)}
           <img class="real-shot" src="{uri(shot('iPhone', ui_lang, 'live_movie.png'))}">
           <!-- Another player's Picture-in-Picture window -->
-          <div style="position:absolute;left:4.5%;right:4.5%;top:11.6%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
+          <div style="position:absolute;right:6.5%;width:46%;top:34.9%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
                       background:#000;box-shadow:0 18px 44px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.08);">
             <img src="{uri(SCENES / 'scene_video_frame.png')}" style="width:100%;height:100%;object-fit:cover;display:block;">
             <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.38) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 70%,rgba(0,0,0,0.42) 100%);"></div>
