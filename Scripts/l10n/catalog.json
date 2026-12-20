@@ -486,10 +486,10 @@
   "id": "20773386"
  },
  {
-  "zh": "复合模式：Apple 语音实时转录，每句说完后用所选模型重新识别并替换这一句。",
-  "en": "Hybrid: Apple Speech transcribes live; each finished sentence is re-transcribed by the chosen model and replaced.",
+  "zh": "Apple 语音负责实时转录，每句说完后用 {0} 重新识别并替换这一句。在保持实时转录相对准确的前提下，大幅降低系统负担，最终的转录结果和单独使用 {0} 相同。",
+  "en": "Apple Speech transcribes live; each finished sentence is re-transcribed by {0} and replaced. Live text stays fairly accurate while the system load drops sharply, and the final transcript is the same as using {0} alone.",
   "where": "CaptionsStageView.swift:565",
-  "id": "d88d65cd"
+  "id": "618190ef"
  },
  {
   "zh": "轻点屏幕显示控制栏",
@@ -2096,7 +2096,7 @@
  {
   "zh": "人声检测不可用，已改用音量判断停顿。",
   "en": "VAD unavailable. Using audio levels for pauses.",
-  "where": "NonStreamingASR.swift:284",
+  "where": "NonStreamingASR.swift:319",
   "id": "fb3b9e68"
  },
  {
@@ -3050,13 +3050,13 @@
  {
   "zh": "模型无法加载",
   "en": "Model Can't Load",
-  "where": "TranslateMeApp.swift:251",
+  "where": "TranslateMeApp.swift:253",
   "id": "e56609ad"
  },
  {
   "zh": "好",
   "en": "OK",
-  "where": "TranslateMeApp.swift:255",
+  "where": "TranslateMeApp.swift:257",
   "id": "27e4fe4c"
  },
  {

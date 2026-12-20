@@ -562,7 +562,9 @@ struct HybridModeToggle: View {
             Toggle(isOn: $session.settings.hybridSpeech) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tr("复合模式", en: "Hybrid Mode", in: lang))
-                    Text(tr("复合模式：Apple 语音实时转录，每句说完后用所选模型重新识别并替换这一句。", en: "Hybrid: Apple Speech transcribes live; each finished sentence is re-transcribed by the chosen model and replaced.", in: lang))
+                    Text(trf("Apple 语音负责实时转录，每句说完后用 {0} 重新识别并替换这一句。在保持实时转录相对准确的前提下，大幅降低系统负担，最终的转录结果和单独使用 {0} 相同。",
+                             en: "Apple Speech transcribes live; each finished sentence is re-transcribed by {0} and replaced. Live text stays fairly accurate while the system load drops sharply, and the final transcript is the same as using {0} alone.",
+                             session.settings.asrEngine.title(in: lang), in: lang))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
