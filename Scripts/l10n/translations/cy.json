@@ -574,5 +574,14 @@
  "89261514": "Mae {0} yn fodel perfformiad uchel, gorau ar gyfer sain wael neu sŵn trwm; mae'n straenio'r system a gall atal neu boethi. Mewn ystafell dawel, mae model ysgafnach yn gweithio'n dda.\n\nNi all drawsgrifio yn y cefndir: mae Apple Speech yn cymryd drosodd, neu caiff y bwlch ei drawsgrifio pan fyddwch yn dychwelyd.\n\nNid yw cyfieithu AI lleol a holi lleol ar gael tra bydd yn rhedeg.",
  "1f6638ac": "Mae {0} yn defnyddio'r GPU, felly mae AI lleol ac Apple Intelligence i ffwrdd. Newidiwyd cyfieithu i Apple Translate.",
  "94a6be84": "Llwythwch {0} i lawr yn Gosodiadau yn gyntaf, neu newidiwch beiriant.",
- "55b97b92": "Mae {0} yn defnyddio'r GPU ac yn rhedeg yn y blaendir yn unig."
+ "55b97b92": "Mae {0} yn defnyddio'r GPU ac yn rhedeg yn y blaendir yn unig.",
+ "34f7dc93": "Canfod Awtomatig",
+ "cb459283": "Modd hybrid · Apple + {0}",
+ "49acb21f": "Gallwch eu lawrlwytho yn Gosodiadau → Modelau Adnabod Lleferydd.",
+ "d88d65cd": "Modd hybrid: mae Apple Speech yn trawsgrifio'n fyw; caiff pob brawddeg orffenedig ei hail-adnabod gan y model a ddewiswyd a'i disodli.",
+ "961b5ebb": "Canfod iaith yn awtomatig: newidiwyd i {0} (y model wedi'i lawrlwytho sydd â'r llwyth ysgafnaf ar y system).",
+ "cdc9074e": "Mae canfod iaith yn awtomatig angen model lleferydd arall yn gyntaf (Nemotron 3.5 neu Transcribe 2.0).",
+ "c1963917": "Nid yw {0} yn cefnogi'r iaith hon; mae'r modd hybrid yn defnyddio Apple Speech yn unig.",
+ "05a897af": "Trawsgrifiad glân",
+ "8ac68335": "Yn tynnu geiriau llanw fel “ym” ac “err”, ailadrodd a dechreuadau gau."
 }

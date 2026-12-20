@@ -574,5 +574,14 @@
  "89261514": "{0} ist ein Hochleistungsmodell, ideal bei schlechtem Ton oder starkem Lärm; es belastet das System und kann ruckeln oder heiß werden. In ruhiger Umgebung genügt ein leichteres Modell.\n\nEs kann nicht im Hintergrund transkribieren: Apple Sprache übernimmt, oder die Lücke wird nach der Rückkehr transkribiert.\n\nLokale KI-Übersetzung und lokale Fragen & Antworten sind währenddessen nicht verfügbar.",
  "1f6638ac": "{0} nutzt die GPU, daher sind lokale KI und Apple Intelligence aus. Die Übersetzung wechselt zu Apple Übersetzen.",
  "94a6be84": "Lade {0} zuerst in den Einstellungen oder wechsle die Engine.",
- "55b97b92": "{0} nutzt die GPU und läuft nur im Vordergrund."
+ "55b97b92": "{0} nutzt die GPU und läuft nur im Vordergrund.",
+ "34f7dc93": "Automatisch",
+ "cb459283": "Hybridmodus · Apple + {0}",
+ "49acb21f": "Du kannst sie unter Einstellungen → Spracherkennungsmodelle laden.",
+ "d88d65cd": "Hybridmodus: Apple Sprache transkribiert live; jeder fertige Satz wird vom gewählten Modell neu erkannt und ersetzt.",
+ "961b5ebb": "Automatische Spracherkennung: auf {0} umgestellt (das geladene Modell mit der geringsten Systemlast).",
+ "cdc9074e": "Für die automatische Spracherkennung wird zuerst ein weiteres Sprachmodell benötigt (Nemotron 3.5 oder Transcribe 2.0).",
+ "c1963917": "{0} unterstützt diese Sprache nicht; der Hybridmodus nutzt nur Apple Sprache.",
+ "05a897af": "Bereinigtes Transkript",
+ "8ac68335": "Entfernt Füllwörter wie „äh“ und „ähm“, Wiederholungen und Fehlstarts."
 }

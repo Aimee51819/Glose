@@ -48,11 +48,16 @@ public protocol NonStreamingSpeechModel: Actor {
     /// app update or OS update compiles for this device.
     func load() async throws
     func release() async
-    /// One pass over at most ~35 s of 16 kHz mono audio. `language` nil = detect.
-    func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result
+    /// One pass over at most ~35 s of 16 kHz mono audio. `language` nil = detect. `clean`: drop fillers,
+    /// repetitions and false starts (Transcribe 2.0's clean transcript style); false = verbatim.
+    func transcribe(samples: [Float], language: String?, clean: Bool) async throws -> NonStreamingASR.Result
 }
 
 extension NonStreamingSpeechModel {
+    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+        try await transcribe(samples: samples, language: language, clean: false)
+    }
+
     public nonisolated func supports(languageCode code: String) -> Bool {
         code == "auto" || code.isEmpty || info.languages.contains(code.baseLanguage.lowercased())
     }
@@ -71,6 +76,7 @@ extension NonStreamingSpeechModel {
                                 profile: NonStreamingASR.Profile?,
                                 warn: @escaping NonStreamingASR.Notice = { _ in },
                                 commit: @escaping NonStreamingASR.Commit = { _, _ in },
+                                clean: Bool = false,
                                 emit: @escaping TranscriptEmit) async throws {
         let automatic = language == "auto" || language.isEmpty
         guard supports(languageCode: language) else {
@@ -84,7 +90,7 @@ extension NonStreamingSpeechModel {
                                       commit: commit, warn: warn) { pcm, _ in
             let samples = pcm.withUnsafeBytes { $0.bindMemory(to: Int16.self).map { Float($0) / 32768 } }
             let began = Date()
-            let result = try await self.transcribe(samples: samples, language: code)
+            let result = try await self.transcribe(samples: samples, language: code, clean: clean)
             PerfCounters.shared.addPass(Date().timeIntervalSince(began), audioSeconds: Double(samples.count) / 16000)
             #if DEBUG
             print(String(format: "NONSTREAMING_DECODE %@ audio=%.2fs took=%.0fms thermal=%d text=%@", name,
@@ -113,37 +119,57 @@ extension ASREngine {
     public var isNonStreaming: Bool { NonStreamingModels.model(for: self) != nil }
     public var nonStreamingModel: (any NonStreamingSpeechModel)? { NonStreamingModels.model(for: self) }
     /// Runs on the GPU: foreground only, and local AI (llama.cpp) translation / Q&A is unavailable meanwhile.
-    public var usesGPU: Bool { nonStreamingModel?.info.usesGPU ?? false }
+    public var usesGPU: Bool { spec.usesGPU }
     public static var nonStreamingCases: [ASREngine] { allCases.filter(\.isNonStreaming) }
 
     /// Alternative builds of a model, listed under "Other models" in Settings (the MLX Transcribe 2.0).
-    public var isAlternativeBuild: Bool { self == .cohere2BMLX }
+    public var isAlternativeBuild: Bool { spec.isAlternativeBuild }
 
     /// Engines offered in pickers: alternative builds only once downloaded.
     public static var selectableCases: [ASREngine] {
         allCases.filter { !$0.isAlternativeBuild || ($0.nonStreamingModel?.isInstalled ?? false) }
     }
 
-    /// Base languages of Nemotron 3.5 multilingual (its model metadata `prompt_dictionary`, 1120 ms variant).
-    public static let nemotronBaseLanguages: Set<String> = [
-        "af", "am", "ar", "ay", "az", "bg", "bn", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "gn",
-        "gu", "ha", "haw", "he", "hi", "hr", "hu", "hy", "id", "ig", "it", "ja", "ka", "km", "kn", "ko", "ku", "ky",
-        "ln", "lt", "lv", "mi", "ml", "mr", "ms", "mt", "nah", "nb", "ne", "nl", "nn", "no", "ny", "or", "pl", "pt",
-        "qu", "ro", "ru", "rw", "si", "sk", "sl", "sm", "so", "sv", "sw", "ta", "te", "tg", "th", "to", "tr", "uk",
-        "ur", "uz", "vi", "yo", "zh", "zu",
-    ]
-
     /// Detects the language itself ("auto").
-    public var supportsAutoLanguage: Bool { self != .apple }
+    public var supportsAutoLanguage: Bool { spec.speech?.autoLanguage ?? false }
 
     /// Base language codes the engine transcribes; nil = Apple Speech, whose on-device list is queried at runtime.
-    public var speechLanguageBases: Set<String>? {
+    public var speechLanguageBases: Set<String>? { spec.languageSet }
+
+    /// System load while it runs (nil: Apple Speech, negligible).
+    public var pressure: ModelSpec.Pressure? { spec.pressure }
+
+    /// May keep running with the app in the background.
+    public var runsInBackground: Bool { spec.speech?.background ?? false }
+
+    /// Has a clean transcript style (drops fillers, repetitions, false starts).
+    public var supportsCleanTranscript: Bool { spec.speech?.cleanTranscript == true }
+
+    /// Can re-transcribe finished sentences in hybrid mode.
+    public var isHybridRefiner: Bool { spec.speech?.hybridRefiner ?? false }
+
+    /// Downloaded and usable (Apple Speech needs no download).
+    public var isInstalledOnDevice: Bool {
         switch self {
-        case .apple: return nil
-        case .nemotron: return Self.nemotronBaseLanguages
-        default: return nonStreamingModel?.info.languages
+        case .apple: return true
+        case .nemotron: return NemotronASREngine.shared.isInstalled
+        default: return nonStreamingModel?.isInstalled ?? false
         }
     }
+
+    /// Downloaded engines that detect the spoken language, lightest system load first (preferred builds
+    /// before alternative ones).
+    public static var installedAutoLanguageEngines: [ASREngine] {
+        allCases.filter { $0.supportsAutoLanguage && $0.isInstalledOnDevice }.sorted {
+            let a = $0.pressure ?? .light, b = $1.pressure ?? .light
+            if a != b { return a < b }
+            return !$0.isAlternativeBuild && $1.isAlternativeBuild
+        }
+    }
+
+    /// "Auto" language is offered: the engine detects the language itself, or (Apple Speech, hybrid mode) a
+    /// downloaded model that does takes over — the one with the lightest system load.
+    public var offersAutoLanguage: Bool { supportsAutoLanguage || !Self.installedAutoLanguageEngines.isEmpty }
 
     /// The engine can transcribe this speech locale ("zh-CN", "auto", …). Apple Speech: checked by the caller
     /// against the system list.

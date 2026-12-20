@@ -87,66 +87,43 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    public func title(in lang: AppLanguage) -> String {
-        switch self {
-        case .apple: return tr("Apple 语音", en: "Apple Speech", fr: "Apple Speech", es: "Apple Speech", in: lang)
-        case .nemotron: return "Nemotron 3.5"
-        case .cohereNano: return "Transcribe 2.0 Nano"
-        case .cohere2BMLX: return "Transcribe 2.0 · MLX"
-        case .cohere2BGGUF: return "Transcribe 2.0"
-        }
-    }
+    // Titles, intros, system load and capabilities come from the model's spec sheet (ModelSpecs/<model>.json).
+    public func title(in lang: AppLanguage) -> String { spec.title.localized(lang) }
 
     /// Row title in Settings → Local Models (model + runtime).
-    public var settingsTitle: String {
-        switch self {
-        case .apple: return "Apple Speech"
-        case .nemotron: return "Nemotron 3.5 · Core ML"
-        case .cohereNano: return "Transcribe 2.0 Nano"
-        case .cohere2BMLX: return "Transcribe 2.0 · MLX"
-        case .cohere2BGGUF: return "Transcribe 2.0"
-        }
-    }
+    public var settingsTitle: String { spec.settingsName ?? spec.title.en }
 
     public func subtitle(in lang: AppLanguage) -> String {
-        switch self {
-        case .apple:
-            return modelText(
-                "asr.apple.subtitle",
-                zh: "系统原生离线识别，几乎不占应用内存",
-                en: "Native on-device recognition with minimal app RAM",
-                in: lang)
-        case .nemotron, .cohereNano, .cohere2BMLX, .cohere2BGGUF:
-            if let note = restrictionNote(in: lang) { return introduction(in: lang) + note }
-            return introduction(in: lang)
-        }
+        if let note = restrictionNote(in: lang) { return introduction(in: lang) + note }
+        return introduction(in: lang)
     }
 
     /// What the model is for (onboarding, Settings, pickers).
-    public func introduction(in lang: AppLanguage) -> String {
+    public func introduction(in lang: AppLanguage) -> String { spec.intro?.localized(lang) ?? "" }
+
+    /// What running the model rules out (GPU models: local AI translation / Q&A), in deep red.
+    public func restrictionNote(in lang: AppLanguage) -> String? { spec.restriction?.localized(lang) }
+}
+
+/// A live speech choice in the pickers: one engine, or hybrid mode (Apple Speech live, each finished sentence
+/// re-transcribed by a whole-utterance model).
+public enum LiveSpeechChoice: Hashable, Identifiable, Sendable {
+    case engine(ASREngine)
+    case hybrid(ASREngine)
+
+    public var id: String {
         switch self {
-        case .apple:
-            return subtitle(in: lang)
-        case .nemotron:
-            return tr("支持多种语言，流式识别，系统压力中等，建议日常使用。",
-                      en: "Many languages, streaming recognition, moderate system load. Recommended for everyday use.", in: lang)
-        case .cohereNano:
-            return tr("支持 14 种语言，非流式识别，实时转录压力较大，建议需要高性能的场景使用或者转录音频文件使用。",
-                      en: "14 languages, non-streaming recognition; live transcription is demanding. Best when you need high accuracy, or for transcribing audio files.", in: lang)
-        case .cohere2BGGUF:
-            return tr("超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用。",
-                      en: "Highest-accuracy model with a very heavy system load. Best for poor audio, or for transcribing audio files.", in: lang)
-        case .cohere2BMLX:
-            return tr("Transcribe 2.0 的 MLX 版本。超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用。",
-                      en: "MLX build of Transcribe 2.0. Highest-accuracy model with a very heavy system load. Best for poor audio, or for transcribing audio files.", in: lang)
+        case .engine(let engine): return engine.rawValue
+        case .hybrid(let refiner): return "hybrid." + refiner.rawValue
         }
     }
 
-    /// GPU models: no local AI (llama.cpp) translation / Q&A while running.
-    public func restrictionNote(in lang: AppLanguage) -> String? {
-        guard usesGPU else { return nil }
-        return tr("运行时无法同时使用本地 AI 翻译和本地问答。",
-                  en: "Local AI translation and local Q&A are unavailable while it runs.", in: lang)
+    public func title(in lang: AppLanguage) -> String {
+        switch self {
+        case .engine(let engine): return engine.title(in: lang)
+        case .hybrid(let refiner):
+            return trf("复合模式 · Apple + {0}", en: "Hybrid · Apple + {0}", refiner.title(in: lang), in: lang)
+        }
     }
 }
 
@@ -178,48 +155,18 @@ public enum LocalAIModelID: String, Codable, CaseIterable, Identifiable, Sendabl
 
     public var id: String { rawValue }
 
-    public var displayName: String {
-        switch self {
-        case .hyMT3: return "Hy-MT3 1.8B"
-        case .qwen35_2b: return "Qwen3.5-2B"
-        case .qwen35_08b: return "Qwen3.5-0.8B"
-        }
-    }
+    // From the model's spec sheet (ModelSpecs/<model>.json).
+    public var displayName: String { spec.title.en }
 
-    public var approxSizeLabel: String {
-        switch self {
-        case .hyMT3: return "~1.35 GB"
-        case .qwen35_2b: return "~1.95 GB"
-        case .qwen35_08b: return "~735 MB"
-        }
-    }
+    public var approxSizeLabel: String { spec.download?.sizeLabel ?? "" }
 
     /// True if this local model natively supports multimodal vision input (via companion mmproj encoder).
-    public var supportsVision: Bool {
-        switch self {
-        case .hyMT3: return false
-        case .qwen35_2b, .qwen35_08b: return true
-        }
-    }
+    public var supportsVision: Bool { spec.llm?.vision ?? false }
 
-    public func subtitle(in lang: AppLanguage) -> String {
-        switch self {
-        case .hyMT3:
-            return modelText("model.hymt3.subtitle", zh: "102 语种高精度本地翻译（Metal GPU，~1.35 GB）", en: "102-language translation specialist (Metal GPU, ~1.35 GB)", in: lang)
-        case .qwen35_2b:
-            return modelText("model.qwen35_2b.subtitle", zh: "全能本地翻译、问答与视觉模型（Metal GPU，~1.95 GB）", en: "All-round local translation, Q&A & vision (Metal GPU, ~1.95 GB)", in: lang)
-        case .qwen35_08b:
-            return modelText("model.qwen35_08b.subtitle", zh: "超轻量本地翻译、问答与视觉模型（Metal GPU，~735 MB）", en: "Ultra-light local translation, Q&A & vision (Metal GPU, ~735 MB)", in: lang)
-        }
-    }
+    public func subtitle(in lang: AppLanguage) -> String { spec.intro?.localized(lang) ?? "" }
 
     /// Requires >= 8 GB RAM advisory on heavy models; 0.8B is lightweight enough for smaller devices.
-    public var recommends8GBRAM: Bool {
-        switch self {
-        case .hyMT3, .qwen35_2b: return true
-        case .qwen35_08b: return false
-        }
-    }
+    public var recommends8GBRAM: Bool { spec.llm?.recommends8GBRAM ?? false }
 }
 
 public enum AITranslationBackend: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -976,7 +923,7 @@ public struct TextTranslationEntry: Codable, Identifiable, Equatable, Hashable, 
 
 public enum LanguageCatalog {
     public static let speechLocales: [(code: String, zh: String, en: String)] = [
-        ("auto", "自动识别（Nemotron）", "Auto Detect (Nemotron)"),
+        ("auto", "自动识别", "Auto Detect"),
         ("en-US", "英语（美国）", "English (US)"),
         ("en-GB", "英语（英国）", "English (UK)"),
         ("fr-FR", "法语（法国）", "French (France)"),
@@ -1030,9 +977,17 @@ public enum LanguageCatalog {
         return code
     }
 
+    /// The device's language as a speech locale ("zh-CN"), for engines without language detection.
+    public static var deviceSpeechLocale: String {
+        let language = Locale.current.language
+        guard let code = language.languageCode?.identifier else { return "en-US" }
+        if let region = language.region?.identifier { return "\(code)-\(region)" }
+        return code
+    }
+
     public static func speechTitle(_ code: String, in lang: AppLanguage) -> String {
         if code == "auto" {
-            return tr("自动识别（Nemotron）", en: "Auto Detect (Nemotron)", in: lang)
+            return tr("自动识别", en: "Auto Detect", in: lang)
         }
         if lang.resolved == .zh, let item = speechLocales.first(where: { $0.code == code }) {
             return item.zh
@@ -1250,6 +1205,13 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Advanced: ease off anyway at critical heat (iOS `thermalState == .critical`), even with
     /// `adaptivePerformance` off. On by default.
     public var forceEaseOffWhenCritical: Bool = true
+    /// Hybrid mode: Apple Speech transcribes live; each sentence it finishes is re-transcribed once by
+    /// `hybridRefiner` (a whole-utterance model, see ModelSpecs `hybridRefiner`) and replaced.
+    public var hybridSpeech: Bool = false
+    public var hybridRefiner: ASREngine = .cohereNano
+    /// Clean transcript (Transcribe 2.0's clean style): fillers, repetitions and false starts are dropped from
+    /// what a whole-utterance model writes (hybrid refining, live and file transcription). Off = verbatim.
+    public var cleanTranscript: Bool = false
     /// Advanced, for every speech model that runs on the GPU (iOS forbids GPU work in the background): in the
     /// background Apple Speech takes over when its on-device pack is installed. Off, or without the pack,
     /// recognition pauses while recording continues, and the GPU model transcribes the gap on return.
@@ -1258,6 +1220,37 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Apple Translate when they're available for the languages (online AI is never touched); restored when
     /// the device cools down.
     public var appleFallbackWhenCritical: Bool = true
+
+    /// Hybrid mode is selected (it runs on Apple Speech).
+    public var hybridEnabled: Bool { hybridSpeech && asrEngine == .apple }
+    /// The whole-utterance model live transcription uses: the engine itself, or the hybrid refiner.
+    public var liveNonStreamingEngine: ASREngine? {
+        hybridEnabled ? hybridRefiner : (asrEngine.isNonStreaming ? asrEngine : nil)
+    }
+    /// A GPU speech model runs during live transcription (as the engine, or as the hybrid refiner).
+    public var liveSpeechUsesGPU: Bool { liveNonStreamingEngine?.usesGPU ?? false }
+    /// Clean transcript applies: the setting is on and a model with the clean style writes the text.
+    public var cleanTranscriptActive: Bool {
+        cleanTranscript && (liveNonStreamingEngine?.supportsCleanTranscript ?? false)
+    }
+    /// Live text is revisable whole-utterance output (held pieces, previews of the open window).
+    public var revisableLiveText: Bool { asrEngine.isNonStreaming || hybridEnabled }
+
+    /// The live speech choice of the pickers: an engine, or hybrid mode with its refiner.
+    public var liveSpeechChoice: LiveSpeechChoice {
+        get { hybridEnabled ? .hybrid(hybridRefiner) : .engine(asrEngine) }
+        set {
+            switch newValue {
+            case .engine(let engine):
+                asrEngine = engine
+                hybridSpeech = false
+            case .hybrid(let refiner):
+                asrEngine = .apple
+                hybridSpeech = true
+                hybridRefiner = refiner
+            }
+        }
+    }
 
     /// Heat-aware easing is active right now.
     public var easesOffForHeat: Bool {
@@ -1280,7 +1273,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, hybridSpeech, hybridRefiner, cleanTranscript, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1349,6 +1342,9 @@ public struct Settings: Codable, Equatable, Sendable {
         blockLocalAIWithGPUSpeech = try c.decodeIfPresent(Bool.self, forKey: .blockLocalAIWithGPUSpeech) ?? true
         adaptivePerformance = try c.decodeIfPresent(Bool.self, forKey: .adaptivePerformance) ?? false
         forceEaseOffWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .forceEaseOffWhenCritical) ?? true
+        hybridSpeech = try c.decodeIfPresent(Bool.self, forKey: .hybridSpeech) ?? false
+        hybridRefiner = try c.decodeIfPresent(ASREngine.self, forKey: .hybridRefiner) ?? .cohereNano
+        cleanTranscript = try c.decodeIfPresent(Bool.self, forKey: .cleanTranscript) ?? false
         gpuSpeechBackgroundAppleTakeover = try c.decodeIfPresent(Bool.self, forKey: .gpuSpeechBackgroundAppleTakeover) ?? true
         appleFallbackWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .appleFallbackWhenCritical) ?? true
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
@@ -1400,6 +1396,9 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(blockLocalAIWithGPUSpeech, forKey: .blockLocalAIWithGPUSpeech)
         try c.encode(adaptivePerformance, forKey: .adaptivePerformance)
         try c.encode(forceEaseOffWhenCritical, forKey: .forceEaseOffWhenCritical)
+        try c.encode(hybridSpeech, forKey: .hybridSpeech)
+        try c.encode(hybridRefiner, forKey: .hybridRefiner)
+        try c.encode(cleanTranscript, forKey: .cleanTranscript)
         try c.encode(gpuSpeechBackgroundAppleTakeover, forKey: .gpuSpeechBackgroundAppleTakeover)
         try c.encode(appleFallbackWhenCritical, forKey: .appleFallbackWhenCritical)
         try c.encode(llmProfiles, forKey: .llmProfiles)

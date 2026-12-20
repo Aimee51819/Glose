@@ -574,5 +574,14 @@
  "89261514": "{0} to model o wysokiej wydajności, najlepszy przy słabym dźwięku lub dużym hałasie; obciąża system i może się zacinać lub nagrzewać. W cichym miejscu lżejszy model wystarczy.\n\nNie transkrybuje w tle: przejmuje Apple Speech albo luka zostanie przetranskrybowana po powrocie.\n\nGdy działa, lokalne tłumaczenie AI i lokalne pytania są niedostępne.",
  "1f6638ac": "{0} używa GPU, więc lokalne AI i Apple Intelligence są wyłączone. Tłumaczenie przełączono na Tłumacza Apple.",
  "94a6be84": "Najpierw pobierz {0} w Ustawieniach lub przełącz silnik.",
- "55b97b92": "{0} używa GPU i działa tylko na pierwszym planie."
+ "55b97b92": "{0} używa GPU i działa tylko na pierwszym planie.",
+ "34f7dc93": "Autowykrywanie",
+ "cb459283": "Tryb hybrydowy · Apple + {0}",
+ "49acb21f": "Możesz je pobrać w Ustawienia → Modele rozpoznawania mowy.",
+ "d88d65cd": "Tryb hybrydowy: Apple Speech transkrybuje na żywo; każde zakończone zdanie jest rozpoznawane ponownie wybranym modelem i zastępowane.",
+ "961b5ebb": "Automatyczne wykrywanie języka: przełączono na {0} (pobrany model o najmniejszym obciążeniu systemu).",
+ "cdc9074e": "Automatyczne wykrywanie języka wymaga najpierw innego modelu mowy (Nemotron 3.5 lub Transcribe 2.0).",
+ "c1963917": "{0} nie obsługuje tego języka; tryb hybrydowy używa tylko Apple Speech.",
+ "05a897af": "Oczyszczony zapis",
+ "8ac68335": "Usuwa wtrącenia jak „yyy” i „eee”, powtórzenia i fałszywe starty."
 }

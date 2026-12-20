@@ -574,5 +574,14 @@
  "89261514": "{0} er afkastamikið líkan, best fyrir lélegt hljóð eða mikinn hávaða; það reynir mikið á kerfið og getur hökt eða hitnað. Í hljóðlátu herbergi dugar léttara líkan vel.\n\nÞað getur ekki skrifað upp í bakgrunni: Apple Speech tekur við, eða bilið er skrifað upp þegar þú kemur aftur.\n\nStaðbundin AI-þýðing og staðbundnar spurningar eru ekki tiltækar á meðan það er í gangi.",
  "1f6638ac": "{0} notar GPU, svo slökkt er á staðbundnu AI og Apple Intelligence. Þýðing skipti yfir í Apple Translate.",
  "94a6be84": "Sæktu fyrst {0} líkanið í Stillingum eða skiptu um vél.",
- "55b97b92": "{0} notar GPU og keyrir aðeins í forgrunni."
+ "55b97b92": "{0} notar GPU og keyrir aðeins í forgrunni.",
+ "34f7dc93": "Sjálfvirk greining",
+ "cb459283": "Blendingarstilling · Apple + {0}",
+ "49acb21f": "Þú getur sótt þau í Stillingar → Talgreiningarlíkön.",
+ "d88d65cd": "Blendingarstilling: Apple Speech umritar í beinni; hver lokin setning er greind aftur með völdu líkani og skipt út.",
+ "961b5ebb": "Sjálfvirk tungumálagreining: skipt yfir í {0} (niðurhalaða líkanið með minnsta kerfisálagið).",
+ "cdc9074e": "Sjálfvirk tungumálagreining þarf fyrst annað talmódel (Nemotron 3.5 eða Transcribe 2.0).",
+ "c1963917": "{0} styður ekki þetta tungumál; blendingarstilling notar aðeins Apple Speech.",
+ "05a897af": "Hreinsuð uppskrift",
+ "8ac68335": "Fjarlægir fylliorð eins og „æ“ og „hmm“, endurtekningar og misheppnaða byrjun."
 }

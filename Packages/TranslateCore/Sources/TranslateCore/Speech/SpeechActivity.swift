@@ -12,6 +12,13 @@ final class SpeechActivity: @unchecked Sendable {
     private var cell = MLMultiArray(MLShapedArray<Float>(repeating: 0, shape: [1, 128]))
     private var samples = [Float](repeating: 0, count: 64)
     private var speaking = false
+    /// Speech probability of every 512-sample window since the last `takeScores()` (Glose: pause lengths).
+    private var scores: [Float] = []
+
+    func takeScores() -> [Float] {
+        defer { scores.removeAll(keepingCapacity: true) }
+        return scores
+    }
 
     init() throws {
         model = try Self.sharedModel()
@@ -62,6 +69,7 @@ final class SpeechActivity: @unchecked Sendable {
                   let nextHidden = output.featureValue(for: "new_hidden_state")?.multiArrayValue,
                   let nextCell = output.featureValue(for: "new_cell_state")?.multiArrayValue
             else { throw Failure("Silero VAD") }
+            scores.append(score)
             hidden = nextHidden
             cell = nextCell
             speaking = score >= (speaking ? 0.35 : 0.5)

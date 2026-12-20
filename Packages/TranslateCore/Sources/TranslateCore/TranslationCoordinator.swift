@@ -32,7 +32,7 @@ public final class TranslationCoordinator {
     private var previewGeneration = 0
     /// A non-streaming model revises its entire window on every pass, so its partial lines must never
     /// advance the stitcher; only confirmed (final) audio may.
-    private var revisablePreview: Bool { settings.asrEngine.isNonStreaming }
+    private var revisablePreview: Bool { settings.revisableLiveText }
     private let forceLiveLocalAI: Bool
 
     /// Committed-only: no preview translations, muted untranslated text instead. Also while easing off for heat

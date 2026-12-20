@@ -173,9 +173,9 @@ struct CaptionsStageView: View {
                                 }
 
                                 if let partial = session.livePartialLine, !partial.text.isEmpty {
-                                    Text(partial.text)
+                                    liveLineText(partial.text, confirmed: session.livePartialConfirmedLength,
+                                                 final: .primary, pending: .primary.opacity(0.85))
                                         .font(.system(size: fontSize, weight: .medium))
-                                        .foregroundStyle(.primary.opacity(0.85))
                                         .lineSpacing(5)
                                         .frame(maxWidth: .infinity, alignment: .topLeading)
                                 }
@@ -504,7 +504,7 @@ struct CaptionsStageView: View {
                                  : tr("仅转录", en: "Off", in: l))
                     Text(hasTranslation
                          ? LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l)
-                         : session.settings.asrEngine.title(in: l))
+                         : session.settings.liveSpeechChoice.title(in: l))
                         .font(.headline)
                         .auroraForeground()
                         .lineLimit(1)
@@ -519,5 +519,34 @@ struct CaptionsStageView: View {
         }
         .buttonStyle(.plain)
         .disabled(onOpenSettings == nil)
+    }
+}
+
+/// The live line: its confirmed start (whole-utterance models: held sentences and words confirmed by local
+/// agreement — they won't change) in the final style, the part that may still change in the pending style.
+func liveLineText(_ text: String, confirmed: Int, final: some ShapeStyle, pending: some ShapeStyle) -> Text {
+    let count = min(max(0, confirmed), text.count)
+    guard count > 0 else { return Text(verbatim: text).foregroundStyle(pending) }
+    let split = text.index(text.startIndex, offsetBy: count)
+    let head = Text(verbatim: String(text[..<split])).foregroundStyle(final)
+    let tail = Text(verbatim: String(text[split...])).foregroundStyle(pending)
+    return Text("\(head)\(tail)")
+}
+
+/// Clean transcript (Transcribe 2.0's clean style) for whole-utterance models and hybrid mode.
+struct CleanTranscriptToggle: View {
+    @Binding var isOn: Bool
+    let lang: AppLanguage
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tr("清洁转录", en: "Clean Transcript", in: lang))
+                Text(tr("去掉「嗯、啊」等语气词、重复和说错重来的部分。", en: "Drops fillers like “um” and “uh”, repetitions and false starts.", in: lang))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .tint(.jade)
     }
 }

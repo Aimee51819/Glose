@@ -574,5 +574,14 @@
  "89261514": "{0} është model me performancë të lartë, më i mirë për audio të dobët ose zhurmë të madhe; ngarkon sistemin dhe mund të ngecë ose të nxehet. Në ambient të qetë, një model më i lehtë funksionon mirë.\n\nNuk transkripton në sfond: Apple Speech merr përsipër, ose pjesa e munguar transkriptohet kur ktheheni.\n\nGjatë punës, përkthimi lokal me AI dhe pyetjet lokale nuk janë të disponueshme.",
  "1f6638ac": "{0} përdor GPU-në, prandaj AI lokal dhe Apple Intelligence janë joaktivë. Përkthimi kaloi te Apple Translate.",
  "94a6be84": "Shkarkoni së pari {0} te Cilësimet ose ndërroni motorin.",
- "55b97b92": "{0} përdor GPU-në dhe punon vetëm në plan të parë."
+ "55b97b92": "{0} përdor GPU-në dhe punon vetëm në plan të parë.",
+ "34f7dc93": "Zbulim automatik",
+ "cb459283": "Modaliteti hibrid · Apple + {0}",
+ "49acb21f": "Mund t'i shkarkosh te Cilësimet → Modelet e njohjes së të folurit.",
+ "d88d65cd": "Modaliteti hibrid: Apple Speech transkriptoon drejtpërdrejt; çdo fjali e përfunduar njihet sërish nga modeli i zgjedhur dhe zëvendësohet.",
+ "961b5ebb": "Zbulim automatik i gjuhës: u kalua te {0} (modeli i shkarkuar me ngarkesën më të lehtë për sistemin).",
+ "cdc9074e": "Zbulimi automatik i gjuhës ka nevojë më parë për një model tjetër të të folurit (Nemotron 3.5 ose Transcribe 2.0).",
+ "c1963917": "{0} nuk e mbështet këtë gjuhë; modaliteti hibrid përdor vetëm Apple Speech.",
+ "05a897af": "Transkript i pastër",
+ "8ac68335": "Heq fjalët mbushëse si «ee» dhe «hëm», përsëritjet dhe fillimet e gabuara."
 }

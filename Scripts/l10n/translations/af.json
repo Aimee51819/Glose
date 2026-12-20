@@ -574,5 +574,14 @@
  "89261514": "{0} is ’n hoëprestasie-model, die beste vir swak klank of harde geraas; dit span die stelsel in en kan haper of warm word. In ’n stil kamer werk ’n ligter model goed.\n\nDit kan nie in die agtergrond transkribeer nie: Apple Speech neem oor, of die gaping word getranskribeer wanneer jy terugkeer.\n\nPlaaslike KI-vertaling en plaaslike V&A is nie beskikbaar terwyl dit loop nie.",
  "1f6638ac": "{0} gebruik die GPU, so plaaslike KI en Apple Intelligence is af. Vertaling het oorgeskakel na Apple Translate.",
  "94a6be84": "Laai eers {0} af in Instellings, of wissel enjin.",
- "55b97b92": "{0} gebruik die GPU en loop net in die voorgrond."
+ "55b97b92": "{0} gebruik die GPU en loop net in die voorgrond.",
+ "34f7dc93": "Outo-bespeur",
+ "cb459283": "Hibried · Apple + {0}",
+ "49acb21f": "Laai hulle af in Instellings → Spraakherkenningsmodelle.",
+ "d88d65cd": "Hibried: Apple Speech transkribeer regstreeks; elke voltooide sin word deur die gekose model herherken en vervang.",
+ "961b5ebb": "Outomaties opgespoor: oorgeskakel na {0} (die afgelaaide model met die ligste stelsellading).",
+ "cdc9074e": "Outomatiese taalopsporing het eers nog 'n spraakmodel nodig (Nemotron 3.5 of Transcribe 2.0).",
+ "c1963917": "{0} ondersteun nie hierdie taal nie; hibriede modus gebruik slegs Apple Speech.",
+ "05a897af": "Skoon transkripsie",
+ "8ac68335": "Verwyder stopwoorde soos “uh” en “um”, herhalings en valse begin."
 }

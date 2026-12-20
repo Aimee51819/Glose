@@ -574,5 +574,14 @@
  "89261514": "A(z) {0} nagy teljesítményű modell, rossz hangminőséghez vagy erős zajhoz a legjobb; megterheli a rendszert, akadhat vagy melegedhet. Csendes helyen egy könnyebb modell is jól működik.\n\nA háttérben nem ír át: az Apple Speech átveszi, vagy a kimaradt részt visszatéréskor átírja.\n\nFutás közben a helyi AI-fordítás és a helyi kérdés-válasz nem érhető el.",
  "1f6638ac": "A(z) {0} GPU-t használ, ezért a helyi AI és az Apple Intelligence ki van kapcsolva. A fordítás Apple Translate-re váltott.",
  "94a6be84": "Töltse le előbb a(z) {0} modellt a Beállításokban, vagy váltson motort.",
- "55b97b92": "A(z) {0} GPU-t használ, és csak az előtérben fut."
+ "55b97b92": "A(z) {0} GPU-t használ, és csak az előtérben fut.",
+ "34f7dc93": "Automatikus felismerés",
+ "cb459283": "Hibrid mód · Apple + {0}",
+ "49acb21f": "Letöltheted őket a Beállítások → Beszédfelismerő modellek menüben.",
+ "d88d65cd": "Hibrid mód: az Apple Speech élőben átír; minden befejezett mondatot a kiválasztott modell újra felismer és lecserél.",
+ "961b5ebb": "Automatikus nyelvfelismerés: átváltva erre: {0} (a letöltött modellek közül a legkisebb rendszerterheléssel).",
+ "cdc9074e": "Az automatikus nyelvfelismeréshez előbb egy másik beszédmodell kell (Nemotron 3.5 vagy Transcribe 2.0).",
+ "c1963917": "A(z) {0} nem támogatja ezt a nyelvet; a hibrid mód csak az Apple Speechet használja.",
+ "05a897af": "Tisztított átirat",
+ "8ac68335": "Eltávolítja a töltelékszavakat, például „öö” és „hát”, az ismétléseket és a hibás kezdéseket."
 }

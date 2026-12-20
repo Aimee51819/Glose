@@ -574,5 +574,14 @@
  "89261514": "{0} è un modello ad alte prestazioni, ideale per audio scadente o molto rumore; sollecita il sistema e può rallentare o scaldarsi. In un ambiente silenzioso, un modello più leggero funziona bene.\n\nNon può trascrivere in background: subentra Apple Voce, oppure il vuoto viene trascritto al ritorno.\n\nDurante l'esecuzione, traduzione con AI locale e domande e risposte locali non sono disponibili.",
  "1f6638ac": "{0} usa la GPU, quindi AI locale e Apple Intelligence sono disattivate. Traduzione passata ad Apple Traduci.",
  "94a6be84": "Scarica prima {0} in Impostazioni, oppure cambia motore.",
- "55b97b92": "{0} usa la GPU e funziona solo in primo piano."
+ "55b97b92": "{0} usa la GPU e funziona solo in primo piano.",
+ "34f7dc93": "Rilevamento auto",
+ "cb459283": "Modalità ibrida · Apple + {0}",
+ "49acb21f": "Puoi scaricarli in Impostazioni → Modelli di riconoscimento vocale.",
+ "d88d65cd": "Modalità ibrida: Apple Voce trascrive in tempo reale; ogni frase conclusa viene riconosciuta di nuovo dal modello scelto e sostituita.",
+ "961b5ebb": "Rilevamento automatico della lingua: passato a {0} (il modello scaricato con il carico di sistema più leggero).",
+ "cdc9074e": "Il rilevamento automatico della lingua richiede prima un altro modello vocale (Nemotron 3.5 o Transcribe 2.0).",
+ "c1963917": "{0} non supporta questa lingua; la modalità ibrida usa solo Apple Voce.",
+ "05a897af": "Trascrizione pulita",
+ "8ac68335": "Rimuove intercalari come «ehm» e «cioè», ripetizioni e false partenze."
 }

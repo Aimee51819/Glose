@@ -253,9 +253,9 @@ struct AssistantStageView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             if let partial = session.livePartialLine {
-                                Text(partial.text)
+                                liveLineText(partial.text, confirmed: session.livePartialConfirmedLength,
+                                             final: .primary, pending: .secondary)
                                     .font(.system(size: session.settings.assistantFontSize))
-                                    .foregroundStyle(.secondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             if session.settings.translatorEngine != .off {

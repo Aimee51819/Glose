@@ -574,5 +574,14 @@
  "89261514": "{0} ni muundo wa utendaji wa juu, bora kwa sauti hafifu au kelele nyingi; unabebesha mfumo mzigo na unaweza kukwama au kupata joto. Katika chumba tulivu, muundo mwepesi hufanya kazi vizuri.\n\nHauwezi kunukuu chinichini: Apple Speech huchukua nafasi, au pengo hunukuliwa ukirudi.\n\nTafsiri ya AI ya ndani na maswali na majibu ya ndani havipatikani wakati unafanya kazi.",
  "1f6638ac": "{0} inatumia GPU, kwa hivyo AI ya ndani na Apple Intelligence zimezimwa. Tafsiri imebadilishwa hadi Apple Translate.",
  "94a6be84": "Pakua muundo wa {0} kwenye Mipangilio kwanza, au badilisha injini.",
- "55b97b92": "{0} inatumia GPU na inafanya kazi mbele pekee."
+ "55b97b92": "{0} inatumia GPU na inafanya kazi mbele pekee.",
+ "34f7dc93": "Gundua Kiotomatiki",
+ "cb459283": "Hali mseto · Apple + {0}",
+ "49acb21f": "Unaweza kuzipakua katika Mipangilio → Miundo ya Utambuzi wa Usemi.",
+ "d88d65cd": "Hali mseto: Apple Speech hunukuu moja kwa moja; kila sentensi iliyokamilika hutambuliwa tena na muundo uliochaguliwa na kubadilishwa.",
+ "961b5ebb": "Utambuzi wa lugha kiotomatiki: imebadilishwa hadi {0} (muundo uliopakuliwa wenye mzigo mdogo zaidi kwa mfumo).",
+ "cdc9074e": "Utambuzi wa lugha kiotomatiki unahitaji muundo mwingine wa usemi kwanza (Nemotron 3.5 au Transcribe 2.0).",
+ "c1963917": "{0} haitumii lugha hii; hali mseto hutumia Apple Speech pekee.",
+ "05a897af": "Nakala safi",
+ "8ac68335": "Huondoa maneno ya kujaza kama “ee” na “mm”, marudio na kuanza vibaya."
 }

@@ -574,5 +574,14 @@
  "89261514": "{0} är en högpresterande modell, bäst vid dåligt ljud eller mycket buller; den belastar systemet och kan hacka eller bli varm. I ett tyst rum fungerar en lättare modell bra.\n\nDen kan inte transkribera i bakgrunden: Apple Speech tar över, eller så transkriberas luckan när du kommer tillbaka.\n\nLokal AI-översättning och lokala frågor och svar är inte tillgängliga medan den körs.",
  "1f6638ac": "{0} använder GPU, så lokal AI och Apple Intelligence är av. Översättningen byter till Apple Översätt.",
  "94a6be84": "Hämta {0} först i Inställningar, eller byt motor.",
- "55b97b92": "{0} använder GPU och körs bara i förgrunden."
+ "55b97b92": "{0} använder GPU och körs bara i förgrunden.",
+ "34f7dc93": "Identifiera automatiskt",
+ "cb459283": "Hybridläge · Apple + {0}",
+ "49acb21f": "Du kan ladda ner dem i Inställningar → Taligenkänningsmodeller.",
+ "d88d65cd": "Hybridläge: Apple Speech transkriberar live; varje avslutad mening känns igen på nytt av den valda modellen och ersätts.",
+ "961b5ebb": "Automatisk språkdetektering: bytte till {0} (den nedladdade modellen med lägst systembelastning).",
+ "cdc9074e": "Automatisk språkdetektering kräver först en annan talmodell (Nemotron 3.5 eller Transcribe 2.0).",
+ "c1963917": "{0} stöder inte det här språket; hybridläge använder bara Apple Speech.",
+ "05a897af": "Rensad transkription",
+ "8ac68335": "Tar bort utfyllnadsord som ”eh” och ”öh”, upprepningar och felstarter."
 }

@@ -92,6 +92,7 @@ let package = Package(
                 .copy("Speech/cohere-transcribe-2.0-mlx-6bit.json"),
                 .copy("Speech/cohere-transcribe-2.0-gguf-q6k.json"),
                 .copy("Speech/Silero-VAD-LICENSE.txt"),
+                .copy("ModelSpecs"),
             ],
             swiftSettings: [.swiftLanguageMode(.v5)] + (hasTranscribeCpp ? [.define("GLOSE_TRANSCRIBE_CPP")] : [])
                 + (hasMLX ? [.define("GLOSE_MLX")] : [])

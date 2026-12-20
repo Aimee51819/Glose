@@ -574,5 +574,14 @@
  "89261514": "{0} on tehokas malli, paras huonolle äänelle tai kovalle melulle; se kuormittaa järjestelmää ja voi nykiä tai kuumentua. Hiljaisessa tilassa kevyempi malli riittää.\n\nSe ei litteroi taustalla: Apple Speech ottaa vastuun tai aukko litteroidaan paluun jälkeen.\n\nPaikallinen tekoälykäännös ja paikalliset kysymykset eivät ole käytettävissä sen ollessa käynnissä.",
  "1f6638ac": "{0} käyttää GPU:ta, joten paikallinen tekoäly ja Apple Intelligence ovat pois käytöstä. Käännös vaihdettiin Applen Käännä -toimintoon.",
  "94a6be84": "Lataa ensin {0} Asetuksissa tai vaihda moottoria.",
- "55b97b92": "{0} käyttää GPU:ta ja toimii vain etualalla."
+ "55b97b92": "{0} käyttää GPU:ta ja toimii vain etualalla.",
+ "34f7dc93": "Automaattinen tunnistus",
+ "cb459283": "Hybriditila · Apple + {0}",
+ "49acb21f": "Voit ladata ne kohdassa Asetukset → Puheentunnistusmallit.",
+ "d88d65cd": "Hybriditila: Apple Speech litteroi livenä; jokainen valmis lause tunnistetaan uudelleen valitulla mallilla ja korvataan.",
+ "961b5ebb": "Kielen automaattinen tunnistus: vaihdettu malliin {0} (ladattu malli, jolla on pienin järjestelmäkuormitus).",
+ "cdc9074e": "Kielen automaattinen tunnistus vaatii ensin toisen puhemallin (Nemotron 3.5 tai Transcribe 2.0).",
+ "c1963917": "{0} ei tue tätä kieltä; hybriditila käyttää vain Apple Speechiä.",
+ "05a897af": "Siistitty litterointi",
+ "8ac68335": "Poistaa täytesanat kuten ”öö” ja ”niinku”, toistot ja uudelleenaloitukset."
 }

@@ -574,5 +574,14 @@
  "89261514": "Is samhail ardfheidhmíochta é {0}, is fearr le haghaidh drochfhuaime nó torainn throm; cuireann sé brú ar an gcóras agus d’fhéadfadh sé stad-tosú nó téamh a dhéanamh. I seomra ciúin, oibríonn samhail níos éadroime go maith.\n\nNí féidir leis athscríobh sa chúlra: glacann Apple Speech seilbh, nó athscríobhtar an bhearna nuair a fhilleann tú.\n\nNíl aistriúchán AI áitiúil ná Ceist agus Freagra áitiúil ar fáil agus é ag rith.",
  "1f6638ac": "Úsáideann {0} an GPU, mar sin tá AI áitiúil agus Apple Intelligence múchta. Athraíodh an t-aistriúchán go Apple Translate.",
  "94a6be84": "Íoslódáil an tsamhail {0} in Socruithe ar dtús, nó athraigh inneall.",
- "55b97b92": "Úsáideann {0} an GPU agus ní ritheann sé ach nuair a bhíonn an aip ar an scáileán."
+ "55b97b92": "Úsáideann {0} an GPU agus ní ritheann sé ach nuair a bhíonn an aip ar an scáileán.",
+ "34f7dc93": "Braith go hUathoibríoch",
+ "cb459283": "Mód hibrideach · Apple + {0}",
+ "49acb21f": "Is féidir iad a íoslódáil in Socruithe → Samhlacha Aitheanta Cainte.",
+ "d88d65cd": "Mód hibrideach: déanann Apple Speech trascríobh beo; athaithnítear gach abairt chríochnaithe leis an tsamhail roghnaithe agus cuirtear ina háit í.",
+ "961b5ebb": "Braite teanga go huathoibríoch: aistrithe go {0} (an tsamhail íoslódáilte leis an ualach is lú ar an gcóras).",
+ "cdc9074e": "Teastaíonn samhail chainte eile ar dtús le haghaidh braite teanga go huathoibríoch (Nemotron 3.5 nó Transcribe 2.0).",
+ "c1963917": "Ní thacaíonn {0} leis an teanga seo; ní úsáideann an mód hibrideach ach Apple Speech.",
+ "05a897af": "Tras-scríbhinn ghlan",
+ "8ac68335": "Baintear focail líonta mar “um” agus “ah”, athrá agus tosaigh bhréagacha."
 }

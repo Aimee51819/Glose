@@ -169,9 +169,10 @@ struct CinemaSubtitleView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             if let partial = session.livePartialLine, !partial.text.isEmpty {
-                                Text(partial.text)
+                                liveLineText(partial.text, confirmed: session.livePartialConfirmedLength,
+                                             final: hasTranslation ? secondaryFg : fgColor,
+                                             pending: hasTranslation ? mutedFg : secondaryFg)
                                     .font(.system(size: session.settings.cinemaFontSize, weight: .medium))
-                                    .foregroundStyle(hasTranslation ? mutedFg : secondaryFg)
                                     .lineSpacing(7)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }

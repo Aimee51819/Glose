@@ -118,7 +118,10 @@ struct TranslateMeApp: App {
         log("vad=\(s.settings.nonStreamingVAD) seg=\(s.settings.nonStreamingSegmentSeconds) translator=\(s.settings.translatorEngine)")
         let engine = ProcessInfo.processInfo.arguments.firstIndex(of: "--engine").flatMap {
             ASREngine(rawValue: ProcessInfo.processInfo.arguments[$0 + 1]) } ?? .cohereNano
-        s.settings.asrEngine = engine
+        // `--hybrid`: Apple Speech live with `engine` refining each sentence; `--clean`: clean transcript.
+        s.settings.liveSpeechChoice = ProcessInfo.processInfo.arguments.contains("--hybrid") ? .hybrid(engine) : .engine(engine)
+        s.settings.cleanTranscript = ProcessInfo.processInfo.arguments.contains("--clean")
+        log("choice=\(s.settings.liveSpeechChoice.id) clean=\(s.settings.cleanTranscript)")
         guard let model = engine.nonStreamingModel else { log("not a non-streaming engine"); return }
         log("engine=\(engine.rawValue) thermal=\(ProcessInfo.processInfo.thermalState.rawValue)")
         if ProcessInfo.processInfo.arguments.contains("--require-cool") && ProcessInfo.processInfo.thermalState != .nominal {

@@ -574,5 +574,14 @@
  "89261514": "{0} yüksək performanslı modeldir, zəif səs və ya güclü küy üçün ən yaxşısıdır; sistemi yükləyir, donma və qızma ola bilər. Sakit mühitdə daha yüngül model yaxşı işləyir.\n\nArxa planda çevirə bilməz: Apple Speech götürür, ya da boşluq geri qayıdanda çevrilir.\n\nİşləyərkən lokal Sİ tərcüməsi və lokal sual-cavab əlçatan deyil.",
  "1f6638ac": "{0} GPU istifadə edir, ona görə lokal Sİ və Apple Intelligence söndürülüb. Tərcümə Apple Translate-ə keçirildi.",
  "94a6be84": "Əvvəlcə Ayarlarda {0} endirin və ya mühərriki dəyişin.",
- "55b97b92": "{0} GPU istifadə edir və yalnız ön planda işləyir."
+ "55b97b92": "{0} GPU istifadə edir və yalnız ön planda işləyir.",
+ "34f7dc93": "Avtomatik Aşkarlama",
+ "cb459283": "Hibrid rejim · Apple + {0}",
+ "49acb21f": "Onları Ayarlar → Nitq tanıma modelləri bölməsindən yükləyə bilərsiniz.",
+ "d88d65cd": "Hibrid rejim: Apple Speech canlı yazır; bitmiş hər cümlə seçilmiş modellə yenidən tanınır və əvəz edilir.",
+ "961b5ebb": "Avtomatik dil aşkarlama: {0} modelinə keçildi (yüklənmiş modellər arasında sistemə ən az yük düşən).",
+ "cdc9074e": "Avtomatik dil aşkarlama üçün əvvəlcə başqa nitq modeli yüklənməlidir (Nemotron 3.5 və ya Transcribe 2.0).",
+ "c1963917": "{0} bu dili dəstəkləmir; hibrid rejim yalnız Apple Speech istifadə edir.",
+ "05a897af": "Təmiz transkript",
+ "8ac68335": "“Ee”, “yəni” kimi doldurucu sözləri, təkrarları və səhv başlanğıcları silir."
 }

@@ -41,7 +41,7 @@ struct SettingsView: View {
                         if MemoryGuard.isBelow8GBPhysicalRAM && nemotronPartial == nil {
                             pendingLowRAMDownload = .nemotron
                         } else {
-                            DownloadGate.shared.confirm(sizeLabel: "~600 MB") { session.downloadNemotron() }
+                            DownloadGate.shared.confirm(sizeLabel: ASREngine.nemotron.spec.download?.sizeLabel ?? "") { session.downloadNemotron() }
                         }
                     },
                     onCancel: { session.cancelNemotronDownload() },
@@ -189,10 +189,18 @@ struct SettingsView: View {
                         Label(src.title(in: l), systemImage: src.symbolName).tag(src)
                     }
                 }
-                Picker(tr("默认转录引擎", en: "ASR Engine", in: l), selection: $session.settings.asrEngine) {
-                    ForEach(ASREngine.selectableCases) { engine in
-                        Text(engine.title(in: l)).tag(engine)
+                Picker(tr("默认转录引擎", en: "ASR Engine", in: l), selection: $session.settings.liveSpeechChoice) {
+                    ForEach(session.liveSpeechChoices) { choice in
+                        Text(choice.title(in: l)).tag(choice)
                     }
+                }
+                if session.settings.hybridEnabled {
+                    Text(tr("复合模式：Apple 语音实时转录，每句说完后用所选模型重新识别并替换这一句。", en: "Hybrid: Apple Speech transcribes live; each finished sentence is re-transcribed by the chosen model and replaced.", in: l))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
+                    CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                 }
                 SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Locale", in: l), selection: $session.settings.speechLocale, engine: session.settings.asrEngine, lang: l)
                 Picker(tr("默认翻译方式", en: "Translator", in: l), selection: $session.settings.translatorCategory) {
@@ -561,7 +569,7 @@ struct SettingsView: View {
                 let target = pendingLowRAMDownload
                 pendingLowRAMDownload = nil
                 switch target {
-                case .nemotron: DownloadGate.shared.confirm(sizeLabel: "~600 MB") { session.downloadNemotron() }
+                case .nemotron: DownloadGate.shared.confirm(sizeLabel: ASREngine.nemotron.spec.download?.sizeLabel ?? "") { session.downloadNemotron() }
                 case .localAI(let model): DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
                 case .none: break
                 }

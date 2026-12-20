@@ -180,8 +180,30 @@ def extract_models(path: pathlib.Path) -> list[dict]:
     return found
 
 
+SPECS = ROOT / "Packages/TranslateCore/Sources/TranslateCore/ModelSpecs"
+SPEC_TEXT_FIELDS = ("title", "intro", "restriction")
+
+
+def extract_specs() -> tuple[list[dict], list[dict]]:
+    """Model spec sheets: UI texts without `key` → tr() strings; with `key` → model description copy."""
+    strings, models = [], []
+    for path in sorted(SPECS.glob("*.json")):
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        for field in SPEC_TEXT_FIELDS:
+            text = spec.get(field)
+            if not isinstance(text, dict) or text.get("zh") == text.get("en"):
+                continue
+            where = f"ModelSpecs/{path.name}:{field}"
+            if text.get("key"):
+                models.append({"key": text["key"], "zh": text["zh"], "en": text["en"], "where": where})
+            else:
+                strings.append({"zh": text["zh"], "en": text["en"], "where": where})
+    return strings, models
+
+
 def main() -> int:
     entries: dict[str, dict] = {}
+    spec_strings, spec_models = extract_specs()
     for base in SOURCES:
         for path in sorted(base.rglob("*.swift")):
             if path.name in SKIP_FILES or path.name in PROMPT_FILES:
@@ -192,7 +214,16 @@ def main() -> int:
                     entries[key]["where"].append(item["where"])
                     continue
                 entries[key] = {"zh": key, "en": item["en"], "where": [item["where"]]}
-    ordered = sorted(entries.values(), key=lambda e: (e["where"][0].split(":")[0], int(e["where"][0].split(":")[1])))
+    for item in spec_strings:
+        if item["zh"] in entries:
+            entries[item["zh"]]["where"].append(item["where"])
+        else:
+            entries[item["zh"]] = {"zh": item["zh"], "en": item["en"], "where": [item["where"]]}
+
+    def order(e):
+        file, _, line = e["where"][0].rpartition(":")
+        return (file, int(line) if line.isdigit() else 0)
+    ordered = sorted(entries.values(), key=order)
     for e in ordered:
         e["id"] = string_id(e["zh"])
     # Context path is noise for translators; keep only the first location.
@@ -202,6 +233,7 @@ def main() -> int:
     for base in SOURCES:
         for path in sorted(base.rglob("*.swift")):
             models += extract_models(path)
+    models += spec_models
     seen_keys = set()
     models = [m for m in models if not (m["key"] in seen_keys or seen_keys.add(m["key"]))]
     MODELS_OUT.write_text(json.dumps(models, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -574,5 +574,14 @@
  "89261514": "{0} là mô hình hiệu năng cao, phù hợp nhất với âm thanh kém hoặc nhiều tiếng ồn; mô hình gây tải nặng và có thể giật hoặc nóng máy. Ở nơi yên tĩnh, mô hình nhẹ hơn hoạt động tốt.\n\nKhông thể chép lời khi chạy nền: Apple Speech tiếp quản, hoặc phần bị bỏ lỡ được chép lời khi bạn quay lại.\n\nKhi đang chạy, không dùng được dịch AI cục bộ và hỏi đáp cục bộ.",
  "1f6638ac": "{0} dùng GPU nên AI cục bộ và Apple Intelligence bị tắt. Việc dịch đã chuyển sang Dịch thuật Apple.",
  "94a6be84": "Hãy tải về {0} trong Cài đặt trước, hoặc đổi sang công cụ khác.",
- "55b97b92": "{0} dùng GPU và chỉ chạy ở nền trước."
+ "55b97b92": "{0} dùng GPU và chỉ chạy ở nền trước.",
+ "34f7dc93": "Tự động nhận diện",
+ "cb459283": "Chế độ kết hợp · Apple + {0}",
+ "49acb21f": "Bạn có thể tải chúng trong Cài đặt → Mô hình nhận dạng giọng nói.",
+ "d88d65cd": "Chế độ kết hợp: Apple Speech chuyển giọng nói thành văn bản trực tiếp; mỗi câu nói xong được mô hình đã chọn nhận dạng lại và thay thế.",
+ "961b5ebb": "Tự động nhận diện ngôn ngữ: đã chuyển sang {0} (mô hình đã tải có tải hệ thống nhẹ nhất).",
+ "cdc9074e": "Tự động nhận diện ngôn ngữ cần có một mô hình giọng nói khác trước (Nemotron 3.5 hoặc Transcribe 2.0).",
+ "c1963917": "{0} không hỗ trợ ngôn ngữ này; chế độ kết hợp chỉ dùng Apple Speech.",
+ "05a897af": "Bản ghi gọn gàng",
+ "8ac68335": "Loại bỏ từ đệm như “ừm”, “à”, lặp từ và câu nói sai phải bắt đầu lại."
 }

@@ -574,5 +574,14 @@
  "89261514": "{0} yuqori unumdor model bo‘lib, sifatsiz audio yoki kuchli shovqin uchun eng yaxshi; u tizimni zo‘riqtiradi va qotishi yoki qizishi mumkin. Sokin xonada yengilroq model yaxshi ishlaydi.\n\nU fonda transkripsiya qila olmaydi: Apple nutq o‘rnini egallaydi yoki o‘tkazib yuborilgan qism qaytganingizda transkripsiya qilinadi.\n\nU ishlayotganda lokal AI tarjima va lokal savol-javob mavjud emas.",
  "1f6638ac": "{0} GPU ishlatadi, shuning uchun lokal AI va Apple Intelligence o‘chirilgan. Tarjima Apple Tarjima’ga o‘tdi.",
  "94a6be84": "Avval {0} modelini Sozlamalarda yuklab oling yoki mexanizmni almashtiring.",
- "55b97b92": "{0} GPU ishlatadi va faqat oldingi planda ishlaydi."
+ "55b97b92": "{0} GPU ishlatadi va faqat oldingi planda ishlaydi.",
+ "34f7dc93": "Avto aniqlash",
+ "cb459283": "Gibrid rejim · Apple + {0}",
+ "49acb21f": "Ularni Sozlamalar → Nutqni tanib olish modellari bo‘limidan yuklab olishingiz mumkin.",
+ "d88d65cd": "Gibrid rejim: Apple nutq jonli transkripsiya qiladi; tugagan har bir gap tanlangan model bilan qayta taniladi va almashtiriladi.",
+ "961b5ebb": "Tilni avtomatik aniqlash: {0} modeliga o‘tildi (yuklab olingan modellar ichida tizimga eng kam yuk tushiradigani).",
+ "cdc9074e": "Tilni avtomatik aniqlash uchun avval boshqa nutq modeli kerak (Nemotron 3.5 yoki Transcribe 2.0).",
+ "c1963917": "{0} bu tilni qo‘llab-quvvatlamaydi; gibrid rejim faqat Apple nutqidan foydalanadi.",
+ "05a897af": "Toza transkript",
+ "8ac68335": "“Ee”, “yani” kabi to‘ldiruvchi so‘zlarni, takrorlar va noto‘g‘ri boshlanishlarni olib tashlaydi."
 }

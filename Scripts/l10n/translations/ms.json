@@ -574,5 +574,14 @@
  "89261514": "{0} ialah model berprestasi tinggi, terbaik untuk audio berkualiti rendah atau bunyi bising; ia membebankan sistem dan mungkin tersekat atau panas. Dalam bilik senyap, model yang lebih ringan berfungsi dengan baik.\n\nIa tidak boleh mentranskripsi di latar belakang: Apple Speech mengambil alih, atau jurang ditranskripsi apabila anda kembali.\n\nTerjemahan AI setempat dan Soal Jawab setempat tidak tersedia semasa ia berjalan.",
  "1f6638ac": "{0} menggunakan GPU, jadi AI setempat dan Apple Intelligence dimatikan. Terjemahan ditukar ke Apple Translate.",
  "94a6be84": "Muat turun model {0} dalam Seting dahulu, atau tukar enjin.",
- "55b97b92": "{0} menggunakan GPU dan hanya berjalan di latar depan."
+ "55b97b92": "{0} menggunakan GPU dan hanya berjalan di latar depan.",
+ "34f7dc93": "Kesan Auto",
+ "cb459283": "Mod hibrid · Apple + {0}",
+ "49acb21f": "Muat turunnya di Seting → Model Pengecaman Pertuturan.",
+ "d88d65cd": "Mod hibrid: Apple Speech menyalin secara langsung; setiap ayat yang selesai dikenali semula oleh model terpilih dan diganti.",
+ "961b5ebb": "Kesan bahasa automatik: ditukar kepada {0} (model dimuat turun dengan beban sistem teringan).",
+ "cdc9074e": "Kesan bahasa automatik memerlukan model pertuturan lain dahulu (Nemotron 3.5 atau Transcribe 2.0).",
+ "c1963917": "{0} tidak menyokong bahasa ini; mod hibrid hanya menggunakan Apple Speech.",
+ "05a897af": "Transkrip bersih",
+ "8ac68335": "Membuang perkataan pengisi seperti “emm” dan “err”, pengulangan dan permulaan yang salah."
 }

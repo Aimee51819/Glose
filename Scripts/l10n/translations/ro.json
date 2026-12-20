@@ -574,5 +574,14 @@
  "89261514": "{0} este un model de înaltă performanță, ideal pentru sunet slab sau zgomot puternic; solicită sistemul și poate sacada sau se poate încălzi. Într-o cameră liniștită, un model mai ușor funcționează bine.\n\nNu poate transcrie în fundal: preia Apple Speech sau golul este transcris la revenire.\n\nCât timp rulează, traducerea cu IA locală și întrebările și răspunsurile locale nu sunt disponibile.",
  "1f6638ac": "{0} folosește GPU, deci IA locală și Apple Intelligence sunt dezactivate. Traducerea a trecut la Apple Translate.",
  "94a6be84": "Descărcați mai întâi {0} din Configurări sau schimbați motorul.",
- "55b97b92": "{0} folosește GPU și rulează doar în prim-plan."
+ "55b97b92": "{0} folosește GPU și rulează doar în prim-plan.",
+ "34f7dc93": "Detectare automată",
+ "cb459283": "Mod hibrid · Apple + {0}",
+ "49acb21f": "Le poți descărca din Configurări → Modele de recunoaștere vocală.",
+ "d88d65cd": "Mod hibrid: Apple Speech transcrie în direct; fiecare propoziție încheiată este recunoscută din nou de modelul ales și înlocuită.",
+ "961b5ebb": "Detectare automată a limbii: s-a trecut la {0} (modelul descărcat cu cea mai mică încărcare a sistemului).",
+ "cdc9074e": "Detectarea automată a limbii necesită mai întâi un alt model vocal (Nemotron 3.5 sau Transcribe 2.0).",
+ "c1963917": "{0} nu acceptă această limbă; modul hibrid folosește doar Apple Speech.",
+ "05a897af": "Transcriere curată",
+ "8ac68335": "Elimină cuvintele de umplutură precum „ăă” și „hmm”, repetițiile și începuturile greșite."
 }

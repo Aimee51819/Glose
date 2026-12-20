@@ -574,5 +574,14 @@
  "89261514": "{0} je zmogljiv model, najboljši za slab zvok ali veliko hrupa; obremeni sistem in lahko zatika ali se segreje. V tihem prostoru zadošča lažji model.\n\nV ozadju ne more prepisovati: prevzame Apple Speech, ali pa se vrzel prepiše ob vrnitvi.\n\nMed delovanjem lokalni prevod z UI in lokalna vprašanja in odgovori niso na voljo.",
  "1f6638ac": "{0} uporablja GPU, zato sta lokalni UI in Apple Intelligence izklopljena. Prevajanje je preklopljeno na Apple Translate.",
  "94a6be84": "Najprej prenesite {0} v Nastavitvah ali zamenjajte mehanizem.",
- "55b97b92": "{0} uporablja GPU in deluje samo v ospredju."
+ "55b97b92": "{0} uporablja GPU in deluje samo v ospredju.",
+ "34f7dc93": "Samodejno zaznavanje",
+ "cb459283": "Hibridni način · Apple + {0}",
+ "49acb21f": "Prenesete jih lahko v Nastavitve → Modeli za prepoznavanje govora.",
+ "d88d65cd": "Hibridni način: Apple Speech prepisuje v živo; vsak končan stavek izbrani model znova prepozna in ga zamenja.",
+ "961b5ebb": "Samodejno zaznavanje jezika: preklopljeno na {0} (preneseni model z najmanjšo obremenitvijo sistema).",
+ "cdc9074e": "Samodejno zaznavanje jezika najprej potrebuje drug govorni model (Nemotron 3.5 ali Transcribe 2.0).",
+ "c1963917": "{0} ne podpira tega jezika; hibridni način uporablja samo Apple Speech.",
+ "05a897af": "Čist prepis",
+ "8ac68335": "Odstrani polnila, kot sta „eee“ in „no“, ponavljanja in napačne začetke."
 }

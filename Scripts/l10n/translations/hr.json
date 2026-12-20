@@ -574,5 +574,14 @@
  "89261514": "{0} je model visokih performansi, najbolji za loš zvuk ili jaku buku; opterećuje sustav i može zastajkivati ili grijati. U tihoj sobi dobro radi lakši model.\n\nNe transkribira u pozadini: preuzima Apple Speech ili se propušteni dio transkribira po povratku.\n\nDok radi, lokalni UI prijevod i lokalna pitanja nisu dostupni.",
  "1f6638ac": "{0} koristi GPU pa su lokalni UI i Apple Intelligence isključeni. Prijevod je prebačen na Apple Translate.",
  "94a6be84": "Najprije preuzmite {0} u Postavkama ili promijenite mehanizam.",
- "55b97b92": "{0} koristi GPU i radi samo u prvom planu."
+ "55b97b92": "{0} koristi GPU i radi samo u prvom planu.",
+ "34f7dc93": "Automatsko otkrivanje",
+ "cb459283": "Hibridni način · Apple + {0}",
+ "49acb21f": "Možete ih preuzeti u Postavke → Modeli prepoznavanja govora.",
+ "d88d65cd": "Hibridni način: Apple Speech transkribira uživo; svaka dovršena rečenica ponovno se prepoznaje odabranim modelom i zamjenjuje.",
+ "961b5ebb": "Automatsko prepoznavanje jezika: prebačeno na {0} (preuzeti model s najmanjim opterećenjem sustava).",
+ "cdc9074e": "Automatsko prepoznavanje jezika prvo zahtijeva drugi govorni model (Nemotron 3.5 ili Transcribe 2.0).",
+ "c1963917": "{0} ne podržava ovaj jezik; hibridni način koristi samo Apple Speech.",
+ "05a897af": "Čist transkript",
+ "8ac68335": "Uklanja uzrečice poput „ovaj“ i „ee“, ponavljanja i pogrešne početke."
 }

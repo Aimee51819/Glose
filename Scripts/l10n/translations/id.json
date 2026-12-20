@@ -574,5 +574,14 @@
  "89261514": "{0} adalah model berkinerja tinggi, terbaik untuk audio buruk atau bising; membebani sistem dan dapat tersendat atau panas. Di ruangan tenang, model yang lebih ringan sudah cukup.\n\nModel ini tidak dapat mentranskripsi di latar belakang: Apple Speech mengambil alih, atau bagian yang terlewat ditranskripsi saat Anda kembali.\n\nTerjemahan AI lokal dan tanya jawab lokal tidak tersedia saat model ini berjalan.",
  "1f6638ac": "{0} memakai GPU, sehingga AI lokal dan Apple Intelligence nonaktif. Terjemahan dialihkan ke Apple Translate.",
  "94a6be84": "Unduh {0} di Pengaturan terlebih dahulu, atau ganti mesin.",
- "55b97b92": "{0} memakai GPU dan hanya berjalan di latar depan."
+ "55b97b92": "{0} memakai GPU dan hanya berjalan di latar depan.",
+ "34f7dc93": "Deteksi Otomatis",
+ "cb459283": "Mode hibrida · Apple + {0}",
+ "49acb21f": "Unduh di Pengaturan → Model Pengenalan Ucapan.",
+ "d88d65cd": "Mode hibrida: Apple Speech mentranskripsi secara langsung; setiap kalimat yang selesai dikenali ulang oleh model terpilih lalu diganti.",
+ "961b5ebb": "Deteksi bahasa otomatis: beralih ke {0} (model terunduh dengan beban sistem teringan).",
+ "cdc9074e": "Deteksi bahasa otomatis memerlukan model ucapan lain terlebih dahulu (Nemotron 3.5 atau Transcribe 2.0).",
+ "c1963917": "{0} tidak mendukung bahasa ini; mode hibrida hanya memakai Apple Speech.",
+ "05a897af": "Transkrip bersih",
+ "8ac68335": "Menghapus kata pengisi seperti “eh” dan “hmm”, pengulangan, dan awal yang salah."
 }

@@ -23,7 +23,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
     /// Folders of removed models, deleted at launch.
     public static let retiredModelFolders = ["Cohere2B-CoreML"]
 
-    private static let languages: Set<String> = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"]
 
     public nonisolated let variant: Variant
     public nonisolated let info: NonStreamingModelInfo
@@ -38,10 +37,7 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         switch variant {
         case .nano:
             // Meeting Me 3.0 live profile for the Core ML Nano: first preview at 0.8 s, every 0.7 s, 150 ms cool-down.
-            info = NonStreamingModelInfo(
-                id: "cohere-2.0-nano-coreml", displayName: "Transcribe 2.0 Nano", languages: Self.languages,
-                firstMS: 800, intervalMS: 700, cooldownMS: 150, downloadSizeLabel: "~510 MB",
-                usesGPU: false, compileKind: "coreml.cohere-2.0-nano.align", wordTimestamps: true)
+            info = NonStreamingModelInfo(spec: ASREngine.cohereNano.spec)
             files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-nano-coreml",
                                        folder: store.modelsDirectory.appendingPathComponent("CohereNano", isDirectory: true),
                                        label: "Transcribe 2.0 Nano")
@@ -119,10 +115,11 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         loaded = nil
     }
 
-    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+    public func transcribe(samples: [Float], language: String?, clean: Bool) async throws -> NonStreamingASR.Result {
         let models = try await models()
         let lang = language.flatMap { CohereAsrConfig.Language(rawValue: $0) }
-        let result = try await CoherePipeline().transcribe(audio: samples, models: models, language: lang)
+        let result = try await CoherePipeline().transcribe(audio: samples, models: models, language: lang,
+                                                           transcriptMode: clean ? .clean : .verbatim)
         #if DEBUG
         print(String(format: "COHERE_STAGES %@ encoder=%.0fms decoder=%.0fms align=%.0fms total=%.0fms tokens=%d", info.displayName,
                      result.encoderSeconds * 1000, result.decoderSeconds * 1000, result.alignmentSeconds * 1000,

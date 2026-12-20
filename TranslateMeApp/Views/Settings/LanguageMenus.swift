@@ -71,7 +71,7 @@ struct SpeechLanguageFormRow: View {
             Text(title)
             Spacer(minLength: 8)
             Menu {
-                if engine.supportsAutoLanguage {
+                if engine.offersAutoLanguage {
                     menuButton("auto")
                     Divider()
                 }
@@ -147,7 +147,7 @@ struct SpeechLanguageMoreSheet: View {
     var body: some View {
         NavigationStack {
             List {
-                if engine.supportsAutoLanguage, matches("auto") {
+                if engine.offersAutoLanguage, matches("auto") {
                     Section { row("auto") }
                 }
                 let favs = favorites.speech.filter { offered($0) && matches($0) }

@@ -11,17 +11,13 @@ import CTranscribe
 //  • GGUF: handy-computer/cohere-transcribe-2.0-gguf Q6_K (1.84 GB) on ggml Metal via transcribe.cpp.
 // Both are NonStreamingSpeechModels with `usesGPU`: foreground only, and they exclude local AI (llama.cpp).
 
-private let cohereLanguages: Set<String> = ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"]
 
 /// Cohere Transcribe 2.0 (2B), 6-bit MLX on the GPU.
 public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
     public static let shared = Cohere2BMLXEngine()
 
     // 2B decodes ~3-4x slower than Nano: Meeting Me 3.0's 2B profile (first 0.8 s, then every 1.5 s).
-    public nonisolated let info = NonStreamingModelInfo(
-        id: "cohere-2.0-2b-mlx-6bit", displayName: "Transcribe 2.0 · MLX",
-        languages: cohereLanguages, firstMS: 800, intervalMS: 1500, cooldownMS: 150,
-        downloadSizeLabel: "~2.1 GB", usesGPU: true, compileKind: "metal.mlx.cohere-2.0")
+    public nonisolated let info = NonStreamingModelInfo(spec: ASREngine.cohere2BMLX.spec)
 
     public let store: TranslateStore
     private nonisolated let files: ManifestModelStore
@@ -84,17 +80,17 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
         CohereMLXRuntime.clearCache()
     }
 
-    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+    public func transcribe(samples: [Float], language: String?, clean: Bool) async throws -> NonStreamingASR.Result {
         let model = try await loaded()
         try Task.checkCancellation()
-        let text = model.transcribe(audio: samples, sampleRate: 16000, language: language, mode: .verbatim)
+        let text = model.transcribe(audio: samples, sampleRate: 16000, language: language, mode: clean ? .clean : .verbatim)
         return NonStreamingASR.Result(text: text)
     }
     #else
     public var isLoaded: Bool { false }
     public func load() async throws { throw Failure("MLX is not built (Vendor/NO_MLX)") }
     public func release() async {}
-    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+    public func transcribe(samples: [Float], language: String?, clean: Bool) async throws -> NonStreamingASR.Result {
         throw Failure("MLX is not built (Vendor/NO_MLX)")
     }
     #endif
@@ -104,13 +100,7 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
 public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
     public static let shared = Cohere2BGGUFEngine()
 
-    public nonisolated let info = NonStreamingModelInfo(
-        id: "cohere-2.0-2b-gguf-q6k", displayName: "Transcribe 2.0",
-        languages: cohereLanguages, firstMS: 800, intervalMS: 1500, cooldownMS: 150,
-        downloadSizeLabel: "~1.84 GB", usesGPU: true, compileKind: "metal.ggml.transcribe",
-        // transcribe.cpp returns word times (Cohere 2.0's CTC / word-boundary heads): live transcription can
-        // then commit a confirmed sentence at a word boundary instead of waiting for a pause or the cap.
-        wordTimestamps: true)
+    public nonisolated let info = NonStreamingModelInfo(spec: ASREngine.cohere2BGGUF.spec)
 
     public let store: TranslateStore
     private nonisolated let files: ManifestModelStore
@@ -174,11 +164,12 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         session = nil
     }
 
-    private func run(_ samples: [Float], language: String?, words: Bool = false) throws -> String {
+    private func run(_ samples: [Float], language: String?, words: Bool = false, clean: Bool = false) throws -> String {
         guard let session else { throw Failure("Transcribe 2.0 not loaded") }
         var params = transcribe_run_params()
         transcribe_run_params_init(&params)
         params.timestamps = words ? TRANSCRIBE_TIMESTAMPS_WORD : TRANSCRIBE_TIMESTAMPS_NONE
+        params.transcript_style = clean ? TRANSCRIBE_TRANSCRIPT_STYLE_CLEAN : TRANSCRIBE_TRANSCRIPT_STYLE_VERBATIM
         let status: transcribe_status = (language ?? "").withCString { code in
             params.language = language == nil ? nil : code
             return samples.withUnsafeBufferPointer { transcribe_run(session, $0.baseAddress, Int32($0.count), &params) }
@@ -192,17 +183,17 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
 
     private var lastRunTruncated = false
 
-    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+    public func transcribe(samples: [Float], language: String?, clean: Bool) async throws -> NonStreamingASR.Result {
         try await load()
         try Task.checkCancellation()
         let text: String
         do {
-            text = try run(samples, language: language, words: true)
+            text = try run(samples, language: language, words: true, clean: clean)
         } catch {
             // transcribe.cpp: a backend error is recoverable by freeing the session and reloading (once).
             await release()
             try await load()
-            text = try run(samples, language: language, words: true)
+            text = try run(samples, language: language, words: true, clean: clean)
         }
         return NonStreamingASR.Result(text: text, words: readWords(), truncated: lastRunTruncated)
     }
@@ -229,7 +220,7 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         throw Failure("transcribe.cpp is not built: run Scripts/build_transcribe_cpp.sh")
     }
     public func release() async {}
-    public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
+    public func transcribe(samples: [Float], language: String?, clean: Bool) async throws -> NonStreamingASR.Result {
         throw Failure("transcribe.cpp is not built: run Scripts/build_transcribe_cpp.sh")
     }
     #endif

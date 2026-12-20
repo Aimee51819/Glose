@@ -574,5 +574,14 @@
  "89261514": "{0} és un model d’alt rendiment, ideal per a àudio de mala qualitat o molt soroll; sobrecarrega el sistema i pot anar a batzegades o escalfar-se. En un espai tranquil, un model més lleuger va bé.\n\nNo pot transcriure en segon pla: Apple Speech el substitueix, o el tram es transcriu quan tornes.\n\nLa traducció amb IA local i les preguntes i respostes locals no estan disponibles mentre s’executa.",
  "1f6638ac": "{0} utilitza la GPU, així que la IA local i Apple Intelligence estan desactivades. La traducció ha canviat a Apple Translate.",
  "94a6be84": "Descarrega primer {0} a Configuració o canvia de motor.",
- "55b97b92": "{0} utilitza la GPU i només s’executa en primer pla."
+ "55b97b92": "{0} utilitza la GPU i només s’executa en primer pla.",
+ "34f7dc93": "Detecció automàtica",
+ "cb459283": "Mode híbrid · Apple + {0}",
+ "49acb21f": "Pots baixar-los a Configuració → Models de reconeixement de veu.",
+ "d88d65cd": "Mode híbrid: Apple Speech transcriu en directe; cada frase acabada es torna a reconèixer amb el model triat i se substitueix.",
+ "961b5ebb": "Detecció automàtica d'idioma: s'ha canviat a {0} (el model baixat amb menys càrrega per al sistema).",
+ "cdc9074e": "La detecció automàtica d'idioma necessita primer un altre model de veu (Nemotron 3.5 o Transcribe 2.0).",
+ "c1963917": "{0} no admet aquest idioma; el mode híbrid només fa servir Apple Speech.",
+ "05a897af": "Transcripció neta",
+ "8ac68335": "Elimina mots de farciment com «eh» i «mmm», repeticions i falsos inicis."
 }

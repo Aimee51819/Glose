@@ -574,5 +574,14 @@
  "89261514": "{0} est un modèle haute performance, idéal pour un son de mauvaise qualité ou beaucoup de bruit ; il sollicite fortement le système et peut saccader ou chauffer. Dans une pièce calme, un modèle plus léger convient bien.\n\nIl ne peut pas transcrire en arrière-plan : Apple Speech prend le relais, ou la partie manquante est transcrite à votre retour.\n\nLa traduction IA locale et les questions-réponses locales sont indisponibles pendant son exécution.",
  "1f6638ac": "{0} utilise le GPU : l’IA locale et Apple Intelligence sont désactivées. La traduction passe à Apple Traduire.",
  "94a6be84": "Téléchargez d’abord le modèle {0} dans Réglages, ou changez de moteur.",
- "55b97b92": "{0} utilise le GPU et ne fonctionne qu’au premier plan."
+ "55b97b92": "{0} utilise le GPU et ne fonctionne qu’au premier plan.",
+ "34f7dc93": "Détection auto",
+ "cb459283": "Mode hybride · Apple + {0}",
+ "49acb21f": "Vous pouvez les télécharger dans Réglages → Modèles de reconnaissance vocale.",
+ "d88d65cd": "Mode hybride : Apple Speech transcrit en direct ; chaque phrase terminée est reconnue de nouveau par le modèle choisi et remplacée.",
+ "961b5ebb": "Détection automatique de la langue : passage à {0} (le modèle téléchargé qui sollicite le moins le système).",
+ "cdc9074e": "La détection automatique de la langue nécessite d'abord un autre modèle vocal (Nemotron 3.5 ou Transcribe 2.0).",
+ "c1963917": "{0} ne prend pas en charge cette langue ; le mode hybride utilise uniquement Apple Speech.",
+ "05a897af": "Transcription nettoyée",
+ "8ac68335": "Supprime les mots de remplissage comme « euh » et « hum », les répétitions et les faux départs."
 }

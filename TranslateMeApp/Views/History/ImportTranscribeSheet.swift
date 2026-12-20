@@ -10,6 +10,7 @@ struct ImportTranscribeSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var chosenASR: ASREngine = .apple
+    @State private var chosenClean = false
     @State private var chosenLocale: String = "en-US"
     @State private var chosenTranslatorCat: TranslatorCategory = .off
     @State private var chosenAIBackend: AITranslationBackend = .localHyMT
@@ -77,6 +78,10 @@ struct ImportTranscribeSheet: View {
                     }
 
                     SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, engine: chosenASR, lang: l)
+
+                    if chosenASR.supportsCleanTranscript {
+                        CleanTranscriptToggle(isOn: $chosenClean, lang: l)
+                    }
                 }
 
                 Section(tr("转录后自动翻译（可选）", en: "Auto-Translate After Transcription (Optional)", in: l)) {
@@ -114,7 +119,8 @@ struct ImportTranscribeSheet: View {
                             asrOverride: chosenASR,
                             speechLocaleOverride: chosenLocale,
                             translatorOverride: resolvedTranslator,
-                            targetLanguageOverride: chosenTarget
+                            targetLanguageOverride: chosenTarget,
+                            cleanOverride: chosenClean
                         )
                     } label: {
                         HStack {
@@ -146,6 +152,7 @@ struct ImportTranscribeSheet: View {
         .onAppear {
             chosenASR = session.settings.asrEngine
             chosenLocale = session.settings.speechLocale
+            chosenClean = session.settings.cleanTranscript
             chosenTarget = session.settings.targetLanguage
             chosenAIBackend = session.settings.aiTranslationBackend
             chosenTranslatorCat = session.settings.translateOnImport ? session.settings.translatorCategory : .off

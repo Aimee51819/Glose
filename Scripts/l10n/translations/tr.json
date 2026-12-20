@@ -574,5 +574,14 @@
  "89261514": "{0} yüksek performanslı bir modeldir; kötü ses veya yoğun gürültüde en iyisidir. Sistemi yorar, takılabilir veya ısınabilir. Sessiz ortamda daha hafif bir model yeterlidir.\n\nArka planda yazıya dökemez: Apple Konuşma devralır veya boşluk geri döndüğünüzde yazıya dökülür.\n\nÇalışırken yerel yapay zekâ çevirisi ve yerel soru-cevap kullanılamaz.",
  "1f6638ac": "{0} GPU kullanır, bu yüzden yerel yapay zekâ ve Apple Intelligence kapalıdır. Çeviri Apple Çeviri'ye geçti.",
  "94a6be84": "Önce Ayarlar'dan {0} modelini indirin veya motoru değiştirin.",
- "55b97b92": "{0} GPU kullanır ve yalnızca ön planda çalışır."
+ "55b97b92": "{0} GPU kullanır ve yalnızca ön planda çalışır.",
+ "34f7dc93": "Otomatik Algıla",
+ "cb459283": "Karma mod · Apple + {0}",
+ "49acb21f": "Bunları Ayarlar → Konuşma Tanıma Modelleri bölümünden indirebilirsiniz.",
+ "d88d65cd": "Karma mod: Apple Konuşma canlı yazıya döker; biten her cümle seçilen modelle yeniden tanınır ve değiştirilir.",
+ "961b5ebb": "Dili otomatik algıla: {0} modeline geçildi (indirilen modeller arasında sistemi en az yoran).",
+ "cdc9074e": "Dili otomatik algılamak için önce başka bir konuşma modeli gerekir (Nemotron 3.5 veya Transcribe 2.0).",
+ "c1963917": "{0} bu dili desteklemiyor; karma mod yalnızca Apple Konuşma kullanır.",
+ "05a897af": "Temiz transkript",
+ "8ac68335": "“Ee”, “yani” gibi dolgu sözcüklerini, tekrarları ve yanlış başlangıçları kaldırır."
 }

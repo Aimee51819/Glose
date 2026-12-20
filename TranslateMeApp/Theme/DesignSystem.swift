@@ -748,16 +748,14 @@ struct ASRSettingsSheet: View {
         NavigationStack {
             Form {
                 Section(tr("语音识别引擎", en: "Speech Recognition Engine", in: l)) {
-                    Picker(tr("识别模型", en: "ASR Model", in: l), selection: $session.settings.asrEngine) {
-                        ForEach(ASREngine.selectableCases) { engine in
-                            Text(engine.title(in: l)).tag(engine)
+                    Picker(tr("识别模型", en: "ASR Model", in: l), selection: $session.settings.liveSpeechChoice) {
+                        ForEach(session.liveSpeechChoices) { choice in
+                            Text(choice.title(in: l)).tag(choice)
                         }
                     }
                     .disabled(session.isRecording)
-                    .onChange(of: session.settings.asrEngine) { _, newEngine in
-                        if newEngine == .apple && session.settings.speechLocale == "auto" {
-                            session.settings.speechLocale = "en-US"
-                        }
+                    if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
+                        CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                     }
 
                     // Live readiness status

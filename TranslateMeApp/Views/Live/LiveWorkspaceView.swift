@@ -476,12 +476,15 @@ struct LiveQuickConfigSheet: View {
                     }
                     .disabled(session.isRecording)
 
-                    Picker(tr("转录引擎", en: "Engine", in: l), selection: $session.settings.asrEngine) {
-                        ForEach(ASREngine.selectableCases) { engine in
-                            Text(engine.title(in: l)).tag(engine)
+                    Picker(tr("转录引擎", en: "Engine", in: l), selection: $session.settings.liveSpeechChoice) {
+                        ForEach(session.liveSpeechChoices) { choice in
+                            Text(choice.title(in: l)).tag(choice)
                         }
                     }
                     .disabled(session.isRecording)
+                    if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
+                        CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
+                    }
 
                     SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $session.settings.speechLocale, engine: session.settings.asrEngine, lang: l)
                     .disabled(session.isRecording)

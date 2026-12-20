@@ -574,5 +574,14 @@
  "89261514": "{0} ir augstas veiktspējas modelis, vislabākais sliktai skaņai vai spēcīgam troksnim; tas noslogo sistēmu un var rāvīties vai sakarst. Klusā telpā labi darbojas vieglāks modelis.\n\nFonā tas transkribēt nevar: to pārņem Apple runa, vai arī izlaistais posms tiek transkribēts, kad atgriežaties.\n\nKamēr tas darbojas, lokālā AI tulkošana un lokālie jautājumi un atbildes nav pieejami.",
  "1f6638ac": "{0} izmanto GPU, tāpēc lokālais AI un Apple Intelligence ir izslēgti. Tulkošana pārslēgta uz Apple Translate.",
  "94a6be84": "Vispirms lejupielādējiet modeli {0} iestatījumos vai pārslēdziet dzinēju.",
- "55b97b92": "{0} izmanto GPU un darbojas tikai priekšplānā."
+ "55b97b92": "{0} izmanto GPU un darbojas tikai priekšplānā.",
+ "34f7dc93": "Automātiska noteikšana",
+ "cb459283": "Hibrīdais režīms · Apple + {0}",
+ "49acb21f": "Tos var lejupielādēt sadaļā Iestatījumi → Runas atpazīšanas modeļi.",
+ "d88d65cd": "Hibrīdais režīms: Apple runa transkribē tiešraidē; katrs pabeigtais teikums tiek atpazīts no jauna ar izvēlēto modeli un aizstāts.",
+ "961b5ebb": "Automātiska valodas noteikšana: pārslēgts uz {0} (lejupielādētais modelis ar vismazāko sistēmas slodzi).",
+ "cdc9074e": "Automātiskai valodas noteikšanai vispirms nepieciešams cits runas modelis (Nemotron 3.5 vai Transcribe 2.0).",
+ "c1963917": "{0} neatbalsta šo valodu; hibrīdais režīms izmanto tikai Apple runu.",
+ "05a897af": "Tīrs atšifrējums",
+ "8ac68335": "Noņem aizpildvārdus, piemēram, „ē“ un „nu“, atkārtojumus un nepareizus iesākumus."
 }

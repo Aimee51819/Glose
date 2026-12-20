@@ -1,0 +1,27 @@
+{
+  "id": "apple-speech",
+  "key": "apple",
+  "kind": "speech",
+  "title": { "zh": "Apple 语音", "en": "Apple Speech" },
+  "settingsName": "Apple Speech",
+  "runtime": "system.speech-analyzer",
+  "compute": "system",
+  "pressure": null,
+  "intro": { "key": "asr.apple.subtitle", "zh": "系统原生离线识别，几乎不占应用内存", "en": "Native on-device recognition with minimal app RAM" },
+  "speech": {
+    "streaming": true,
+    "languages": null,
+    "autoLanguage": false,
+    "wordTimestamps": false,
+    "background": true,
+    "fileTranscription": true,
+    "hybridRefiner": false,
+    "cleanTranscript": false
+  },
+  "doc": {
+    "role": "系统自带的流式语音识别（SpeechAnalyzer / SFSpeechRecognizer），默认识别引擎。也是复合模式的实时层、GPU 模型切到后台和严重过热时的接手引擎。",
+    "enable": "无需下载模型；每种语言需要系统的设备端语音包（在「语音识别设置」中下载）。",
+    "supports": "系统列出的设备端语言（运行时查询）；不支持自动识别语言。可后台运行。",
+    "companions": ["系统语音包（按语言）"]
+  }
+}

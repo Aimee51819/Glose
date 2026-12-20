@@ -1,0 +1,33 @@
+{
+  "id": "cohere-2.0-2b-mlx-6bit",
+  "key": "cohere2BMLX",
+  "kind": "speech",
+  "title": { "zh": "Transcribe 2.0 · MLX", "en": "Transcribe 2.0 · MLX" },
+  "settingsName": "Transcribe 2.0 · MLX",
+  "runtime": "mlx-swift.metal",
+  "compute": "gpu",
+  "pressure": "veryHigh",
+  "compileKind": "metal.mlx.cohere-2.0",
+  "alternativeBuild": true,
+  "intro": { "zh": "Transcribe 2.0 的 MLX 版本。超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用。", "en": "MLX build of Transcribe 2.0. Highest-accuracy model with a very heavy system load. Best for poor audio, or for transcribing audio files." },
+  "restriction": { "zh": "运行时无法同时使用本地 AI 翻译和本地问答。", "en": "Local AI translation and local Q&A are unavailable while it runs." },
+  "download": { "sizeLabel": "~2.1 GB", "manifest": "cohere-transcribe-2.0-mlx-6bit.json" },
+  "excludesWhileRunning": ["local-ai", "apple-intelligence"],
+  "speech": {
+    "streaming": false,
+    "languages": ["en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"],
+    "autoLanguage": true,
+    "wordTimestamps": false,
+    "background": false,
+    "fileTranscription": true,
+    "hybridRefiner": true,
+    "cleanTranscript": true,
+    "live": { "firstMS": 800, "intervalMS": 1500, "cooldownMS": 150 }
+  },
+  "doc": {
+    "role": "Cohere Transcribe 2.0 的 MLX 6-bit 版本（speech-swift / MLX Swift）。备选构建，放在「设置 → 其他模型」（默认折叠），下载后才出现在选择器里。",
+    "enable": "在「设置 → 语音识别模型 → 其他模型」下载（约 2.1 GB）。",
+    "supports": "14 种语言、清洁转录（去掉语气词、重复和说错重来）、自动识别语言；没有词级时间戳（实时转录只在停顿和长度上限处定稿）；只能前台运行。",
+    "companions": ["Silero 人声检测", "NonStreamingASR", "GPU 后台策略", "严重过热切换 Apple", "GPU 开始确认弹窗", "本地 AI / Apple 智能互斥"]
+  }
+}

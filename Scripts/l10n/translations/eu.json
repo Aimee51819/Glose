@@ -574,5 +574,14 @@
  "89261514": "{0} errendimendu handiko eredua da, audio txarrerako edo zarata handirako onena; sistema estutzen du eta trabatu edo berotu daiteke. Gela isilean, eredu arinago batek ondo funtzionatzen du.\n\nEzin du atzeko planoan transkribatu: Apple Speech-ek hartzen du, edo falta den zatia itzultzean transkribatzen da.\n\nMartxan dagoen bitartean, IA lokaleko itzulpena eta galdera-erantzun lokalak ez daude erabilgarri.",
  "1f6638ac": "{0}(e)k GPUa erabiltzen du, beraz IA lokala eta Apple Intelligence desaktibatuta daude. Itzulpena Apple Translate-ra aldatu da.",
  "94a6be84": "Deskargatu lehenik {0} eredua Ezarpenetan, edo aldatu motorra.",
- "55b97b92": "{0}(e)k GPUa erabiltzen du eta aurreko planoan soilik exekutatzen da."
+ "55b97b92": "{0}(e)k GPUa erabiltzen du eta aurreko planoan soilik exekutatzen da.",
+ "34f7dc93": "Detekzio automatikoa",
+ "cb459283": "Modu hibridoa · Apple + {0}",
+ "49acb21f": "Ezarpenak → Ahots-ezagutzako ereduak atalean deskarga ditzakezu.",
+ "d88d65cd": "Modu hibridoa: Apple Speech-ek zuzenean transkribatzen du; amaitutako esaldi bakoitza hautatutako ereduarekin berriro ezagutu eta ordezkatzen da.",
+ "961b5ebb": "Hizkuntzaren detekzio automatikoa: {0} eredura aldatu da (deskargatutako ereduen artean sistemaren karga txikiena duena).",
+ "cdc9074e": "Hizkuntzaren detekzio automatikoak lehenik beste ahots-eredu bat behar du (Nemotron 3.5 edo Transcribe 2.0).",
+ "c1963917": "{0} ereduak ez du hizkuntza hau onartzen; modu hibridoak Apple Speech bakarrik erabiltzen du.",
+ "05a897af": "Transkripzio garbia",
+ "8ac68335": "Betegarriak (adib. “ee” eta “mmm”), errepikapenak eta hasiera okerrak kentzen ditu."
 }

@@ -574,5 +574,14 @@
  "89261514": "{0} é um modelo de alto desempenho, ideal para áudio de fraca qualidade ou muito ruído; sobrecarrega o sistema e pode engasgar ou aquecer. Numa sala silenciosa, um modelo mais leve funciona bem.\n\nNão transcreve em segundo plano: o Apple Speech assume, ou o intervalo é transcrito quando voltar.\n\nA tradução IA local e as perguntas e respostas locais ficam indisponíveis enquanto funciona.",
  "1f6638ac": "{0} usa o GPU, por isso a IA local e o Apple Intelligence estão desativados. A tradução mudou para o Apple Translate.",
  "94a6be84": "Descarregue primeiro o modelo {0} nas Definições ou mude de motor.",
- "55b97b92": "{0} usa o GPU e só funciona em primeiro plano."
+ "55b97b92": "{0} usa o GPU e só funciona em primeiro plano.",
+ "34f7dc93": "Deteção automática",
+ "cb459283": "Modo híbrido · Apple + {0}",
+ "49acb21f": "Pode transferi-los em Definições → Modelos de reconhecimento de voz.",
+ "d88d65cd": "Modo híbrido: o Apple Speech transcreve em direto; cada frase concluída é reconhecida de novo pelo modelo escolhido e substituída.",
+ "961b5ebb": "Deteção automática de idioma: mudou para {0} (o modelo transferido com menor carga no sistema).",
+ "cdc9074e": "A deteção automática de idioma precisa primeiro de outro modelo de voz (Nemotron 3.5 ou Transcribe 2.0).",
+ "c1963917": "{0} não suporta este idioma; o modo híbrido usa apenas o Apple Speech.",
+ "05a897af": "Transcrição limpa",
+ "8ac68335": "Remove palavras de enchimento como «hum» e «é», repetições e falsos começos."
 }

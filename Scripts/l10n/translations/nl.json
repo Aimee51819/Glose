@@ -574,5 +574,14 @@
  "89261514": "{0} is een high-performance model, het best bij slechte audio of veel lawaai; het belast het systeem zwaar en kan haperen of warm worden. In een rustige ruimte werkt een lichter model goed.\n\nHet kan niet op de achtergrond transcriberen: Apple Speech neemt over, of het gat wordt getranscribeerd als je terugkeert.\n\nLokale AI-vertaling en lokale vragen zijn niet beschikbaar zolang het actief is.",
  "1f6638ac": "{0} gebruikt de GPU, dus lokale AI en Apple Intelligence zijn uit. Vertalen is overgeschakeld naar Apple Vertaal.",
  "94a6be84": "Download eerst het model {0} in Instellingen, of wissel van engine.",
- "55b97b92": "{0} gebruikt de GPU en werkt alleen op de voorgrond."
+ "55b97b92": "{0} gebruikt de GPU en werkt alleen op de voorgrond.",
+ "34f7dc93": "Automatisch",
+ "cb459283": "Hybride modus · Apple + {0}",
+ "49acb21f": "Je kunt ze downloaden via Instellingen → Spraakherkenningsmodellen.",
+ "d88d65cd": "Hybride modus: Apple Speech transcribeert live; elke afgeronde zin wordt opnieuw herkend door het gekozen model en vervangen.",
+ "961b5ebb": "Taal automatisch detecteren: overgeschakeld naar {0} (het gedownloade model met de laagste systeembelasting).",
+ "cdc9074e": "Voor automatische taaldetectie is eerst een ander spraakmodel nodig (Nemotron 3.5 of Transcribe 2.0).",
+ "c1963917": "{0} ondersteunt deze taal niet; de hybride modus gebruikt alleen Apple Speech.",
+ "05a897af": "Opgeschoond transcript",
+ "8ac68335": "Verwijdert stopwoorden zoals “eh” en “uhm”, herhalingen en valse starts."
 }

@@ -574,5 +574,14 @@
  "89261514": "{0} huwa mudell ta' prestazzjoni għolja, l-aħjar għal awdjo ħażin jew storbju qawwi; jgħabbi s-sistema u jista' jintoppa jew jisħon. F'kamra kwieta, mudell eħfef jaħdem tajjeb.\n\nMa jistax jittraskrivi fl-isfond: Apple Speech jieħu f'idejh, jew it-toqba titraskrivi meta terġa' lura.\n\nIt-traduzzjoni AI lokali u l-mistoqsijiet lokali mhumiex disponibbli waqt li jaħdem.",
  "1f6638ac": "{0} juża l-GPU, għalhekk l-AI lokali u Apple Intelligence huma mitfija. It-traduzzjoni nqalbet għal Apple Translate.",
  "94a6be84": "Niżżel {0} f'Settings l-ewwel, jew biddel il-magna.",
- "55b97b92": "{0} juża l-GPU u jaħdem biss fuq quddiem."
+ "55b97b92": "{0} juża l-GPU u jaħdem biss fuq quddiem.",
+ "34f7dc93": "Sejbien Awtomatiku",
+ "cb459283": "Modalità ibrida · Apple + {0}",
+ "49acb21f": "Tista' tniżżilhom f'Settings → Mudelli tar-Rikonoxximent tad-Diskors.",
+ "d88d65cd": "Modalità ibrida: Apple Speech jittrażkrivi live; kull sentenza mitmuma terġa' tiġi rikonoxxuta mill-mudell magħżul u tiġi sostitwita.",
+ "961b5ebb": "Skoperta awtomatika tal-lingwa: għaddej għal {0} (l-iżgħar piż fuq is-sistema fost il-mudelli mniżżla).",
+ "cdc9074e": "L-iskoperta awtomatika tal-lingwa teħtieġ l-ewwel mudell ieħor tad-diskors (Nemotron 3.5 jew Transcribe 2.0).",
+ "c1963917": "{0} ma jsapportjax din il-lingwa; il-modalità ibrida tuża Apple Speech biss.",
+ "05a897af": "Traskrizzjoni nadifa",
+ "8ac68335": "Ineħħi kliem mimli bħal “ee” u “mm”, ripetizzjonijiet u bidu żbaljat."
 }

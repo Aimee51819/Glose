@@ -574,5 +574,14 @@
  "89261514": "{0} on suure jõudlusega mudel, parim halva heli või tugeva müra korral; see koormab süsteemi ning võib kokku hakata või kuumeneda. Vaikses ruumis sobib kergem mudel.\n\nTaustal see transkribeerida ei saa: Apple Kõne võtab üle või lünk transkribeeritakse tagasi tulles.\n\nKohalik TI tõlge ja kohalikud küsimused-vastused pole selle töötamise ajal saadaval.",
  "1f6638ac": "{0} kasutab GPU-d, seega on kohalik TI ja Apple Intelligence välja lülitatud. Tõlge lülitus Apple Tõlkele.",
  "94a6be84": "Laadi {0} esmalt alla seadetes või vaheta mootorit.",
- "55b97b92": "{0} kasutab GPU-d ja töötab ainult esiplaanil."
+ "55b97b92": "{0} kasutab GPU-d ja töötab ainult esiplaanil.",
+ "34f7dc93": "Automaatne tuvastus",
+ "cb459283": "Hübriidrežiim · Apple + {0}",
+ "49acb21f": "Saad need alla laadida jaotises Seaded → Kõnetuvastusmudelid.",
+ "d88d65cd": "Hübriidrežiim: Apple Kõne transkribeerib otse; iga lõpetatud lause tuvastatakse valitud mudeliga uuesti ja asendatakse.",
+ "961b5ebb": "Keele automaatne tuvastus: lülitati mudelile {0} (allalaaditud mudel väikseima süsteemikoormusega).",
+ "cdc9074e": "Keele automaatne tuvastus vajab esmalt teist kõnemudelit (Nemotron 3.5 või Transcribe 2.0).",
+ "c1963917": "{0} ei toeta seda keelt; hübriidrežiim kasutab ainult Apple Kõnet.",
+ "05a897af": "Puhas transkriptsioon",
+ "8ac68335": "Eemaldab täitesõnad nagu „ee“ ja „noh“, kordused ja valestardid."
 }

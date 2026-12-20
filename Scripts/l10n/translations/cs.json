@@ -574,5 +574,14 @@
  "89261514": "{0} je vysoce výkonný model, nejlepší při špatném zvuku nebo velkém hluku; zatěžuje systém a může sekat nebo se zahřívat. V klidném prostředí stačí lehčí model.\n\nNemůže přepisovat na pozadí: převezme Apple Speech, nebo se mezera přepíše po návratu.\n\nLokální AI překlad a lokální otázky a odpovědi nejsou během běhu dostupné.",
  "1f6638ac": "{0} používá GPU, proto jsou lokální AI a Apple Intelligence vypnuty. Překlad se přepnul na Apple Translate.",
  "94a6be84": "Nejprve stáhněte {0} v Nastavení, nebo přepněte jádro.",
- "55b97b92": "{0} používá GPU a běží jen v popředí."
+ "55b97b92": "{0} používá GPU a běží jen v popředí.",
+ "34f7dc93": "Automatická detekce",
+ "cb459283": "Hybridní režim · Apple + {0}",
+ "49acb21f": "Stáhnete je v Nastavení → Modely rozpoznávání řeči.",
+ "d88d65cd": "Hybridní režim: Apple Speech přepisuje živě; každá dokončená věta se znovu rozpozná zvoleným modelem a nahradí.",
+ "961b5ebb": "Automatická detekce jazyka: přepnuto na {0} (stažený model s nejnižší zátěží systému).",
+ "cdc9074e": "Automatická detekce jazyka nejprve vyžaduje jiný model řeči (Nemotron 3.5 nebo Transcribe 2.0).",
+ "c1963917": "{0} tento jazyk nepodporuje; hybridní režim používá pouze Apple Speech.",
+ "05a897af": "Čistý přepis",
+ "8ac68335": "Odstraňuje vycpávková slova jako „ehm“ a „no“, opakování a chybné začátky."
 }

@@ -1,0 +1,18 @@
+{
+  "id": "hy-mt3-1.8b-q4",
+  "key": "hy-mt3-1.8b-q4",
+  "kind": "llm",
+  "title": { "zh": "Hy-MT3 1.8B", "en": "Hy-MT3 1.8B" },
+  "runtime": "llama.cpp.metal",
+  "compute": "gpu",
+  "pressure": "medium",
+  "intro": { "key": "model.hymt3.subtitle", "zh": "102 语种高精度本地翻译（Metal GPU，~1.35 GB）", "en": "102-language translation specialist (Metal GPU, ~1.35 GB)" },
+  "download": { "sizeLabel": "~1.35 GB" },
+  "llm": { "translation": true, "qa": false, "vision": false, "recommends8GBRAM": true },
+  "doc": {
+    "role": "腾讯混元 Hy-MT3 1.8B 翻译专用模型（GGUF Q4，llama.cpp Metal）。本地 AI 翻译唯一使用的模型。",
+    "enable": "在「设置 → 本地 AI 模型」下载；翻译选择「AI 翻译 · 本地」。",
+    "supports": "102 种语言的翻译；不做问答。",
+    "companions": ["与 GPU 语音模型互斥（高级设置可关闭）", "过热时暂停预览翻译"]
+  }
+}

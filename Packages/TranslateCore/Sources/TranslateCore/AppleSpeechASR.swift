@@ -137,10 +137,23 @@ public enum AppleSpeechASR {
         }
     }
 
+    /// A result with its audio range: start, and end when the recognizer reports it (SpeechAnalyzer).
+    public typealias RangeEmit = @Sendable (_ text: String, _ start: Double, _ end: Double?, _ isFinal: Bool) async -> Void
+
     public static func run(
         frames: AsyncStream<AudioFrame>,
         localeCode: String,
         emit: @escaping TranscriptEmit
+    ) async throws {
+        try await run(frames: frames, localeCode: localeCode) { text, start, _, isFinal in
+            await emit(text, start, isFinal)
+        }
+    }
+
+    public static func run(
+        frames: AsyncStream<AudioFrame>,
+        localeCode: String,
+        emitRange emit: @escaping RangeEmit
     ) async throws {
         let effectiveLocale = (localeCode == "auto" || localeCode.clean.isEmpty)
             ? "en-US"
@@ -156,7 +169,7 @@ public enum AppleSpeechASR {
     private static func runSpeechAnalyzer(
         frames: AsyncStream<AudioFrame>,
         localeCode: String,
-        emit: @escaping TranscriptEmit
+        emit: @escaping RangeEmit
     ) async throws {
         let locale = Locale(identifier: localeCode)
         let transcriber = SpeechTranscriber(
@@ -185,7 +198,8 @@ public enum AppleSpeechASR {
                 let text = String(result.text.characters).clean
                 guard !text.isEmpty else { continue }
                 let time = result.range.start.seconds.isFinite ? max(0, result.range.start.seconds) : 0
-                await emit(text, time, result.isFinal)
+                let end = result.range.end.seconds
+                await emit(text, time, end.isFinite && end > time ? end : nil, result.isFinal)
             }
         }
 
@@ -238,7 +252,7 @@ public enum AppleSpeechASR {
     private static func runLegacyOnDevice(
         frames: AsyncStream<AudioFrame>,
         localeCode: String,
-        emit: @escaping TranscriptEmit
+        emit: @escaping RangeEmit
     ) async throws {
         let status = await withCheckedContinuation { cont in
             SFSpeechRecognizer.requestAuthorization { cont.resume(returning: $0) }
@@ -271,7 +285,7 @@ public enum AppleSpeechASR {
                 let text = result.bestTranscription.formattedString.clean
                 guard !text.isEmpty else { return }
                 let isFinal = result.isFinal
-                Task { await emit(text, origin, isFinal) }
+                Task { await emit(text, origin, nil, isFinal) }
                 lastPartial = text
             }
         }
@@ -282,7 +296,7 @@ public enum AppleSpeechASR {
             if !lastPartial.isEmpty {
                 let text = lastPartial
                 let origin = segmentOrigin
-                Task { await emit(text, origin, true) }
+                Task { await emit(text, origin, nil, true) }
             }
             currentRequest = nil
             currentTask = nil

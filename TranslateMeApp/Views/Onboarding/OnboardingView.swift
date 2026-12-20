@@ -1066,23 +1066,19 @@ enum SystemPressure {
 }
 
 extension SystemPressure {
-    /// Speech models: Nemotron moderate, Transcribe 2.0 Nano high, Transcribe 2.0 (any build) very high.
-    static func of(_ engine: ASREngine) -> SystemPressure? {
-        switch engine {
-        case .apple: return nil
-        case .nemotron: return .medium
-        case .cohereNano: return .high
-        case .cohere2BGGUF, .cohere2BMLX: return .veryHigh
+    init(_ level: ModelSpec.Pressure) {
+        switch level {
+        case .light: self = .light
+        case .medium: self = .medium
+        case .high: self = .high
+        case .veryHigh: self = .veryHigh
         }
     }
 
-    /// AI models: Qwen3.5 0.8B light; Hy-MT3 1.8B and Qwen3.5 2B moderate.
-    static func of(_ model: LocalAIModelID) -> SystemPressure {
-        switch model {
-        case .qwen35_08b: return .light
-        case .hyMT3, .qwen35_2b: return .medium
-        }
-    }
+    /// From the model's spec sheet (ModelSpecs/<model>.json); nil for Apple Speech.
+    static func of(_ engine: ASREngine) -> SystemPressure? { engine.spec.pressure.map(SystemPressure.init) }
+
+    static func of(_ model: LocalAIModelID) -> SystemPressure { SystemPressure(model.spec.pressure ?? .light) }
 }
 
 struct SystemPressureBadge: View {

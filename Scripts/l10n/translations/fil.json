@@ -574,5 +574,14 @@
  "89261514": "Ang {0} ay high-performance na modelo, pinakamainam sa mahinang audio o malakas na ingay; nagpapabigat ito sa system at maaaring pumiyok o uminit. Sa tahimik na lugar, sapat na ang mas magaang na modelo.\n\nHindi ito makakapagtranskrayb sa background: papalit ang Apple Speech, o itatranskrayb ang nalaktawan pagbalik mo.\n\nHindi available ang local AI translation at local Q&A habang tumatakbo ito.",
  "1f6638ac": "Gumagamit ng GPU ang {0}, kaya naka-off ang local AI at Apple Intelligence. Lumipat ang pagsasalin sa Apple Translate.",
  "94a6be84": "I-download muna ang {0} sa Settings, o magpalit ng engine.",
- "55b97b92": "Gumagamit ng GPU ang {0} at sa foreground lang tumatakbo."
+ "55b97b92": "Gumagamit ng GPU ang {0} at sa foreground lang tumatakbo.",
+ "34f7dc93": "Auto Detect",
+ "cb459283": "Hybrid mode · Apple + {0}",
+ "49acb21f": "I-download ang mga ito sa Settings → Mga Model ng Speech Recognition.",
+ "d88d65cd": "Hybrid mode: live na nagta-transcribe ang Apple Speech; bawat natapos na pangungusap ay muling kikilalanin ng napiling model at papalitan.",
+ "961b5ebb": "Auto-detect ng wika: lumipat sa {0} (ang na-download na model na pinakamagaan sa system).",
+ "cdc9074e": "Kailangan muna ng auto-detect ng wika ng isa pang speech model (Nemotron 3.5 o Transcribe 2.0).",
+ "c1963917": "Hindi sinusuportahan ng {0} ang wikang ito; Apple Speech lang ang gamit ng hybrid mode.",
+ "05a897af": "Malinis na transcript",
+ "8ac68335": "Inaalis ang mga pampuno gaya ng “ah” at “ano”, pag-uulit, at maling simula."
 }

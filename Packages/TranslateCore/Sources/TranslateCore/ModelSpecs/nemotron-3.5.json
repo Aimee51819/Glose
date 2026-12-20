@@ -1,0 +1,32 @@
+{
+  "id": "nemotron-3.5-multilingual",
+  "key": "nemotron",
+  "kind": "speech",
+  "title": { "zh": "Nemotron 3.5", "en": "Nemotron 3.5" },
+  "settingsName": "Nemotron 3.5 · Core ML",
+  "runtime": "coreml.fluidaudio.nemotron",
+  "compute": "ane",
+  "pressure": "medium",
+  "intro": { "zh": "支持多种语言，流式识别，系统压力中等，建议日常使用。", "en": "Many languages, streaming recognition, moderate system load. Recommended for everyday use." },
+  "download": { "sizeLabel": "~600 MB" },
+  "speech": {
+    "streaming": true,
+    "languages": ["af", "am", "ar", "ay", "az", "bg", "bn", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "gn",
+      "gu", "ha", "haw", "he", "hi", "hr", "hu", "hy", "id", "ig", "it", "ja", "ka", "km", "kn", "ko", "ku", "ky",
+      "ln", "lt", "lv", "mi", "ml", "mr", "ms", "mt", "nah", "nb", "ne", "nl", "nn", "no", "ny", "or", "pl", "pt",
+      "qu", "ro", "ru", "rw", "si", "sk", "sl", "sm", "so", "sv", "sw", "ta", "te", "tg", "th", "to", "tr", "uk",
+      "ur", "uz", "vi", "yo", "zh", "zu"],
+    "autoLanguage": true,
+    "wordTimestamps": false,
+    "background": true,
+    "fileTranscription": true,
+    "hybridRefiner": false,
+    "cleanTranscript": false
+  },
+  "doc": {
+    "role": "NVIDIA Nemotron 3.5 多语言流式识别（FluidAudio Core ML，1120 ms 分块）。内置语言识别，是「自动识别语言」的首选（系统压力最小）。",
+    "enable": "在「设置 → 语音识别模型」下载（约 600 MB）；首次加载在设备上编译。FluidAudio 0.18.7 起 1120 ms 档下载 encoder_v2.mlmodelc。",
+    "supports": "约 80 种语言、自动识别语言、流式输出、可后台运行（神经引擎）。",
+    "companions": ["无新词自动断句（设置项）", "首次编译提示", "加载时间提示"]
+  }
+}

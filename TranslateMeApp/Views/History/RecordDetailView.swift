@@ -705,6 +705,7 @@ struct ReTranscribeRecordSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var chosenASR: ASREngine = .apple
+    @State private var chosenClean = false
     @State private var chosenLocale: String = "en-US"
     @State private var chosenTranslatorCat: TranslatorCategory = .off
     @State private var chosenAIBackend: AITranslationBackend = .localHyMT
@@ -748,6 +749,10 @@ struct ReTranscribeRecordSheet: View {
                     }
 
                     SpeechLanguageFormRow(title: tr("语音语言", en: "Speech Language", in: l), selection: $chosenLocale, engine: chosenASR, lang: l)
+
+                    if chosenASR.supportsCleanTranscript {
+                        CleanTranscriptToggle(isOn: $chosenClean, lang: l)
+                    }
                 }
 
                 Section(tr("同步重新翻译（可选）", en: "Re-Translate Transcript (Optional)", in: l)) {
@@ -793,7 +798,8 @@ struct ReTranscribeRecordSheet: View {
                             speechLocale: chosenLocale,
                             translatorEngine: resolvedTranslator,
                             localModel: resolvedTranslator == .hyMT ? chosenLocalModel : nil,
-                            targetLanguage: chosenTarget
+                            targetLanguage: chosenTarget,
+                            clean: chosenClean
                         )
                     } label: {
                         HStack {
@@ -824,7 +830,8 @@ struct ReTranscribeRecordSheet: View {
         .onAppear {
             chosenASR = record.asrEngine == .apple && session.nemotronInstalled ? .nemotron : record.asrEngine
             chosenLocale = session.settings.speechLocale
-            if chosenASR == .apple && chosenLocale == "auto" { chosenLocale = "en-US" }
+            if chosenASR == .apple && chosenLocale == "auto" { chosenLocale = LanguageCatalog.deviceSpeechLocale }
+            chosenClean = session.settings.cleanTranscript
             chosenTarget = record.targetLanguage
             chosenLocalModel = session.resolvedLocalTranslationModel
             switch record.translatorEngine {

@@ -574,5 +574,14 @@
  "89261514": "{0} yra didelio našumo modelis, geriausias prastam garsui ar dideliam triukšmui; jis apkrauna sistemą, gali strigti ar kaisti. Tyliame kambaryje gerai veikia lengvesnis modelis.\n\nFone transkribuoti negali: perima Apple Speech arba prarastas tarpas transkribuojamas jums grįžus.\n\nKol veikia, vietinis DI vertimas ir vietiniai klausimai bei atsakymai nepasiekiami.",
  "1f6638ac": "{0} naudoja GPU, todėl vietinis DI ir „Apple Intelligence“ išjungti. Vertimas perjungtas į Apple Translate.",
  "94a6be84": "Pirmiausia atsisiųskite {0} Nustatymuose arba pakeiskite variklį.",
- "55b97b92": "{0} naudoja GPU ir veikia tik priekiniame plane."
+ "55b97b92": "{0} naudoja GPU ir veikia tik priekiniame plane.",
+ "34f7dc93": "Automatinis aptikimas",
+ "cb459283": "Hibridinis režimas · Apple + {0}",
+ "49acb21f": "Galite juos atsisiųsti skiltyje Nustatymai → Kalbos atpažinimo modeliai.",
+ "d88d65cd": "Hibridinis režimas: „Apple Speech“ transkribuoja tiesiogiai; kiekvienas baigtas sakinys pasirinktu modeliu atpažįstamas iš naujo ir pakeičiamas.",
+ "961b5ebb": "Automatinis kalbos aptikimas: perjungta į {0} (atsisiųstas modelis, mažiausiai apkraunantis sistemą).",
+ "cdc9074e": "Automatiniam kalbos aptikimui pirmiausia reikia kito kalbos modelio (Nemotron 3.5 arba Transcribe 2.0).",
+ "c1963917": "{0} nepalaiko šios kalbos; hibridinis režimas naudoja tik „Apple Speech“.",
+ "05a897af": "Išvalytas nuorašas",
+ "8ac68335": "Pašalina žodžius parazitus, pvz., „ė“ ir „nu“, pasikartojimus ir klaidingas pradžias."
 }
