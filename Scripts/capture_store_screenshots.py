@@ -37,6 +37,8 @@ DEVICES = {k: v for k, v in {
 }.items() if v}
 # Simulators (name or UDID), captured through `simctl`; the app writes them like an iPhone.
 SIMULATORS = {k: v for k, v in {
+    # iPhone screenshots from a simulator instead of a device (e.g. "iPhone 18 Pro Max", 6.9").
+    "iPhone": os.environ.get("GLOSE_IPHONE_SIM", ""),
     "iPhoneDuo": os.environ.get("GLOSE_DUO_SIM", ""),
     # Same simulator folded (outer screen): put it in the closed posture before running this family.
     "iPhoneDuoOuter": os.environ.get("GLOSE_DUO_OUTER_SIM", ""),
