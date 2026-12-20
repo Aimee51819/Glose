@@ -1821,11 +1821,11 @@ public final class TranslateSession: ObservableObject {
            let (head, rest) = Self.splitAtLastSentence(joined) {
             // Long: the finished sentences become a line, the unfinished rest stays held (never cut mid-sentence).
             commitFinalTranscript(Line(id: id, time: start, text: head, partial: false, createdAt: created))
-            let restLine = Line(id: UUID(), time: start, text: rest, partial: false, createdAt: Date())
+            let restLine = Line(id: UUID(), time: time, text: rest, partial: false, createdAt: Date())
             heldNonStreamingFinal = restLine
             heldIsProvisionalSentence = TranslationSentenceStitcher.isCompleteSentence(rest)
             scheduleHeldFinalFlush()
-            livePartialLine = Line(id: restLine.id, time: start, text: rest, partial: true, createdAt: restLine.createdAt)
+            livePartialLine = Line(id: restLine.id, time: time, text: rest, partial: true, createdAt: restLine.createdAt)
             livePartialConfirmedLength = rest.count
             coordinator?.submit(livePartialLine!)
         } else if isFinal && joined.count >= Self.heldFinalHardLimit(joined) {

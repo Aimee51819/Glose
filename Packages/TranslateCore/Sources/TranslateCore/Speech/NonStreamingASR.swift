@@ -341,6 +341,7 @@ public enum NonStreamingASR {
         let contextBytes = min(contextSeconds * rate, contextLimit)
         // Word-level local agreement: the previous pass's words, timed from the window start.
         var previousWords: [Result.Word] = []
+        var lastSpeechEnd = -Double.infinity
         // Glose: Silero speech probability per 512 samples of the stream, to measure real pauses.
         var fed = 0
         var probs: [Float] = [], probsBase = 0
@@ -419,7 +420,11 @@ public enum NonStreamingASR {
             // Glose: report where speech ended (VAD / level), not the end of the trailing silence, so the
             // caller can measure the real pause before speech resumes.
             await commit(max(start, end - Double(quiet) / Double(rate)), false)
-            context = Data(); previousWords = []
+            // Glose: keep the speech as context for the next segment too (its first word otherwise has no left
+            // context and the first passes may drop it); dropped if the pause runs past 3 s.
+            context = profile.wordTimestamps ? Data((context + pcm.prefix(max(0, pcm.count - quiet) & ~1)).suffix(contextBytes)) : Data()
+            lastSpeechEnd = max(start, end - Double(quiet) / Double(rate))
+            previousWords = []
             pcm.removeAll(keepingCapacity: true)
             quiet = 0; active = false; pause = .listening
             previous = ""; lastText = ""; lastVoicedSize = -1; next = first
@@ -495,6 +500,7 @@ public enum NonStreamingASR {
             if !active {
                 active = true
                 start = max(0, frame.start - Double(pcm.count) / Double(rate))
+                if frame.start - lastSpeechEnd > 3 { context = Data() }
                 await speech(frame.start)
             }
             pcm.append(frame.data)

@@ -97,7 +97,9 @@ struct TranslateMeApp: App {
         let t0 = Date()
         func log(_ m: String) { print(String(format: "COHERE_LIVE %6.2f ", Date().timeIntervalSince(t0)) + m) }
         try? await Task.sleep(for: .seconds(2))
-        s.settings.speechLocale = "zh-CN"
+        // `--locale <code>`: speech language (default Chinese).
+        s.settings.speechLocale = ProcessInfo.processInfo.arguments.firstIndex(of: "--locale")
+            .map { ProcessInfo.processInfo.arguments[$0 + 1] } ?? "zh-CN"
         s.settings.audioSource = .microphone
         // Apple Translate (the app default); `--ai-translate` tests Apple Intelligence translation instead.
         if ProcessInfo.processInfo.arguments.contains("--ai-translate") {
