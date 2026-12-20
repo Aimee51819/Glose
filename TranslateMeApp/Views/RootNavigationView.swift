@@ -141,6 +141,7 @@ struct RootNavigationView: View {
                     Image(systemName: "lock.shield.fill")
                         .font(.caption.weight(.semibold))
                         .auroraForeground()
+                    ThermalStatusIcon(session: session)
                     CompactMemoryTag(snapshot: session.memory, hyMTLoaded: session.hyMTLoaded)
                     Spacer()
                     if session.isRecording {

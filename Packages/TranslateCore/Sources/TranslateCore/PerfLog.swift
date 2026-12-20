@@ -170,6 +170,16 @@ public final class PerfLog: ObservableObject {
         }
     }
     @Published public private(set) var records: [PerfRecord] = []
+    /// Advanced monitor (Settings): track the running transcription for the live monitor in every build;
+    /// records are only kept in test builds (`enabled`).
+    public var liveMonitoring = false {
+        didSet {
+            #if canImport(UIKit)
+            if liveMonitoring { UIDevice.current.isBatteryMonitoringEnabled = true }
+            #endif
+        }
+    }
+    private var tracking: Bool { enabled || liveMonitoring }
 
     private struct Session {
         var kind: PerfRecord.Kind
@@ -300,7 +310,7 @@ public final class PerfLog: ObservableObject {
 
     /// Starts recording a transcription (live, file or voice input).
     func beginTranscription(_ kind: PerfRecord.Kind, model: String, context: Context = Context()) {
-        guard enabled else { return }
+        guard tracking else { return }
         // Voice input during a live transcription stays part of that record.
         if current != nil && kind == .voiceInput { return }
         PerfCounters.shared.reset()
@@ -321,30 +331,41 @@ public final class PerfLog: ObservableObject {
 
     /// A model load finished during the transcription.
     func noteLoad(seconds: Double, firstCompile: Bool) {
-        guard enabled, current != nil else { return }
+        guard tracking, current != nil else { return }
         current?.loadSeconds = seconds
         noteEvent(String(format: firstCompile ? "首次编译加载 %.1f 秒" : "加载模型 %.1f 秒", seconds))
     }
 
     /// First transcript text of the session.
     func noteFirstText() {
-        guard enabled, let s = current, s.firstText == nil else { return }
+        guard tracking, let s = current, s.firstText == nil else { return }
         current?.firstText = Date().timeIntervalSince(s.started)
     }
 
     /// Something worth knowing happened (background takeover, critical-heat switch, …).
     func noteEvent(_ text: String) {
-        guard enabled, let s = current else { return }
+        guard tracking, let s = current else { return }
         current?.events.append(String(format: "+%.0fs ", Date().timeIntervalSince(s.started)) + text)
     }
 
     func endTranscription(_ kind: PerfRecord.Kind? = nil, lines: Int? = nil, characters: Int? = nil) {
-        guard enabled, current != nil, kind == nil || current?.kind == kind else { return }
+        guard tracking, current != nil, kind == nil || current?.kind == kind else { return }
         sample(final: true)
         guard let c = current else { return }
         sampler?.cancel()
         sampler = nil
         current = nil
+        guard enabled else { return }
+        append(makeRecord(c, lines: lines, characters: characters))
+    }
+
+    /// The running transcription so far (live monitor); nil when none.
+    public func liveRecord() -> PerfRecord? {
+        sample()
+        return current.map { makeRecord($0, lines: nil, characters: nil) }
+    }
+
+    private func makeRecord(_ c: Session, lines: Int?, characters: Int?) -> PerfRecord {
         let k = PerfCounters.shared.snapshot()
         let sorted = k.passTimes.sorted()
         func ms(_ v: Double?) -> Double? { v.map { $0 * 1000 } }
@@ -384,7 +405,7 @@ public final class PerfLog: ObservableObject {
         record.characters = characters
         record.events = c.events.isEmpty ? nil : c.events
         record.timeline = c.timeline.isEmpty ? nil : c.timeline
-        append(record)
+        return record
     }
 
     // MARK: AI calls

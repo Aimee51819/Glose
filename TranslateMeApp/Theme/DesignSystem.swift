@@ -973,3 +973,169 @@ struct NonStreamingASRSection: View {
         }
     }
 }
+
+
+// MARK: - Temperature status and advanced monitor
+
+/// The device's thermal state and Low Power Mode, updated by the system's notifications.
+@MainActor
+final class ThermalMonitor: ObservableObject {
+    static let shared = ThermalMonitor()
+    @Published private(set) var state = ProcessInfo.processInfo.thermalState
+    @Published private(set) var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+
+    private init() {
+        NotificationCenter.default.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in ThermalMonitor.shared.state = ProcessInfo.processInfo.thermalState }
+        }
+        NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { _ in
+            Task { @MainActor in ThermalMonitor.shared.lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+        }
+    }
+
+    /// Nominal gray, fair orange, serious red, critical deep red.
+    static func color(_ state: ProcessInfo.ThermalState) -> Color {
+        switch state {
+        case .nominal: return .secondary
+        case .fair: return .orange
+        case .serious: return .red
+        case .critical: return Color(red: 0.6, green: 0.0, blue: 0.1)
+        @unknown default: return .secondary
+        }
+    }
+
+    static func symbol(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: return "thermometer.low"
+        case .fair: return "thermometer.medium"
+        default: return "thermometer.high"
+        }
+    }
+}
+
+/// Small temperature icon beside the memory tag; with the advanced monitor on, tapping opens the monitor.
+struct ThermalStatusIcon: View {
+    @ObservedObject var session: TranslateSession
+    @ObservedObject private var thermal = ThermalMonitor.shared
+    @State private var showMonitor = false
+
+    var body: some View {
+        let icon = Image(systemName: ThermalMonitor.symbol(thermal.state))
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(ThermalMonitor.color(thermal.state))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3.5)
+            .background(Color.elevatedSurface.opacity(0.85), in: Capsule())
+            .accessibilityLabel(PerfRecord.thermalTitle(thermal.state.rawValue, in: session.lang))
+        Group {
+            if session.settings.advancedMonitor {
+                Button { showMonitor = true } label: { icon }
+                    .buttonStyle(.plain)
+            } else {
+                icon
+            }
+        }
+        .sheet(isPresented: $showMonitor) {
+            SystemMonitorSheet(session: session)
+                .presentationDetents([.medium, .large])
+        }
+    }
+}
+
+/// Advanced monitor: live system status and the running transcription's recognition stats.
+struct SystemMonitorSheet: View {
+    @ObservedObject var session: TranslateSession
+    @ObservedObject private var thermal = ThermalMonitor.shared
+    @Environment(\.dismiss) private var dismiss
+
+    private func row(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(value).monospacedDigit().multilineTextAlignment(.trailing)
+        }
+        .font(.callout)
+    }
+
+    private func clock(_ seconds: Double) -> String {
+        let s = Int(seconds)
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    var body: some View {
+        let l = session.lang
+        NavigationStack {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                let memory = MemoryGuard.snapshot()
+                let live = PerfLog.shared.liveRecord()
+                List {
+                    Section(tr("系统状态", en: "System", in: l)) {
+                        HStack {
+                            Text(tr("温度", en: "Thermal state", in: l)).foregroundStyle(.secondary)
+                            Spacer()
+                            Image(systemName: ThermalMonitor.symbol(thermal.state))
+                                .foregroundStyle(ThermalMonitor.color(thermal.state))
+                            Text(PerfRecord.thermalTitle(thermal.state.rawValue, in: l))
+                        }
+                        .font(.callout)
+                        row(tr("低电量模式", en: "Low Power Mode", in: l), thermal.lowPower ? tr("开", en: "On", in: l) : tr("关", en: "Off", in: l))
+                        row(tr("应用内存", en: "App memory", in: l), "\(memory.footprintMB) MB")
+                        row(tr("可用内存", en: "Available memory", in: l), "\(memory.availableMB) MB")
+                        row(tr("设备内存", en: "Device memory", in: l), "\(MemoryGuard.physicalMemoryGB) GB")
+                        row(tr("识别模型", en: "Speech model", in: l), session.settings.liveEngineTitle(in: l))
+                    }
+                    if let r = live {
+                        Section(tr("当前转录", en: "This transcription", in: l)) {
+                            row(tr("时长", en: "Duration", in: l), clock(r.durationSeconds))
+                            row(tr("识别次数", en: "Recognition passes", in: l), "\(r.passes)")
+                            if let avg = r.passAvgMS {
+                                row(tr("单次耗时（平均 / P95 / 最长）", en: "Pass time (avg / p95 / max)", in: l),
+                                    String(format: "%.0f / %.0f / %.0f ms", avg, r.passP95MS ?? 0, r.passMaxMS ?? 0))
+                            }
+                            if let window = r.avgWindowSeconds {
+                                row(tr("平均识别窗口", en: "Avg window", in: l), String(format: "%.1f s", window))
+                            }
+                            if let rtf = r.avgRealTimeFactor {
+                                row(tr("实时系数（耗时 / 音频）", en: "Real-time factor", in: l), String(format: "%.2f", rtf))
+                            }
+                            row(tr("实时计算占用", en: "Compute share", in: l), String(format: "%.0f%%", r.computePerSecond * 100))
+                            row(tr("翻译次数", en: "Translations", in: l), "\(r.translationCalls)")
+                            if r.translationCalls > 0 {
+                                row(tr("平均翻译耗时", en: "Avg translation", in: l),
+                                    String(format: "%.0f ms", r.translationSeconds * 1000 / Double(r.translationCalls)))
+                            }
+                            if let load = r.loadSeconds { row(tr("模型加载", en: "Model load", in: l), String(format: "%.1f s", load)) }
+                            if let first = r.firstTextSeconds { row(tr("首次出字", en: "First text", in: l), String(format: "%.1f s", first)) }
+                            if let peak = r.peakMemoryMB { row(tr("峰值内存", en: "Peak memory", in: l), "\(peak) MB") }
+                            if let secs = r.thermalSeconds {
+                                row(tr("各温度时长", en: "Time per thermal state", in: l),
+                                    (0..<4).filter { secs[$0] >= 1 }.map { PerfRecord.thermalTitle($0, in: l) + " " + clock(secs[$0]) }.joined(separator: " · "))
+                            }
+                            NavigationLink(tr("完整记录（含每分钟变化）", en: "Full record (per minute)", in: l)) {
+                                PerfRecordDetailView(record: r, lang: l)
+                            }
+                        }
+                        if let events = r.events, !events.isEmpty {
+                            Section(tr("事件", en: "Events", in: l)) {
+                                ForEach(events.suffix(10), id: \.self) { Text($0).font(.caption) }
+                            }
+                        }
+                    } else {
+                        Section {
+                            Text(tr("开始转录后，这里显示识别次数、耗时和实时计算占用。", en: "Start a transcription to see recognition passes, timing and compute.", in: l))
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            .navigationTitle(tr("系统监控", en: "System Monitor", in: l))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(tr("完成", en: "Done", in: l)) { dismiss() }
+                }
+            }
+        }
+    }
+}

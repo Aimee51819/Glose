@@ -368,6 +368,17 @@ struct SettingsView: View {
                     .padding(.vertical, 2)
 
                     VStack(alignment: .leading, spacing: 4) {
+                        Toggle(tr("高级监控", en: "Advanced Monitor", in: l),
+                               isOn: $session.settings.advancedMonitor)
+                            .font(.subheadline)
+                        Text(tr("打开后，点击实时界面上的温度图标，可以查看详细的系统状态、识别次数、耗时和实时计算占用。",
+                                en: "Tap the temperature icon on the live screen for detailed system status, recognition passes, timing and real-time compute.",
+                                in: l))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
                         Toggle(tr("过热时自动降载", en: "Ease Off When Hot", in: l),
                                isOn: $session.settings.adaptivePerformance)
                             .font(.subheadline)
