@@ -480,10 +480,10 @@
   "id": "8ac68335"
  },
  {
-  "zh": "复合模式",
+  "zh": "混合模式",
   "en": "Hybrid Mode",
   "where": "CaptionsStageView.swift:564",
-  "id": "20773386"
+  "id": "ed6d0c53"
  },
  {
   "zh": "Apple 语音负责实时转录，每句说完后用 {0} 重新识别并替换这一句。在保持实时转录相对准确的前提下，大幅降低系统负担，最终的转录结果和单独使用 {0} 相同。",
@@ -2544,16 +2544,16 @@
   "id": "fd42cb2d"
  },
  {
-  "zh": "新增复合模式（Hyper）",
+  "zh": "新增混合模式（Hyper）",
   "en": "New: Hybrid Mode (Hyper)",
   "where": "OnboardingView.swift:1156",
-  "id": "b5871045"
+  "id": "9e979d5d"
  },
  {
-  "zh": "为了让 Cohere Transcribe 2.0 运行得更加流畅，我们创新性地加入了复合模式：Apple 语音负责实时转录，每句话说完后由 Transcribe 2.0 重新识别并替换。在保持实时转录相对准确的前提下，大幅降低系统压力，最终的转录结果和单独使用相同。选择 Transcribe 2.0 或 Nano 后，可以在转录设置中打开。",
+  "zh": "为了让 Cohere Transcribe 2.0 运行得更加流畅，我们创新性地加入了混合模式：Apple 语音负责实时转录，每句话说完后由 Transcribe 2.0 重新识别并替换。在保持实时转录相对准确的前提下，大幅降低系统压力，最终的转录结果和单独使用相同。选择 Transcribe 2.0 或 Nano 后，可以在转录设置中打开。",
   "en": "To make Cohere Transcribe 2.0 run more smoothly, we added Hybrid Mode: Apple Speech transcribes live, and each finished sentence is re-recognized by Transcribe 2.0 and replaced. Live text stays fairly accurate while the system load drops sharply, and the final transcript is the same as using the model alone. Turn it on in transcription settings after choosing Transcribe 2.0 or Nano.",
   "where": "OnboardingView.swift:1157",
-  "id": "e3a6c46f"
+  "id": "f57cb277"
  },
  {
   "zh": "前往设置下载模型",

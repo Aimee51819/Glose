@@ -28,6 +28,6 @@
     "role": "Cohere Transcribe 2.0（2B，GGUF Q6_K，transcribe.cpp + ggml Metal）。默认的 2B 版本，界面上不显示 GGUF / Q6_K。",
     "enable": "在「设置 → 语音识别模型」下载（约 1.84 GB）；开始转录前弹窗确认（GPU 模型）。",
     "supports": "14 种语言、清洁转录（去掉语气词、重复和说错重来）、自动识别语言、词级时间戳；只能前台运行（iOS 禁止后台 GPU）。",
-    "companions": ["Silero 人声检测", "NonStreamingASR", "GPU 后台策略（Apple 语音接手 / 暂停后补录）", "严重过热切换 Apple", "GPU 开始确认弹窗", "本地 AI / Apple 智能互斥（高级设置可关闭）", "复合模式整句替换"]
+    "companions": ["Silero 人声检测", "NonStreamingASR", "GPU 后台策略（Apple 语音接手 / 暂停后补录）", "严重过热切换 Apple", "GPU 开始确认弹窗", "本地 AI / Apple 智能互斥（高级设置可关闭）", "混合模式整句替换"]
   }
 }

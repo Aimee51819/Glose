@@ -19,7 +19,7 @@
     "cleanTranscript": false
   },
   "doc": {
-    "role": "系统自带的流式语音识别（SpeechAnalyzer / SFSpeechRecognizer），默认识别引擎。也是复合模式的实时层、GPU 模型切到后台和严重过热时的接手引擎。",
+    "role": "系统自带的流式语音识别（SpeechAnalyzer / SFSpeechRecognizer），默认识别引擎。也是混合模式的实时层、GPU 模型切到后台和严重过热时的接手引擎。",
     "enable": "无需下载模型；每种语言需要系统的设备端语音包（在「语音识别设置」中下载）。",
     "supports": "系统列出的设备端语言（运行时查询）；不支持自动识别语言。可后台运行。",
     "companions": ["系统语音包（按语言）"]

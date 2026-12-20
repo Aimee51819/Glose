@@ -23,9 +23,9 @@
     "live": { "firstMS": 800, "intervalMS": 700, "cooldownMS": 150 }
   },
   "doc": {
-    "role": "Cohere Transcribe 2.0 Nano（FluidAudio Core ML，编码器、解码器和词时间头都在神经引擎上）。非流式整句模型：实时转录靠 NonStreamingASR 反复重解码 + 按词确认；也可做复合模式的整句替换和音频文件转录。",
+    "role": "Cohere Transcribe 2.0 Nano（FluidAudio Core ML，编码器、解码器和词时间头都在神经引擎上）。非流式整句模型：实时转录靠 NonStreamingASR 反复重解码 + 按词确认；也可做混合模式的整句替换和音频文件转录。",
     "enable": "在「设置 → 语音识别模型」下载（约 510 MB）；首次加载编译 Core ML。",
     "supports": "14 种语言、清洁转录（去掉语气词、重复和说错重来）、自动识别语言（<|unklang|>）、词级时间戳、可后台运行。",
-    "companions": ["Silero 人声检测", "NonStreamingASR（按词确认、滚动窗口、过热降载）", "复合模式整句替换", "首次编译提示", "加载时间提示"]
+    "companions": ["Silero 人声检测", "NonStreamingASR（按词确认、滚动窗口、过热降载）", "混合模式整句替换", "首次编译提示", "加载时间提示"]
   }
 }

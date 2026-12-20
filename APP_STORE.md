@@ -85,11 +85,11 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `离线本地大模型双语字幕`
 - **Promotional Text:**
   ```
-  端侧实时语音转录、本地大模型双语字幕与本地部署离线 AI 助手。随时离线总结会议、深度问答，支持物理电影字幕板，零账号零联网绝对隐私。
+  接入 Apple 智能，新增 Cohere 高精度转录模型与混合模式。端侧实时转录、双语字幕与离线 AI 助手，随时总结会议、深度问答，零账号零联网绝对隐私。
   ```
 - **Keywords:**
   ```
-  实时字幕,语音转录,离线翻译,本地LLM,本地大模型,on prem,qwen,nvidia,会议纪要,电影字幕,同声传译,系统录音
+  实时字幕,语音转录,离线翻译,Apple智能,cohere,本地大模型,qwen,nvidia,会议纪要,电影字幕,同声传译,系统录音
   ```
 - **Description:**
   ```
@@ -97,9 +97,14 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 
   无需账号、没有订阅、没有任何广告与追踪。除了用户主动下载开源模型或配置自己的 API Key 之外，Glose 不产生任何联网请求，所有声音与数据均在本机离线处理，真正做到绝对隐私。
 
+  Apple 智能与 Cohere 高精度转录
+  • 接入 Apple 智能：在支持的设备上开启 Apple 智能后，可直接用于 AI 翻译、会议问答与总结，无需下载任何模型。
+  • Cohere Transcribe 2.0：新增 Cohere Transcribe 2.0 与 Transcribe 2.0 Nano 高精度语音识别模型，嘈杂环境、口音与长句也能准确识别；支持清洁转录，自动去掉语气词与重复。
+  • 混合模式：Apple 语音负责实时出字，每句说完后由 Cohere 模型重新识别并替换，在保持实时准确的同时大幅降低系统压力，最终结果与单独使用 Cohere 模型相同。
+
   实时语音转录与双语字幕
   • 麦克风与系统声音内录：既可拾取现场人声，也可直接采集设备内播放的视频、课程、播客与会议音频，提供流畅低延迟的双语字幕。
-  • Apple 原生 ＋ 特调本地大模型：开箱即用苹果原生语音与翻译；也可按需搭载专为端侧优化的 NVIDIA Nemotron、Hy-MT 与 Qwen 模型，离线获得更高准确率。
+  • Apple 原生 ＋ 特调本地大模型：开箱即用苹果原生语音与翻译；也可按需搭载专为端侧优化的 Cohere Transcribe、NVIDIA Nemotron、Hy-MT 与 Qwen 模型，离线获得更高准确率。
 
   电影字幕模式——你的物理外挂字幕板
   • 桌前与客厅外挂字幕：把 iPhone 横置在电脑屏幕前，或将 iPad 放在客厅茶几电视前，即可化身黑白高对比、全屏防误触的双语外挂字幕板，配合视频与会议一目了然。
