@@ -1160,6 +1160,9 @@ public final class TranslateSession: ObservableObject {
                                                    adaptive: snapshot.adaptivePerformance,
                                                    forceWhenCritical: snapshot.forceEaseOffWhenCritical),
                         warn: { [weak self] message in await MainActor.run { self?.noticeMessage = message } },
+                        commit: { [weak self] end, sentence in
+                            await MainActor.run { self?.lastSegmentCommit = (end, sentence) }
+                        },
                         emit: emit
                     )
                 }
@@ -1222,6 +1225,7 @@ public final class TranslateSession: ObservableObject {
         heldFinalFlushTask?.cancel()
         heldFinalFlushTask = nil
         heldNonStreamingFinal = nil
+        heldIsProvisionalSentence = false
         if let partial = livePartialLine {
             livePartialLine = nil
             commitFinalTranscript(Line(id: partial.id, time: partial.time, text: partial.text, partial: false,
@@ -1449,6 +1453,7 @@ public final class TranslateSession: ObservableObject {
         heldFinalFlushTask?.cancel()
         heldFinalFlushTask = nil
         heldNonStreamingFinal = nil   // still shown in livePartialLine, committed just below
+        heldIsProvisionalSentence = false
         if let partial = livePartialLine {
             let finalLine = Line(id: partial.id, time: partial.time, text: partial.text, partial: false, createdAt: partial.createdAt ?? Date())
             livePartialLine = nil
@@ -1467,6 +1472,7 @@ public final class TranslateSession: ObservableObject {
         pendingLiveInput = nil
         liveRecognitionPaused = false
         criticalAppleASRActive = false
+        lastSegmentCommit = nil
         criticalAppleTranslationActive = false
         livePartialTranslation = nil
         pendingUntranslatedText = ""
@@ -1558,11 +1564,53 @@ public final class TranslateSession: ObservableObject {
 
     private static let heldFinalFlushSeconds = 3.0
     private static let heldFinalCharLimit = 160
+    /// A held piece that ends with the model's sentence punctuation (only provisional: the model punctuates
+    /// at every pause) commits after this, or as soon as new speech shows it doesn't continue.
+    private static let provisionalSentenceSeconds = 1.2
+    private var heldIsProvisionalSentence = false
+    /// Audio time the recognizer reported at its last confirmation: where speech ended (pause, VAD) or the
+    /// boundary of a sentence it cut mid-speech (the next piece then starts exactly there).
+    private var lastSegmentCommit: (time: Double, sentence: Bool)?
+
+    /// Connectives that continue the previous sentence when speech resumes after a pause.
+    private static let continuationStarts: [String] = [
+        "然后", "而且", "并且", "但是", "但", "可是", "所以", "因为", "或者", "还有", "以及", "而", "就", "也", "再",
+        "的", "了", "和", "跟", "与", "同时", "以便", "如果", "那么",
+        "and", "but", "so", "because", "or", "which", "that", "then", "to", "of", "with", "for", "as", "if", "when",
+        "et", "mais", "donc", "parce", "ou", "qui", "que", "y", "pero", "porque", "und", "aber", "weil", "oder",
+    ]
+
+    /// Speech that resumes after a provisional sentence end continues it: the held piece is very short, or the
+    /// new text starts with a connective or in lowercase.
+    private static func continues(_ held: String, with next: String) -> Bool {
+        let core = held.filter { !$0.isPunctuation && !$0.isWhitespace }
+        let isCJK = core.unicodeScalars.contains { (0x3040...0x9FFF).contains($0.value) || (0xAC00...0xD7AF).contains($0.value) }
+        if isCJK ? core.count < 8 : held.split(whereSeparator: \.isWhitespace).count < 4 { return true }
+        let start = next.drop { $0.isPunctuation || $0.isWhitespace }
+        if let first = start.first, first.isLetter, first.isLowercase { return true }
+        let lower = start.lowercased()
+        return continuationStarts.contains { word in
+            guard lower.hasPrefix(word) else { return false }
+            // Latin connectives must be whole words.
+            let rest = lower.dropFirst(word.count)
+            return word.unicodeScalars.first.map { $0.value > 0x2E7F } == true || rest.first.map { !$0.isLetter } ?? true
+        }
+    }
+
+    /// Joins a continuation onto a provisional sentence, turning its final period into a comma.
+    private static func joinContinuing(_ held: String, _ next: String) -> String {
+        var head = held.clean
+        if let last = head.last {
+            if last == "。" { head.removeLast(); head.append("，") }
+            else if last == ".", !head.hasSuffix("..") { head.removeLast(); head.append(",") }
+        }
+        return TranslationSentenceStitcher.join(head, next)
+    }
 
     private func handleNonStreamingTranscript(_ text: String, time: Double, isFinal: Bool) {
         heldFinalFlushTask?.cancel()
         heldFinalFlushTask = nil
-        let held = heldNonStreamingFinal
+        var held = heldNonStreamingFinal
         if text.isEmpty {
             // An empty pass withdraws the revisable window (and its preview translation); held text stays.
             if livePartialLine != nil, livePartialLine?.text != held?.text {
@@ -1575,17 +1623,48 @@ public final class TranslateSession: ObservableObject {
             return
         }
         if nemotronNoSpeechLanguageWarning != nil { nemotronNoSpeechLanguageWarning = nil }
-        let joined = held.map { TranslationSentenceStitcher.join($0.text, text) } ?? text
-        let id = held?.id ?? livePartialLine?.id ?? UUID()
+        var continuing = false
+        if let h = held, heldIsProvisionalSentence {
+            // The VAD decides first: the real silence between the end of that speech and this new piece
+            // (pieces start with up to 0.3 s of pre-roll).
+            let silence = lastSegmentCommit.map { time + 0.3 - $0.time }
+            let cutMidSpeech = lastSegmentCommit.map { abs(time - $0.time) < 0.001 } ?? false
+            let decision: Bool
+            if cutMidSpeech {
+                // A sentence confirmed by word times keeps its break; a forced length cut never ends a sentence.
+                decision = !(lastSegmentCommit?.sentence ?? false)
+            } else if let silence, silence < 1.2 {
+                decision = true                        // a short pause: the same sentence goes on
+            } else if let silence, silence >= 2.5 {
+                decision = h.text.filter { !$0.isPunctuation && !$0.isWhitespace }.count < 4
+            } else {
+                decision = Self.continues(h.text, with: text)
+            }
+            if decision {
+                continuing = true
+            } else {
+                // New speech starts a new sentence: the held one stands as its own line.
+                heldNonStreamingFinal = nil
+                heldIsProvisionalSentence = false
+                livePartialLine = nil
+                commitFinalTranscript(h)
+                held = nil
+            }
+        }
+        let joined = held.map { continuing ? Self.joinContinuing($0.text, text) : TranslationSentenceStitcher.join($0.text, text) } ?? text
+        let id = held?.id ?? (continuing ? nil : livePartialLine?.id) ?? UUID()
         let start = held?.time ?? time
         let created = held?.createdAt ?? livePartialLine?.createdAt ?? Date()
-        if isFinal && (TranslationSentenceStitcher.isCompleteSentence(joined) || joined.count >= Self.heldFinalCharLimit) {
+        if isFinal && joined.count >= Self.heldFinalCharLimit {
             heldNonStreamingFinal = nil
+            heldIsProvisionalSentence = false
             livePartialLine = nil
             commitFinalTranscript(Line(id: id, time: start, text: joined, partial: false, createdAt: created))
         } else {
             if isFinal {
                 heldNonStreamingFinal = Line(id: id, time: start, text: joined, partial: false, createdAt: created)
+                // Sentence punctuation at a pause is provisional: commit soon unless speech continues it.
+                heldIsProvisionalSentence = TranslationSentenceStitcher.isCompleteSentence(joined)
                 scheduleHeldFinalFlush()
             }
             let partial = Line(id: id, time: start, text: joined, partial: true, createdAt: created)
@@ -1597,8 +1676,9 @@ public final class TranslateSession: ObservableObject {
 
     private func scheduleHeldFinalFlush() {
         heldFinalFlushTask?.cancel()
+        let delay = heldIsProvisionalSentence ? Self.provisionalSentenceSeconds : Self.heldFinalFlushSeconds
         heldFinalFlushTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.heldFinalFlushSeconds))
+            try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled, let self else { return }
             self.flushHeldNonStreamingFinal()
         }
@@ -1610,6 +1690,7 @@ public final class TranslateSession: ObservableObject {
         heldFinalFlushTask = nil
         guard let held = heldNonStreamingFinal else { return }
         heldNonStreamingFinal = nil
+        heldIsProvisionalSentence = false
         // The live line may already show held text + a newer revisable window: keep only what was confirmed.
         livePartialLine = nil
         commitFinalTranscript(held)

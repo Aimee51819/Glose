@@ -119,10 +119,13 @@ public final class TranslationCoordinator {
             }
             revisableTail = ""
             latestPreview = nil
-            // The session stitches whole-utterance pieces into sentences (punctuation, a pause or a length cap),
-            // so a confirmed line is translated as it is, without waiting for more text.
-            for item in stitcher.ingest(line) { enqueueStitched(item) }
-            if let tail = stitcher.flush() { enqueueStitched(tail) }
+            // The session stitches whole-utterance pieces into lines (punctuation, a pause or a length cap).
+            // Each confirmed line is translated as one unit, so the translation keeps the transcript's
+            // structure: splitting a long line at commas made one translation row per clause.
+            let text = line.text.clean
+            if !text.isEmpty {
+                enqueueStitched(Line(id: line.id, time: line.time, text: text, partial: false, createdAt: line.createdAt))
+            }
             emitPendingUntranslated()
             pump()
             return

@@ -11,7 +11,10 @@ public actor NemotronASREngine {
     }
 
     /// Core ML models every variant needs. Each compiled model must be complete (see `isCompleteCompiledModel`).
-    private static let requiredCompiledModels = ["preprocessor", "encoder", "decoder", "joint"]
+    private static let requiredCompiledModels = ["preprocessor", "decoder", "joint"]
+    /// FluidAudio 0.18.7+ downloads `encoder_v2.mlmodelc` for the 560 / 1120 / 2240 ms tiers instead of
+    /// `encoder.mlmodelc` (and loads v2 when present); older downloads have only `encoder.mlmodelc`.
+    private static let encoderVariants = ["encoder_v2", "encoder"]
     private static let requiredPlainFiles = ["metadata.json", "tokenizer.json"]
 
     public let store: TranslateStore
@@ -36,6 +39,9 @@ public actor NemotronASREngine {
             return false
         }
         guard requiredCompiledModels.allSatisfy({
+            isCompleteCompiledModel(dir.appendingPathComponent("\($0).mlmodelc", isDirectory: true))
+        }) else { return false }
+        guard encoderVariants.contains(where: {
             isCompleteCompiledModel(dir.appendingPathComponent("\($0).mlmodelc", isDirectory: true))
         }) else { return false }
         let items = (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []

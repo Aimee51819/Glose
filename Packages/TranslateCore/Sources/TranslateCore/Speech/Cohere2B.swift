@@ -107,7 +107,10 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
     public nonisolated let info = NonStreamingModelInfo(
         id: "cohere-2.0-2b-gguf-q6k", displayName: "Transcribe 2.0",
         languages: cohereLanguages, firstMS: 800, intervalMS: 1500, cooldownMS: 150,
-        downloadSizeLabel: "~1.84 GB", usesGPU: true, compileKind: "metal.ggml.transcribe")
+        downloadSizeLabel: "~1.84 GB", usesGPU: true, compileKind: "metal.ggml.transcribe",
+        // transcribe.cpp returns word times (Cohere 2.0's CTC / word-boundary heads): live transcription can
+        // then commit a confirmed sentence at a word boundary instead of waiting for a pause or the cap.
+        wordTimestamps: true)
 
     public let store: TranslateStore
     private nonisolated let files: ManifestModelStore
@@ -171,31 +174,54 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         session = nil
     }
 
-    private func run(_ samples: [Float], language: String?) throws -> String {
-        guard let session else { throw Failure("Cohere 2B · GGUF not loaded") }
+    private func run(_ samples: [Float], language: String?, words: Bool = false) throws -> String {
+        guard let session else { throw Failure("Transcribe 2.0 not loaded") }
         var params = transcribe_run_params()
         transcribe_run_params_init(&params)
-        params.timestamps = TRANSCRIBE_TIMESTAMPS_NONE
+        params.timestamps = words ? TRANSCRIBE_TIMESTAMPS_WORD : TRANSCRIBE_TIMESTAMPS_NONE
         let status: transcribe_status = (language ?? "").withCString { code in
             params.language = language == nil ? nil : code
             return samples.withUnsafeBufferPointer { transcribe_run(session, $0.baseAddress, Int32($0.count), &params) }
         }
-        try Self.check(status, "run")
+        // Truncated / repeating output is result-bearing: keep the partial transcript instead of failing.
+        lastRunTruncated = status == TRANSCRIBE_ERR_OUTPUT_TRUNCATED || status == TRANSCRIBE_ERR_OUTPUT_REPETITION
+        if !lastRunTruncated { try Self.check(status, "run") }
         guard let text = transcribe_full_text(session) else { return "" }
         return String(cString: text).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    private var lastRunTruncated = false
+
     public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
         try await load()
         try Task.checkCancellation()
+        let text: String
         do {
-            return NonStreamingASR.Result(text: try run(samples, language: language))
+            text = try run(samples, language: language, words: true)
         } catch {
             // transcribe.cpp: a backend error is recoverable by freeing the session and reloading (once).
             await release()
             try await load()
-            return NonStreamingASR.Result(text: try run(samples, language: language))
+            text = try run(samples, language: language, words: true)
         }
+        return NonStreamingASR.Result(text: text, words: readWords(), truncated: lastRunTruncated)
+    }
+
+    /// Word times of the last run (seconds from the start of the window).
+    private func readWords() -> [NonStreamingASR.Result.Word] {
+        guard let session else { return [] }
+        let count = Int(transcribe_n_words(session))
+        guard count > 0 else { return [] }
+        var words: [NonStreamingASR.Result.Word] = []
+        words.reserveCapacity(count)
+        for i in 0..<count {
+            var w = transcribe_word()
+            transcribe_word_init(&w)
+            guard transcribe_get_word(session, Int32(i), &w) == TRANSCRIBE_OK, let text = w.text else { continue }
+            words.append(NonStreamingASR.Result.Word(word: String(cString: text),
+                                                     start: Double(w.t0_ms) / 1000, end: Double(w.t1_ms) / 1000))
+        }
+        return words
     }
     #else
     public var isLoaded: Bool { false }

@@ -1155,11 +1155,7 @@ struct WhatsNewView: View {
                                     detail: AppleIntelligenceEngine.status.isAvailable
                                         ? trf("这台设备已开启 {0}，可直接用于 AI 翻译、问答和总结，无需下载模型。", en: "{0} is on for this device: use it for AI translation, Q&A and summaries with no download.", AppleIntelligenceEngine.name(in: l), in: l)
                                         : trf("在支持的设备上开启 {0} 后，可直接用于 AI 翻译、问答和总结，无需下载模型。", en: "On supported devices with {0} turned on, use it for AI translation, Q&A and summaries with no download.", AppleIntelligenceEngine.name(in: l), in: l))
-                            feature(icon: "waveform.badge.mic",
-                                    title: tr("新增 Cohere Transcribe 2.0 转录模型", en: "New: Cohere Transcribe 2.0 Speech Models", in: l),
-                                    detail: tr("Transcribe 2.0 Nano：支持 14 种语言，非流式识别，实时转录压力较大，建议需要高性能的场景使用或者转录音频文件使用。\nTranscribe 2.0：超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用；运行时无法同时使用本地 AI 翻译和本地问答。\n可以在「设置 → 语音识别模型」中下载。",
-                                               en: "Transcribe 2.0 Nano: 14 languages, non-streaming; demanding for live use. Best when you need high accuracy, or for audio files.\nTranscribe 2.0: highest accuracy, very heavy system load. Best for poor audio or audio files; local AI translation and Q&A are unavailable while it runs.\nDownload them in Settings → Speech Recognition Models.",
-                                               in: l))
+                            transcribeModelsFeature(lang: l)
                         }
                         .frame(maxWidth: isPad ? 620 : .infinity)
                         .padding(.horizontal, 22)
@@ -1185,6 +1181,49 @@ struct WhatsNewView: View {
                 .padding(.top, 8)
             }
         }
+    }
+
+    /// The two Cohere models, each name set in its own type (rounded, bold, accent) with its system load.
+    private func transcribeModelsFeature(lang l: AppLanguage) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: "waveform.badge.mic")
+                .font(.title2)
+                .foregroundStyle(Color.jade)
+                .frame(width: 34)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(tr("新增 Cohere Transcribe 2.0 转录模型", en: "New: Cohere Transcribe 2.0 Speech Models", in: l))
+                    .font(.headline)
+                ForEach([ASREngine.cohereNano, .cohere2BGGUF], id: \.self) { engine in
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(spacing: 8) {
+                            Text(engine.title(in: l))
+                                .font(.system(.title3, design: .rounded).weight(.heavy))
+                                .foregroundStyle(Aurora.linear)
+                            if let pressure = SystemPressure.of(engine) {
+                                SystemPressureBadge(level: pressure, lang: l)
+                            }
+                        }
+                        Text(engine.introduction(in: l))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let note = engine.restrictionNote(in: l) {
+                            Text(note)
+                                .font(.caption)
+                                .foregroundStyle(SystemPressure.veryHigh.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                Text(tr("可以在「设置 → 语音识别模型」中下载。", en: "Download them in Settings → Speech Recognition Models.", in: l))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(cornerRadius: 22)
     }
 
     private func feature(icon: String, title: String, detail: String) -> some View {

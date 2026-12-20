@@ -131,6 +131,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         let words = (result.wordTimings ?? []).map {
             NonStreamingASR.Result.Word(word: $0.word, start: $0.startTime, end: $0.endTime)
         }
-        return NonStreamingASR.Result(text: result.text, words: words)
+        return NonStreamingASR.Result(text: result.text, words: words, truncated: result.cappedWindows > 0)
     }
 }

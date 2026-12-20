@@ -38,11 +38,22 @@ public enum NonStreamingASR {
     public static func transcribeFile(_ frames: AsyncStream<AudioFrame>, emit: @escaping TranscriptEmit,
                                commit: @escaping Commit, infer: Infer) async throws {
         var pcm = Data(), quiet = 0, start = 0.0, active = false
+        // Glose: a chunk whose decode was cut short (output budget, repetition) is split at its quietest
+        // point and the halves decoded again (up to two levels), so dense speech doesn't lose its tail.
+        func decodeChunk(_ audio: Data, depth: Int = 0) async throws -> String {
+            let result = try await infer(audio, false)
+            guard result.truncated, depth < 2, audio.count > 6 * rate else { return result.text.clean }
+            let cut = Self.quietestCut(audio)
+            guard cut > rate, cut < audio.count - rate else { return result.text.clean }
+            let head = try await decodeChunk(Data(audio.prefix(cut)), depth: depth + 1)
+            let tail = try await decodeChunk(Data(audio.suffix(from: audio.startIndex + cut)), depth: depth + 1)
+            return TranslationSentenceStitcher.join(head, tail)
+        }
         func flush(_ end: Double) async throws {
-            let text = try await infer(pcm, false).text.clean
+            let text = try await decodeChunk(pcm)
             try Task.checkCancellation()
             await emit(text, start, true)
-            await commit(end)
+            await commit(end, false)
             pcm.removeAll(keepingCapacity: true)
             active = false
             quiet = 0
@@ -75,11 +86,19 @@ public enum NonStreamingASR {
         }
         public let text: String
         public var words: [Word] = []
+        /// The decode hit the model's output budget (or started repeating) before the end: `text` is partial.
+        public var truncated = false
 
-        public init(text: String, words: [Word] = []) { self.text = text; self.words = words }
+        public init(text: String, words: [Word] = [], truncated: Bool = false) {
+            self.text = text; self.words = words; self.truncated = truncated
+        }
+
+        enum CodingKeys: String, CodingKey { case text, words }
     }
     public typealias Infer = (Data, Bool) async throws -> Result
-    public typealias Commit = @Sendable (Double) async -> Void
+    /// Where the confirmed text ends (audio time) and whether it ends at a sentence confirmed by word times
+    /// (true) — not at a pause (speech end) or a forced length cut (false).
+    public typealias Commit = @Sendable (Double, Bool) async -> Void
     public typealias Notice = @Sendable (String) async -> Void
     /// Bytes per second of 16 kHz mono PCM16.
     static let rate = 32000
@@ -128,6 +147,9 @@ public enum NonStreamingASR {
         return first
     }
 
+    /// Shortest silence (s) between two words that may separate sentences in a mid-speech cut.
+    static let minSentenceGap = 0.9
+
     static func cut(_ result: Result, previous: String, duration: Double) -> (String, Int)? {
         // Local agreement with right context on both passes. Reject uncertain alignments.
         guard let head = firstSentence(previous), head == firstSentence(result.text) else { return nil }
@@ -155,6 +177,9 @@ public enum NonStreamingASR {
             if position > target { return nil }   // the sentence end falls inside this word
             let word = result.words[i], next = result.words[i + 1]
             guard word.end > 0.25, next.start >= word.end, next.start < duration - 0.32 else { return nil }
+            // Glose: the model also puts a period at a short hesitation (0.4–0.8 s mid-sentence). Only a real
+            // pause (the silence between the words, as the VAD would measure it) confirms a sentence break.
+            guard next.start - word.end >= minSentenceGap else { return nil }
             let boundary = (word.end + next.start) / 2
             return (head, Int(boundary * 16000) * 2)
         }
@@ -224,7 +249,9 @@ public enum NonStreamingASR {
             guard active else { return }
             if lastVoicedSize != pcm.count - quiet || lastText.isEmpty { _ = try await decode() }
             await emit(lastText, start, true)
-            await commit(end)
+            // Glose: report where speech ended (VAD / level), not the end of the trailing silence, so the
+            // caller can measure the real pause before speech resumes.
+            await commit(max(start, end - Double(quiet) / Double(rate)), false)
             context = Data(); confirmed = ""
             pcm.removeAll(keepingCapacity: true)
             quiet = 0; active = false; pause = .listening
@@ -246,7 +273,7 @@ public enum NonStreamingASR {
                          Double(cut + tail.count) / Double(rate), lastText))
             #endif
             await emit(lastText, start, true)
-            await commit(cutTime)
+            await commit(cutTime, false)
             context = Data(); confirmed = ""
             pcm = tail
             start = cutTime
@@ -291,7 +318,9 @@ public enum NonStreamingASR {
                 if lastText != previous { await emit(lastText, start, false) }
                 previous = lastText
             }
-            if quiet >= 25600 && pause == .stable && complete(lastText) {
+            // Glose: 1.0 s (Meeting Me: 0.8 s) — the model ends every pause with a period, and a breath is often
+            // longer than 0.8 s; keeping the window open a little longer keeps the sentence in one decode.
+            if quiet >= 32000 && pause == .stable && complete(lastText) {
                 try await finish(frame.end)
                 return
             }
@@ -308,7 +337,7 @@ public enum NonStreamingASR {
                 #endif
                 // Publish the confirmed head, then the tail preview, back to back.
                 await emit(head, headStart, true)
-                await commit(tailStart)
+                await commit(tailStart, true)
                 if !tail.isEmpty { await emit(tail, tailStart, false) }
                 context = bytes <= contextLimit ? Data(pcm.prefix(bytes)) : Data()
                 confirmed = head
