@@ -247,6 +247,15 @@ struct TranslateMeApp: App {
             .tint(.jade)
             .downloadGateAlert(lang: session.lang)
             .gpuStartConfirmationAlert(session: session, isActiveHost: !session.isCinemaModePresented)
+            .alert(
+                tr("模型无法加载", en: "Model Can't Load", in: session.lang),
+                isPresented: Binding(get: { session.modelLoadBlockedAlert != nil },
+                                     set: { if !$0 { session.modelLoadBlockedAlert = nil } })
+            ) {
+                Button(tr("好", en: "OK", in: session.lang), role: .cancel) { session.modelLoadBlockedAlert = nil }
+            } message: {
+                Text(session.modelLoadBlockedAlert ?? "")
+            }
             .environment(\.locale, Locale(identifier: session.lang.localeIdentifier))
             .environment(\.layoutDirection, session.lang.isRTL ? .rightToLeft : .leftToRight)
             .onAppear {

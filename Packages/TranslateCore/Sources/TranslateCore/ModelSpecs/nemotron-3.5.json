@@ -6,6 +6,7 @@
   "settingsName": "Nemotron 3.5 · Core ML",
   "runtime": "coreml.fluidaudio.nemotron",
   "compute": "ane",
+  "minMemoryGB": 8,
   "pressure": "medium",
   "intro": { "zh": "支持多种语言，流式识别，系统压力中等，建议日常使用。", "en": "Many languages, streaming recognition, moderate system load. Recommended for everyday use." },
   "download": { "sizeLabel": "~600 MB" },

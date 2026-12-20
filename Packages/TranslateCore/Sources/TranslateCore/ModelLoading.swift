@@ -112,6 +112,74 @@ public final class FirstCompileMonitor: ObservableObject {
     nonisolated public static let llamaKind = "metal.llama"
 }
 
+/// Every model (speech or AI): after two consecutive failed loads it isn't loaded again — the device likely
+/// can't run it (e.g. not enough memory on a 6 GB iPhone, where a load can also get the app killed). A load the
+/// app didn't survive counts as a failure at the next launch. Cleared by choosing the model again, or by
+/// downloading / deleting it.
+public enum ModelLoadFailures {
+    public static let limit = 2
+    private static func countKey(_ id: String) -> String { "tm.loadFailures.\(id)" }
+    private static let inProgressKey = "tm.loadFailures.inProgress"
+    /// Shown once when a model becomes blocked (set by the session: an alert).
+    @MainActor public static var onBlocked: ((String) -> Void)?
+
+    public static func isBlocked(_ id: String) -> Bool {
+        UserDefaults.standard.integer(forKey: countKey(id)) >= limit
+    }
+
+    public static func message(_ name: String) -> String {
+        trf("{0} 连续两次加载失败，这台设备的性能可能无法支持这个模型。请选择其他模型，或使用 Apple 系统服务（Apple 语音 / Apple 翻译）。",
+            en: "{0} failed to load twice in a row. This device may not be able to run it. Choose another model, or use Apple's built-in services (Apple Speech / Apple Translate).",
+            name)
+    }
+
+    public struct Blocked: LocalizedError {
+        public let name: String
+        public var errorDescription: String? { ModelLoadFailures.message(name) }
+    }
+
+    /// Throws `Blocked` for a blocked model, else marks the load as running.
+    public static func begin(_ id: String, name: String) throws {
+        if isBlocked(id) { throw Blocked(name: name) }
+        var running = UserDefaults.standard.stringArray(forKey: inProgressKey) ?? []
+        if !running.contains(id) { running.append(id) }
+        UserDefaults.standard.set(running, forKey: inProgressKey)
+    }
+
+    public static func succeeded(_ id: String) {
+        finish(id)
+        UserDefaults.standard.removeObject(forKey: countKey(id))
+    }
+
+    /// A cancelled load (app sent to the background, model switched) isn't a failure.
+    public static func cancelled(_ id: String) { finish(id) }
+
+    @MainActor public static func failed(_ id: String, name: String) {
+        finish(id)
+        let count = UserDefaults.standard.integer(forKey: countKey(id)) + 1
+        UserDefaults.standard.set(count, forKey: countKey(id))
+        if count == limit { onBlocked?(message(name)) }
+    }
+
+    public static func reset(_ id: String) {
+        UserDefaults.standard.removeObject(forKey: countKey(id))
+    }
+
+    /// At launch: loads still marked running didn't survive (the app was killed meanwhile) — failures.
+    public static func recoverInterruptedLoads() {
+        let running = UserDefaults.standard.stringArray(forKey: inProgressKey) ?? []
+        for id in running {
+            UserDefaults.standard.set(UserDefaults.standard.integer(forKey: countKey(id)) + 1, forKey: countKey(id))
+        }
+        UserDefaults.standard.removeObject(forKey: inProgressKey)
+    }
+
+    private static func finish(_ id: String) {
+        let running = (UserDefaults.standard.stringArray(forKey: inProgressKey) ?? []).filter { $0 != id }
+        UserDefaults.standard.set(running, forKey: inProgressKey)
+    }
+}
+
 /// Runs one model load with the shared timer, remembered estimate and first-compile card.
 public enum ModelLoadRun {
     /// - Parameters:
@@ -127,6 +195,7 @@ public enum ModelLoadRun {
         update: @escaping @MainActor (ModelLoadState?) -> Void,
         _ work: @escaping @Sendable () async throws -> T
     ) async throws -> T {
+        try ModelLoadFailures.begin(id, name: name)
         let firstCompile = compileKind.map { !FirstCompileMonitor.isWarm($0) } ?? false
         let started = Date()
         let estimate: Double? = ModelLoadTimes.estimate(id: id, firstCompile: firstCompile)
@@ -150,6 +219,7 @@ public enum ModelLoadRun {
         do {
             let value = try await work()
             ticker.cancel()
+            ModelLoadFailures.succeeded(id)
             ModelLoadTimes.record(id: id, seconds: Date().timeIntervalSince(started), firstCompile: firstCompile)
             await MainActor.run {
                 update(nil)
@@ -158,6 +228,11 @@ public enum ModelLoadRun {
             return value
         } catch {
             ticker.cancel()
+            if error is CancellationError || Task.isCancelled {
+                ModelLoadFailures.cancelled(id)
+            } else {
+                await ModelLoadFailures.failed(id, name: name)
+            }
             await MainActor.run {
                 update(nil)
                 if firstCompile, let kind = compileKind { FirstCompileMonitor.shared.end(kind: kind, success: false) }

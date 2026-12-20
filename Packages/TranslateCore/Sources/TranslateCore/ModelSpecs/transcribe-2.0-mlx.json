@@ -6,6 +6,7 @@
   "settingsName": "Transcribe 2.0 · MLX",
   "runtime": "mlx-swift.metal",
   "compute": "gpu",
+  "minMemoryGB": 8,
   "pressure": "veryHigh",
   "compileKind": "metal.mlx.cohere-2.0",
   "alternativeBuild": true,

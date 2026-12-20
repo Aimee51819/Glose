@@ -86,6 +86,12 @@ public enum MemoryGuard {
         ProcessInfo.processInfo.physicalMemory < 7_200_000_000
     }
 
+    /// The device has less memory than `gigabytes` (devices report a little under their nominal size:
+    /// 8 GB ≈ 7.5–7.8 GB, 6 GB ≈ 5.6–5.8 GB).
+    public static func isBelow(gigabytes: Int) -> Bool {
+        Double(ProcessInfo.processInfo.physicalMemory) < Double(gigabytes) * 0.9e9
+    }
+
     public static var physicalMemoryGB: Int {
         Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824.0).rounded())
     }

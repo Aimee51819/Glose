@@ -6,6 +6,7 @@
   "settingsName": "Transcribe 2.0",
   "runtime": "transcribe.cpp.ggml-metal",
   "compute": "gpu",
+  "minMemoryGB": 8,
   "pressure": "veryHigh",
   "compileKind": "metal.ggml.transcribe",
   "intro": { "zh": "超高性能识别模型，系统压力极大，建议音质不佳的时候使用或者转录音频文件使用。", "en": "Highest-accuracy model with a very heavy system load. Best for poor audio, or for transcribing audio files." },

@@ -896,7 +896,7 @@ struct AssistantModelSetupCard: View {
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color.jade)
                     }
-                    if model.recommends8GBRAM && MemoryGuard.isBelow8GBPhysicalRAM {
+                    if model.spec.minMemoryGB.map({ MemoryGuard.isBelow(gigabytes: $0) }) == true {
                         Text(tr("本机内存低于 8 GB，建议选择更轻量的模型。", en: "This device has under 8 GB RAM — the lighter model is recommended.", in: lang))
                             .font(.caption2)
                             .foregroundStyle(.orange)
@@ -914,7 +914,7 @@ struct AssistantModelSetupCard: View {
                 } else if partial != nil {
                     VStack(alignment: .trailing, spacing: 6) {
                         Button {
-                            DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
+                            DownloadGate.shared.confirm(spec: model.spec) { session.downloadLocalModel(model) }
                         } label: {
                             Text(tr("继续下载", en: "Resume", in: lang)).font(.caption.weight(.bold))
                         }
@@ -927,7 +927,7 @@ struct AssistantModelSetupCard: View {
                     }
                 } else {
                     Button {
-                        DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
+                        DownloadGate.shared.confirm(spec: model.spec) { session.downloadLocalModel(model) }
                     } label: {
                         Text(tr("下载", en: "Download", in: lang)).font(.caption.weight(.bold))
                     }

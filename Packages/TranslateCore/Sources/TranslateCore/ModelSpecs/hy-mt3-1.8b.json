@@ -5,6 +5,7 @@
   "title": { "zh": "Hy-MT3 1.8B", "en": "Hy-MT3 1.8B" },
   "runtime": "llama.cpp.metal",
   "compute": "gpu",
+  "minMemoryGB": 8,
   "pressure": "medium",
   "intro": { "key": "model.hymt3.subtitle", "zh": "102 语种高精度本地翻译（Metal GPU，~1.35 GB）", "en": "102-language translation specialist (Metal GPU, ~1.35 GB)" },
   "download": { "sizeLabel": "~1.35 GB" },

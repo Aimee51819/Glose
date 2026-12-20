@@ -104,6 +104,15 @@ final class DownloadGate: ObservableObject {
     }
 
     @Published var pending: Pending?
+
+    /// A model whose recommended memory (ModelSpecs `minMemoryGB`) is above this device's.
+    struct LowMemory: Identifiable {
+        let id = UUID()
+        let name: String
+        let minGB: Int
+        let proceed: () -> Void
+    }
+    @Published var lowMemory: LowMemory?
     @Published private(set) var isCellular = false
     private let monitor = NWPathMonitor()
 
@@ -116,6 +125,17 @@ final class DownloadGate: ObservableObject {
             Task { @MainActor in self?.isCellular = cellular }
         }
         monitor.start(queue: DispatchQueue(label: "glose.network.monitor"))
+    }
+
+    /// Every model download: warns first when the device has less memory than the model's spec recommends
+    /// (`minMemoryGB`), then the cellular-data check.
+    func confirm(spec: ModelSpec, onDecline: (() -> Void)? = nil, _ action: @escaping () -> Void) {
+        let proceed = { self.confirm(sizeLabel: spec.download?.sizeLabel ?? "", onDecline: onDecline, action) }
+        if let minGB = spec.minMemoryGB, MemoryGuard.isBelow(gigabytes: minGB) {
+            lowMemory = LowMemory(name: spec.title.localized(), minGB: minGB, proceed: proceed)
+        } else {
+            proceed()
+        }
     }
 
     /// Runs `action` right away on Wi-Fi; on cellular asks for confirmation first.
@@ -144,7 +164,23 @@ private struct DownloadGateAlertModifier: ViewModifier {
     let lang: AppLanguage
 
     func body(content: Content) -> some View {
-        content.alert(
+        content
+            .background(EmptyView().alert(
+                tr("设备内存低于建议配置", en: "Below Recommended Memory", in: lang),
+                isPresented: Binding(get: { gate.lowMemory != nil }, set: { if !$0 { gate.lowMemory = nil } }),
+                presenting: gate.lowMemory
+            ) { low in
+                Button(tr("仍要下载", en: "Download Anyway", in: lang), role: .destructive) {
+                    gate.lowMemory = nil
+                    low.proceed()
+                }
+                Button(tr("取消", en: "Cancel", in: lang), role: .cancel) { gate.lowMemory = nil }
+            } message: { low in
+                Text(trf("{0} 建议设备内存至少 {1} GB，这台设备约 {2} GB。这种配置未经测试，运行时可能卡顿、闪退或无法加载。建议使用 Apple 语音 / Apple 翻译或在线 AI。",
+                         en: "{0} recommends at least {1} GB of memory; this device has about {2} GB. This hasn't been tested and may stutter, crash or fail to load. Apple Speech / Apple Translate or online AI is recommended.",
+                         low.name, "\(low.minGB)", "\(MemoryGuard.physicalMemoryGB)", in: lang))
+            })
+            .alert(
             tr("正在使用蜂窝数据", en: "You're on Cellular Data", in: lang),
             isPresented: Binding(get: { gate.pending != nil }, set: { if !$0 { gate.pending = nil } }),
             presenting: gate.pending

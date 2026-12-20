@@ -652,6 +652,7 @@ public actor HyMTLocalEngine {
                 "\(availMB)", model.displayName
             ))
         }
+        try ModelLoadFailures.begin(model.rawValue, name: model.displayName)
         let path = targetURL.path
         let b = bridge
         let kind = FirstCompileMonitor.llamaKind
@@ -677,8 +678,11 @@ public actor HyMTLocalEngine {
             }
         } catch {
             if cold { await MainActor.run { FirstCompileMonitor.shared.end(kind: kind, success: false) } }
+            if error is CancellationError { ModelLoadFailures.cancelled(model.rawValue) }
+            else { await ModelLoadFailures.failed(model.rawValue, name: model.displayName) }
             throw error
         }
+        ModelLoadFailures.succeeded(model.rawValue)
         if cold { await MainActor.run { FirstCompileMonitor.shared.end(kind: kind, success: true) } }
     }
 

@@ -674,7 +674,7 @@ struct OnboardingView: View {
             pressure: SystemPressure.of(engine),
             note: engine.restrictionNote(in: l),
             onDownload: {
-                DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "", onDecline: { deferredToWiFi = true }) {
+                DownloadGate.shared.confirm(spec: engine.spec, onDecline: { deferredToWiFi = true }) {
                     session.downloadNonStreamingModel(engine)
                 }
             },
@@ -749,7 +749,7 @@ struct OnboardingView: View {
             stage: session.nemotronStage,
             lang: l,
             pressure: .medium,
-            onDownload: { DownloadGate.shared.confirm(sizeLabel: "~600 MB", onDecline: { deferredToWiFi = true }) { session.downloadNemotron() } },
+            onDownload: { DownloadGate.shared.confirm(spec: ASREngine.nemotron.spec, onDecline: { deferredToWiFi = true }) { session.downloadNemotron() } },
             onCancel: { session.cancelNemotronDownload() }
         )
     }
@@ -768,7 +768,7 @@ struct OnboardingView: View {
             stage: downloading ? session.hyMTStage : "",
             lang: l,
             pressure: SystemPressure.of(model),
-            onDownload: { DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel, onDecline: { deferredToWiFi = true }) { session.downloadLocalModel(model) } },
+            onDownload: { DownloadGate.shared.confirm(spec: model.spec, onDecline: { deferredToWiFi = true }) { session.downloadLocalModel(model) } },
             onCancel: { session.cancelLocalModelDownload() }
         )
     }

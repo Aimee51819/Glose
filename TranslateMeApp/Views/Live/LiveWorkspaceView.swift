@@ -483,6 +483,7 @@ struct LiveQuickConfigSheet: View {
                     }
                     .disabled(session.isRecording)
                     HybridModeToggle(session: session, lang: l)
+                    .task { await session.refreshHybridAvailability() }
                     if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
                         CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                     }

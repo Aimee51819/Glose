@@ -13,6 +13,7 @@
 | `settingsName` | 设置页「本地模型」里的行标题 |
 | `runtime` / `compute` | 运行时与计算单元：`system` / `ane` / `gpu` / `cpu`。`gpu` = 只能前台、与本地 AI 互斥 |
 | `pressure` | 系统压力：`light` 绿 / `medium` 橙 / `high` 红 / `veryHigh` 深红；「自动识别语言」选压力最小的已下载模型 |
+| `minMemoryGB` | 建议最低设备内存（GB），目前都是 8；低于它时下载前弹窗提醒（`DownloadGate.confirm(spec:)`）。新模型照填 |
 | `compileKind` | 首次编译提示的分类（每个运行时各自缓存编译结果） |
 | `alternativeBuild` | 备选构建：放在「其他模型」，下载后才出现在选择器里 |
 | `intro` / `restriction` | 介绍与深红色限制说明（`zh` 为本地化键；带 `key` 时走模型描述表 `modelText`）。改动后要跑 `Scripts/l10n/extract.py` 并补翻译 |
@@ -29,6 +30,10 @@
 | `speech.live` | 实时节奏：首次预览、预览间隔、冷却（毫秒） |
 | `llm.*` | 翻译 / 问答 / 视觉 / 建议 8 GB 内存 |
 | `doc` | 开发说明：作用、开启方式、支持什么、配合功能（不在应用里显示） |
+
+## 加载保护
+
+任何模型（语音、AI）连续两次加载失败后不再加载，并弹窗提示设备可能无法支持（`ModelLoadFailures`，由 `ModelLoadRun` 和本地 AI 加载调用）。加载中应用被系统杀掉（例如内存不足）也算一次失败。重新选择该模型、重新下载或删除后清零。
 
 ## 模式（不是模型）
 

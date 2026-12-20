@@ -107,6 +107,13 @@ public final class TranslateSession: ObservableObject {
         didSet {
             applyAutoLanguageRules(oldValue)
             enforceGPUSpeechExclusivity(oldValue)
+            // Choosing a model again gives it another chance after repeated load failures.
+            if settings.asrEngine != oldValue.asrEngine { ModelLoadFailures.reset(Self.loadKey(settings.asrEngine)) }
+            if settings.localTranslationModel != oldValue.localTranslationModel { ModelLoadFailures.reset(settings.localTranslationModel.rawValue) }
+            if settings.localQAModel != oldValue.localQAModel { ModelLoadFailures.reset(settings.localQAModel.rawValue) }
+            if settings.asrEngine != oldValue.asrEngine || settings.speechLocale != oldValue.speechLocale {
+                Task { await self.refreshHybridAvailability() }
+            }
             try? store.saveSettings(settings)
             L10n.current = settings.resolvedLanguage
             if isInBackground && isRecording && isBackgroundAppleTranslationActive && settings.translatorEngine == .hyMT {
@@ -186,6 +193,8 @@ public final class TranslateSession: ObservableObject {
     /// Characters at the start of `livePartialLine` that are confirmed and won't change (whole-utterance models:
     /// held sentences and words confirmed by local agreement); shown in the final style, the rest as pending.
     @Published public private(set) var livePartialConfirmedLength = 0
+    /// A model just failed to load twice in a row (ModelLoadFailures): shown as an alert.
+    @Published public var modelLoadBlockedAlert: String?
     @Published public private(set) var translations = [Line]()
     @Published public private(set) var livePartialTranslation: Line?
     @Published public private(set) var pendingUntranslatedText = ""
@@ -428,6 +437,8 @@ public final class TranslateSession: ObservableObject {
         appleTranslation: AppleTranslationEngine = .shared,
         isScreenshotDemoMode: Bool = false
     ) {
+        // Loads the app didn't survive last time (killed meanwhile, e.g. out of memory) count as failures.
+        ModelLoadFailures.recoverInterruptedLoads()
         self.store = store
         self.hyMT = hyMT
         self.nemotron = nemotron
@@ -438,11 +449,13 @@ public final class TranslateSession: ObservableObject {
             self.lastActiveTranslatorEngine = self.settings.translatorEngine
         }
         L10n.current = self.settings.resolvedLanguage
+        ModelLoadFailures.onBlocked = { [weak self] message in self?.modelLoadBlockedAlert = message }
 
         if !isScreenshotDemoMode {
             Task {
                 await appleTranslation.attachHostBridge(appleTranslationBridge)
             }
+            Task { await self.refreshHybridAvailability() }
             let storeRef = self.store
             Task { [weak self] in
                 let history = await Task.detached(priority: .userInitiated) {
@@ -833,6 +846,10 @@ public final class TranslateSession: ObservableObject {
             }
             settings.asrEngine = engine
         }
+        if settings.asrEngine == .nemotron && ModelLoadFailures.isBlocked(Self.loadKey(.nemotron)) {
+            modelLoadBlockedAlert = ModelLoadFailures.message("Nemotron 3.5")
+            return
+        }
         if settings.asrEngine == .nemotron && !nemotron.isInstalled {
             noticeMessage = tr("请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.", in: lang)
             return
@@ -1209,6 +1226,21 @@ public final class TranslateSession: ObservableObject {
     }
 
     // MARK: Hybrid mode (Apple Speech live + whole-utterance refining)
+
+    /// Hybrid mode can be offered for the selected model and language: it's hybrid-capable and Apple Speech's
+    /// on-device pack for the language is installed. Refreshed when either changes.
+    @Published public private(set) var hybridAvailable = false
+
+    public func refreshHybridAvailability() async {
+        let engine = settings.asrEngine, locale = settings.speechLocale
+        var available = false
+        if engine.isHybridRefiner, locale != "auto", case .installed = await AppleSpeechASR.packState(for: locale) {
+            available = true
+        }
+        if settings.asrEngine == engine, settings.speechLocale == locale, hybridAvailable != available {
+            hybridAvailable = available
+        }
+    }
 
     /// The refiner of the running hybrid recognizer (nil: not in hybrid mode).
     private var liveHybridRefiner: ASREngine?
@@ -1652,6 +1684,21 @@ public final class TranslateSession: ObservableObject {
 
     private static let heldFinalFlushSeconds = 3.0
     private static let heldFinalCharLimit = 160
+    /// A held text with no sentence end inside is committed whole only past this length (CJK 200, else 400).
+    static func heldFinalHardLimit(_ text: String) -> Int {
+        let cjk = text.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) || (0x3400...0x9FFF).contains($0.value) }
+        return cjk ? 200 : 400
+    }
+
+    /// Splits after the last sentence end inside the text (not its final one): finished sentences, unfinished rest.
+    static func splitAtLastSentence(_ text: String) -> (String, String)? {
+        let segments = TranslationSentenceStitcher.splitSentences(text, minSegmentChars: 1)
+        guard segments.count > 1, let last = segments.last, let range = text.range(of: last, options: .backwards) else { return nil }
+        let head = String(text[..<range.lowerBound]).clean
+        let rest = String(text[range.lowerBound...]).clean
+        guard !head.isEmpty, !rest.isEmpty, TranslationSentenceStitcher.isCompleteSentence(head) else { return nil }
+        return (head, rest)
+    }
     /// A held piece that ends with the model's sentence punctuation (only provisional: the model punctuates
     /// at every pause) commits after this, or as soon as new speech shows it doesn't continue.
     private static let provisionalSentenceSeconds = 1.2
@@ -1770,7 +1817,19 @@ public final class TranslateSession: ObservableObject {
         let id = held?.id ?? (continuing ? nil : livePartialLine?.id) ?? UUID()
         let start = held?.time ?? time
         let created = held?.createdAt ?? livePartialLine?.createdAt ?? Date()
-        if isFinal && joined.count >= Self.heldFinalCharLimit {
+        if isFinal && joined.count >= Self.heldFinalCharLimit,
+           let (head, rest) = Self.splitAtLastSentence(joined) {
+            // Long: the finished sentences become a line, the unfinished rest stays held (never cut mid-sentence).
+            commitFinalTranscript(Line(id: id, time: start, text: head, partial: false, createdAt: created))
+            let restLine = Line(id: UUID(), time: start, text: rest, partial: false, createdAt: Date())
+            heldNonStreamingFinal = restLine
+            heldIsProvisionalSentence = TranslationSentenceStitcher.isCompleteSentence(rest)
+            scheduleHeldFinalFlush()
+            livePartialLine = Line(id: restLine.id, time: start, text: rest, partial: true, createdAt: restLine.createdAt)
+            livePartialConfirmedLength = rest.count
+            coordinator?.submit(livePartialLine!)
+        } else if isFinal && joined.count >= Self.heldFinalHardLimit(joined) {
+            // A single very long sentence: commit it whole.
             heldNonStreamingFinal = nil
             heldIsProvisionalSentence = false
             livePartialLine = nil
@@ -3369,6 +3428,7 @@ public final class TranslateSession: ObservableObject {
 
     public func downloadNemotron() {
         guard !nemotronDownloading else { return }
+        ModelLoadFailures.reset(Self.loadKey(.nemotron))
         let resuming = nemotronIncompleteBytes > 0
         nemotronDownloading = true
         nemotronProgress = resuming ? min(0.95, Double(nemotronIncompleteBytes) / 600_000_000.0) : 0
@@ -3448,9 +3508,18 @@ public final class TranslateSession: ObservableObject {
     }
 
     /// Why a non-streaming engine can't start for this language right now (nil = fine, or not such an engine).
+    /// Key of a speech model's load in ModelLoadRun / ModelLoadFailures.
+    static func loadKey(_ engine: ASREngine) -> String {
+        switch engine {
+        case .nemotron: return "nemotron-3.5-coreml"
+        default: return engine.nonStreamingModel?.info.id ?? engine.spec.id
+        }
+    }
+
     private func nonStreamingStartProblem(_ engine: ASREngine, locale: String) -> String? {
         guard let model = engine.nonStreamingModel else { return nil }
         let name = model.info.displayName
+        if ModelLoadFailures.isBlocked(model.info.id) { return ModelLoadFailures.message(name) }
         if !model.isInstalled {
             return trf("请先在「设置」中下载 {0} 模型，或切换为其他识别引擎。", en: "Download {0} in Settings first, or switch engines.", name, in: lang)
         }
@@ -3471,6 +3540,7 @@ public final class TranslateSession: ObservableObject {
 
     public func downloadNonStreamingModel(_ engine: ASREngine) {
         guard let model = engine.nonStreamingModel, nonStreamingDownloadTasks[engine] == nil else { return }
+        ModelLoadFailures.reset(model.info.id)
         let current = status(of: engine)
         let expected = Double(max(1, model.expectedSizeBytes))
         updateStatus(engine) {
@@ -3508,6 +3578,7 @@ public final class TranslateSession: ObservableObject {
 
     public func deleteNonStreamingModel(_ engine: ASREngine) {
         guard let model = engine.nonStreamingModel, !isRecording, !isImporting, !isReTranscribing else { return }
+        ModelLoadFailures.reset(model.info.id)
         let activeTask = nonStreamingDownloadTasks[engine]
         activeTask?.cancel()
         if nonStreamingPreloadTask?.engine == engine {
@@ -3603,6 +3674,7 @@ public final class TranslateSession: ObservableObject {
 
     public func deleteNemotron() {
         guard !isRecording, !isImporting, !isReTranscribing else { return }
+        ModelLoadFailures.reset(Self.loadKey(.nemotron))
         let activeTask = nemotronDownloadTask
         activeTask?.cancel()
         cancelNemotronBackgroundPreload()
@@ -3618,6 +3690,7 @@ public final class TranslateSession: ObservableObject {
 
     public func downloadLocalModel(_ model: LocalAIModelID) {
         guard downloadingLocalModel == nil else { return }
+        ModelLoadFailures.reset(model.rawValue)
         let existingPartial = incompleteLocalModels[model]
         downloadingLocalModel = model
         hyMTDownloading = true
@@ -3677,6 +3750,7 @@ public final class TranslateSession: ObservableObject {
 
     public func deleteLocalModel(_ model: LocalAIModelID) {
         guard !isRecording, !isImporting, !isReTranscribing, !isTextTranslating, !isAskingLLM else { return }
+        ModelLoadFailures.reset(model.rawValue)
         let wasDownloadingThis = (downloadingLocalModel == model)
         let activeTask = wasDownloadingThis ? hyMTDownloadTask : nil
         Task {

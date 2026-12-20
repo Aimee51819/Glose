@@ -5,6 +5,7 @@
   "title": { "zh": "Qwen3.5-2B", "en": "Qwen3.5-2B" },
   "runtime": "llama.cpp.metal",
   "compute": "gpu",
+  "minMemoryGB": 8,
   "pressure": "medium",
   "intro": { "key": "model.qwen35_2b.subtitle", "zh": "全能本地翻译、问答与视觉模型（Metal GPU，~1.95 GB）", "en": "All-round local translation, Q&A & vision (Metal GPU, ~1.95 GB)" },
   "download": { "sizeLabel": "~1.95 GB" },

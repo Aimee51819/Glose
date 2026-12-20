@@ -757,6 +757,7 @@ struct ASRSettingsSheet: View {
                     }
                     .disabled(session.isRecording)
                     HybridModeToggle(session: session, lang: l)
+                    .task { await session.refreshHybridAvailability() }
                     if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
                         CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                     }
@@ -792,7 +793,7 @@ struct ASRSettingsSheet: View {
                                     Button(session.nemotronIncompleteBytes > 0
                                            ? tr("继续下载", en: "Resume", in: l)
                                            : tr("下载", en: "Download", in: l)) {
-                                        DownloadGate.shared.confirm(sizeLabel: "~600 MB") { session.downloadNemotron() }
+                                        DownloadGate.shared.confirm(spec: ASREngine.nemotron.spec) { session.downloadNemotron() }
                                     }
                                     .buttonStyle(.borderedProminent)
                                     .tint(.jade)
@@ -919,7 +920,7 @@ struct NonStreamingReadinessRow: View {
                         Button(status.incompleteBytes > 0
                                ? tr("继续下载", en: "Resume", in: l)
                                : tr("下载", en: "Download", in: l)) {
-                            DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "") {
+                            DownloadGate.shared.confirm(spec: engine.spec) {
                                 session.downloadNonStreamingModel(engine)
                             }
                         }

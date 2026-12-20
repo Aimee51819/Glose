@@ -145,9 +145,11 @@ public enum NonStreamingASR {
     /// Shortest silence (s) between two words that may separate sentences in a mid-speech cut. The model also
     /// puts a period at a short hesitation (0.4–0.8 s mid-sentence); only a real pause confirms a sentence.
     static let minSentenceGap = 0.9
-    /// Shortest gap (s) between two confirmed words where the window may be cut mid-sentence: shorter gaps
-    /// risk splitting a syllable when word times jitter.
-    static let minWordGap = 0.08
+    /// Shortest gap (s) between two confirmed words where the window may be cut mid-sentence. Zero: fluent
+    /// speech has no gaps (transcribe.cpp times touching words end to end), and the audio before a cut is
+    /// decoded again as context, so the boundary word is never split for the model; words are told apart by
+    /// their middles.
+    static let minWordGap = 0.0
     /// Words ending this close (s) to the end of the window are still unstable and never confirmed.
     static let unstableTail = 0.6
     /// Acoustic context (s) decoded before the window after a mid-speech cut (its text is dropped again).
@@ -244,16 +246,16 @@ public enum NonStreamingASR {
             let word = words[k - 1], next = words[k]
             // A boundary inside letters the timing head left out is uncertain.
             guard word.end >= 0.6, word.end <= duration - unstableTail, next.start < duration - 0.32,
-                  next.start >= word.end, located.spans[k].lowerBound == located.spans[k - 1].upperBound
+                  next.start >= word.end - 0.02, located.spans[k].lowerBound == located.spans[k - 1].upperBound
             else { continue }
             // VAD silence around the boundary (word times may be off by a few hundred ms).
             let vad = silence?(max(0, word.end - 0.3), min(duration, next.start + 0.3))
-            let gap = max(next.start - word.end, vad ?? 0)
+            let gap = max(0, next.start - word.end, vad ?? 0)
             guard gap >= minWordGap else { continue }
             let end = pieceEnd(result.text, located, letters: located.spans[k - 1].upperBound)
             let head = String(result.text[..<end]).clean
             guard key(head).count >= 2 else { continue }
-            let boundary = (word.end + next.start) / 2
+            let boundary = max(word.end, (word.end + next.start) / 2)
             let isSentence = complete(head)
             // A sentence ends only at a pause the VAD measured (word-time gaps alone can be inflated: Chinese
             // timings skip characters); without VAD, the word gap.

@@ -6,6 +6,7 @@
   "settingsName": "Transcribe 2.0 Nano",
   "runtime": "coreml.fluidaudio.cohere",
   "compute": "ane",
+  "minMemoryGB": 8,
   "pressure": "high",
   "compileKind": "coreml.cohere-2.0-nano.align",
   "intro": { "zh": "支持 14 种语言，非流式识别，实时转录压力较大，建议需要高性能的场景使用或者转录音频文件使用。", "en": "14 languages, non-streaming recognition; live transcription is demanding. Best when you need high accuracy, or for transcribing audio files." },

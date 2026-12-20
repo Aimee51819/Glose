@@ -3,18 +3,12 @@ import UIKit
 import TranslateCore
 
 struct SettingsView: View {
-    private enum PendingLowRAMModel {
-        case nemotron
-        case localAI(LocalAIModelID)
-    }
-
     @ObservedObject var session: TranslateSession
     #if DEBUG
     @ObservedObject private var screenshotDriver = ScreenshotCaptureDriver.shared
     #endif
     @State private var showAdvanced = false
     @State private var selectedLocalModel: LocalAIModelID = .hyMT3
-    @State private var pendingLowRAMDownload: PendingLowRAMModel?
 
     var body: some View {
         let l = session.lang
@@ -38,11 +32,7 @@ struct SettingsView: View {
                     lang: l,
                     incompleteProgress: nemotronPartial,
                     onDownload: {
-                        if MemoryGuard.isBelow8GBPhysicalRAM && nemotronPartial == nil {
-                            pendingLowRAMDownload = .nemotron
-                        } else {
-                            DownloadGate.shared.confirm(sizeLabel: ASREngine.nemotron.spec.download?.sizeLabel ?? "") { session.downloadNemotron() }
-                        }
+                        DownloadGate.shared.confirm(spec: ASREngine.nemotron.spec) { session.downloadNemotron() }
                     },
                     onCancel: { session.cancelNemotronDownload() },
                     pressure: SystemPressure.of(.nemotron)
@@ -86,14 +76,8 @@ struct SettingsView: View {
                     let partial = session.incompleteLocalModels[model]
                     let isDownloading = session.downloadingLocalModel == model
                     let needsVisionUpgrade = isInstalled && model.supportsVision && !hasVision
-                    let lowRAMWarning = !isInstalled && MemoryGuard.isBelow8GBPhysicalRAM && model.recommends8GBRAM
-                    let startDownload = {
-                        if lowRAMWarning {
-                            pendingLowRAMDownload = .localAI(model)
-                        } else {
-                            DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
-                        }
-                    }
+                    let lowRAMWarning = !isInstalled && model.spec.minMemoryGB.map { MemoryGuard.isBelow(gigabytes: $0) } == true
+                    let startDownload = { DownloadGate.shared.confirm(spec: model.spec) { session.downloadLocalModel(model) } }
                     VStack(alignment: .leading, spacing: 6) {
                         ModelDownloadRow(
                             title: model.displayName,
@@ -110,7 +94,7 @@ struct SettingsView: View {
                             extraActionTitle: needsVisionUpgrade
                                 ? (partial != nil ? tr("继续下载", en: "Resume", in: l) : tr("下载视觉", en: "Add Vision", in: l))
                                 : nil,
-                            onExtraAction: needsVisionUpgrade ? { DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) } } : nil,
+                            onExtraAction: needsVisionUpgrade ? { DownloadGate.shared.confirm(spec: model.spec) { session.downloadLocalModel(model) } } : nil,
                             onDownload: startDownload,
                             onCancel: { session.cancelLocalModelDownload() },
                             onUnload: { session.unloadHyMTNow() },
@@ -195,6 +179,7 @@ struct SettingsView: View {
                     }
                 }
                 HybridModeToggle(session: session, lang: l)
+                    .task { await session.refreshHybridAvailability() }
                 if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
                     CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                 }
@@ -554,33 +539,6 @@ struct SettingsView: View {
         #endif
         .navigationTitle(tr("设置", en: "Settings", fr: "Réglages", es: "Ajustes", in: l))
         .navigationBarTitleDisplayMode(.inline)
-        .alert(
-            tr("设备内存低于 8 GB 警示", en: "Under 8 GB RAM Warning", in: l),
-            isPresented: Binding(
-                get: { pendingLowRAMDownload != nil },
-                set: { if !$0 { pendingLowRAMDownload = nil } }
-            )
-        ) {
-            Button(tr("仍要下载", en: "Download Anyway", in: l), role: .destructive) {
-                let target = pendingLowRAMDownload
-                pendingLowRAMDownload = nil
-                switch target {
-                case .nemotron: DownloadGate.shared.confirm(sizeLabel: ASREngine.nemotron.spec.download?.sizeLabel ?? "") { session.downloadNemotron() }
-                case .localAI(let model): DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
-                case .none: break
-                }
-            }
-            Button(tr("取消", en: "Cancel", in: l), role: .cancel) {
-                pendingLowRAMDownload = nil
-            }
-        } message: {
-            Text(trf(
-                "检测到当前设备系统内存小于 8 GB（约 {0} GB），不建议使用本地 AI 模型。该内存配置未进行测试，运行时可能出现卡顿、闪退或无法正常工作。建议使用 Apple 语音 / Apple 翻译或在线 AI。",
-                en: "This device has under 8 GB RAM (~{0} GB). Local AI models are not recommended and have not been tested on under-8 GB devices—they may crash or fail to work properly. Apple Speech/Translate or Online AI is recommended.",
-                "\(MemoryGuard.physicalMemoryGB)",
-                in: l
-            ))
-        }
         .onAppear {
             selectedLocalModel = session.downloadingLocalModel ?? session.settings.localTranslationModel
             session.refreshModelStates()
@@ -1053,7 +1011,7 @@ struct NonStreamingModelSettingsRow: View {
             lang: l,
             incompleteProgress: partial,
             onDownload: {
-                DownloadGate.shared.confirm(sizeLabel: model?.info.downloadSizeLabel ?? "") { session.downloadNonStreamingModel(engine) }
+                DownloadGate.shared.confirm(spec: engine.spec) { session.downloadNonStreamingModel(engine) }
             },
             onCancel: { session.cancelNonStreamingDownload(engine) },
             pressure: SystemPressure.of(engine)

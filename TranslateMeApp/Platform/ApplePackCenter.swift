@@ -326,7 +326,7 @@ struct AITranslateAlternative: View {
                 .buttonStyle(AuroraPrimaryButtonStyle(compact: true))
             } else if !downloading {
                 Button {
-                    DownloadGate.shared.confirm(sizeLabel: model.approxSizeLabel) { session.downloadLocalModel(model) }
+                    DownloadGate.shared.confirm(spec: model.spec) { session.downloadLocalModel(model) }
                 } label: {
                     Text(tr("下载", en: "Download", in: l)).font(.caption.weight(.bold))
                 }

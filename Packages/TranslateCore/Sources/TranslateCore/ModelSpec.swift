@@ -85,6 +85,8 @@ public struct ModelSpec: Decodable, Sendable {
     public let compute: Compute
     public let pressure: Pressure?
     public let compileKind: String?
+    /// Recommended minimum device memory (GB): downloading on a device with less asks for confirmation first.
+    public let minMemoryGB: Int?
     /// An alternative build of another model (listed under "Other models", offered once installed).
     public let alternativeBuild: Bool?
     public let intro: Text?
