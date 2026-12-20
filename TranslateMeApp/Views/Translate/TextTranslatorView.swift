@@ -204,7 +204,7 @@ struct TextTranslatorView: View {
                 .buttonStyle(.plain)
             }
 
-            StableMenu(key: [session.settings.targetLanguage, l.rawValue]) {
+            Menu {
                 if !LanguageCatalog.targetLanguages.contains(where: { $0.code == session.settings.targetLanguage }) {
                     Button {} label: {
                         HStack {
@@ -249,7 +249,6 @@ struct TextTranslatorView: View {
                 .padding(.vertical, 8)
                 .chipSurface()
             }
-            .equatable()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

@@ -252,7 +252,6 @@ public final class TranslateSession: ObservableObject {
     @Published public private(set) var hyMTStage = ""
     @Published public private(set) var hyMTLoaded = false
 
-    @Published public private(set) var memory = MemoryGuard.snapshot()
     @Published public var noticeMessage: String?
 
     private var startGeneration: Int = 0
@@ -282,7 +281,6 @@ public final class TranslateSession: ObservableObject {
     private var feedTask: Task<Void, Never>?
     private var asrContinuation: AsyncStream<AudioFrame>.Continuation?
     private var timerTask: Task<Void, Never>?
-    private var memoryTimerTask: Task<Void, Never>?
     private var askTask: Task<Void, Never>?
     private var textTranslateTask: Task<Void, Never>?
     private var textVoiceTask: Task<Void, Never>?
@@ -406,7 +404,6 @@ public final class TranslateSession: ObservableObject {
             }
             refreshModelStates()
             refreshRecords()
-            startMemoryMonitor()
         }
     }
 
@@ -565,7 +562,6 @@ public final class TranslateSession: ObservableObject {
                 refreshModelStates()
             }
         }
-        refreshMemory()
     }
 
     public func reconnectSystemAudioBroadcast() {
@@ -574,7 +570,6 @@ public final class TranslateSession: ObservableObject {
     }
 
     public func handleMemoryWarning() {
-        refreshMemory()
         Task {
             if !isRecording && !isTextVoiceRecording && !isAssistantVoiceRecording {
                 await hyMT.unload()
@@ -587,18 +582,13 @@ public final class TranslateSession: ObservableObject {
                 await nemotron.release()
             }
             await refreshLoadedFlags()
-            refreshMemory()
         }
-        if memory.pressure == .critical {
+        if MemoryGuard.snapshot().pressure == .critical {
             noticeMessage = tr(
                 "系统内存紧张，已自动释放闲置本地模型以防止闪退。",
                 en: "System memory is low; idle local models were unloaded to keep the app running.",
                 in: lang)
         }
-    }
-
-    public func refreshMemory() {
-        memory = MemoryGuard.snapshot()
     }
 
     private func refreshLoadedFlags() async {
@@ -616,29 +606,6 @@ public final class TranslateSession: ObservableObject {
             backgroundNemotronLoadState = nil
             nemotronBackgroundTimerTask?.cancel()
             nemotronBackgroundTimerTask = nil
-        }
-    }
-
-    private func startMemoryMonitor() {
-        memoryTimerTask?.cancel()
-        memoryTimerTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(4))
-                guard let self else { break }
-                // Assign only real changes: every @Published set re-renders all views watching the
-                // session, and that resets the scroll of any open Menu (e.g. a language list).
-                let snap = MemoryGuard.snapshot()
-                if snap.pressure != self.memory.pressure
-                    || abs(snap.footprintMB - self.memory.footprintMB) >= 8
-                    || abs(snap.availableMB - self.memory.availableMB) >= 32 {
-                    self.memory = snap
-                }
-                let loadedID = await self.hyMT.loadedModelID
-                if loadedID != self.loadedLocalModel { self.loadedLocalModel = loadedID }
-                if (loadedID != nil) != self.hyMTLoaded { self.hyMTLoaded = loadedID != nil }
-                let nemo = await self.nemotron.isLoaded
-                if nemo != self.nemotronLoaded { self.nemotronLoaded = nemo }
-            }
         }
     }
 
@@ -1565,7 +1532,6 @@ public final class TranslateSession: ObservableObject {
         await hyMT.unload()
         loadedLocalModel = nil
         hyMTLoaded = false
-        refreshMemory()
     }
 
     public func promptVoiceIsolation() {
@@ -3528,7 +3494,6 @@ public final class TranslateSession: ObservableObject {
             try? await model.removeModel()
             updateStatus(engine) { $0.loaded = false }
             refreshModelStates()
-            refreshMemory()
         }
     }
 
@@ -3561,7 +3526,6 @@ public final class TranslateSession: ObservableObject {
             try await model.load()
         }
         updateStatus(engine) { $0.loaded = true }
-        refreshMemory()
     }
 
     /// Loads the selected non-streaming model in the background (at launch and when selected).
@@ -3600,7 +3564,6 @@ public final class TranslateSession: ObservableObject {
             Task {
                 await model.release()
                 updateStatus(engine) { $0.loaded = false }
-                refreshMemory()
             }
         }
     }
@@ -3621,7 +3584,6 @@ public final class TranslateSession: ObservableObject {
             nemotronLoaded = false
             nemotronIncompleteBytes = 0
             refreshModelStates()
-            refreshMemory()
         }
     }
 
@@ -3708,7 +3670,6 @@ public final class TranslateSession: ObservableObject {
                 settings.useLocalHyMTForQA = false
             }
             refreshModelStates()
-            refreshMemory()
         }
     }
 
@@ -3728,7 +3689,6 @@ public final class TranslateSession: ObservableObject {
         Task {
             await hyMT.unload()
             await refreshLoadedFlags()
-            refreshMemory()
         }
     }
 }

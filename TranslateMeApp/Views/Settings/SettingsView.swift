@@ -284,20 +284,6 @@ struct SettingsView: View {
 
             // 4. iOS Memory Protection & Audio Session
             Section {
-                HStack {
-                    Text(tr("当前应用内存占用", en: "Current App Memory", in: l))
-                    Spacer()
-                    Text("\(session.memory.footprintMB) MB")
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-                HStack {
-                    Text(tr("系统可用内存余量", en: "Available Memory Headroom", in: l))
-                    Spacer()
-                    Text("\(session.memory.availableMB) MB")
-                        .monospacedDigit()
-                        .foregroundStyle(session.memory.pressure == .normal ? Color.jade : Color.orange)
-                }
                 Toggle(tr("切后台自动卸载本地 AI 翻译模型", en: "Unload Local AI Translator in Background", in: l), isOn: $session.settings.autoUnloadHyMTInBackground)
                 Toggle(tr("转录/翻译期间不自动息屏", en: "Keep Screen Awake During Live Session", in: l), isOn: $session.settings.keepScreenAwakeDuringSession)
                 Toggle(tr("启用硬件人声突出（Voice Processing）", en: "Enable Voice Processing DSP", in: l), isOn: $session.settings.enableVoiceProcessing)
@@ -561,7 +547,6 @@ struct SettingsView: View {
         .onAppear {
             selectedLocalModel = session.downloadingLocalModel ?? session.settings.localTranslationModel
             session.refreshModelStates()
-            session.refreshMemory()
         }
     }
 }

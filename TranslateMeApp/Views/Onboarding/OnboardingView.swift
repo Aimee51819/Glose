@@ -451,15 +451,21 @@ struct OnboardingView: View {
 
                 VStack(spacing: 0) {
                     settingRow(icon: "waveform", title: tr("转录语言", en: "Speech Language", in: l)) {
-                        StableChoiceMenu(
-                            items: speechOptions.map { .init(id: $0, title: choiceTitle($0, lang: l)) },
-                            selected: speechChoice,
-                            label: speechChoice.isEmpty ? speechTitle(session.settings.speechLocale, lang: l) : choiceTitle(speechChoice, lang: l),
-                            moreTitle: nil,
-                            onSelect: { selectSpeech($0) },
-                            onMore: {}
-                        )
-                        .equatable()
+                        Menu {
+                            ForEach(speechOptions, id: \.self) { option in
+                                Button {
+                                    selectSpeech(option)
+                                } label: {
+                                    if option == speechChoice {
+                                        Label(choiceTitle(option, lang: l), systemImage: "checkmark")
+                                    } else {
+                                        Text(choiceTitle(option, lang: l))
+                                    }
+                                }
+                            }
+                        } label: {
+                            menuLabel(speechChoice.isEmpty ? speechTitle(session.settings.speechLocale, lang: l) : choiceTitle(speechChoice, lang: l))
+                        }
                     }
                     Divider().padding(.leading, 52)
                     settingRow(icon: "translate", title: tr("实时翻译", en: "Live Translation", in: l)) {
@@ -474,15 +480,27 @@ struct OnboardingView: View {
                     if session.settings.translatorCategory != .off {
                         Divider().padding(.leading, 52)
                         settingRow(icon: "character.bubble", title: tr("目标语言", en: "Target Language", in: l)) {
-                            StableChoiceMenu(
-                                items: targetPickerCodes.map { .init(id: $0, title: LanguageCatalog.targetTitle($0, in: l)) },
-                                selected: session.settings.targetLanguage,
-                                label: LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l),
-                                moreTitle: tr("更多语言…", en: "More Languages...", in: l),
-                                onSelect: { session.settings.targetLanguage = $0 },
-                                onMore: { showMoreTargets = true }
-                            )
-                            .equatable()
+                            Menu {
+                                ForEach(targetPickerCodes, id: \.self) { code in
+                                    Button {
+                                        session.settings.targetLanguage = code
+                                    } label: {
+                                        if code == session.settings.targetLanguage {
+                                            Label(LanguageCatalog.targetTitle(code, in: l), systemImage: "checkmark")
+                                        } else {
+                                            Text(LanguageCatalog.targetTitle(code, in: l))
+                                        }
+                                    }
+                                }
+                                Divider()
+                                Button {
+                                    showMoreTargets = true
+                                } label: {
+                                    Label(tr("更多语言…", en: "More Languages...", in: l), systemImage: "globe")
+                                }
+                            } label: {
+                                menuLabel(LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l))
+                            }
                         }
                     }
                 }
@@ -1226,43 +1244,5 @@ struct WhatsNewView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard(cornerRadius: 22)
-    }
-}
-
-
-/// A language menu that only re-renders when its items or selection change. The session republishes
-/// every few seconds (memory readings); rebuilding an open Menu's content resets its scroll to the top.
-private struct StableChoiceMenu: View, Equatable {
-    struct Item: Equatable { let id: String; let title: String }
-    let items: [Item]
-    let selected: String
-    let label: String
-    let moreTitle: String?
-    let onSelect: (String) -> Void
-    let onMore: () -> Void
-
-    static func == (a: Self, b: Self) -> Bool {
-        a.items == b.items && a.selected == b.selected && a.label == b.label && a.moreTitle == b.moreTitle
-    }
-
-    var body: some View {
-        Menu {
-            ForEach(items, id: \.id) { item in
-                Button { onSelect(item.id) } label: {
-                    if item.id == selected { Label(item.title, systemImage: "checkmark") } else { Text(item.title) }
-                }
-            }
-            if let moreTitle {
-                Divider()
-                Button { onMore() } label: { Label(moreTitle, systemImage: "globe") }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(label).lineLimit(1).truncationMode(.tail)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
-            }
-            .font(.body)
-            .foregroundStyle(Color.jade)
-        }
     }
 }

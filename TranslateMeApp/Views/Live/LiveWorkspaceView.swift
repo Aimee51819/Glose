@@ -448,10 +448,7 @@ struct LiveWorkspaceView: View {
                     .buttonStyle(.plain)
                 }
 
-                HStack(spacing: 6) {
-                    ThermalStatusIcon(session: session)
-                    CompactMemoryTag(snapshot: session.memory, hyMTLoaded: session.hyMTLoaded)
-                }
+                ThermalStatusIcon(session: session)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)

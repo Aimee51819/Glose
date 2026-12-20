@@ -61,39 +61,6 @@ struct LiveWaveformBars: View {
     }
 }
 
-/// Ultra-lightweight inline memory tag (never placed inside NavigationBar so it never clips into a circle).
-struct CompactMemoryTag: View {
-    let snapshot: MemorySnapshot
-    let hyMTLoaded: Bool
-
-    private var dotColor: Color {
-        switch snapshot.pressure {
-        case .normal: return .jadeBright
-        case .elevated: return .orange
-        case .critical: return .red
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Circle()
-                .fill(dotColor)
-                .frame(width: 5.5, height: 5.5)
-            Text("\(snapshot.footprintMB)M")
-                .font(.system(size: 11, weight: .medium).monospacedDigit())
-                .foregroundStyle(.secondary)
-            if hyMTLoaded {
-                Text("AI")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(Color.jade)
-            }
-        }
-        .padding(.horizontal, 7)
-        .padding(.vertical, 3.5)
-        .background(Color.elevatedSurface.opacity(0.85), in: Capsule())
-    }
-}
-
 /// Actionable inline card rendered directly inside the translation box when Apple offline language pack is missing.
 struct AppleMissingPackInlineCard: View {
     let pack: AppleTranslationMissingPack
@@ -412,21 +379,6 @@ struct NemotronLanguageCheckBanner: View {
     }
 }
 
-/// A Menu whose content is rebuilt only when `key` changes. Views watching the session re-render
-/// often (live captions, memory readings); rebuilding an open Menu's content scrolls it back to the
-/// top. Put everything the content depends on into `key`, and apply `.equatable()`.
-struct StableMenu<Content: View, MenuLabel: View>: View, Equatable {
-    let key: [String]
-    @ViewBuilder let content: () -> Content
-    @ViewBuilder let label: () -> MenuLabel
-
-    static func == (a: Self, b: Self) -> Bool { a.key == b.key }
-
-    var body: some View {
-        Menu(content: content, label: label)
-    }
-}
-
 /// Reusable Form row for Target Language with quick menu + "More Languages..." expanding
 /// ALL Apple-supported translation languages and custom free-text language entry for AI translation!
 struct TargetLanguageFormRow: View {
@@ -446,7 +398,7 @@ struct TargetLanguageFormRow: View {
             Text(tr("目标语言", en: "Target Language", in: lang))
                 .foregroundStyle(.primary)
             Spacer()
-            StableMenu(key: [selection, lang.rawValue] + favorites.target) {
+            Menu {
                 if isCustomOrExtended {
                     Button {
                         // already selected
@@ -485,7 +437,6 @@ struct TargetLanguageFormRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .equatable()
         }
         .sheet(isPresented: $showMoreSheet) {
             TargetLanguageMoreSheet(selection: $selection, allowCustom: allowCustom, lang: lang)

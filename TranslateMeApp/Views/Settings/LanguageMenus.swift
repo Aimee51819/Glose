@@ -70,7 +70,7 @@ struct SpeechLanguageFormRow: View {
         HStack {
             Text(title)
             Spacer(minLength: 8)
-            StableMenu(key: [selection, engine.rawValue, lang.rawValue] + menuCodes) {
+            Menu {
                 if engine.offersAutoLanguage {
                     menuButton("auto")
                     Divider()
@@ -95,7 +95,6 @@ struct SpeechLanguageFormRow: View {
                 }
                 .foregroundStyle(Color.jade)
             }
-            .equatable()
         }
         .sheet(isPresented: $showMore) {
             SpeechLanguageMoreSheet(selection: $selection, engine: engine, lang: lang)

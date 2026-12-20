@@ -364,7 +364,7 @@ struct LLMProfileEditorSheet: View {
                         }
 
                         if !fetchedModels.isEmpty {
-                            StableMenu(key: Array(fetchedModels.prefix(60))) {
+                            Menu {
                                 ForEach(fetchedModels.prefix(60), id: \.self) { m in
                                     Button(m) {
                                         model = m
@@ -376,7 +376,6 @@ struct LLMProfileEditorSheet: View {
                                     .font(.title3)
                                     .foregroundStyle(Color.jade)
                             }
-                            .equatable()
                         }
 
                         Button {
@@ -796,7 +795,7 @@ struct OnlineTranslatorSettingsView: View {
                     }
 
                     if !fetchedModels.isEmpty {
-                        StableMenu(key: Array(fetchedModels.prefix(60))) {
+                        Menu {
                             ForEach(fetchedModels.prefix(60), id: \.self) { m in
                                 Button(m) {
                                     model = m
@@ -808,7 +807,6 @@ struct OnlineTranslatorSettingsView: View {
                                 .font(.title3)
                                 .foregroundStyle(Color.jade)
                         }
-                        .equatable()
                     }
 
                     Button {
