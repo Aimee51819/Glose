@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 public enum MicIsolationState: String, Sendable, Equatable {
     case unavailable
@@ -250,7 +253,15 @@ public final class TranslateSession: ObservableObject {
     private var startGeneration: Int = 0
     private var textVoiceGeneration: Int = 0
     private var assistantVoiceGeneration: Int = 0
-    private var isInBackground = false
+    /// Starts from the real application state: iOS may launch the app in the background (prewarming, a
+    /// background download finishing), where GPU work is refused; GPU models must not preload then.
+    private var isInBackground: Bool = {
+        #if canImport(UIKit)
+        return UIApplication.shared.applicationState == .background
+        #else
+        return false
+        #endif
+    }()
     private var liveSessionStartedAt: Date = Date()
     private var aiLiveActiveSeconds: Double = 0
     private var hasShownNemotronNoSpeechThisSession = false
@@ -3351,7 +3362,8 @@ public final class TranslateSession: ObservableObject {
                 }
             } catch is CancellationError {
             } catch {
-                self.noticeMessage = error.localizedDescription
+                // A GPU model interrupted by going to the background reloads on return; no error then.
+                if !(model.info.usesGPU && self.isInBackground) { self.noticeMessage = error.localizedDescription }
             }
             self.nonStreamingPreloadTask = nil
         }

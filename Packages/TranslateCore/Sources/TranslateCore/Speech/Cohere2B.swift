@@ -147,7 +147,7 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
 
     public func load() async throws {
         if session != nil { return }
-        guard isInstalled else { throw Failure(tr("请先下载 Transcribe 2.0。", en: "Download Cohere 2B · GGUF first.")) }
+        guard isInstalled else { throw Failure(tr("请先下载 Transcribe 2.0。", en: "Download Transcribe 2.0 first.")) }
         let path = files.folder.appendingPathComponent("cohere-transcribe-2.0-Q6_K.gguf").path
         try Self.check(transcribe_init_backends_default(), "backends")
         var load = transcribe_model_load_params()
@@ -156,8 +156,14 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         var opened: OpaquePointer?
         try Self.check(transcribe_open(path, &load, nil, &opened), "open")
         session = opened
-        // Warm the Metal pipelines before the first live frame.
-        _ = try run([Float](repeating: 0, count: 16000), language: "en")
+        // Warm the Metal pipelines before the first live frame. A failure (e.g. GPU work refused in the
+        // background) must not leave a broken session behind: free it so the next use reloads.
+        do {
+            _ = try run([Float](repeating: 0, count: 16000), language: "en")
+        } catch {
+            await release()
+            throw error
+        }
     }
 
     public func release() async {
@@ -182,7 +188,14 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
     public func transcribe(samples: [Float], language: String?) async throws -> NonStreamingASR.Result {
         try await load()
         try Task.checkCancellation()
-        return NonStreamingASR.Result(text: try run(samples, language: language))
+        do {
+            return NonStreamingASR.Result(text: try run(samples, language: language))
+        } catch {
+            // transcribe.cpp: a backend error is recoverable by freeing the session and reloading (once).
+            await release()
+            try await load()
+            return NonStreamingASR.Result(text: try run(samples, language: language))
+        }
     }
     #else
     public var isLoaded: Bool { false }
