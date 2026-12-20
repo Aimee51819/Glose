@@ -616,8 +616,8 @@ struct AboutLicensesView: View {
                             .font(.caption2.monospaced())
                             .foregroundStyle(Color.jade)
                         Text(trLegal(
-                            "Glose 为完全开源项目，包含 iOS / iPadOS 客户端、端侧语音识别与翻译管线、Live Activity 灵动岛扩展及本地模型管理代码。如果你喜欢本项目，欢迎点亮 Star 或分享给更多人；使用中遇到任何 Bug、兼容性问题或功能建议，欢迎直接在 GitHub Issues 中提交反馈或发起 Pull Request。",
-                            en: "Glose is fully open source, including the iOS/iPadOS app, on-device speech & translation pipeline, Dynamic Island Live Activity extension, and local model manager. If you enjoy Glose, please consider starring the repository; bug reports, questions, feature suggestions, and pull requests are always welcome on GitHub Issues.",
+                            "Glose 为完全开源项目，包含 iOS / iPadOS 客户端、端侧语音识别与翻译管线及本地模型管理代码。如果你喜欢本项目，欢迎点亮 Star 或分享给更多人；使用中遇到任何 Bug、兼容性问题或功能建议，欢迎直接在 GitHub Issues 中提交反馈或发起 Pull Request。",
+                            en: "Glose is fully open source, including the iOS/iPadOS app, on-device speech & translation pipeline, and local model manager. If you enjoy Glose, please consider starring the repository; bug reports, questions, feature suggestions, and pull requests are always welcome on GitHub Issues.",
                             in: lang
                         ))
                         .font(.caption)
@@ -767,8 +767,8 @@ struct AboutLicensesView: View {
                     name: "Apple On-Device Frameworks",
                     license: "Apple SDK Terms",
                     detail: trLegal(
-                        "使用 Apple 系统内置框架：Speech（语音识别）、Translation（离线设备端翻译）、NaturalLanguage（句界切分）、AVFoundation（音频采集与播放）、ReplayKit（系统声音广播采集）、ActivityKit / WidgetKit（灵动岛与锁屏实时活动）以及 ScreenCaptureKit，受 Apple 平台软件许可与 SDK 条款约束。",
-                        en: "Built on Apple system frameworks including Speech, Translation, NaturalLanguage, AVFoundation, ReplayKit, ActivityKit, WidgetKit, and ScreenCaptureKit, governed by Apple Platform Software License & SDK Terms.",
+                        "使用 Apple 系统内置框架：Speech（语音识别）、Translation（离线设备端翻译）、NaturalLanguage（句界切分）、AVFoundation（音频采集与播放）、ReplayKit（系统声音广播采集）以及 ScreenCaptureKit，受 Apple 平台软件许可与 SDK 条款约束。",
+                        en: "Built on Apple system frameworks including Speech, Translation, NaturalLanguage, AVFoundation, ReplayKit, and ScreenCaptureKit, governed by Apple Platform Software License & SDK Terms.",
                         in: lang
                     )
                 )

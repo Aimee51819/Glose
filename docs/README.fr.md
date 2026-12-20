@@ -36,7 +36,6 @@ Conçu spécialement pour les contraintes mobiles d'Apple Silicon, **Glose** com
 
 - **Micro & Audio Système (`Glose Audio`)** : captez le microphone avec isolation vocale ou capturez directement l'audio interne de vos vidéos, cours, podcasts et visioconférences via l'extension ReplayKit **`Glose Audio`**.
 - **Mode Cinéma & Multitâche iPad** : posez l'iPhone à l'horizontale sous un écran ou l'iPad devant la télévision pour afficher de grands sous-titres contrastés (clair/sombre), ou utilisez **Split View** sur iPad (3/4 vidéo + 1/4 Glose). En plein écran iPad, profitez d'un espace 3 colonnes avec séparation ajustable et repli automatique sur fenêtre étroite.
-- **Dynamic Island en direct** : en arrière-plan ou lors du changement d'application, la traduction continue de défiler dans une bulle Dynamic Island à hauteur fixe et sur l'écran verrouillé.
 - **Assistant de réunion & LLM local autonome** : résumez vos réunions, extrayez les actions clés et posez des questions 100 % hors ligne pendant la session. Hors capture, discutez librement avec **Qwen** (incluant l'analyse d'images/photos) ou connectez vos propres clés API (OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter, Ollama) stockées exclusivement dans le Trousseau Apple.
 - **Bibliothèque & import audio/vidéo** : importez des fichiers (`MP3`, `M4A`, `WAV`, `MP4`) ou envoyez depuis le menu Partager d'iOS, organisez par date, ajoutez aux favoris et retraduisez à tout moment avec un autre modèle.
 - **11 langues d'interface** incluant le support complet RTL pour l'arabe.
@@ -52,7 +51,7 @@ Conçu spécialement pour les contraintes mobiles d'Apple Silicon, **Glose** com
 - **Inférence LLM sur Metal GPU (`llama.cpp`) & gestion mémoire iOS :**
   - Exécute **Tencent Hy-MT3 1.8B** (102 langues) et **Alibaba Qwen3.5-2B / 0.8B** en processus sur Metal GPU via `LlamaBridge`.
   - Mode optionnel **« Traduire uniquement les phrases finalisées »** pour éviter de surcharger le GPU pendant une élocution rapide.
-  - Garde mémoire iOS active : décharge automatiquement les poids GPU lors du passage en arrière-plan et bascule en douceur la Dynamic Island vers Apple Translate afin d'éviter toute interruption Jetsam, tout en verrouillant un modèle unique pendant la traduction + Q&A simultanées.
+  - Garde mémoire iOS active : décharge automatiquement les poids GPU lors du passage en arrière-plan et bascule en douceur la traduction vers Apple Translate afin d'éviter toute interruption Jetsam, tout en verrouillant un modèle unique pendant la traduction + Q&A simultanées.
   - Téléchargements avec reprise HTTP `Range` (Hugging Face / HF-Mirror) et vérification **SHA-256** complète des poids GGUF et `mmproj`.
 
 ---
@@ -98,7 +97,7 @@ Conçu spécialement pour les contraintes mobiles d'Apple Silicon, **Glose** com
 | Appareils | iPhone & iPad (8 Go+ de RAM recommandés pour LLM locaux) | Mac Apple Silicon |
 | Reconnaissance vocale | Apple Speech · **NVIDIA Nemotron** | Apple Speech · **NVIDIA Nemotron** · Qwen ASR |
 | Traduction | Apple Translate · **Hy-MT** · **Qwen** · Clés API | Apple Translate · **Hy-MT** · Ollama / llama-server · Cloud |
-| Points forts | **Mode Cinéma**, **Split View iPad**, **Dynamic Island**, **Vision Qwen** | **Fenêtre discrète**, **RAG local**, Assistant bureau |
+| Points forts | **Mode Cinéma**, **Split View iPad**, **Vision Qwen** | **Fenêtre discrète**, **RAG local**, Assistant bureau |
 
 👉 Dépôt macOS : [**https://github.com/Zonghang-FU/Meeting-Me**](https://github.com/Zonghang-FU/Meeting-Me)
 
@@ -112,7 +111,7 @@ cd Glose
 swift test --package-path Packages/TranslateCore
 ```
 
-Ouvrez `TranslateMe.xcodeproj` dans **Xcode 16+**, sélectionnez votre équipe de signature pour `TranslateMe`, `TranslateMeBroadcast` et `TranslateMeLiveActivity`, puis compilez sur iPhone ou iPad. Aucun poids de modèle n'est inclus dans le dépôt.
+Ouvrez `TranslateMe.xcodeproj` dans **Xcode 16+**, sélectionnez votre équipe de signature pour `TranslateMe` et `TranslateMeBroadcast`, puis compilez sur iPhone ou iPad. Aucun poids de modèle n'est inclus dans le dépôt.
 
 ---
 

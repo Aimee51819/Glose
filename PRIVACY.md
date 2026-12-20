@@ -20,7 +20,6 @@ Glose requires **no user account**, operates **no developer backend servers**, e
   - **Tencent Hy-MT** for multilingual offline translation
   - **Alibaba Qwen** for offline translation, Q&A, and multimodal image/OCR understanding
   Model weights run strictly locally on your device. Glose never sends your audio, transcripts, or photos to Hugging Face.
-- **Live Activities & Dynamic Island (`Glose Live`):** Uses Apple ActivityKit strictly locally on-device with no remote push notifications.
 - **Local Storage Privacy:** All recordings, transcripts, translations, preferences, and optional API keys are stored privately on your device. API keys are secured in Apple Keychain.
 
 ## Camera & Photo Library (Multimodal Vision)

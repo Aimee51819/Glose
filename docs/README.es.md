@@ -32,7 +32,6 @@
 
 - **Micrófono y audio del sistema (`Glose Audio`)**: captura voz presencial con aislamiento vocal o el audio interno de vídeos, clases, pódcasts y llamadas mediante ReplayKit.
 - **Modo Cine y multitarea en iPad**: apoya el iPhone en horizontal frente a tu portátil o el iPad frente al televisor como tablero físico de subtítulos, o usa **Split View** en iPad (3/4 vídeo + 1/4 subtítulos Glose). En iPad completo ofrece diseño adaptativo en 3 columnas con división redimensionable segura.
-- **Dynamic Island en tiempo real**: al cambiar de app durante la transcripción, la traducción continúa en una cápsula fija con desplazamiento automático en Dynamic Island y pantalla bloqueada.
 - **Asistente de reuniones sin red y LLM local autónomo**: resume acuerdos y extrae tareas offline con **Qwen** o **Hy-MT**; fuera de reuniones funciona como chat local independiente (con soporte visual por foto cuando usas un modelo multimodal Qwen) o con tus propias claves API guardadas en el Llavero de Apple.
 - **Biblioteca inteligente**: importa audio/vídeo desde Archivos o la hoja de compartir de iOS, marca favoritos y cambia de modelo para re-transcribir o retraducir cuando quieras.
 - **11 idiomas de interfaz**, incluyendo soporte RTL completo para árabe.
@@ -48,7 +47,7 @@
 - **LLM local en Metal GPU (`llama.cpp`) y guardián de memoria iOS:**
   - Ejecución en proceso mediante `LlamaBridge` para **Tencent Hy-MT3 1.8B** (102 idiomas) y **Alibaba Qwen3.5-2B / 0.8B**.
   - Opción **«Traducir solo frases confirmadas»** para ahorrar batería y evitar saturar la GPU en discursos rápidos.
-  - Monitor de memoria en vivo: libera automáticamente los pesos de GPU al pasar a segundo plano (transfiriendo la Dynamic Island a Apple Translate para evitar cierres por Jetsam) y bloquea un único modelo local durante traducción + preguntas simultáneas.
+  - Monitor de memoria en vivo: libera automáticamente los pesos de GPU al pasar a segundo plano (transfiriendo la traducción a Apple Translate para evitar cierres por Jetsam) y bloquea un único modelo local durante traducción + preguntas simultáneas.
   - Descargas reanudables por HTTP `Range` con verificación **SHA-256** íntegra.
 
 ---
@@ -94,7 +93,7 @@
 | Dispositivos | iPhone y iPad (8 GB+ de RAM recomendados para LLM locales) | Mac con Apple Silicon |
 | Voz a texto | Apple Speech · **NVIDIA Nemotron** | Apple Speech · **NVIDIA Nemotron** · Qwen ASR |
 | Traducción | Apple Translate · **Hy-MT** · **Qwen** · API propia | Apple Translate · **Hy-MT** · Ollama / llama-server · APIs cloud |
-| Puntos fuertes | **Modo Cine**, **Split View iPad**, **Dynamic Island**, **Qwen Vision** | **Ventana discreta**, **RAG local**, flujos de escritorio |
+| Puntos fuertes | **Modo Cine**, **Split View iPad**, **Qwen Vision** | **Ventana discreta**, **RAG local**, flujos de escritorio |
 
 👉 Repositorio macOS: [**https://github.com/Zonghang-FU/Meeting-Me**](https://github.com/Zonghang-FU/Meeting-Me)
 
@@ -108,7 +107,7 @@ cd Glose
 swift test --package-path Packages/TranslateCore
 ```
 
-Abre `TranslateMe.xcodeproj` en **Xcode 16+**, configura tu equipo de firma en `TranslateMe`, `TranslateMeBroadcast` y `TranslateMeLiveActivity`, y ejecuta en tu iPhone o iPad.
+Abre `TranslateMe.xcodeproj` en **Xcode 16+**, configura tu equipo de firma en `TranslateMe` y `TranslateMeBroadcast`, y ejecuta en tu iPhone o iPad.
 
 ---
 

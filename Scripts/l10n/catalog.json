@@ -3218,25 +3218,25 @@
  {
   "zh": "首次启用 AI 模型",
   "en": "Starting AI for the First Time",
-  "where": "TranslateMeApp.swift:71",
+  "where": "TranslateMeApp.swift:70",
   "id": "8c2f4ddb"
  },
  {
   "zh": "正在优化系统，大约需要 30–40 秒，请稍候。",
   "en": "Optimizing for this device — about 30–40 seconds. Please wait.",
-  "where": "TranslateMeApp.swift:72",
+  "where": "TranslateMeApp.swift:71",
   "id": "3fcf3094"
  },
  {
   "zh": "模型无法加载",
   "en": "Model Can't Load",
-  "where": "TranslateMeApp.swift:252",
+  "where": "TranslateMeApp.swift:251",
   "id": "e56609ad"
  },
  {
   "zh": "好",
   "en": "OK",
-  "where": "TranslateMeApp.swift:256",
+  "where": "TranslateMeApp.swift:255",
   "id": "27e4fe4c"
  },
  {
@@ -3270,267 +3270,255 @@
   "id": "3694e615"
  },
  {
-  "zh": "{0} 不支持后台运行",
-  "en": "{0} can't run in the background",
-  "where": "TranslateSession.swift:409",
-  "id": "7b4d8a33"
- },
- {
-  "zh": "录音继续 · 回到前台后继续转录",
-  "en": "Still recording · transcription resumes when you return",
-  "where": "TranslateSession.swift:410",
-  "id": "e53412cd"
- },
- {
   "zh": "系统内存紧张，已自动释放闲置本地模型以防止闪退。",
   "en": "System memory is low; idle local models were unloaded to keep the app running.",
-  "where": "TranslateSession.swift:660",
+  "where": "TranslateSession.swift:592",
   "id": "c6d347df"
  },
  {
   "zh": "自动识别语言：已改用 {0}（已下载的模型中系统压力最小）。",
   "en": "Auto-detect: switched to {0} (the downloaded model with the lightest system load).",
-  "where": "TranslateSession.swift:778",
+  "where": "TranslateSession.swift:710",
   "id": "961b5ebb"
  },
  {
   "zh": "当前设备不支持系统声音采集，请使用麦克风。",
   "en": "System audio capture is unavailable on this device. Please use Microphone.",
-  "where": "TranslateSession.swift:837",
+  "where": "TranslateSession.swift:769",
   "id": "4e93e6c1"
  },
  {
   "zh": "麦克风模块未连接。",
   "en": "Microphone capture is unavailable.",
-  "where": "TranslateSession.swift:841",
+  "where": "TranslateSession.swift:773",
   "id": "11b0b385"
  },
  {
   "zh": "自动识别语言需要先下载其他语音识别模型（Nemotron 3.5 或 Transcribe 2.0）。",
   "en": "Auto-detect needs another speech model first (Nemotron 3.5 or Transcribe 2.0).",
-  "where": "TranslateSession.swift:848",
+  "where": "TranslateSession.swift:780",
   "id": "cdc9074e"
  },
  {
   "zh": "请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。",
   "en": "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.",
-  "where": "TranslateSession.swift:858",
+  "where": "TranslateSession.swift:790",
   "id": "2c50bc8d"
  },
  {
   "zh": "该语言的 Apple 语音识别包还没有下载。请在「语音识别设置」中下载后再开始。",
   "en": "The Apple Speech pack for this language isn't downloaded yet. Download it in Speech Settings, then start again.",
-  "where": "TranslateSession.swift:871",
+  "where": "TranslateSession.swift:803",
   "id": "72547bda"
  },
  {
   "zh": "Apple 语音不支持这种语言的设备端识别，请换一种语言或使用 Nemotron。",
   "en": "Apple Speech can't recognize this language on-device. Pick another language or use Nemotron.",
-  "where": "TranslateSession.swift:874",
+  "where": "TranslateSession.swift:806",
   "id": "7bca6a1f"
  },
  {
   "zh": "请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换为 Apple 翻译 / 在线 AI。",
   "en": "Download the local AI translation model in Settings first, or switch to Apple Translate / Online AI.",
-  "where": "TranslateSession.swift:879",
+  "where": "TranslateSession.swift:811",
   "id": "ef94bc4c"
  },
  {
   "zh": "正在加载 Nemotron 3.5 模型…",
   "en": "Loading Nemotron 3.5 model...",
-  "where": "TranslateSession.swift:964",
+  "where": "TranslateSession.swift:896",
   "id": "d56d1509"
  },
  {
   "zh": "{0} 使用 GPU，后台无法运行，已临时改用 {1} 继续转录，回到前台后自动恢复。",
   "en": "{0} uses the GPU and can't run in the background: continuing with {1}, restored when you return.",
-  "where": "TranslateSession.swift:1332",
+  "where": "TranslateSession.swift:1263",
   "id": "f637e1ed"
  },
  {
   "zh": "{0} 不支持后台运行：录音继续，回到前台后自动补上转录。",
   "en": "{0} can't run in the background: recording continues and is transcribed when you return.",
-  "where": "TranslateSession.swift:1336",
+  "where": "TranslateSession.swift:1267",
   "id": "f943a39c"
  },
  {
   "zh": "Apple 语音和 Apple 翻译",
   "en": "Apple Speech and Apple Translate",
-  "where": "TranslateSession.swift:1440",
+  "where": "TranslateSession.swift:1369",
   "id": "e3918596"
  },
  {
   "zh": "Apple 语音",
   "en": "Apple Speech",
-  "where": "TranslateSession.swift:1441",
+  "where": "TranslateSession.swift:1370",
   "id": "34364119"
  },
  {
   "zh": "设备严重过热，已临时切换为 {0}，降温后自动恢复。",
   "en": "The device is critically hot: switched to {0} for now, restored when it cools down.",
-  "where": "TranslateSession.swift:1442",
+  "where": "TranslateSession.swift:1371",
   "id": "8289416c"
  },
  {
   "zh": "设备已降温，已恢复原来的识别和翻译模型。",
   "en": "The device has cooled down: the original speech and translation models are back.",
-  "where": "TranslateSession.swift:1456",
+  "where": "TranslateSession.swift:1385",
   "id": "99a32ef5"
  },
  {
   "zh": "{0} 是高性能模型，建议在音质不佳或环境噪声极大时使用；它对系统压力较大，可能卡顿、发热。收音环境良好时可以改用其他轻量模型。\n\n使用此模型时无法后台转录：切到后台会自动改用 Apple 语音，如不可用，回到前台后补上转录。\n\n运行时无法同时使用本地 AI 翻译和本地问答。",
   "en": "{0} is a high-performance model, best for poor audio or heavy noise; it strains the system and may stutter or heat up. In a quiet room, a lighter model works well.\n\nIt can't transcribe in the background: Apple Speech takes over, or the gap is transcribed when you return.\n\nLocal AI translation and local Q&A are unavailable while it runs.",
-  "where": "TranslateSession.swift:1505",
+  "where": "TranslateSession.swift:1434",
   "id": "89261514"
  },
  {
   "zh": "请先在「设置 → 本地模型」下载 Nemotron 3.5 模型，或切换为 Apple 语音。",
   "en": "Download Nemotron 3.5 in Settings first or switch to Apple Speech.",
-  "where": "TranslateSession.swift:2004",
+  "where": "TranslateSession.swift:1927",
   "id": "03aa2210"
  },
  {
   "zh": "请先在「设置 → 本地模型」下载本地 AI 翻译模型，或切换翻译引擎。",
   "en": "Download the local AI translation model first or choose another translator.",
-  "where": "TranslateSession.swift:2016",
+  "where": "TranslateSession.swift:1939",
   "id": "3de6a66d"
  },
  {
   "zh": "正在准备导入音频…",
   "en": "Preparing audio import...",
-  "where": "TranslateSession.swift:2022",
+  "where": "TranslateSession.swift:1945",
   "id": "dd42b77e"
  },
  {
   "zh": "正在转码音频…",
   "en": "Decoding audio...",
-  "where": "TranslateSession.swift:2054",
+  "where": "TranslateSession.swift:1977",
   "id": "665ef720"
  },
  {
   "zh": "正在取消…",
   "en": "Cancelling...",
-  "where": "TranslateSession.swift:2086",
+  "where": "TranslateSession.swift:2009",
   "id": "6bc0d687"
  },
  {
   "zh": "该档案未保存录音文件，无法重新转录。",
   "en": "This record has no saved audio file to re-transcribe.",
-  "where": "TranslateSession.swift:2103",
+  "where": "TranslateSession.swift:2026",
   "id": "ebad4fd9"
  },
  {
   "zh": "正在准备重新转录…",
   "en": "Preparing re-transcription...",
-  "where": "TranslateSession.swift:2130",
+  "where": "TranslateSession.swift:2053",
   "id": "9b912bc9"
  },
  {
   "zh": "该档案没有可翻译的原文内容。",
   "en": "This record has no transcript text to translate.",
-  "where": "TranslateSession.swift:2183",
+  "where": "TranslateSession.swift:2106",
   "id": "e1557698"
  },
  {
   "zh": "正在准备重新翻译…",
   "en": "Preparing re-translation...",
-  "where": "TranslateSession.swift:2205",
+  "where": "TranslateSession.swift:2128",
   "id": "885ba45b"
  },
  {
   "zh": "正在翻译 ({0}/{1})…",
   "en": "Translating ({0}/{1})...",
-  "where": "TranslateSession.swift:2262",
+  "where": "TranslateSession.swift:2185",
   "id": "92a1007b"
  },
  {
   "zh": "正在使用 {0} 转录…",
   "en": "Transcribing with {0}...",
-  "where": "TranslateSession.swift:2302",
+  "where": "TranslateSession.swift:2225",
   "id": "cc27b9be"
  },
  {
   "zh": "正在本地转录…",
   "en": "Transcribing locally...",
-  "where": "TranslateSession.swift:2306",
+  "where": "TranslateSession.swift:2229",
   "id": "d3e5e571"
  },
  {
   "zh": "正在翻译转录结果…",
   "en": "Translating transcript...",
-  "where": "TranslateSession.swift:2342",
+  "where": "TranslateSession.swift:2265",
   "id": "63f0382f"
  },
  {
   "zh": "请描述并分析这张图片。",
   "en": "Please describe and analyze this image.",
-  "where": "TranslateSession.swift:2472",
+  "where": "TranslateSession.swift:2395",
   "id": "acf84f23"
  },
  {
   "zh": "本地 AI 模型尚未下载，请在设置中下载模型。",
   "en": "Local AI model is not downloaded yet. Download it in Settings.",
-  "where": "TranslateSession.swift:2565",
+  "where": "TranslateSession.swift:2488",
   "id": "4a2bece9"
  },
  {
   "zh": "麦克风正在用于实时转录，请先暂停实时转录再使用语音输入。",
   "en": "Microphone is currently used by live transcription. Stop recording first to dictate.",
-  "where": "TranslateSession.swift:2715",
+  "where": "TranslateSession.swift:2638",
   "id": "e956f197"
  },
  {
   "zh": "本地 AI 翻译模型尚未下载，请前往设置下载，或选择 Apple 翻译 / 在线 AI。",
   "en": "Local AI translation model is not downloaded. Download it in Settings or pick Apple Translate / Online AI.",
-  "where": "TranslateSession.swift:2951",
+  "where": "TranslateSession.swift:2874",
   "id": "51f01ea0"
  },
  {
   "zh": "继续下载 Nemotron 3.5…",
   "en": "Resuming Nemotron 3.5 download...",
-  "where": "TranslateSession.swift:3440",
+  "where": "TranslateSession.swift:3363",
   "id": "48198feb"
  },
  {
   "zh": "准备下载 Nemotron 3.5…",
   "en": "Preparing Nemotron 3.5 download...",
-  "where": "TranslateSession.swift:3441",
+  "where": "TranslateSession.swift:3364",
   "id": "7a9ac3cd"
  },
  {
   "zh": "已暂停下载",
   "en": "Download paused",
-  "where": "TranslateSession.swift:3460",
+  "where": "TranslateSession.swift:3383",
   "id": "f65e1cd4"
  },
  {
   "zh": "{0} 使用 GPU，不能同时使用本地 AI 和 Apple 智能，翻译已切换为 Apple 翻译。",
   "en": "{0} uses the GPU, so local AI and Apple Intelligence are off. Translation switched to Apple Translate.",
-  "where": "TranslateSession.swift:3496",
+  "where": "TranslateSession.swift:3419",
   "id": "1f6638ac"
  },
  {
   "zh": "请先在「设置」中下载 {0} 模型，或切换为其他识别引擎。",
   "en": "Download {0} in Settings first, or switch engines.",
-  "where": "TranslateSession.swift:3528",
+  "where": "TranslateSession.swift:3451",
   "id": "94a6be84"
  },
  {
   "zh": "{0} 使用 GPU，只能在前台运行。",
   "en": "{0} uses the GPU and only runs in the foreground.",
-  "where": "TranslateSession.swift:3534",
+  "where": "TranslateSession.swift:3457",
   "id": "55b97b92"
  },
  {
   "zh": "准备下载 {0}…",
   "en": "Preparing {0} download...",
-  "where": "TranslateSession.swift:3553",
+  "where": "TranslateSession.swift:3476",
   "id": "ca079689"
  },
  {
   "zh": "继续下载 {0}…",
   "en": "Resuming {0} download...",
-  "where": "TranslateSession.swift:3703",
+  "where": "TranslateSession.swift:3626",
   "id": "f90fb071"
  }
 ]

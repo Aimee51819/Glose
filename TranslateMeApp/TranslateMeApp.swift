@@ -17,7 +17,6 @@ struct TranslateMeApp: App {
     @AppStorage("whatsNewSeen") private var whatsNewSeen = ""
     private let microphone = IOSMicrophoneCapture()
     private let systemAudio = IOSSystemAudioCapture()
-    private let liveActivity = LiveActivityManager()
 
     #if DEBUG
     /// `--debug-break-nemotron`: rename the encoder weights to `.partial`, i.e. the state an interrupted download
@@ -263,17 +262,6 @@ struct TranslateMeApp: App {
                 applyLayoutDirection(isRTL: session.lang.isRTL)
                 session.microphone = microphone
                 session.systemAudio = systemAudio
-                session.onLiveActivityUpdate = { [liveActivity] isActive, primary, secondary, isTranslating, badge, isBgApple, startedAt in
-                    liveActivity.handleUpdate(
-                        isActive: isActive,
-                        primaryText: primary,
-                        secondaryText: secondary,
-                        isTranslating: isTranslating,
-                        engineBadge: badge,
-                        isBackgroundApple: isBgApple,
-                        startedAt: startedAt
-                    )
-                }
                 SpeechLanguageList.shared.loadIfNeeded()
                 TranslationLanguageList.shared.loadIfNeeded()
                 if shouldOfferOnboarding {
@@ -327,7 +315,6 @@ struct TranslateMeApp: App {
                 case .active:
                     endDownloadBackgroundTask()
                     session.handleDidBecomeActive()
-                    liveActivity.endIfIdle(isRecording: session.isRecording)
                     updateIdleTimer()
                     applyLayoutDirection(isRTL: session.lang.isRTL)
                     WindowKeyboardDismissController.shared.installOnAllWindows()

@@ -89,16 +89,6 @@ public final class TranslateSession: ObservableObject {
 
     public weak var microphone: LiveMicrophoneProvider?
     public weak var systemAudio: LiveSystemAudioProvider?
-    /// Callback bridging live transcript/translation state into iOS Dynamic Island & Lock Screen Live Activity.
-    public var onLiveActivityUpdate: (@MainActor (
-        _ isActive: Bool,
-        _ primaryText: String,
-        _ secondaryText: String,
-        _ isTranslating: Bool,
-        _ engineBadge: String,
-        _ isBackgroundApple: Bool,
-        _ startedAt: Date
-    ) -> Void)?
 
     @Published public private(set) var waitingForBroadcastExtension = false
     @Published public private(set) var isBackgroundAppleTranslationActive = false
@@ -129,9 +119,6 @@ public final class TranslateSession: ObservableObject {
                 missingAppleLanguagePack = nil
                 appleTranslationFirstSuccessAt = nil
                 appleMissingPackSlipCount = 0
-                if isRecording {
-                    pushLiveActivityUpdate()
-                }
             }
             if settings.translatorEngine != .off {
                 lastActiveTranslatorEngine = settings.translatorEngine
@@ -380,61 +367,6 @@ public final class TranslateSession: ObservableObject {
         return LLMModelCapabilities.supportsVision(provider: profile.provider, model: profile.model)
     }
 
-    public func pushLiveActivityUpdate() {
-        guard let callback = onLiveActivityUpdate else { return }
-        guard isRecording else {
-            callback(false, "", "", false, "", false, liveSessionStartedAt)
-            return
-        }
-        let isTranslating = settings.translatorEngine != .off
-        // In the background iOS budgets Live Activity updates (it silently drops them past the budget): show
-        // finished sentences only there, so each update carries a whole sentence and there are far fewer.
-        let finalsOnly = isInBackground
-        let latestTrans = (livePartialTranslation?.text.clean ?? "").isEmpty || (finalsOnly && !translations.isEmpty)
-            ? (translations.last?.text.clean ?? "")
-            : (livePartialTranslation?.text.clean ?? "")
-        let latestOrig = (livePartialLine?.text.clean ?? "").isEmpty || (finalsOnly && !lines.isEmpty)
-            ? (lines.last?.text.clean ?? "")
-            : (livePartialLine?.text.clean ?? "")
-
-        let primaryText: String
-        let secondaryText: String
-        if isTranslating {
-            primaryText = !latestTrans.isEmpty ? latestTrans : latestOrig
-            secondaryText = latestOrig
-        } else {
-            primaryText = latestOrig
-            secondaryText = ""
-        }
-
-        if liveRecognitionPaused, let chosen = liveSnapshot?.asrEngine {
-            callback(true,
-                     trf("{0} 不支持后台运行", en: "{0} can't run in the background", chosen.title(in: lang)),
-                     tr("录音继续 · 回到前台后继续转录", en: "Still recording · transcription resumes when you return"),
-                     false, chosen.title(in: lang), false, liveSessionStartedAt)
-            return
-        }
-
-        let badge: String
-        if !isTranslating {
-            badge = settings.asrEngine == .apple ? "Apple" : (settings.asrEngine == .nemotron ? "Nemotron" : settings.asrEngine.title(in: lang))
-        } else if isBackgroundAppleTranslationActive || settings.translatorEngine == .apple {
-            badge = "Apple"
-        } else {
-            badge = "AI"
-        }
-
-        callback(
-            true,
-            primaryText,
-            secondaryText,
-            isTranslating,
-            badge,
-            isBackgroundAppleTranslationActive,
-            liveSessionStartedAt
-        )
-    }
-
     public init(
         store: TranslateStore = .shared,
         hyMT: HyMTLocalEngine = .shared,
@@ -563,7 +495,7 @@ public final class TranslateSession: ObservableObject {
         if isRecording {
             // Keep live audio capture & ASR running in background!
             // If using Local Metal AI translation, unload GPU weights immediately and seamlessly
-            // switch live translation to Apple Translation so Dynamic Island keeps showing live translations!
+            // switch live translation to Apple Translation.
             if settings.translatorEngine == .hyMT {
                 isBackgroundAppleTranslationActive = true
                 coordinator?.updateSettings(liveCoordinatorSettings())
@@ -577,7 +509,6 @@ public final class TranslateSession: ObservableObject {
                     await refreshLoadedFlags()
                 }
             }
-            pushLiveActivityUpdate()
             return
         }
 
@@ -629,9 +560,7 @@ public final class TranslateSession: ObservableObject {
                 startNemotronBackgroundPreloadIfNeeded()
             }
             startNonStreamingPreloadIfNeeded()
-            if isRecording {
-                pushLiveActivityUpdate()
-            } else {
+            if !isRecording {
                 refreshModelStates()
             }
         }
@@ -1082,7 +1011,6 @@ public final class TranslateSession: ObservableObject {
         isBackgroundAppleTranslationActive = false
         let startTime = Date()
         liveSessionStartedAt = startTime
-        pushLiveActivityUpdate()
         var lastTick = startTime
         timerTask?.cancel()
         timerTask = Task { [weak self] in
@@ -1340,7 +1268,6 @@ public final class TranslateSession: ObservableObject {
                                          en: "{0} can't run in the background: recording continues and is transcribed when you return.",
                                          name, in: self.lang)
             }
-            self.pushLiveActivityUpdate()
         }
     }
 
@@ -1392,7 +1319,6 @@ public final class TranslateSession: ObservableObject {
         commitOpenLiveLine()
         startLiveASR(engine, snapshot: snapshot)
         coordinator?.updateSettings(liveCoordinatorSettings())
-        pushLiveActivityUpdate()
     }
 
     // MARK: Critical heat: Apple Speech / Apple Translate
@@ -1620,7 +1546,6 @@ public final class TranslateSession: ObservableObject {
         activeRecord = nil
         isRecording = false
         isBackgroundAppleTranslationActive = false
-        pushLiveActivityUpdate()
         nemotronNoSpeechLanguageWarning = nil
         appleTranslationFirstSuccessAt = nil
         appleMissingPackSlipCount = 0
@@ -1679,7 +1604,6 @@ public final class TranslateSession: ObservableObject {
             livePartialLine = partial
             coordinator?.submit(partial)
         }
-        pushLiveActivityUpdate()
     }
 
     // MARK: Whole-utterance stitching
@@ -1778,7 +1702,6 @@ public final class TranslateSession: ObservableObject {
                 livePartialLine = held.map { Line(id: $0.id, time: $0.time, text: $0.text, partial: true, createdAt: $0.createdAt) }
                 livePartialConfirmedLength = held?.text.count ?? 0
                 if let shown = livePartialLine { coordinator?.submit(shown) }
-                pushLiveActivityUpdate()
             }
             if held != nil { scheduleHeldFinalFlush() }
             return
@@ -1853,7 +1776,6 @@ public final class TranslateSession: ObservableObject {
             livePartialConfirmedLength = isFinal ? joined.count : (held == nil ? 0 : max(0, joined.count - text.count))
             coordinator?.submit(partial)
         }
-        pushLiveActivityUpdate()
     }
 
     private func scheduleHeldFinalFlush() {
@@ -1885,7 +1807,6 @@ public final class TranslateSession: ObservableObject {
         var line = held
         if isRecording { line.text = Self.closingSentence(held.text) }    // ended by silence
         commitFinalTranscript(line)
-        pushLiveActivityUpdate()
     }
 
     private func commitFinalTranscript(_ line: Line) {
@@ -1943,7 +1864,6 @@ public final class TranslateSession: ObservableObject {
                 } else {
                     self.livePartialTranslation = Line(time: time, text: text, partial: true, createdAt: Date())
                 }
-                self.pushLiveActivityUpdate()
             },
             onPendingUntranslated: { [weak self] pending in
                 self?.pendingUntranslatedText = pending

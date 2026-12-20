@@ -13,7 +13,6 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Bundle ID:** `com.zonghangfu.translateme`
 - **Extensions:**
   - Broadcast Upload (`Glose Audio`): `com.zonghangfu.translateme.broadcast`
-  - Live Activity & Dynamic Island (`Glose Live`): `com.zonghangfu.translateme.liveactivity`
   - App Group: `group.com.zonghangfu.translateme.shared`
 - **SKU:** `com.zonghangfu.translateme.ios`
 - **Version / Build:** `2.0` (`MARKETING_VERSION = 2.0`, `CURRENT_PROJECT_VERSION = 3`)
@@ -33,9 +32,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
    Rest your iPhone horizontally in front of a laptop/monitor, set your iPad on a coffee table in front of a TV, or snap Glose into iPad Split View (3/4 video + 1/4 Cinema Mode) for giant, high-contrast bilingual subtitles anywhere.
 3. **Offline Meeting AI Assistant & Full Local AI with Vision**
    Transcribe and summarize meetings completely offline—zero internet required. When not recording, unlock the full power of local AI models for private offline chat and **camera/photo OCR translation** (menus, slides, notes) via **Qwen** Vision, or connect your own API key if desired.
-4. **Live Subtitles on Dynamic Island**
-   Watch any video or step away to another app while Glose keeps translating live audio right inside your Dynamic Island and Lock Screen.
-5. **Absolute Privacy & Smart Archive**
+4. **Absolute Privacy & Smart Archive**
    Zero accounts, zero ads, zero tracking, and zero network requests unless you download models or add your own API key. Organize starred recordings, re-transcribe or translate later with any model, and export audio or subtitles. Free & open source ([github.com/Zonghang-FU/Glose](https://github.com/Zonghang-FU/Glose)), mobile sister project to macOS [Meeting Me](https://github.com/Zonghang-FU/Meeting-Me).
 
 ---
@@ -74,8 +71,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • Unlock Full Local AI Potential: Even outside meetings, chat freely with local AI models offline—and snap or pick a photo for instant Vision OCR translation of menus, slides, or documents with Qwen.
   • Optional Custom Providers: Prefer cloud or self-hosted servers? Bring your own API key for OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter, or local Ollama.
 
-  DYNAMIC ISLAND, SMART ARCHIVE & ABSOLUTE PRIVACY
-  • Dynamic Island Live Captions: Keep watching videos or multitasking while real-time translations update right inside Dynamic Island and on the Lock Screen.
+  SMART ARCHIVE & ABSOLUTE PRIVACY
   • Smart Recording Library: Import or share audio and video files, star key moments, switch models anytime to re-transcribe or translate, and export clean notes, subtitles, or audio.
   • Privacy First & Open Source: Completely free and open source, built from the ground up so your voice and ideas never leave your hands.
   ```
@@ -89,7 +85,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Subtitle:** `离线本地大模型双语字幕`
 - **Promotional Text:**
   ```
-  端侧实时语音转录、本地大模型双语字幕与本地部署离线 AI 助手。随时离线总结会议、深度问答，支持物理电影字幕板与灵动岛实时翻译，零账号零联网绝对隐私。
+  端侧实时语音转录、本地大模型双语字幕与本地部署离线 AI 助手。随时离线总结会议、深度问答，支持物理电影字幕板，零账号零联网绝对隐私。
   ```
 - **Keywords:**
   ```
@@ -114,8 +110,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • 充分释放大模型潜能：未开始转录时即可作为纯净的本地离线 AI 对话工具；支持相机拍照或相册选图，借助 Qwen 视觉模型离线完成菜单、课件、文档的 OCR 识别与翻译。
   • 可选自有密钥扩展：也支持填入个人 API Key 接入 OpenAI、Anthropic、Gemini、DeepSeek、Groq、OpenRouter 或局域网 Ollama。
 
-  灵动岛字幕、档案整理与彻底隐私
-  • 灵动岛实时翻译：在手机上刷视频或切到其他应用时，译文依然在顶部灵动岛与锁屏画面中持续呈现。
+  档案整理与彻底隐私
   • 智能档案管理：支持导入或共享音视频文件、星标重要记录、随时更换模型重新转录与重新翻译，并导出文字、字幕或音频。
   • 开源免费、纯净克制：不收集任何数据，一切思考与记录只属于你自己。
   ```
@@ -193,8 +188,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • Tout le potentiel des modèles locaux : En dehors des réunions, discutez librement hors ligne avec l'IA locale et utilisez la Vision de Qwen pour photographier et traduire menus, supports ou documents via OCR.
   • Fournisseurs personnalisés optionnels : Connectez si besoin vos propres clés OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter ou Ollama.
 
-  DYNAMIC ISLAND, ARCHIVES ET CONFIDENTIALITÉ ABSOLUE
-  • Sous-titres dans Dynamic Island : Regardez une vidéo sur iPhone ou changez d'app tout en suivant la traduction en temps réel dans Dynamic Island.
+  ARCHIVES ET CONFIDENTIALITÉ ABSOLUE
   • Bibliothèque complète : Importez ou partagez fichiers audio et vidéo, ajoutez des favoris étoilés, retraduisez à tout moment et exportez notes ou sous-titres.
   ```
 - **What's New (v1.0):**
@@ -232,8 +226,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • استثمار كامل لقوة الذكاء المحلي: خارج الاجتماعات، استخدم التطبيق كمحادثة ذكاء اصطناعي محلية مجانية، والتقط صورًا للقوائم أو الشرائح والمستندات لقراءتها وترجمتها فوريًا عبر رؤية Qwen البصرية.
   • مرونة الربط الاختياري: يمكنك عند الرغبة إضافة مفتاحك الخاص لـ OpenAI أو Anthropic أو Gemini أو DeepSeek أو Groq أو OpenRouter أو خادم Ollama المحلي.
 
-  الجزيرة التفاعلية والأرشيف والخصوصية المطلقة
-  • ترجمة مباشرة في Dynamic Island: شاهد مقاطع الفيديو على iPhone أو تنقّل بين التطبيقات مع استمرار ظهور الترجمة الفورية في الجزيرة التفاعلية وشاشة القفل.
+  الأرشيف والخصوصية المطلقة
   • مكتبة أرشيف ذكية: استورد ملفات الصوت والفيديو، وميّز المهم بنجمة، وأعد النسخ أو الترجمة بأي نموذج في أي وقت، وصدّر النصوص والترجمات بسهولة.
   ```
 - **What's New (v1.0):**
@@ -271,8 +264,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • ローカル LLM の可能性を最大限に：録音していない待機中は完全オフラインのローカル AI チャットとして活用可能。Qwen の視覚認識により、メニューやスライド・書類を撮影するだけで OCR 翻訳も本機で完結します。
   • お好みの外部 API 連携にも対応：必要に応じてご自身の OpenAI・Anthropic・Gemini・DeepSeek・Groq・OpenRouter・Ollama キーも利用できます。
 
-  Dynamic Island 字幕・スマート履歴＆絶対的プライバシー
-  • Dynamic Island で動画翻訳：iPhone で動画を見たり別アプリを開いたままでも、Dynamic Island とロック画面にリアルタイム翻訳を表示し続けます。
+  スマート履歴＆絶対的プライバシー
   • 便利な履歴ライブラリ：音声・動画の読み込み、スター管理、モデルを切り替えての再文字起こしや再翻訳、テキスト・字幕書き出しに対応。すべてあなただけの端末に留まります。
   ```
 - **What's New (v1.0):**
@@ -310,8 +302,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • 로컬 LLM 잠재력 극대화: 전사 중이 아닐 때도 완전 오프라인 AI 채팅으로 활용할 수 있으며, Qwen 비전 기능으로 메뉴판·슬라이드·문서를 촬영해 즉석에서 OCR 인식 및 번역을 수행합니다.
   • 유연한 BYOK 확장: 원할 경우 개인 OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter 또는 로컬 Ollama 서버 키도 연결 가능합니다.
 
-  Dynamic Island 자막, 스마트 보관함 및 완벽한 보안
-  • Dynamic Island 실시간 번역: iPhone에서 영상을 보거나 다른 앱을 사용하는 중에도 상단 Dynamic Island와 잠금 화면에 번역 자막이 계속 이어집니다.
+  스마트 보관함 및 완벽한 보안
   • 똑똑한 보관함: 오디오·영상 파일 불러오기, 별표 즐겨찾기, 언제든 다른 모델로 다시 전사/번역 및 텍스트·자막·오디오 내보내기를 지원합니다.
   ```
 - **What's New (v1.0):**
@@ -349,8 +340,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • Das volle Potenzial lokaler KI: Nutze Glose auch außerhalb von Meetings als reinen Offline-KI-Chat und übersetze per Kamera oder Foto Speisekarten, Folien und Dokumente lokal mit Qwen Vision.
   • Optionale eigene API-Keys: Auf Wunsch lassen sich auch OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter oder lokales Ollama einbinden.
 
-  DYNAMIC ISLAND, ARCHIV & ABSOLUTE PRIVATSPHÄRE
-  • Dynamic Island Live-Übersetzung: Selbst beim Videoschauen auf dem iPhone oder beim Wechseln in andere Apps laufen deine Übersetzungen nahtlos in der Dynamic Island weiter.
+  ARCHIV & ABSOLUTE PRIVATSPHÄRE
   • Intelligentes Archiv: Importiere Audio- und Videodateien, markiere Favoriten mit Sternen, transkribiere oder übersetze Aufnahmen später neu und exportiere Texte, Untertitel oder Audio. Komplett kostenlos und Open Source.
   ```
 - **What's New (v1.0):**
@@ -388,8 +378,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • Aprovecha todo el potencial del LLM local: Fuera de tus reuniones, úsalo como chat IA completamente offline y haz fotos o elige imágenes para traducir cartas, diapositivas o textos al instante con la visión OCR de Qwen.
   • Proveedores propios opcionales: Conecta si quieres tu API key de OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter o un servidor Ollama.
 
-  DYNAMIC ISLAND, ARCHIVO INTELIGENTE Y PRIVACIDAD TOTAL
-  • Traducción en Dynamic Island: Mira vídeos en iPhone o cambia de aplicación sin perder tus subtítulos en vivo en la Dynamic Island y pantalla de bloqueo.
+  ARCHIVO INTELIGENTE Y PRIVACIDAD TOTAL
   • Biblioteca organizada: Importa archivos de audio o vídeo, destaca favoritos con estrella, vuelve a transcribir o traducir con otro motor y exporta texto, subtítulos o audio. Gratis y de código abierto.
   ```
 - **What's New (v1.0):**
@@ -427,8 +416,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • Tutto il potenziale dei modelli locali: Anche senza registrazione attiva, chatta offline con l'IA locale oppure scatta e seleziona foto per riconoscere e tradurre menu, slide e documenti grazie alla visione Qwen.
   • Provider opzionali con tua chiave: Collega all'occorrenza OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter o Ollama.
 
-  DYNAMIC ISLAND, ARCHIVIO SMART E PRIVACY ASSOLUTA
-  • Sottotitoli su Dynamic Island: Continua a guardare un video su iPhone o usa altre app mentre la traduzione scorre nella Dynamic Island e sulla schermata di blocco.
+  ARCHIVIO SMART E PRIVACY ASSOLUTA
   • Archivio completo: Importa file audio e video, aggiungi stelle ai preferiti, ri-trascrivi o traduci con altri motori ed esporta note, sottotitoli o audio. Gratuito e open source.
   ```
 - **What's New (v1.0):**
@@ -466,8 +454,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   • Todo o potencial dos modelos locais: Mesmo fora das reuniões, converse offline com a IA no aparelho e fotografe ou escolha imagens para reconhecer e traduzir cardápios, slides e documentos com o Qwen Vision.
   • Provedores BYOK opcionais: Conecte quando quiser sua chave de OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter ou Ollama.
 
-  DYNAMIC ISLAND, ARQUIVO INTELIGENTE E PRIVACIDADE TOTAL
-  • Tradução na Dynamic Island: Assista a vídeos no iPhone ou alterne entre apps enquanto a tradução em tempo real continua na Dynamic Island e na tela bloqueada.
+  ARQUIVO INTELIGENTE E PRIVACIDADE TOTAL
   • Biblioteca organizada: Importe áudios e vídeos, marque favoritos com estrela, retranscreva ou traduza com outro motor e exporte textos, legendas ou áudio. Gratuito e open source.
   ```
 - **What's New (v1.0):**
@@ -494,7 +481,6 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
 - **Privacy Manifests Verified:**
   - `TranslateMeApp/PrivacyInfo.xcprivacy` (`CA92.1` UserDefaults & `C617.1` FileTimestamp; memory uses `os_proc_available_memory()`)
   - `TranslateMeBroadcast/PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, empty collected types)
-  - `TranslateMeLiveActivity/PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, empty collected types)
 
 ---
 
@@ -506,8 +492,8 @@ Thank you for reviewing Glose: Transcribe & Translate! Here are helpful notes fo
 1. Works Out of the Box (No Login, No API Key, No Downloads Required)
 Glose requires zero accounts or subscriptions. All features are completely free. Out of the box, live transcription and translation use Apple's native Speech and Translation frameworks and work offline once Apple's on-device language packs are present.
 
-2. Background Audio Mode & Dynamic Island Live Activities
-UIBackgroundModes ("audio") ensures live speech transcription and ReplayKit system audio capture continue seamlessly when the user switches apps or locks the screen while generating subtitles or meeting notes. Glose Live (ActivityKit Widget Extension) renders Dynamic Island and Lock Screen captions updated locally on-device without push servers.
+2. Background Audio Mode
+UIBackgroundModes ("audio") ensures live speech transcription and ReplayKit system audio capture continue seamlessly when the user switches apps or locks the screen while generating subtitles or meeting notes.
 
 3. ReplayKit System Audio Capture ("Glose Audio")
 Switching audio source to System Audio lets users capture internal playback audio (videos, talks, podcasts) locally over an App Group socket. Video frames are discarded immediately; only audio PCM buffers reach the app. Stopping transcription automatically terminates the broadcast.
