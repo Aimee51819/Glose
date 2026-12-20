@@ -271,6 +271,41 @@ public enum NonStreamingASR {
         return best
     }
 
+    /// Clause punctuation a fallback cut may follow.
+    static let clauseMarks: Set<Character> = [",", "，", "、", ";", "；", ":", "："]
+
+    /// LocalAgreement-1 fallback, for a window two passes keep disagreeing on: the latest pass alone decides.
+    /// The cut goes after the last stable word (short of `unstableTail`) that ends a clause (comma, 、, ;, :) or a
+    /// sentence; with `anyWord`, else after the last stable word. Never inside letters the timing head left out.
+    static func singlePassCut(_ result: Result, duration: Double, anyWord: Bool,
+                              silence: ((Double, Double) -> Double)?) -> WordCut? {
+        let words = result.words.filter { !key($0.word).isEmpty }
+        guard words.count > 1, let located = locate(words, in: result.text) else { return nil }
+        var fallback: WordCut?
+        var k = words.count - 1
+        while k >= 1 {
+            defer { k -= 1 }
+            let word = words[k - 1], next = words[k]
+            guard word.end >= 0.6, word.end <= duration - unstableTail, next.start < duration - 0.32,
+                  next.start >= word.end - 0.02, located.spans[k].lowerBound == located.spans[k - 1].upperBound
+            else { continue }
+            let end = pieceEnd(result.text, located, letters: located.spans[k - 1].upperBound)
+            let head = String(result.text[..<end]).clean
+            guard key(head).count >= 2 else { continue }
+            let boundary = max(word.end, (word.end + next.start) / 2)
+            let vad = silence?(max(0, word.end - 0.3), min(duration, next.start + 0.3))
+            let isSentence = complete(head) && (vad ?? max(0, next.start - word.end)) >= minSentenceGap
+            let piece = WordCut(head: head, tail: String(result.text[end...]).clean, bytes: Int(boundary * 16000) * 2,
+                                sentence: isSentence,
+                                tailWords: words[k...].map {
+                                    Result.Word(word: $0.word, start: $0.start - boundary, end: $0.end - boundary)
+                                })
+            if let last = head.last, clauseMarks.contains(last) || isSentence { return piece }
+            if anyWord, fallback == nil, !TranslationSentenceStitcher.isCompleteSentence(head) { fallback = piece }
+        }
+        return fallback
+    }
+
     public static func run(_ frames: AsyncStream<AudioFrame>, profile: Profile?, automatic: Bool,
                     emit: @escaping TranscriptEmit, commit: @escaping Commit,
                     warn: @escaping Notice = { _ in }, speech: @escaping Activity = { _ in },
@@ -393,6 +428,19 @@ public enum NonStreamingASR {
         // in the last few seconds (a breath, a word gap), not mid-word at the cap. The audio after the cut
         // starts the next segment, so no word is lost or recognized twice.
         func finishAtQuietestPoint() async throws {
+            // Glose: at the cap, cut after the last stable comma (or word) of a fresh pass — the quietest-point
+            // cut below is only for models without word times.
+            if profile.wordTimestamps {
+                let result = try await decode(true)
+                let duration = Double(pcm.count) / Double(rate)
+                let vad: ((Double, Double) -> Double)? = detector == nil ? nil : silence
+                if let piece = Self.singlePassCut(result, duration: duration, anyWord: false, silence: vad)
+                    ?? Self.singlePassCut(result, duration: duration, anyWord: true, silence: vad) {
+                    await applyCut(piece, kind: "cap")
+                    next = pcm.count + pacing.step(step)
+                    return
+                }
+            }
             let cut = vadCut()
             guard cut > rate / 2, cut < pcm.count - rate / 4 else { return try await finish(start + Double(pcm.count) / Double(rate)) }
             let tail = Data(pcm.suffix(from: pcm.startIndex + cut))
@@ -415,6 +463,27 @@ public enum NonStreamingASR {
             quiet = 0; pause = .listening
             previous = ""; lastText = ""; lastVoicedSize = -1
             next = min(first, pcm.count + step)
+        }
+        /// Confirms the head of a cut (word / sentence agreement, comma fallback, cap) and slides the window.
+        func applyCut(_ piece: WordCut, kind: String) async {
+            let headStart = start
+            let seconds = Double(piece.bytes) / Double(rate)
+            start += seconds
+            let tailStart = start
+            #if DEBUG
+            print(String(format: "NONSTREAMING_CUT %@ at %.2fs: %@", kind, seconds, piece.head))
+            #endif
+            // Publish the confirmed head, then the tail preview, back to back.
+            await emit(piece.head, headStart, true)
+            await commit(tailStart, piece.sentence)
+            if !piece.tail.isEmpty { await emit(piece.tail, tailStart, false) }
+            context = Data((context + pcm.prefix(piece.bytes)).suffix(contextBytes))
+            pcm = Data(pcm.dropFirst(piece.bytes))
+            quiet = 0
+            lastText = piece.tail
+            lastVoicedSize = -1
+            previous = piece.tail
+            previousWords = piece.tailWords
         }
         func consume(_ frame: AudioFrame, voiced: Bool) async throws {
             fed += frame.data.count / 2
@@ -464,25 +533,14 @@ public enum NonStreamingASR {
             guard voiced, pcm.count >= next, ContinuousClock.now >= resume, pacing.allowsPreview else { return }
             let align = profile.wordTimestamps && pcm.count >= rate
             let result = try await decode(align)
-            if align, let piece = Self.wordCut(result, previous: previousWords, duration: Double(pcm.count) / Double(rate),
-                                               silence: detector == nil ? nil : silence) {
-                let headStart = start
-                let seconds = Double(piece.bytes) / Double(rate)
-                start += seconds
-                let tailStart = start
-                #if DEBUG
-                print(String(format: "NONSTREAMING_CUT %@ at %.2fs: %@", piece.sentence ? "sentence" : "word", seconds, piece.head))
-                #endif
-                // Publish the confirmed head, then the tail preview, back to back.
-                await emit(piece.head, headStart, true)
-                await commit(tailStart, piece.sentence)
-                if !piece.tail.isEmpty { await emit(piece.tail, tailStart, false) }
-                context = Data((context + pcm.prefix(piece.bytes)).suffix(contextBytes))
-                pcm = Data(pcm.dropFirst(piece.bytes))
-                lastText = piece.tail
-                lastVoicedSize = -1
-                previous = piece.tail
-                previousWords = piece.tailWords
+            let duration = Double(pcm.count) / Double(rate)
+            let vad: ((Double, Double) -> Double)? = detector == nil ? nil : silence
+            if align, let piece = Self.wordCut(result, previous: previousWords, duration: duration, silence: vad) {
+                await applyCut(piece, kind: piece.sentence ? "sentence" : "word")
+            } else if align, pcm.count >= pacing.maxBytes(maxBytes) / 2,
+                      let piece = Self.singlePassCut(result, duration: duration, anyWord: false, silence: vad) {
+                // Passes keep disagreeing and the window is past half the cap: cut at the last stable comma.
+                await applyCut(piece, kind: "comma")
             } else {
                 previousWords = align ? result.words.filter { !Self.key($0.word).isEmpty } : []
             }
