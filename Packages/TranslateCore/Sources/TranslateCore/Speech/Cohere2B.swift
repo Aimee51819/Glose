@@ -60,7 +60,7 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
     private func loaded() async throws -> CohereTranscribeV2Model {
         if let model { return model }
         if let loading { return try await loading.value }
-        guard isInstalled else { throw Failure(tr("请先下载 Transcribe 2.0 · MLX。", en: "Download Cohere 2B · MLX first.")) }
+        guard isInstalled else { throw Failure(tr("请先下载 Transcribe 2.0 · MLX。", en: "Download Transcribe 2.0 · MLX first.")) }
         let folder = files.folder
         let task = Task.detached(priority: .userInitiated) { () throws -> CohereTranscribeV2Model in
             CohereMLXRuntime.limitCache(bytes: 256 * 1024 * 1024)
