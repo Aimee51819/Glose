@@ -8,6 +8,7 @@
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-057D66.svg?style=flat-square" alt="GPL-3.0 License" /></a>
+  <img src="https://img.shields.io/badge/Version-2.1-057D66.svg?style=flat-square" alt="Version 2.1" />
   <img src="https://img.shields.io/badge/Platform-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20On--Device%20%C2%B7%20Zero%20Accounts-057D66.svg?style=flat-square" alt="Privacy" />
   <img src="https://img.shields.io/badge/Price-100%25%20Free-8F4F24.svg?style=flat-square" alt="Free" />
@@ -31,6 +32,15 @@ Built to make Apple Silicon iPhones and iPads feel like dedicated real-time tran
 > **Looking for macOS?** Check out our desktop sister project [**Meeting Me**](https://github.com/Zonghang-FU/Meeting-Me) for native macOS live translation, stealth floating windows, local RAG knowledge bases, and desktop meeting assistance.
 
 ---
+
+## What's New in 2.1
+
+- Apple Intelligence support: AI translation, Q&A and summaries with no model download (on supported devices)
+- New Cohere Transcribe 2.0 and Nano speech models, with an optional clean transcript
+- New Hybrid Mode: Apple Speech writes live text, Cohere re-recognizes each sentence — far lower system load
+- Smarter live sentence breaks (long sentences stay whole) and more reliable audio file transcription
+- Auto language detection picks the downloaded model with the lightest system load
+- Temperature monitor and performance records; memory checks before downloading and loading models
 
 ## What's New in 2.0
 

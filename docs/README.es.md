@@ -8,6 +8,7 @@
 
 <p>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/Licencia-GPL--3.0-057D66.svg?style=flat-square" alt="Licencia GPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/Version-2.1-057D66.svg?style=flat-square" alt="Version 2.1" />
   <img src="https://img.shields.io/badge/Plataforma-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Plataforma" />
   <img src="https://img.shields.io/badge/Privacidad-100%25%20En%20el%20dispositivo-057D66.svg?style=flat-square" alt="Privacidad" />
   <img src="https://img.shields.io/badge/Precio-100%25%20Gratis-8F4F24.svg?style=flat-square" alt="Gratis" />
@@ -27,6 +28,15 @@
 **Glose** convierte tu iPhone y tu iPad en un transcriptor de voz local de baja latencia, un panel físico de subtítulos bilingües y un asistente LLM completamente sin conexión: sin cuentas, sin suscripciones y sin enviar tus grabaciones a la nube.
 
 ---
+
+## Novedades de la versión 2.1
+
+- Compatibilidad con Apple Intelligence: traducción con IA, preguntas y resúmenes sin descargar ningún modelo (en dispositivos compatibles)
+- Nuevos modelos de voz Cohere Transcribe 2.0 y Nano, con transcripción limpia opcional
+- Nuevo modo híbrido: Apple Speech escribe el texto en directo y Cohere vuelve a reconocer cada frase, con mucha menos carga
+- Cortes de frase en directo más inteligentes (las frases largas se mantienen enteras) y transcripción de archivos de audio más fiable
+- La detección automática de idioma elige el modelo descargado con menor carga del sistema
+- Monitor de temperatura y registros de rendimiento; comprobaciones de memoria antes de descargar y cargar modelos
 
 ## Funciones principales
 

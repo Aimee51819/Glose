@@ -8,6 +8,7 @@
 
 <p>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-057D66.svg?style=flat-square" alt="GPL-3.0 开源协议" /></a>
+  <img src="https://img.shields.io/badge/Version-2.1-057D66.svg?style=flat-square" alt="Version 2.1" />
   <img src="https://img.shields.io/badge/Platform-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="系统要求" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20端侧本地%20%C2%B7%20零账号-057D66.svg?style=flat-square" alt="隐私保护" />
   <img src="https://img.shields.io/badge/Price-完全免费开源-8F4F24.svg?style=flat-square" alt="完全免费" />
@@ -31,6 +32,15 @@
 > **寻找 Mac 桌面版？** 欢迎了解跨平台姐妹项目 [**Meeting Me（macOS）**](https://github.com/Zonghang-FU/Meeting-Me)——主打原生桌面隐身浮窗、系统音频实时翻译与本地知识库（RAG）。
 
 ---
+
+## 2.1 新功能
+
+- 支持 Apple 智能：在支持的设备上直接用于 AI 翻译、问答与总结，无需下载模型
+- 新增 Cohere Transcribe 2.0 与 Nano 高精度语音识别模型，支持清洁转录
+- 新增混合模式：Apple 语音实时出字，每句由 Cohere 模型重新识别替换，大幅降低系统压力
+- 实时转录断句更准确，长句不再被切开；音频文件转录更稳定
+- 自动识别语言会选择系统压力最小的已下载模型
+- 新增温度监控与性能记录；下载和加载模型前会检查设备内存
 
 ## 核心功能详解
 

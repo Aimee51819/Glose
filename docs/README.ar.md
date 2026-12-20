@@ -8,6 +8,7 @@
 
 <p>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-057D66.svg?style=flat-square" alt="GPL-3.0 License" /></a>
+  <img src="https://img.shields.io/badge/Version-2.1-057D66.svg?style=flat-square" alt="Version 2.1" />
   <img src="https://img.shields.io/badge/Platform-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20محلي%20%C2%B7%20بدون%20حساب-057D66.svg?style=flat-square" alt="Privacy" />
   <img src="https://img.shields.io/badge/Price-مجاني%20بالكامل-8F4F24.svg?style=flat-square" alt="Free" />
@@ -31,6 +32,15 @@
 > **هل تستخدم macOS أيضًا؟** تعرّف على المشروع الشقيق لأجهزة Mac: [**Meeting Me**](https://github.com/Zonghang-FU/Meeting-Me) للمساعدة في الاجتماعات وقواعد المعرفة المحلية (RAG).
 
 ---
+
+## الجديد في الإصدار 2.1
+
+- دعم Apple Intelligence: ترجمة بالذكاء الاصطناعي وأسئلة وملخصات دون تنزيل أي نموذج (على الأجهزة المدعومة)
+- نماذج Cohere Transcribe 2.0 وNano الجديدة للكلام، مع خيار نسخ نظيف
+- الوضع الهجين الجديد: تكتب Apple Speech النص المباشر ويعيد Cohere التعرف على كل جملة، بحمل أقل بكثير على النظام
+- فواصل جمل مباشرة أذكى (تبقى الجمل الطويلة كاملة) وتفريغ أكثر موثوقية لملفات الصوت والفيديو
+- يختار اكتشاف اللغة التلقائي النموذج المحمّل الأخف على النظام
+- مراقب للحرارة وسجلات للأداء، مع فحوص للذاكرة قبل تنزيل النماذج وتحميلها
 
 ## المزايا الرئيسية
 

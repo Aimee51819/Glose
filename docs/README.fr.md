@@ -8,6 +8,7 @@
 
 <p>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/Licence-GPL--3.0-057D66.svg?style=flat-square" alt="Licence GPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/Version-2.1-057D66.svg?style=flat-square" alt="Version 2.1" />
   <img src="https://img.shields.io/badge/Plateforme-iOS%2018%2B%20%7C%20iPadOS%2018%2B-1C1C1E.svg?style=flat-square" alt="Plateforme" />
   <img src="https://img.shields.io/badge/Confidentialit%C3%A9-100%25%20Local%20%C2%B7%20Sans%20compte-057D66.svg?style=flat-square" alt="Confidentialité" />
   <img src="https://img.shields.io/badge/Prix-100%25%20Gratuit-8F4F24.svg?style=flat-square" alt="Gratuit" />
@@ -31,6 +32,15 @@ Conçu spécialement pour les contraintes mobiles d'Apple Silicon, **Glose** com
 > **Vous utilisez aussi un Mac ?** Découvrez notre projet sœur desktop [**Meeting Me (macOS)**](https://github.com/Zonghang-FU/Meeting-Me), pensé pour l'assistance de réunion sur Mac avec fenêtre discrète et base RAG locale.
 
 ---
+
+## Nouveautés de la version 2.1
+
+- Prise en charge d'Apple Intelligence : traduction IA, questions et résumés sans téléchargement de modèle (sur les appareils compatibles)
+- Nouveaux modèles vocaux Cohere Transcribe 2.0 et Nano, avec transcription épurée optionnelle
+- Nouveau mode hybride : Apple Speech affiche le texte en direct, Cohere réanalyse chaque phrase – charge système nettement réduite
+- Découpage des phrases en direct plus précis ; les phrases longues restent entières et la transcription de fichiers audio est plus stable
+- La détection automatique de la langue choisit le modèle téléchargé le moins gourmand en ressources
+- Suivi de la température et historique des performances ; vérification de la mémoire avant de télécharger et charger les modèles
 
 ## Fonctionnalités clés
 
