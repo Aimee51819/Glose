@@ -387,10 +387,13 @@ public final class TranslateSession: ObservableObject {
             return
         }
         let isTranslating = settings.translatorEngine != .off
-        let latestTrans = (livePartialTranslation?.text.clean ?? "").isEmpty
+        // In the background iOS budgets Live Activity updates (it silently drops them past the budget): show
+        // finished sentences only there, so each update carries a whole sentence and there are far fewer.
+        let finalsOnly = isInBackground
+        let latestTrans = (livePartialTranslation?.text.clean ?? "").isEmpty || (finalsOnly && !translations.isEmpty)
             ? (translations.last?.text.clean ?? "")
             : (livePartialTranslation?.text.clean ?? "")
-        let latestOrig = (livePartialLine?.text.clean ?? "").isEmpty
+        let latestOrig = (livePartialLine?.text.clean ?? "").isEmpty || (finalsOnly && !lines.isEmpty)
             ? (lines.last?.text.clean ?? "")
             : (livePartialLine?.text.clean ?? "")
 

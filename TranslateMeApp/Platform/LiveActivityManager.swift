@@ -6,7 +6,7 @@ import UIKit
 /// - Automatically starts when live transcription begins so backgrounding immediately shows Dynamic Island.
 /// - Displays live translation when translation is active, or live speech transcription when translation is off.
 /// - Updates are serialized (one in flight, always the newest state, never a stale one landing last) and paced:
-///   one per second in the foreground, every 2 s in the background, slower while the system stops applying them
+///   one per second in the foreground, every 5 s in the background, slower while the system stops applying them
 ///   (it silently drops background updates past its budget — the Dynamic Island froze).
 /// - A watchdog recreates the activity when the system ended / dismissed it or marked it stale, or when an update
 ///   hangs, while recording continues.
@@ -23,12 +23,13 @@ final class LiveActivityManager {
     private var stateObserver: Task<Void, Never>?
     private static let minimumInterval: TimeInterval = 1.0
     private static let hungUpdateSeconds: TimeInterval = 8
-    /// Background: iOS budgets an app's Live Activity updates there. Past the budget (about a minute at one per
-    /// second) `update` still returns at once but the system silently drops it — the Dynamic Island froze. The
-    /// system acknowledges every update it applies (`contentUpdates`): without acknowledgement for a few
-    /// updates the interval doubles (up to 15 s), and it speeds up again once updates are applied.
-    private static let backgroundInterval: TimeInterval = 2.0
-    private static let maxInterval: TimeInterval = 15
+    /// Background: iOS budgets an app's Live Activity updates there (an hourly budget shared with high-priority
+    /// ActivityKit pushes, across sessions). Past it `update` still returns at once but the system silently drops
+    /// it — the Dynamic Island froze; foreground updates aren't budgeted. The session sends finished sentences
+    /// only in the background; here at most one per 5 s, and without the system's acknowledgement
+    /// (`contentUpdates`) for 3 updates the interval doubles (up to 60 s), speeding up again once applied.
+    private static let backgroundInterval: TimeInterval = 5.0
+    private static let maxInterval: TimeInterval = 60
     private var throttledInterval: TimeInterval = 0
     private var sentSinceAck = 0
     private var ackObserver: Task<Void, Never>?
