@@ -1152,6 +1152,10 @@ struct WhatsNewView: View {
                                         ? trf("这台设备已开启 {0}，可直接用于 AI 翻译、问答和总结，无需下载模型。", en: "{0} is on for this device: use it for AI translation, Q&A and summaries with no download.", AppleIntelligenceEngine.name(in: l), in: l)
                                         : trf("在支持的设备上开启 {0} 后，可直接用于 AI 翻译、问答和总结，无需下载模型。", en: "On supported devices with {0} turned on, use it for AI translation, Q&A and summaries with no download.", AppleIntelligenceEngine.name(in: l), in: l))
                             transcribeModelsFeature(lang: l)
+                            feature(icon: "rectangle.stack.badge.play",
+                                    title: tr("新增复合模式（Hyper）", en: "New: Hybrid Mode (Hyper)", in: l),
+                                    detail: tr("为了让 Cohere Transcribe 2.0 运行得更加流畅，我们创新性地加入了复合模式：Apple 语音负责实时转录，每句话说完后由 Transcribe 2.0 重新识别并替换。在保持实时转录相对准确的前提下，大幅降低系统压力，最终的转录结果和单独使用相同。选择 Transcribe 2.0 或 Nano 后，可以在转录设置中打开。",
+                                               en: "To make Cohere Transcribe 2.0 run more smoothly, we added Hybrid Mode: Apple Speech transcribes live, and each finished sentence is re-recognized by Transcribe 2.0 and replaced. Live text stays fairly accurate while the system load drops sharply, and the final transcript is the same as using the model alone. Turn it on in transcription settings after choosing Transcribe 2.0 or Nano.", in: l))
                         }
                         .frame(maxWidth: isPad ? 620 : .infinity)
                         .padding(.horizontal, 22)

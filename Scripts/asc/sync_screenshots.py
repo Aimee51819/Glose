@@ -9,7 +9,7 @@ APP = "6845801950"
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "AppStoreAssets/Posters"
 ORDER = {
     "APP_IPHONE_67": ("iPhone", ["01_cinema_desk", "03_offline_meeting_ai", "06_privacy_archive",
-                                 "02_video_dynamic_island", "05_ondevice_models", "04_local_llm_vision"]),
+                                 "02_live_pip", "05_ondevice_models", "04_local_llm_vision"]),
     "APP_IPAD_PRO_3GEN_129": ("iPad", ["02_ipad_splitview", "01_cinema_livingroom", "03_offline_meeting_ipad",
                                        "06_privacy_archive_ipad", "05_ondevice_models_ipad", "04_vision_chat_ipad"]),
 }

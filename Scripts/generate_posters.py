@@ -688,67 +688,32 @@ def build_iphone_p1(c: dict, ui_lang: str) -> str:
 
 
 def build_iphone_p2(c: dict, ui_lang: str) -> str:
-    # Watching video on iPhone while the REAL SwiftUI expanded Dynamic Island translates live!
+    # Glose's REAL live transcription screen (system audio, a movie) with another player's Picture-in-Picture
+    # window floating over the top half: watch and transcribe / translate at the same time.
     return f"""
     {hero_header_html(c["p2_pill"], c["p2_title"], c["p2_sub"], phone_stage=True)}
     <div class="stage-center">
       <div class="iphone-shell">
         {hw_buttons_html()}
-        <div class="iphone-screen dark" style="display:flex;flex-direction:column;">
-          <!-- Expanded Dynamic Island Floating Pill -->
-          <div style="padding:12px 10px 8px 10px;background:#0E0F11;flex-shrink:0;">
-            <div style="border-radius:35px;overflow:hidden;background:#000000;box-shadow:0 10px 24px rgba(0,0,0,0.48);">
-              <img src="{uri(shot('iPhone', ui_lang, 'dynamic_island.png'))}" style="width:100%;height:auto;display:block;transform:scale(1.015);">
-            </div>
-          </div>
-
-          <!-- Sleek Mobile Video Player -->
-          <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;flex-shrink:0;">
+        <div class="iphone-screen" style="position:relative;">
+          {status_overlay(airplane=False, compact=False)}
+          <img class="real-shot" src="{uri(shot('iPhone', ui_lang, 'live_movie.png'))}">
+          <!-- Another player's Picture-in-Picture window -->
+          <div style="position:absolute;left:4.5%;right:4.5%;top:10.5%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
+                      background:#000;box-shadow:0 18px 44px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.08);">
             <img src="{uri(SCENES / 'scene_video_frame.png')}" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.38) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 70%,rgba(0,0,0,0.42) 100%);"></div>
+            <div style="position:absolute;top:9px;left:10px;display:flex;gap:8px;">
+              <span style="width:26px;height:26px;border-radius:13px;background:rgba(60,60,67,0.55);color:#FFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">✕</span>
+              <span style="width:26px;height:26px;border-radius:13px;background:rgba(60,60,67,0.55);color:#FFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;">⤢</span>
+            </div>
             <div style="position:absolute;left:12px;right:12px;bottom:10px;">
-              <div style="height:3.5px;background:rgba(255,255,255,0.28);border-radius:999px;overflow:hidden;margin-bottom:7px;">
+              <div style="height:3.5px;background:rgba(255,255,255,0.3);border-radius:999px;overflow:hidden;">
                 <div style="width:46%;height:100%;background:#FFFFFF;"></div>
               </div>
-              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#FFF;">
-                <span>⏸ &nbsp; 14:22 / 31:08</span>
-                <span>HD · 1.0x</span>
-              </div>
             </div>
           </div>
-
-          <!-- Video Details & Localized/Neutral Queue Cards -->
-          <div style="flex:1;background:#16171A;padding:16px 18px;display:flex;flex-direction:column;gap:14px;color:#F5F5F7;">
-            <div>
-              <div style="font-size:16px;font-weight:750;line-height:1.32;margin-bottom:6px;">{e(c["p2_vid_title"])}</div>
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:rgba(255,255,255,0.62);">
-                <span>{e(c["p2_vid_meta"])}</span>
-                <span>31:08</span>
-              </div>
-            </div>
-
-            <div style="display:flex;gap:8px;">
-              <span style="padding:6px 12px;border-radius:999px;background:rgba(5,125,102,0.22);border:1px solid rgba(43,204,161,0.35);color:#2BCCA1;font-size:11.5px;font-weight:700;">🔊 Glose Audio</span>
-              <span style="padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);font-size:11.5px;font-weight:600;">Dynamic Island</span>
-            </div>
-
-            <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:14px;display:flex;flex-direction:column;gap:12px;">
-              <div style="display:flex;gap:12px;align-items:center;">
-                <img src="{uri(SCENES / 'scene_ipad_livingroom_bg.png')}" style="width:116px;height:66px;object-fit:cover;border-radius:10px;opacity:0.9;">
-                <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
-                  <div style="width:82%;height:11px;border-radius:6px;background:rgba(255,255,255,0.16);"></div>
-                  <div style="width:48%;height:9px;border-radius:5px;background:rgba(255,255,255,0.09);"></div>
-                </div>
-              </div>
-              <div style="display:flex;gap:12px;align-items:center;">
-                <img src="{uri(SCENES / 'scene_iphone_desk_bg.png')}" style="width:116px;height:66px;object-fit:cover;border-radius:10px;opacity:0.9;">
-                <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
-                  <div style="width:74%;height:11px;border-radius:6px;background:rgba(255,255,255,0.16);"></div>
-                  <div style="width:42%;height:9px;border-radius:5px;background:rgba(255,255,255,0.09);"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {home_indicator_html(dark=True)}
+          {home_indicator_html(dark=False)}
         </div>
       </div>
     </div>"""
@@ -944,7 +909,7 @@ def build_ipad_p6(c: dict, ui_lang: str) -> str:
 
 IPHONE_SPECS = [
     ("01_cinema_desk.png", build_iphone_p1),
-    ("02_video_dynamic_island.png", build_iphone_p2),
+    ("02_live_pip.png", build_iphone_p2),
     ("03_offline_meeting_ai.png", build_iphone_p3),
     ("04_local_llm_vision.png", build_iphone_p4),
     ("05_ondevice_models.png", build_iphone_p5),

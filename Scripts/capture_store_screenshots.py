@@ -47,7 +47,7 @@ APP_FOLDER = {"iPad": "iPad", "iPhone": "iPhone", "iPhoneDuo": "iPhone", "iPhone
 FILES = {
     "iPad": ["cinema_livingroom", "cinema_split_quarter", "offline_meeting", "vision_chat",
              "settings_models", "archive_library"],
-    "iPhone": ["cinema_landscape", "dynamic_island", "offline_meeting", "vision_chat",
+    "iPhone": ["cinema_landscape", "live_movie", "offline_meeting", "vision_chat",
                "settings_models", "archive_detail"],
 }
 FILES["iPhoneDuo"] = FILES["iPhoneDuoOuter"] = FILES["iPhone"]

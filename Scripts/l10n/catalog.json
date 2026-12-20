@@ -2544,21 +2544,33 @@
   "id": "fd42cb2d"
  },
  {
+  "zh": "新增复合模式（Hyper）",
+  "en": "New: Hybrid Mode (Hyper)",
+  "where": "OnboardingView.swift:1156",
+  "id": "b5871045"
+ },
+ {
+  "zh": "为了让 Cohere Transcribe 2.0 运行得更加流畅，我们创新性地加入了复合模式：Apple 语音负责实时转录，每句话说完后由 Transcribe 2.0 重新识别并替换。在保持实时转录相对准确的前提下，大幅降低系统压力，最终的转录结果和单独使用相同。选择 Transcribe 2.0 或 Nano 后，可以在转录设置中打开。",
+  "en": "To make Cohere Transcribe 2.0 run more smoothly, we added Hybrid Mode: Apple Speech transcribes live, and each finished sentence is re-recognized by Transcribe 2.0 and replaced. Live text stays fairly accurate while the system load drops sharply, and the final transcript is the same as using the model alone. Turn it on in transcription settings after choosing Transcribe 2.0 or Nano.",
+  "where": "OnboardingView.swift:1157",
+  "id": "e3a6c46f"
+ },
+ {
   "zh": "前往设置下载模型",
   "en": "Download Models in Settings",
-  "where": "OnboardingView.swift:1170",
+  "where": "OnboardingView.swift:1174",
   "id": "52d19350"
  },
  {
   "zh": "新增 Cohere Transcribe 2.0 转录模型",
   "en": "New: Cohere Transcribe 2.0 Speech Models",
-  "where": "OnboardingView.swift:1190",
+  "where": "OnboardingView.swift:1194",
   "id": "b69e82f3"
  },
  {
   "zh": "可以在「设置 → 语音识别模型」中下载。",
   "en": "Download them in Settings → Speech Recognition Models.",
-  "where": "OnboardingView.swift:1214",
+  "where": "OnboardingView.swift:1218",
   "id": "49acb21f"
  },
  {

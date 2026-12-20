@@ -104,6 +104,7 @@ Ready-to-use metadata, localized App Store copy (11 languages), privacy audit, a
   电影字幕模式——你的物理外挂字幕板
   • 桌前与客厅外挂字幕：把 iPhone 横置在电脑屏幕前，或将 iPad 放在客厅茶几电视前，即可化身黑白高对比、全屏防误触的双语外挂字幕板，配合视频与会议一目了然。
   • iPad 分屏协同：支持 iPad 分屏模式，左侧 3/4 畅快播放视频，右侧 1/4 独立运行电影字幕模式，看片学习两不误。
+  • 画中画边看边译：在 Glose 实时转录界面转录电影字幕，其他播放器以画中画浮在上方，边播放边转录翻译。
 
   离线会议 AI 与多模态视觉本地大模型
   • 离线会议 AI 助手：转录开始后即可在不联网的环境下实时梳理重点、提炼行动项并多轮追问会议内容。
@@ -524,7 +525,7 @@ All App Store posters are generated in warm modern editorial style by `Scripts/g
 | Slot | iPhone (`1320 × 2868`) | iPad (`2752 × 2064`) |
 | --- | --- | --- |
 | **01** | `01_cinema_desk.png` — Horizontal iPhone physical subtitle board in front of laptop | `01_cinema_livingroom.png` — Landscape iPad physical subtitle board in front of living-room TV |
-| **02** | `02_video_dynamic_island.png` — Watching video on iPhone with live translation in Dynamic Island | `02_ipad_splitview.png` — iPad Split View: 3/4 video player + 1/4 Glose Cinema subtitles |
+| **02** | `02_live_pip.png` — 实时转录界面转录电影字幕，手机上半部分是其他播放器的画中画窗口（边播放边转录翻译） | `02_ipad_splitview.png` — iPad Split View: 3/4 video player + 1/4 Glose Cinema subtitles |
 | **03** | `03_offline_meeting_ai.png` — Completely offline live meeting transcription & Qwen AI summary | `03_offline_meeting_ipad.png` — Side-by-side completely offline meeting transcription & Qwen AI summary |
 | **04** | `04_local_llm_vision.png` — Full offline local AI chat & photo OCR menu translation via Qwen Vision | `04_vision_chat_ipad.png` — Offline local AI workspace & photo OCR translation via Qwen Vision |
 | **05** | `05_ondevice_models.png` — Apple Speech & Translate + on-device NVIDIA Nemotron, Hy-MT & Qwen | `05_ondevice_models_ipad.png` — Apple native + tuned NVIDIA Nemotron, Hy-MT & Qwen local models |

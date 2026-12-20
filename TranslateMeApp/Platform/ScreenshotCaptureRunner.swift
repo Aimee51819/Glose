@@ -948,17 +948,13 @@ enum ScreenshotCaptureRunner {
                 )
                 }
 
-                if want("dynamic_island") {
-                // 2. Real SwiftUI Dynamic Island Expanded Pill (transparent outside black capsule)
-                await snapshot(
-                    view: DemoDynamicIslandBanner(translatedText: sc.islandTrans, isRTL: appLang.isRTL),
-                    size: CGSize(width: 396, height: 134),
-                    safeArea: .zero,
-                    sizeClass: .compact,
-                    lang: appLang,
-                    opaque: false,
-                    to: langDir.appendingPathComponent("dynamic_island.png")
-                )
+                if want("live_movie") {
+                // 2. Live transcription of a movie (system audio, hybrid Transcribe 2.0 Nano): the poster lays
+                // another player's Picture-in-Picture window over the top half.
+                ScreenshotCaptureDriver.shared.pushedRecord = nil
+                setTab(.live)
+                configureLiveMovie(session: session, lang: appLang, sc: sc)
+                await captureLiveWindow(to: langDir.appendingPathComponent("live_movie.png"))
                 }
 
                 if want("offline_meeting") {
@@ -1218,6 +1214,25 @@ enum ScreenshotCaptureRunner {
             loadedLocalModel: .hyMT3,
             lines: cinemaLines(sc, extended: extended, translation: false),
             translations: cinemaLines(sc, extended: extended, translation: true)
+        ))
+    }
+
+    private static func configureLiveMovie(session: TranslateSession, lang: AppLanguage, sc: ScenarioCopy) {
+        var s = Settings()
+        s.uiLanguage = lang
+        s.audioSource = .systemAudio
+        s.asrEngine = .cohereNano
+        s.hybridSpeech = true
+        s.speechLocale = sc.speechLocale
+        s.translatorCategory = .apple
+        s.targetLanguage = sc.targetLang
+        session.applyScreenshotDemo(ScreenshotDemoState(
+            settings: s,
+            isRecording: true,
+            elapsedSeconds: 862,
+            loadedLocalModel: nil,
+            lines: cinemaLines(sc, extended: true, translation: false),
+            translations: cinemaLines(sc, extended: true, translation: true)
         ))
     }
 
@@ -1558,44 +1573,4 @@ private struct ScreenshotSplitArchiveHost: View {
 }
 
 /// Real SwiftUI expanded Dynamic Island view using pure black capsule and crisp live translation typography.
-private struct DemoDynamicIslandBanner: View {
-    let translatedText: String
-    let isRTL: Bool
-    private let jadeAccent = Color(red: 0.17, green: 0.80, blue: 0.63)
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "translate")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(jadeAccent)
-                Text("Glose")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.white)
-                Text("AI")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(jadeAccent)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(jadeAccent.opacity(0.18), in: Capsule())
-                Spacer()
-                Text("14:22")
-                    .font(.caption2.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.75))
-            }
-
-            Text(translatedText)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .lineSpacing(3)
-                .lineLimit(3)
-                .multilineTextAlignment(isRTL ? .trailing : .leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .background(Color.black, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
-    }
-}
 #endif
