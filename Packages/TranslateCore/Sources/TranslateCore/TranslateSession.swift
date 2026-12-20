@@ -107,7 +107,8 @@ public final class TranslateSession: ObservableObject {
         didSet {
             applyAutoLanguageRules(oldValue)
             enforceGPUSpeechExclusivity(oldValue)
-            if settings.advancedMonitor != oldValue.advancedMonitor { PerfLog.shared.liveMonitoring = settings.advancedMonitor }
+            if settings.savePerfRecords != oldValue.savePerfRecords { PerfLog.shared.enabled = settings.savePerfRecords }
+            if settings.perfRetentionDays != oldValue.perfRetentionDays { PerfLog.shared.retentionDays = settings.perfRetentionDays }
             // Choosing a model again gives it another chance after repeated load failures.
             if settings.asrEngine != oldValue.asrEngine { ModelLoadFailures.reset(Self.loadKey(settings.asrEngine)) }
             if settings.localTranslationModel != oldValue.localTranslationModel { ModelLoadFailures.reset(settings.localTranslationModel.rawValue) }
@@ -451,7 +452,8 @@ public final class TranslateSession: ObservableObject {
         }
         L10n.current = self.settings.resolvedLanguage
         ModelLoadFailures.onBlocked = { [weak self] message in self?.modelLoadBlockedAlert = message }
-        PerfLog.shared.liveMonitoring = self.settings.advancedMonitor
+        PerfLog.shared.enabled = self.settings.savePerfRecords
+        PerfLog.shared.retentionDays = self.settings.perfRetentionDays
 
         if !isScreenshotDemoMode {
             Task {

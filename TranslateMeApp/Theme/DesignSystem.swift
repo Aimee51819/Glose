@@ -1013,7 +1013,7 @@ final class ThermalMonitor: ObservableObject {
     }
 }
 
-/// Small temperature icon beside the memory tag; with the advanced monitor on, tapping opens the monitor.
+/// Small temperature icon beside the memory tag; tapping opens the system monitor.
 struct ThermalStatusIcon: View {
     @ObservedObject var session: TranslateSession
     @ObservedObject private var thermal = ThermalMonitor.shared
@@ -1027,15 +1027,9 @@ struct ThermalStatusIcon: View {
             .padding(.vertical, 3.5)
             .background(Color.elevatedSurface.opacity(0.85), in: Capsule())
             .accessibilityLabel(PerfRecord.thermalTitle(thermal.state.rawValue, in: session.lang))
-        Group {
-            if session.settings.advancedMonitor {
-                Button { showMonitor = true } label: { icon }
-                    .buttonStyle(.plain)
-            } else {
-                icon
-            }
-        }
-        .sheet(isPresented: $showMonitor) {
+        Button { showMonitor = true } label: { icon }
+            .buttonStyle(.plain)
+            .sheet(isPresented: $showMonitor) {
             SystemMonitorSheet(session: session)
                 .presentationDetents([.medium, .large])
         }

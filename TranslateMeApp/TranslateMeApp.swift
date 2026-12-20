@@ -44,7 +44,6 @@ struct TranslateMeApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        PerfLog.shared.enabled = AppEnvironment.isTestBuild
         #if DEBUG
         // `--debug-cold-metal-cache`: drop compiled Metal shader caches, as on a fresh install (launch-watchdog test).
         if ProcessInfo.processInfo.arguments.contains("--debug-cold-metal-cache"),

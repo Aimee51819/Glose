@@ -349,12 +349,6 @@ struct SettingsView: View {
                         Label("开发者：重新显示升级欢迎页", systemImage: "sparkles")
                             .foregroundStyle(.orange)
                     }
-                    NavigationLink {
-                        PerfLogView(lang: l)
-                    } label: {
-                        Label("开发者：性能记录", systemImage: "chart.bar.doc.horizontal")
-                            .foregroundStyle(.orange)
-                    }
                 }
 
                 // Collapsed Advanced Settings inside General & About
@@ -368,14 +362,28 @@ struct SettingsView: View {
                     .padding(.vertical, 2)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Toggle(tr("高级监控", en: "Advanced Monitor", in: l),
-                               isOn: $session.settings.advancedMonitor)
+                        Toggle(tr("保存性能记录", en: "Save Performance Records", in: l),
+                               isOn: $session.settings.savePerfRecords)
                             .font(.subheadline)
-                        Text(tr("打开后，点击实时界面上的温度图标，可以查看详细的系统状态、识别次数、耗时和实时计算占用。",
-                                en: "Tap the temperature icon on the live screen for detailed system status, recognition passes, timing and real-time compute.",
+                        Text(tr("记录每次转录和 AI 调用的温度、内存、识别次数、耗时和实时计算占用，只保存在本机，对系统几乎没有负担。点击实时界面上的温度图标可以随时查看当前状态。",
+                                en: "Records heat, memory, recognition passes, timing and compute for every transcription and AI call, on this device only, at almost no cost. Tap the temperature icon on the live screen for the current status anytime.",
                                 in: l))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                    }
+                    if session.settings.savePerfRecords {
+                        Picker(tr("记录保留时间", en: "Keep Records For", in: l), selection: $session.settings.perfRetentionDays) {
+                            ForEach([1, 3, 7, 14, 30], id: \.self) { days in
+                                Text(trf("{0} 天", en: "{0} days", "\(days)", in: l)).tag(days)
+                            }
+                        }
+                        .font(.subheadline)
+                    }
+                    NavigationLink {
+                        PerfLogView(lang: l)
+                    } label: {
+                        Label(tr("性能记录", en: "Performance Records", in: l), systemImage: "chart.bar.doc.horizontal")
+                            .font(.subheadline)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {

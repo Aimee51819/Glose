@@ -1190,9 +1190,10 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Clean transcript (Transcribe 2.0's clean style): fillers, repetitions and false starts are dropped from
     /// what a whole-utterance model writes (hybrid refining, live and file transcription). Off = verbatim.
     public var cleanTranscript: Bool = false
-    /// Advanced monitor: tapping the temperature icon on the live screen opens detailed system and
-    /// recognition stats (passes, timing, real-time compute).
-    public var advancedMonitor: Bool = false
+    /// Keep performance records of transcriptions and AI calls (Settings → Advanced); older ones are
+    /// deleted after `perfRetentionDays`. The live monitor works either way.
+    public var savePerfRecords: Bool = true
+    public var perfRetentionDays: Int = 7
     /// Advanced, for every speech model that runs on the GPU (iOS forbids GPU work in the background): in the
     /// background Apple Speech takes over when its on-device pack is installed. Off, or without the pack,
     /// recognition pauses while recording continues, and the GPU model transcribes the gap on return.
@@ -1241,7 +1242,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, hybridSpeech, cleanTranscript, advancedMonitor, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, hybridSpeech, cleanTranscript, savePerfRecords, perfRetentionDays, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1312,7 +1313,8 @@ public struct Settings: Codable, Equatable, Sendable {
         forceEaseOffWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .forceEaseOffWhenCritical) ?? true
         hybridSpeech = try c.decodeIfPresent(Bool.self, forKey: .hybridSpeech) ?? false
         cleanTranscript = try c.decodeIfPresent(Bool.self, forKey: .cleanTranscript) ?? false
-        advancedMonitor = try c.decodeIfPresent(Bool.self, forKey: .advancedMonitor) ?? false
+        savePerfRecords = try c.decodeIfPresent(Bool.self, forKey: .savePerfRecords) ?? true
+        perfRetentionDays = try c.decodeIfPresent(Int.self, forKey: .perfRetentionDays) ?? 7
         gpuSpeechBackgroundAppleTakeover = try c.decodeIfPresent(Bool.self, forKey: .gpuSpeechBackgroundAppleTakeover) ?? true
         appleFallbackWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .appleFallbackWhenCritical) ?? true
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
@@ -1366,7 +1368,8 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(forceEaseOffWhenCritical, forKey: .forceEaseOffWhenCritical)
         try c.encode(hybridSpeech, forKey: .hybridSpeech)
         try c.encode(cleanTranscript, forKey: .cleanTranscript)
-        try c.encode(advancedMonitor, forKey: .advancedMonitor)
+        try c.encode(savePerfRecords, forKey: .savePerfRecords)
+        try c.encode(perfRetentionDays, forKey: .perfRetentionDays)
         try c.encode(gpuSpeechBackgroundAppleTakeover, forKey: .gpuSpeechBackgroundAppleTakeover)
         try c.encode(appleFallbackWhenCritical, forKey: .appleFallbackWhenCritical)
         try c.encode(llmProfiles, forKey: .llmProfiles)

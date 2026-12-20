@@ -3,7 +3,8 @@ import Foundation
 import UIKit
 #endif
 
-/// Test builds (Xcode debug, TestFlight): records every transcription and AI call — device heat over time,
+/// Records every transcription and AI call (Settings → Advanced → Save Performance Records; kept for a set number
+/// of days) — device heat over time,
 /// battery, memory, recognition passes and their timing, translation latency, events — so models can be
 /// compared from everyday use. Off (and invisible) in App Store builds.
 public struct PerfRecord: Codable, Identifiable, Equatable, Sendable {
@@ -161,25 +162,15 @@ final class PerfCounters: @unchecked Sendable {
 public final class PerfLog: ObservableObject {
     public static let shared = PerfLog()
 
-    /// Set by the app at launch for test builds only.
-    public var enabled = false {
-        didSet {
-            #if canImport(UIKit)
-            if enabled { UIDevice.current.isBatteryMonitoringEnabled = true }
-            #endif
-        }
-    }
+    /// Keep finished records (Settings.savePerfRecords). The running transcription is always tracked, for the
+    /// live monitor: sampling every 5 s and a counter per recognition pass cost next to nothing.
+    public var enabled = true
     @Published public private(set) var records: [PerfRecord] = []
-    /// Advanced monitor (Settings): track the running transcription for the live monitor in every build;
-    /// records are only kept in test builds (`enabled`).
-    public var liveMonitoring = false {
-        didSet {
-            #if canImport(UIKit)
-            if liveMonitoring { UIDevice.current.isBatteryMonitoringEnabled = true }
-            #endif
-        }
+    /// Records older than this many days are deleted (Settings.perfRetentionDays).
+    public var retentionDays = 7 {
+        didSet { if retentionDays != oldValue { prune() } }
     }
-    private var tracking: Bool { enabled || liveMonitoring }
+    private var tracking: Bool { true }
 
     private struct Session {
         var kind: PerfRecord.Kind
@@ -232,6 +223,20 @@ public final class PerfLog: ObservableObject {
     private init() {
         if let data = try? Data(contentsOf: fileURL), let list = try? JSONDecoder().decode([PerfRecord].self, from: data) {
             records = list
+        }
+        #if canImport(UIKit)
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        #endif
+        prune()
+    }
+
+    /// Deletes records older than `retentionDays`.
+    public func prune() {
+        let cutoff = Date().addingTimeInterval(-Double(max(1, retentionDays)) * 86_400)
+        let kept = records.filter { $0.startedAt >= cutoff }
+        if kept.count != records.count {
+            records = kept
+            save()
         }
     }
 
