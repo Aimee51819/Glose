@@ -189,16 +189,12 @@ struct SettingsView: View {
                         Label(src.title(in: l), systemImage: src.symbolName).tag(src)
                     }
                 }
-                Picker(tr("默认转录引擎", en: "ASR Engine", in: l), selection: $session.settings.liveSpeechChoice) {
-                    ForEach(session.liveSpeechChoices) { choice in
-                        Text(choice.title(in: l)).tag(choice)
+                Picker(tr("默认转录引擎", en: "ASR Engine", in: l), selection: $session.settings.asrEngine) {
+                    ForEach(ASREngine.selectableCases) { engine in
+                        Text(engine.title(in: l)).tag(engine)
                     }
                 }
-                if session.settings.hybridEnabled {
-                    Text(tr("复合模式：Apple 语音实时转录，每句说完后用所选模型重新识别并替换这一句。", en: "Hybrid: Apple Speech transcribes live; each finished sentence is re-transcribed by the chosen model and replaced.", in: l))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                HybridModeToggle(session: session, lang: l)
                 if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
                     CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                 }

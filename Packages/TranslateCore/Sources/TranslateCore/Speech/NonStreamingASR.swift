@@ -100,6 +100,8 @@ public enum NonStreamingASR {
     /// (true) — not at a pause (speech end) or a forced length cut (false).
     public typealias Commit = @Sendable (Double, Bool) async -> Void
     public typealias Notice = @Sendable (String) async -> Void
+    /// Speech (re)starts at this audio time: the VAD / level onset of a new segment.
+    public typealias Activity = @Sendable (Double) async -> Void
     /// Bytes per second of 16 kHz mono PCM16.
     static let rate = 32000
 
@@ -227,7 +229,7 @@ public enum NonStreamingASR {
     /// word followed by a gap — never right after sentence punctuation at a short gap (a provisional period).
     /// `silence(from, to)` is the longest VAD non-speech run (s) between two window times.
     static func wordCut(_ result: Result, previous: [Result.Word], duration: Double,
-                        silence: (Double, Double) -> Double) -> WordCut? {
+                        silence: ((Double, Double) -> Double)?) -> WordCut? {
         let words = result.words.filter { !key($0.word).isEmpty }
         guard words.count > 1, !previous.isEmpty, let located = locate(words, in: result.text) else { return nil }
         var agreed = 0
@@ -244,14 +246,18 @@ public enum NonStreamingASR {
             guard word.end >= 0.6, word.end <= duration - unstableTail, next.start < duration - 0.32,
                   next.start >= word.end, located.spans[k].lowerBound == located.spans[k - 1].upperBound
             else { continue }
-            let gap = max(next.start - word.end, silence(word.end, next.start))
+            // VAD silence around the boundary (word times may be off by a few hundred ms).
+            let vad = silence?(max(0, word.end - 0.3), min(duration, next.start + 0.3))
+            let gap = max(next.start - word.end, vad ?? 0)
             guard gap >= minWordGap else { continue }
             let end = pieceEnd(result.text, located, letters: located.spans[k - 1].upperBound)
             let head = String(result.text[..<end]).clean
             guard key(head).count >= 2 else { continue }
             let boundary = (word.end + next.start) / 2
             let isSentence = complete(head)
-            if isSentence && gap < minSentenceGap { continue }
+            // A sentence ends only at a pause the VAD measured (word-time gaps alone can be inflated: Chinese
+            // timings skip characters); without VAD, the word gap.
+            if isSentence && (vad ?? gap) < minSentenceGap { continue }
             let piece = WordCut(head: head, tail: String(result.text[end...]).clean, bytes: Int(boundary * 16000) * 2,
                                 sentence: isSentence,
                                 tailWords: words[k...].map {
@@ -265,7 +271,8 @@ public enum NonStreamingASR {
 
     public static func run(_ frames: AsyncStream<AudioFrame>, profile: Profile?, automatic: Bool,
                     emit: @escaping TranscriptEmit, commit: @escaping Commit,
-                    warn: @escaping Notice = { _ in }, infer: Infer) async throws {
+                    warn: @escaping Notice = { _ in }, speech: @escaping Activity = { _ in },
+                    infer: Infer) async throws {
         guard let profile else {
             return try await transcribeFile(frames, emit: emit, commit: commit, infer: infer)
         }
@@ -417,6 +424,7 @@ public enum NonStreamingASR {
             if !active {
                 active = true
                 start = max(0, frame.start - Double(pcm.count) / Double(rate))
+                await speech(frame.start)
             }
             pcm.append(frame.data)
             quiet = voiced ? 0 : quiet + frame.data.count
@@ -455,7 +463,7 @@ public enum NonStreamingASR {
             let align = profile.wordTimestamps && pcm.count >= rate
             let result = try await decode(align)
             if align, let piece = Self.wordCut(result, previous: previousWords, duration: Double(pcm.count) / Double(rate),
-                                               silence: silence) {
+                                               silence: detector == nil ? nil : silence) {
                 let headStart = start
                 let seconds = Double(piece.bytes) / Double(rate)
                 start += seconds

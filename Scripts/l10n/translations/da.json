@@ -583,5 +583,6 @@
  "cdc9074e": "Automatisk sprogregistrering kræver først en anden talemodel (Nemotron 3.5 eller Transcribe 2.0).",
  "c1963917": "{0} understøtter ikke dette sprog; hybridtilstand bruger kun Apple Speech.",
  "05a897af": "Rent transskript",
- "8ac68335": "Fjerner fyldord som “øh” og “æh”, gentagelser og falske starter."
+ "8ac68335": "Fjerner fyldord som “øh” og “æh”, gentagelser og falske starter.",
+ "20773386": "Hybridtilstand"
 }

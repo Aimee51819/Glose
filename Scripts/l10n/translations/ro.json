@@ -583,5 +583,6 @@
  "cdc9074e": "Detectarea automată a limbii necesită mai întâi un alt model vocal (Nemotron 3.5 sau Transcribe 2.0).",
  "c1963917": "{0} nu acceptă această limbă; modul hibrid folosește doar Apple Speech.",
  "05a897af": "Transcriere curată",
- "8ac68335": "Elimină cuvintele de umplutură precum „ăă” și „hmm”, repetițiile și începuturile greșite."
+ "8ac68335": "Elimină cuvintele de umplutură precum „ăă” și „hmm”, repetițiile și începuturile greșite.",
+ "20773386": "Mod hibrid"
 }

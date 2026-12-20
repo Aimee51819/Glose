@@ -583,5 +583,6 @@
  "cdc9074e": "La detección automática de idioma necesita antes otro modelo de voz (Nemotron 3.5 o Transcribe 2.0).",
  "c1963917": "{0} no admite este idioma; el modo híbrido solo usa Apple Speech.",
  "05a897af": "Transcripción limpia",
- "8ac68335": "Quita muletillas como «eh» y «mmm», repeticiones y falsos comienzos."
+ "8ac68335": "Quita muletillas como «eh» y «mmm», repeticiones y falsos comienzos.",
+ "20773386": "Modo híbrido"
 }

@@ -583,5 +583,6 @@
  "cdc9074e": "A detecção automática de idioma precisa primeiro de outro modelo de fala (Nemotron 3.5 ou Transcribe 2.0).",
  "c1963917": "{0} não oferece suporte a este idioma; o modo híbrido usa apenas Apple Voz.",
  "05a897af": "Transcrição limpa",
- "8ac68335": "Remove palavras de preenchimento como “hã” e “hum”, repetições e recomeços."
+ "8ac68335": "Remove palavras de preenchimento como “hã” e “hum”, repetições e recomeços.",
+ "20773386": "Modo híbrido"
 }

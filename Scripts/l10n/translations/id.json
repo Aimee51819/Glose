@@ -583,5 +583,6 @@
  "cdc9074e": "Deteksi bahasa otomatis memerlukan model ucapan lain terlebih dahulu (Nemotron 3.5 atau Transcribe 2.0).",
  "c1963917": "{0} tidak mendukung bahasa ini; mode hibrida hanya memakai Apple Speech.",
  "05a897af": "Transkrip bersih",
- "8ac68335": "Menghapus kata pengisi seperti “eh” dan “hmm”, pengulangan, dan awal yang salah."
+ "8ac68335": "Menghapus kata pengisi seperti “eh” dan “hmm”, pengulangan, dan awal yang salah.",
+ "20773386": "Mode hibrida"
 }

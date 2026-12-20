@@ -583,5 +583,6 @@
  "cdc9074e": "Il rilevamento automatico della lingua richiede prima un altro modello vocale (Nemotron 3.5 o Transcribe 2.0).",
  "c1963917": "{0} non supporta questa lingua; la modalità ibrida usa solo Apple Voce.",
  "05a897af": "Trascrizione pulita",
- "8ac68335": "Rimuove intercalari come «ehm» e «cioè», ripetizioni e false partenze."
+ "8ac68335": "Rimuove intercalari come «ehm» e «cioè», ripetizioni e false partenze.",
+ "20773386": "Modalità ibrida"
 }

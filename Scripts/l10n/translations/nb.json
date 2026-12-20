@@ -583,5 +583,6 @@
  "cdc9074e": "Automatisk språkgjenkjenning krever først en annen talemodell (Nemotron 3.5 eller Transcribe 2.0).",
  "c1963917": "{0} støtter ikke dette språket; hybridmodus bruker bare Apple Speech.",
  "05a897af": "Ren transkripsjon",
- "8ac68335": "Fjerner fyllord som «øh» og «æh», gjentakelser og falske starter."
+ "8ac68335": "Fjerner fyllord som «øh» og «æh», gjentakelser og falske starter.",
+ "20773386": "Hybridmodus"
 }

@@ -679,7 +679,9 @@ struct ASRModelStatusPill: View {
         switch session.settings.asrEngine {
         case .apple: return "Apple"
         case .nemotron: return "Nemotron"
-        default: return session.settings.asrEngine.nonStreamingModel?.info.displayName ?? ""
+        default:
+            let name = session.settings.asrEngine.nonStreamingModel?.info.displayName ?? ""
+            return session.settings.hybridEnabled ? "Hyper " + name : name
         }
     }
 
@@ -748,12 +750,13 @@ struct ASRSettingsSheet: View {
         NavigationStack {
             Form {
                 Section(tr("语音识别引擎", en: "Speech Recognition Engine", in: l)) {
-                    Picker(tr("识别模型", en: "ASR Model", in: l), selection: $session.settings.liveSpeechChoice) {
-                        ForEach(session.liveSpeechChoices) { choice in
-                            Text(choice.title(in: l)).tag(choice)
+                    Picker(tr("识别模型", en: "ASR Model", in: l), selection: $session.settings.asrEngine) {
+                        ForEach(ASREngine.selectableCases) { engine in
+                            Text(engine.title(in: l)).tag(engine)
                         }
                     }
                     .disabled(session.isRecording)
+                    HybridModeToggle(session: session, lang: l)
                     if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
                         CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                     }

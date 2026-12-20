@@ -504,7 +504,7 @@ struct CaptionsStageView: View {
                                  : tr("仅转录", en: "Off", in: l))
                     Text(hasTranslation
                          ? LanguageCatalog.targetTitle(session.settings.targetLanguage, in: l)
-                         : session.settings.liveSpeechChoice.title(in: l))
+                         : session.settings.liveEngineTitle(in: l))
                         .font(.headline)
                         .auroraForeground()
                         .lineLimit(1)
@@ -548,5 +548,36 @@ struct CleanTranscriptToggle: View {
             }
         }
         .tint(.jade)
+    }
+}
+
+/// Hybrid mode of the selected whole-utterance model (Transcribe 2.0 Nano / 2.0): offered when Apple Speech can
+/// transcribe the speech language on-device (its pack installed).
+struct HybridModeToggle: View {
+    @ObservedObject var session: TranslateSession
+    let lang: AppLanguage
+    @State private var appleReady = false
+
+    var body: some View {
+        let engine = session.settings.asrEngine
+        let locale = session.settings.speechLocale
+        Group {
+            if engine.isHybridRefiner && appleReady {
+                Toggle(isOn: $session.settings.hybridSpeech) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tr("复合模式", en: "Hybrid Mode", in: lang))
+                        Text(tr("复合模式：Apple 语音实时转录，每句说完后用所选模型重新识别并替换这一句。", en: "Hybrid: Apple Speech transcribes live; each finished sentence is re-transcribed by the chosen model and replaced.", in: lang))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .tint(.jade)
+                .disabled(session.isRecording)
+            }
+        }
+        .task(id: "\(engine.rawValue)|\(locale)") {
+            guard engine.isHybridRefiner, locale != "auto" else { appleReady = false; return }
+            if case .installed = await AppleSpeechASR.packState(for: locale) { appleReady = true } else { appleReady = false }
+        }
     }
 }

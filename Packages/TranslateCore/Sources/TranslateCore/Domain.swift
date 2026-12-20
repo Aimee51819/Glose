@@ -105,28 +105,6 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
     public func restrictionNote(in lang: AppLanguage) -> String? { spec.restriction?.localized(lang) }
 }
 
-/// A live speech choice in the pickers: one engine, or hybrid mode (Apple Speech live, each finished sentence
-/// re-transcribed by a whole-utterance model).
-public enum LiveSpeechChoice: Hashable, Identifiable, Sendable {
-    case engine(ASREngine)
-    case hybrid(ASREngine)
-
-    public var id: String {
-        switch self {
-        case .engine(let engine): return engine.rawValue
-        case .hybrid(let refiner): return "hybrid." + refiner.rawValue
-        }
-    }
-
-    public func title(in lang: AppLanguage) -> String {
-        switch self {
-        case .engine(let engine): return engine.title(in: lang)
-        case .hybrid(let refiner):
-            return trf("复合模式 · Apple + {0}", en: "Hybrid · Apple + {0}", refiner.title(in: lang), in: lang)
-        }
-    }
-}
-
 public enum AudioInputSource: String, Codable, CaseIterable, Identifiable, Sendable {
     case microphone
     case systemAudio
@@ -1205,10 +1183,10 @@ public struct Settings: Codable, Equatable, Sendable {
     /// Advanced: ease off anyway at critical heat (iOS `thermalState == .critical`), even with
     /// `adaptivePerformance` off. On by default.
     public var forceEaseOffWhenCritical: Bool = true
-    /// Hybrid mode: Apple Speech transcribes live; each sentence it finishes is re-transcribed once by
-    /// `hybridRefiner` (a whole-utterance model, see ModelSpecs `hybridRefiner`) and replaced.
+    /// Hybrid mode of a whole-utterance model (ModelSpecs `hybridRefiner`: Transcribe 2.0 Nano / 2.0): Apple
+    /// Speech transcribes live; each sentence it finishes is re-transcribed once by the selected model and
+    /// replaced. Offered when Apple Speech can transcribe the language on-device.
     public var hybridSpeech: Bool = false
-    public var hybridRefiner: ASREngine = .cohereNano
     /// Clean transcript (Transcribe 2.0's clean style): fillers, repetitions and false starts are dropped from
     /// what a whole-utterance model writes (hybrid refining, live and file transcription). Off = verbatim.
     public var cleanTranscript: Bool = false
@@ -1221,35 +1199,22 @@ public struct Settings: Codable, Equatable, Sendable {
     /// the device cools down.
     public var appleFallbackWhenCritical: Bool = true
 
-    /// Hybrid mode is selected (it runs on Apple Speech).
-    public var hybridEnabled: Bool { hybridSpeech && asrEngine == .apple }
-    /// The whole-utterance model live transcription uses: the engine itself, or the hybrid refiner.
-    public var liveNonStreamingEngine: ASREngine? {
-        hybridEnabled ? hybridRefiner : (asrEngine.isNonStreaming ? asrEngine : nil)
-    }
-    /// A GPU speech model runs during live transcription (as the engine, or as the hybrid refiner).
-    public var liveSpeechUsesGPU: Bool { liveNonStreamingEngine?.usesGPU ?? false }
+    /// Hybrid mode is on for the selected model.
+    public var hybridEnabled: Bool { hybridSpeech && asrEngine.isHybridRefiner }
+    /// The whole-utterance model live transcription uses.
+    public var liveNonStreamingEngine: ASREngine? { asrEngine.isNonStreaming ? asrEngine : nil }
+    /// A GPU speech model runs during live transcription.
+    public var liveSpeechUsesGPU: Bool { asrEngine.usesGPU }
     /// Clean transcript applies: the setting is on and a model with the clean style writes the text.
     public var cleanTranscriptActive: Bool {
         cleanTranscript && (liveNonStreamingEngine?.supportsCleanTranscript ?? false)
     }
     /// Live text is revisable whole-utterance output (held pieces, previews of the open window).
-    public var revisableLiveText: Bool { asrEngine.isNonStreaming || hybridEnabled }
+    public var revisableLiveText: Bool { asrEngine.isNonStreaming }
 
-    /// The live speech choice of the pickers: an engine, or hybrid mode with its refiner.
-    public var liveSpeechChoice: LiveSpeechChoice {
-        get { hybridEnabled ? .hybrid(hybridRefiner) : .engine(asrEngine) }
-        set {
-            switch newValue {
-            case .engine(let engine):
-                asrEngine = engine
-                hybridSpeech = false
-            case .hybrid(let refiner):
-                asrEngine = .apple
-                hybridSpeech = true
-                hybridRefiner = refiner
-            }
-        }
+    /// The live model's name for the top bar: "Hyper " in front in hybrid mode.
+    public func liveEngineTitle(in lang: AppLanguage) -> String {
+        hybridEnabled ? "Hyper " + asrEngine.title(in: lang) : asrEngine.title(in: lang)
     }
 
     /// Heat-aware easing is active right now.
@@ -1273,7 +1238,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case cinemaFontSize, cinemaDarkTheme, cinemaShowOriginal, cinemaLandscapeOnPhone
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
-        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, hybridSpeech, hybridRefiner, cleanTranscript, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
+        case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, hybridSpeech, cleanTranscript, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
         // Legacy keys for smooth migration
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
@@ -1343,7 +1308,6 @@ public struct Settings: Codable, Equatable, Sendable {
         adaptivePerformance = try c.decodeIfPresent(Bool.self, forKey: .adaptivePerformance) ?? false
         forceEaseOffWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .forceEaseOffWhenCritical) ?? true
         hybridSpeech = try c.decodeIfPresent(Bool.self, forKey: .hybridSpeech) ?? false
-        hybridRefiner = try c.decodeIfPresent(ASREngine.self, forKey: .hybridRefiner) ?? .cohereNano
         cleanTranscript = try c.decodeIfPresent(Bool.self, forKey: .cleanTranscript) ?? false
         gpuSpeechBackgroundAppleTakeover = try c.decodeIfPresent(Bool.self, forKey: .gpuSpeechBackgroundAppleTakeover) ?? true
         appleFallbackWhenCritical = try c.decodeIfPresent(Bool.self, forKey: .appleFallbackWhenCritical) ?? true
@@ -1397,7 +1361,6 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(adaptivePerformance, forKey: .adaptivePerformance)
         try c.encode(forceEaseOffWhenCritical, forKey: .forceEaseOffWhenCritical)
         try c.encode(hybridSpeech, forKey: .hybridSpeech)
-        try c.encode(hybridRefiner, forKey: .hybridRefiner)
         try c.encode(cleanTranscript, forKey: .cleanTranscript)
         try c.encode(gpuSpeechBackgroundAppleTakeover, forKey: .gpuSpeechBackgroundAppleTakeover)
         try c.encode(appleFallbackWhenCritical, forKey: .appleFallbackWhenCritical)

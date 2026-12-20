@@ -583,5 +583,6 @@
  "cdc9074e": "Az automatikus nyelvfelismeréshez előbb egy másik beszédmodell kell (Nemotron 3.5 vagy Transcribe 2.0).",
  "c1963917": "A(z) {0} nem támogatja ezt a nyelvet; a hibrid mód csak az Apple Speechet használja.",
  "05a897af": "Tisztított átirat",
- "8ac68335": "Eltávolítja a töltelékszavakat, például „öö” és „hát”, az ismétléseket és a hibás kezdéseket."
+ "8ac68335": "Eltávolítja a töltelékszavakat, például „öö” és „hát”, az ismétléseket és a hibás kezdéseket.",
+ "20773386": "Hibrid mód"
 }

@@ -583,5 +583,6 @@
  "cdc9074e": "Automatická detekcia jazyka najprv vyžaduje iný model reči (Nemotron 3.5 alebo Transcribe 2.0).",
  "c1963917": "{0} tento jazyk nepodporuje; hybridný režim používa iba Apple Speech.",
  "05a897af": "Čistý prepis",
- "8ac68335": "Odstraňuje vycpávkové slová ako „ehm“ a „no“, opakovania a chybné začiatky."
+ "8ac68335": "Odstraňuje vycpávkové slová ako „ehm“ a „no“, opakovania a chybné začiatky.",
+ "20773386": "Hybridný režim"
 }

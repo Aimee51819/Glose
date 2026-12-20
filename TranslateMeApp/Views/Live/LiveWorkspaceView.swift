@@ -476,12 +476,13 @@ struct LiveQuickConfigSheet: View {
                     }
                     .disabled(session.isRecording)
 
-                    Picker(tr("转录引擎", en: "Engine", in: l), selection: $session.settings.liveSpeechChoice) {
-                        ForEach(session.liveSpeechChoices) { choice in
-                            Text(choice.title(in: l)).tag(choice)
+                    Picker(tr("转录引擎", en: "Engine", in: l), selection: $session.settings.asrEngine) {
+                        ForEach(ASREngine.selectableCases) { engine in
+                            Text(engine.title(in: l)).tag(engine)
                         }
                     }
                     .disabled(session.isRecording)
+                    HybridModeToggle(session: session, lang: l)
                     if session.settings.liveNonStreamingEngine?.supportsCleanTranscript == true {
                         CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                     }

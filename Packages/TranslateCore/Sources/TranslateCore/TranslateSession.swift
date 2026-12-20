@@ -754,14 +754,14 @@ public final class TranslateSession: ObservableObject {
     /// downloaded model that detects it with the lightest system load; choosing it while "auto" is set picks
     /// the device's language.
     private func applyAutoLanguageRules(_ old: Settings) {
-        let needsDetector = !settings.asrEngine.supportsAutoLanguage || settings.hybridEnabled
+        let needsDetector = !settings.asrEngine.supportsAutoLanguage
         guard settings.speechLocale == "auto", needsDetector else { return }
         if settings.speechLocale != old.speechLocale, let engine = ASREngine.installedAutoLanguageEngines.first {
-            settings.liveSpeechChoice = .engine(engine)
+            settings.asrEngine = engine
             noticeMessage = trf("自动识别语言：已改用 {0}（已下载的模型中系统压力最小）。",
                                 en: "Auto-detect: switched to {0} (the downloaded model with the lightest system load).",
                                 engine.title(in: lang), in: lang)
-        } else if settings.liveSpeechChoice != old.liveSpeechChoice || ASREngine.installedAutoLanguageEngines.isEmpty {
+        } else if settings.asrEngine != old.asrEngine || ASREngine.installedAutoLanguageEngines.isEmpty {
             settings.speechLocale = LanguageCatalog.deviceSpeechLocale
         }
     }
@@ -774,7 +774,7 @@ public final class TranslateSession: ObservableObject {
             Task {
                 let wasRecording = isRecording
                 if wasRecording { await stopRecording() }
-                settings.liveSpeechChoice = .engine(.apple)
+                settings.asrEngine = .apple
                 if settings.speechLocale == "auto" { settings.speechLocale = LanguageCatalog.deviceSpeechLocale }
                 if wasRecording { await startRecording() }
             }
@@ -782,7 +782,7 @@ public final class TranslateSession: ObservableObject {
         }
         cancelNemotronBackgroundPreload()
         guard nemotronLoadState != nil || isStartingOrStopping else {
-            settings.liveSpeechChoice = .engine(.apple)
+            settings.asrEngine = .apple
             return
         }
         startGeneration += 1
@@ -796,7 +796,7 @@ public final class TranslateSession: ObservableObject {
         }
         cleanupFailedStart()
         isStartingOrStopping = false
-        settings.liveSpeechChoice = .engine(.apple)
+        settings.asrEngine = .apple
         if settings.speechLocale == "auto" {
             settings.speechLocale = LanguageCatalog.deviceSpeechLocale
         }
@@ -825,13 +825,13 @@ public final class TranslateSession: ObservableObject {
             return
         }
 
-        if settings.speechLocale == "auto" && (!settings.asrEngine.supportsAutoLanguage || settings.hybridEnabled) {
+        if settings.speechLocale == "auto" && !settings.asrEngine.supportsAutoLanguage {
             // Apple Speech can't detect the language: the downloaded model that can, with the lightest load.
             guard let engine = ASREngine.installedAutoLanguageEngines.first else {
                 noticeMessage = tr("自动识别语言需要先下载其他语音识别模型（Nemotron 3.5 或 Transcribe 2.0）。", en: "Auto-detect needs another speech model first (Nemotron 3.5 or Transcribe 2.0).", in: lang)
                 return
             }
-            settings.liveSpeechChoice = .engine(engine)
+            settings.asrEngine = engine
         }
         if settings.asrEngine == .nemotron && !nemotron.isInstalled {
             noticeMessage = tr("请先在「设置」中下载 Nemotron 3.5 模型，或切换为 Apple 语音。", en: "Download Nemotron 3.5 in Settings first, or switch to Apple Speech.", in: lang)
@@ -903,7 +903,7 @@ public final class TranslateSession: ObservableObject {
 
         var snapshot = settings
         // Hybrid mode runs only with a refiner that's installed and transcribes this language.
-        snapshot.hybridSpeech = hybridRefinerReady(snapshot, notify: true) != nil
+        snapshot.hybridSpeech = await hybridReady(snapshot)
         let record = Record(
             title: "",
             start: Date(),
@@ -1114,7 +1114,7 @@ public final class TranslateSession: ObservableObject {
         }
         self.feedTask = ft
         startLiveASR(snapshot.asrEngine, snapshot: snapshot)
-        PerfLog.shared.beginTranscription(.liveTranscription, model: snapshot.liveSpeechChoice.title(in: lang),
+        PerfLog.shared.beginTranscription(.liveTranscription, model: snapshot.liveEngineTitle(in: lang),
                                           context: perfContext(snapshot, translate: true))
         handleThermalChange()     // already critically hot at the start
     }
@@ -1152,7 +1152,7 @@ public final class TranslateSession: ObservableObject {
         pendingLiveInput = nil
         liveRecognitionPaused = false
         activeLiveASREngine = engine
-        liveHybridRefiner = engine == .apple && snapshot.hybridSpeech ? snapshot.hybridRefiner : nil
+        liveHybridRefiner = engine.isHybridRefiner && snapshot.hybridSpeech ? engine : nil
         liveASRGeneration += 1
         let generation = liveASRGeneration
         var snapshot = snapshot
@@ -1166,11 +1166,7 @@ public final class TranslateSession: ObservableObject {
             do {
                 switch snapshot.asrEngine {
                 case .apple:
-                    if let refiner = self.liveHybridRefiner {
-                        try await self.runHybrid(frames: asrFrames, snapshot: snapshot, refiner: refiner, emit: emit)
-                    } else {
-                        try await AppleSpeechASR.run(frames: asrFrames, localeCode: snapshot.speechLocale, emit: emit)
-                    }
+                    try await AppleSpeechASR.run(frames: asrFrames, localeCode: snapshot.speechLocale, emit: emit)
                 case .nemotron:
                     try await self.nemotron.run(
                         frames: asrFrames,
@@ -1180,6 +1176,11 @@ public final class TranslateSession: ObservableObject {
                     )
                 default:
                     guard let model = snapshot.asrEngine.nonStreamingModel else { break }
+                    if let refiner = self.liveHybridRefiner {
+                        // Hybrid: Apple Speech live; the model (loading meanwhile) re-transcribes each sentence.
+                        try await self.runHybrid(frames: asrFrames, snapshot: snapshot, refiner: refiner, emit: emit)
+                        break
+                    }
                     try await self.loadNonStreamingModel(snapshot.asrEngine)
                     try await model.run(
                         frames: asrFrames,
@@ -1192,6 +1193,7 @@ public final class TranslateSession: ObservableObject {
                         commit: { [weak self] end, sentence in
                             await MainActor.run { self?.lastSegmentCommit = (end, sentence) }
                         },
+                        speech: { [weak self] time in await MainActor.run { self?.speechResumedAt = time } },
                         clean: snapshot.cleanTranscript && snapshot.asrEngine.supportsCleanTranscript,
                         emit: emit
                     )
@@ -1211,30 +1213,12 @@ public final class TranslateSession: ObservableObject {
     /// The refiner of the running hybrid recognizer (nil: not in hybrid mode).
     private var liveHybridRefiner: ASREngine?
 
-    /// Hybrid refiners that are installed (pickers offer hybrid mode only with one of them).
-    public var installedHybridRefiners: [ASREngine] {
-        ASREngine.allCases.filter { $0.isHybridRefiner && isSpeechEngineInstalled($0) }
-    }
-
-    /// Live speech choices for the pickers: every selectable engine, then hybrid mode with each installed
-    /// refiner (and the current choice, so a picker always shows it).
-    public var liveSpeechChoices: [LiveSpeechChoice] {
-        var choices = ASREngine.selectableCases.map(LiveSpeechChoice.engine) + installedHybridRefiners.map(LiveSpeechChoice.hybrid)
-        if !choices.contains(settings.liveSpeechChoice) { choices.append(settings.liveSpeechChoice) }
-        return choices
-    }
-
-    /// The refiner hybrid mode can use for these settings: selected, installed and transcribing the language.
-    private func hybridRefinerReady(_ s: Settings, notify: Bool) -> ASREngine? {
-        guard s.hybridEnabled, s.hybridRefiner.isHybridRefiner, isSpeechEngineInstalled(s.hybridRefiner) else { return nil }
-        guard s.speechLocale != "auto", s.hybridRefiner.supportsSpeechLocale(s.speechLocale) else {
-            if notify {
-                noticeMessage = trf("{0} 不支持这种语言，复合模式只使用 Apple 语音。", en: "{0} doesn't support this language; hybrid mode uses Apple Speech alone.",
-                                    s.hybridRefiner.title(in: lang), in: lang)
-            }
-            return nil
-        }
-        return s.hybridRefiner
+    /// Hybrid mode can run with these settings: on for a hybrid-capable model, a concrete language, and Apple
+    /// Speech's on-device pack for it installed (else the model runs alone).
+    private func hybridReady(_ s: Settings) async -> Bool {
+        guard s.hybridEnabled, s.speechLocale != "auto" else { return false }
+        if case .installed = await AppleSpeechASR.packState(for: s.speechLocale) { return true }
+        return false
     }
 
     /// Re-transcribing is skipped (Apple's text stays) for a GPU refiner in the background (no GPU work
@@ -1575,6 +1559,7 @@ public final class TranslateSession: ObservableObject {
         liveRecognitionPaused = false
         criticalAppleASRActive = false
         lastSegmentCommit = nil
+        speechResumedAt = nil
         liveHybridRefiner = nil
         criticalAppleTranslationActive = false
         livePartialTranslation = nil
@@ -1684,6 +1669,14 @@ public final class TranslateSession: ObservableObject {
     /// Audio time the recognizer reported at its last confirmation: where speech ended (pause, VAD) or the
     /// boundary of a sentence it cut mid-speech (the next piece then starts exactly there).
     private var lastSegmentCommit: (time: Double, sentence: Bool)?
+    /// Audio time the recognizer last heard speech start (VAD onset of a new segment).
+    private var speechResumedAt: Double?
+    /// Speech started again after the held piece ended: its first text decides whether the sentence goes on,
+    /// so the held line isn't committed meanwhile.
+    private var speechResumedAfterHeld: Bool {
+        guard heldNonStreamingFinal != nil, let resumed = speechResumedAt, let commit = lastSegmentCommit else { return false }
+        return resumed >= commit.time - 0.05
+    }
 
     /// Connectives that continue the previous sentence when speech resumes after a pause.
     private static let continuationStarts: [String] = [
@@ -1802,6 +1795,13 @@ public final class TranslateSession: ObservableObject {
         let delay = heldIsProvisionalSentence ? Self.provisionalSentenceSeconds : Self.heldFinalFlushSeconds
         heldFinalFlushTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
+            // Speech already resumed (VAD): wait for its first text — it arrives up to a decode interval later,
+            // longer on a hot device — instead of committing a sentence the speaker is continuing (at most 4 s).
+            var waited = 0.0
+            while !Task.isCancelled, waited < 4, self?.speechResumedAfterHeld == true {
+                try? await Task.sleep(for: .milliseconds(250))
+                waited += 0.25
+            }
             guard !Task.isCancelled, let self else { return }
             self.flushHeldNonStreamingFinal()
         }
@@ -3419,7 +3419,7 @@ public final class TranslateSession: ObservableObject {
     private func enforceGPUSpeechExclusivity(_ old: Settings) {
         guard gpuSpeechBlocksOnDeviceAI,
               settings.translatorEngine == .hyMT || settings.translatorEngine == .appleIntelligence else { return }
-        if settings.liveSpeechChoice == old.liveSpeechChoice {
+        if settings.asrEngine == old.asrEngine {
             // The user chose AI translation while a GPU model is selected: online AI is the AI backend left.
             settings.aiTranslationBackend = .openAICompatible
             settings.translatorEngine = .openAICompatible

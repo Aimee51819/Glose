@@ -583,5 +583,6 @@
  "cdc9074e": "La détection automatique de la langue nécessite d'abord un autre modèle vocal (Nemotron 3.5 ou Transcribe 2.0).",
  "c1963917": "{0} ne prend pas en charge cette langue ; le mode hybride utilise uniquement Apple Speech.",
  "05a897af": "Transcription nettoyée",
- "8ac68335": "Supprime les mots de remplissage comme « euh » et « hum », les répétitions et les faux départs."
+ "8ac68335": "Supprime les mots de remplissage comme « euh » et « hum », les répétitions et les faux départs.",
+ "20773386": "Mode hybride"
 }

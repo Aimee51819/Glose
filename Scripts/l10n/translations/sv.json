@@ -583,5 +583,6 @@
  "cdc9074e": "Automatisk språkdetektering kräver först en annan talmodell (Nemotron 3.5 eller Transcribe 2.0).",
  "c1963917": "{0} stöder inte det här språket; hybridläge använder bara Apple Speech.",
  "05a897af": "Rensad transkription",
- "8ac68335": "Tar bort utfyllnadsord som ”eh” och ”öh”, upprepningar och felstarter."
+ "8ac68335": "Tar bort utfyllnadsord som ”eh” och ”öh”, upprepningar och felstarter.",
+ "20773386": "Hybridläge"
 }

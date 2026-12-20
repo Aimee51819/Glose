@@ -583,5 +583,6 @@
  "cdc9074e": "Für die automatische Spracherkennung wird zuerst ein weiteres Sprachmodell benötigt (Nemotron 3.5 oder Transcribe 2.0).",
  "c1963917": "{0} unterstützt diese Sprache nicht; der Hybridmodus nutzt nur Apple Sprache.",
  "05a897af": "Bereinigtes Transkript",
- "8ac68335": "Entfernt Füllwörter wie „äh“ und „ähm“, Wiederholungen und Fehlstarts."
+ "8ac68335": "Entfernt Füllwörter wie „äh“ und „ähm“, Wiederholungen und Fehlstarts.",
+ "20773386": "Hybridmodus"
 }

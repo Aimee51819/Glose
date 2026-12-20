@@ -583,5 +583,6 @@
  "cdc9074e": "Kielen automaattinen tunnistus vaatii ensin toisen puhemallin (Nemotron 3.5 tai Transcribe 2.0).",
  "c1963917": "{0} ei tue tätä kieltä; hybriditila käyttää vain Apple Speechiä.",
  "05a897af": "Siistitty litterointi",
- "8ac68335": "Poistaa täytesanat kuten ”öö” ja ”niinku”, toistot ja uudelleenaloitukset."
+ "8ac68335": "Poistaa täytesanat kuten ”öö” ja ”niinku”, toistot ja uudelleenaloitukset.",
+ "20773386": "Hybriditila"
 }

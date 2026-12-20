@@ -583,5 +583,6 @@
  "cdc9074e": "Kesan bahasa automatik memerlukan model pertuturan lain dahulu (Nemotron 3.5 atau Transcribe 2.0).",
  "c1963917": "{0} tidak menyokong bahasa ini; mod hibrid hanya menggunakan Apple Speech.",
  "05a897af": "Transkrip bersih",
- "8ac68335": "Membuang perkataan pengisi seperti “emm” dan “err”, pengulangan dan permulaan yang salah."
+ "8ac68335": "Membuang perkataan pengisi seperti “emm” dan “err”, pengulangan dan permulaan yang salah.",
+ "20773386": "Mod hibrid"
 }

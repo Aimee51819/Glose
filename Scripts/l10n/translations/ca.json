@@ -583,5 +583,6 @@
  "cdc9074e": "La detecció automàtica d'idioma necessita primer un altre model de veu (Nemotron 3.5 o Transcribe 2.0).",
  "c1963917": "{0} no admet aquest idioma; el mode híbrid només fa servir Apple Speech.",
  "05a897af": "Transcripció neta",
- "8ac68335": "Elimina mots de farciment com «eh» i «mmm», repeticions i falsos inicis."
+ "8ac68335": "Elimina mots de farciment com «eh» i «mmm», repeticions i falsos inicis.",
+ "20773386": "Mode híbrid"
 }

@@ -76,6 +76,7 @@ extension NonStreamingSpeechModel {
                                 profile: NonStreamingASR.Profile?,
                                 warn: @escaping NonStreamingASR.Notice = { _ in },
                                 commit: @escaping NonStreamingASR.Commit = { _, _ in },
+                                speech: @escaping NonStreamingASR.Activity = { _ in },
                                 clean: Bool = false,
                                 emit: @escaping TranscriptEmit) async throws {
         let automatic = language == "auto" || language.isEmpty
@@ -87,7 +88,7 @@ extension NonStreamingSpeechModel {
         let code: String? = automatic ? nil : language.baseLanguage.lowercased()
         let name = info.displayName
         try await NonStreamingASR.run(frames, profile: profile, automatic: automatic, emit: emit,
-                                      commit: commit, warn: warn) { pcm, _ in
+                                      commit: commit, warn: warn, speech: speech) { pcm, _ in
             let samples = pcm.withUnsafeBytes { $0.bindMemory(to: Int16.self).map { Float($0) / 32768 } }
             let began = Date()
             let result = try await self.transcribe(samples: samples, language: code, clean: clean)

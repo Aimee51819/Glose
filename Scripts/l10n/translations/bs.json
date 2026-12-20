@@ -583,5 +583,6 @@
  "cdc9074e": "Automatsko prepoznavanje jezika prvo zahtijeva drugi govorni model (Nemotron 3.5 ili Transcribe 2.0).",
  "c1963917": "{0} ne podržava ovaj jezik; hibridni način koristi samo Apple Speech.",
  "05a897af": "Čist transkript",
- "8ac68335": "Uklanja uzrečice poput „ovaj“ i „ee“, ponavljanja i pogrešne početke."
+ "8ac68335": "Uklanja uzrečice poput „ovaj“ i „ee“, ponavljanja i pogrešne početke.",
+ "20773386": "Hibridni način"
 }

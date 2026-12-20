@@ -583,5 +583,6 @@
  "cdc9074e": "Voor automatische taaldetectie is eerst een ander spraakmodel nodig (Nemotron 3.5 of Transcribe 2.0).",
  "c1963917": "{0} ondersteunt deze taal niet; de hybride modus gebruikt alleen Apple Speech.",
  "05a897af": "Opgeschoond transcript",
- "8ac68335": "Verwijdert stopwoorden zoals “eh” en “uhm”, herhalingen en valse starts."
+ "8ac68335": "Verwijdert stopwoorden zoals “eh” en “uhm”, herhalingen en valse starts.",
+ "20773386": "Hybride modus"
 }

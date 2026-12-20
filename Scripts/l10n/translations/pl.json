@@ -583,5 +583,6 @@
  "cdc9074e": "Automatyczne wykrywanie języka wymaga najpierw innego modelu mowy (Nemotron 3.5 lub Transcribe 2.0).",
  "c1963917": "{0} nie obsługuje tego języka; tryb hybrydowy używa tylko Apple Speech.",
  "05a897af": "Oczyszczony zapis",
- "8ac68335": "Usuwa wtrącenia jak „yyy” i „eee”, powtórzenia i fałszywe starty."
+ "8ac68335": "Usuwa wtrącenia jak „yyy” i „eee”, powtórzenia i fałszywe starty.",
+ "20773386": "Tryb hybrydowy"
 }
