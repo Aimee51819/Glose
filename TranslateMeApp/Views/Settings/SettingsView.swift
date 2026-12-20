@@ -341,15 +341,15 @@ struct SettingsView: View {
                 }
                 #endif
 
-                if AppEnvironment.isTestBuild {
-                    // Test builds (Xcode debug, TestFlight) only.
-                    Button {
-                        NotificationCenter.default.post(name: .gloseReplayWhatsNew, object: nil)
-                    } label: {
-                        Label("开发者：重新显示升级欢迎页", systemImage: "sparkles")
-                            .foregroundStyle(.orange)
-                    }
+                #if DEBUG
+                // Xcode debug builds only (TestFlight and App Review installs carry a sandbox receipt too).
+                Button {
+                    NotificationCenter.default.post(name: .gloseReplayWhatsNew, object: nil)
+                } label: {
+                    Label("开发者：重新显示升级欢迎页", systemImage: "sparkles")
+                        .foregroundStyle(.orange)
                 }
+                #endif
 
                 // Collapsed Advanced Settings inside General & About
                 DisclosureGroup(tr("高级设置", en: "Advanced Settings", in: l), isExpanded: $showAdvanced) {
