@@ -1,12 +1,13 @@
 import ActivityKit
 import Foundation
+import UIKit
 
 /// Manages the iOS Dynamic Island & Lock Screen Live Activity during live transcription/translation.
 /// - Automatically starts when live transcription begins so backgrounding immediately shows Dynamic Island.
 /// - Displays live translation when translation is active, or live speech transcription when translation is off.
-/// - Updates are serialized (one in flight, always the newest state, never a stale one landing last) and paced
-///   to at most one per `minimumInterval`: ActivityKit throttles an activity that updates too often, which looked
-///   like the Dynamic Island freezing after a while.
+/// - Updates are serialized (one in flight, always the newest state, never a stale one landing last) and paced:
+///   one per second in the foreground, every 2 s in the background, slower while the system stops applying them
+///   (it silently drops background updates past its budget — the Dynamic Island froze).
 /// - A watchdog recreates the activity when the system ended / dismissed it or marked it stale, or when an update
 ///   hangs, while recording continues.
 @MainActor
@@ -22,6 +23,52 @@ final class LiveActivityManager {
     private var stateObserver: Task<Void, Never>?
     private static let minimumInterval: TimeInterval = 1.0
     private static let hungUpdateSeconds: TimeInterval = 8
+    /// Background: iOS budgets an app's Live Activity updates there. Past the budget (about a minute at one per
+    /// second) `update` still returns at once but the system silently drops it — the Dynamic Island froze. The
+    /// system acknowledges every update it applies (`contentUpdates`): without acknowledgement for a few
+    /// updates the interval doubles (up to 15 s), and it speeds up again once updates are applied.
+    private static let backgroundInterval: TimeInterval = 2.0
+    private static let maxInterval: TimeInterval = 15
+    private var throttledInterval: TimeInterval = 0
+    private var sentSinceAck = 0
+    private var ackObserver: Task<Void, Never>?
+
+    private var currentInterval: TimeInterval {
+        let base = UIApplication.shared.applicationState == .background ? Self.backgroundInterval : Self.minimumInterval
+        return max(base, throttledInterval)
+    }
+
+    private func noteAck() {
+        sentSinceAck = 0
+        if throttledInterval > 0 {
+            throttledInterval /= 1.5
+            if throttledInterval < Self.backgroundInterval { throttledInterval = 0 }
+        }
+    }
+
+    private func noteSent() {
+        sentSinceAck += 1
+        if sentSinceAck >= 3 {
+            throttledInterval = min(Self.maxInterval, max(Self.backgroundInterval, currentInterval) * 2)
+            sentSinceAck = 0
+            #if DEBUG
+            Self.log(String(format: "no acknowledgement for 3 updates: interval %.1f s", throttledInterval))
+            #endif
+        }
+    }
+    #if DEBUG
+    // Diagnostics: every update, the system's content acknowledgements and a heartbeat (LIVE_ACTIVITY …).
+    private var updateCount = 0
+    private var handleCount = 0
+    private var ackCount = 0
+    private var lastAckAt: Date?
+    private var contentObserver: Task<Void, Never>?
+    private var heartbeat: Task<Void, Never>?
+    private static func log(_ text: String) {
+        let app = UIApplication.shared.applicationState == .background ? "bg" : "fg"
+        print(String(format: "LIVE_ACTIVITY %.1f [%@] %@", Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 100000), app, text))
+    }
+    #endif
 
     init() {
         cleanupOrphanedActivities()
@@ -50,6 +97,9 @@ final class LiveActivityManager {
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        #if DEBUG
+        handleCount += 1
+        #endif
 
         let trimmedPrimary = Self.rollingTailSnippet(primaryText, maxVisualUnits: 92)
         let trimmedSecondary = Self.rollingTailSnippet(secondaryText, maxVisualUnits: 56)
@@ -86,7 +136,7 @@ final class LiveActivityManager {
     /// Sends the newest queued state when no update is in flight and the pacing interval has passed.
     private func scheduleSend() {
         guard !sending, queuedState != nil, pendingUpdateTask == nil else { return }
-        let wait = Self.minimumInterval - Date().timeIntervalSince(lastUpdateAt)
+        let wait = currentInterval - Date().timeIntervalSince(lastUpdateAt)
         if wait > 0 {
             pendingUpdateTask = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(wait))
@@ -103,13 +153,18 @@ final class LiveActivityManager {
         sendStartedAt = Date()
         lastSentState = state
         lastUpdateAt = Date()
+        noteSent()
+        #if DEBUG
+        updateCount += 1
+        let number = updateCount
+        #endif
         Task { [weak self] in
             await activity.update(ActivityContent(state: state, staleDate: nil))
             guard let self else { return }
             #if DEBUG
-            if let started = self.sendStartedAt, Date().timeIntervalSince(started) > 0.5 {
-                print(String(format: "LIVE_ACTIVITY slow update %.1f s", Date().timeIntervalSince(started)))
-            }
+            let took = self.sendStartedAt.map { Date().timeIntervalSince($0) * 1000 } ?? -1
+            Self.log(String(format: "update #%d took=%.0fms len=%d state=%@ text=%@", number, took,
+                            state.primaryText.count, "\(activity.activityState)", String(state.primaryText.suffix(24))))
             #endif
             // Ignore completions from an activity that was replaced meanwhile.
             guard self.currentActivity?.id == activity.id else { return }
@@ -135,6 +190,9 @@ final class LiveActivityManager {
         stateObserver = Task { [weak self] in
             for await state in activity.activityStateUpdates {
                 guard let self, !Task.isCancelled else { return }
+                #if DEBUG
+                Self.log("activity state -> \(state)")
+                #endif
                 guard self.currentActivity?.id == activity.id else { return }
                 if state != .active, let last = self.queuedState ?? self.lastSentState {
                     #if DEBUG
@@ -162,14 +220,49 @@ final class LiveActivityManager {
             lastSentState = initialState
             lastUpdateAt = Date()
             observe(activity)
+            sentSinceAck = 0
+            ackObserver?.cancel()
+            ackObserver = Task { [weak self] in
+                for await _ in activity.contentUpdates {
+                    guard let self, self.currentActivity?.id == activity.id else { return }
+                    self.noteAck()
+                }
+            }
+            #if DEBUG
+            Self.log("started activity \(activity.id.prefix(8)) frequentPushes=\(ActivityAuthorizationInfo().frequentPushesEnabled)")
+            contentObserver?.cancel()
+            contentObserver = Task { [weak self] in
+                for await _ in activity.contentUpdates {
+                    guard let self else { return }
+                    self.ackCount += 1
+                    self.lastAckAt = Date()
+                }
+            }
+            heartbeat?.cancel()
+            heartbeat = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(15))
+                    guard let self, let a = self.currentActivity else { return }
+                    let ackAge = self.lastAckAt.map { String(format: "%.0fs", Date().timeIntervalSince($0)) } ?? "never"
+                    Self.log("heartbeat activity=\(a.id.prefix(8)) state=\(a.activityState) handled=\(self.handleCount) sent=\(self.updateCount) acks=\(self.ackCount) lastAck=\(ackAge) sending=\(self.sending) queued=\(self.queuedState != nil) all=\(Activity<GloseLiveActivityAttributes>.activities.count)")
+                }
+            }
+            #endif
         } catch {
             // Silently ignore if Dynamic Island / Live Activities are disabled by user or unsupported on device.
+            #if DEBUG
+            Self.log("request failed: \(error)")
+            #endif
         }
     }
 
     func endActivity() {
         pendingUpdateTask?.cancel()
         pendingUpdateTask = nil
+        ackObserver?.cancel()
+        ackObserver = nil
+        throttledInterval = 0
+        sentSinceAck = 0
         stateObserver?.cancel()
         stateObserver = nil
         lastSentState = nil
