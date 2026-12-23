@@ -3,15 +3,9 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Live + AI Assistant workspace:
-/// - No GeometryReader wrapper interfering with iOS keyboard safe area!
-/// - Composer + Quick Prompts live in `.safeAreaInset(edge: .bottom)` so the input bar ALWAYS
-///   rides cleanly right above the keyboard on the 1st, 2nd, and every subsequent tap!
-/// - Tapping outside or sending a question automatically dismisses the keyboard (zero fake keyboard bar buttons).
 struct AssistantStageView: View {
     @ObservedObject var session: TranslateSession
     var onStartRequested: (() -> Void)? = nil
-    /// Opens the Settings tab (from the "No AI model" banner).
     var onOpenSettings: (() -> Void)? = nil
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage("assistantVerticalSplitHeight") private var verticalTranscriptHeight: Double = 180
@@ -35,7 +29,6 @@ struct AssistantStageView: View {
         let l = session.lang
         Group {
             if !session.isRecording {
-                // Idle / no live transcription: pure full-screen AI LLM chat box (no transcript split, no quick preset prompts!)
                 assistantChatPanel(includeQuickPrompts: false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if isSideBySide {
@@ -61,7 +54,6 @@ struct AssistantStageView: View {
                                 .frame(maxHeight: .infinity)
                                 .clipped()
 
-                            // Interactive horizontal drag handle for iPad side-by-side layout
                             ZStack {
                                 Color.clear
                                 Divider()
@@ -170,7 +162,6 @@ struct AssistantStageView: View {
                 .animation(.snappy(duration: 0.18), value: composerFocused)
                 .clipped()
 
-            // Interactive vertical drag handle to resize Transcript/Translation vs AI Q&A
             ZStack {
                 Color.clear
                 Capsule()
@@ -291,7 +282,6 @@ struct AssistantStageView: View {
                 .onChange(of: session.translations.count) { _, _ in
                     proxy.scrollTo("assistant-live-bottom", anchor: .bottom)
                 }
-                // Content can change without the count changing (e.g. a different session or language).
                 .onChange(of: session.translations.last?.text) { _, _ in
                     proxy.scrollTo("assistant-live-bottom", anchor: .bottom)
                 }
@@ -555,7 +545,6 @@ struct AssistantStageView: View {
                 .padding(.vertical, 8)
             }
 
-            // Attached image thumbnail preview (only shown when a vision photo is queued)
             if session.activeQAModelSupportsVision,
                let imgData = session.pendingImageData,
                let uiImg = UIImage(data: imgData) {
@@ -586,7 +575,6 @@ struct AssistantStageView: View {
             }
 
             HStack(spacing: 8) {
-                // Vision Camera / Photo Picker button: STRICTLY shown ONLY when active Q&A model supports vision!
                 if session.activeQAModelSupportsVision {
                     Menu {
                         if UIImagePickerController.isSourceTypeAvailable(.camera) {
@@ -634,7 +622,6 @@ struct AssistantStageView: View {
                         session.askLLM(promptItem: nil)
                     }
 
-                    // Toggle voice input inside composer bar (tap ON / tap OFF)
                     AssistantVoiceToggleButton(
                         isRecording: session.isAssistantVoiceRecording,
                         meter: session.meter,
@@ -690,7 +677,6 @@ struct AssistantStageView: View {
     }
 }
 
-/// Isolated observer for high-frequency waveform & elapsed clock ticks inside Assistant mode.
 private struct AssistantStartPillButton: View {
     @ObservedObject var session: TranslateSession
     @ObservedObject var meter: LiveMeterState
@@ -725,7 +711,6 @@ private struct AssistantStartPillButton: View {
     }
 }
 
-/// Toggle voice dictation button inside the AI Assistant composer bar (tap once to start, tap again to stop).
 private struct AssistantVoiceToggleButton: View {
     let isRecording: Bool
     @ObservedObject var meter: LiveMeterState
@@ -763,7 +748,6 @@ private struct AssistantVoiceToggleButton: View {
     }
 }
 
-/// Native iOS camera capture sheet for vision-capable AI Assistant models.
 private struct AssistantCameraPicker: UIViewControllerRepresentable {
     @Environment(\.dismiss) private var dismiss
     let onPicked: (UIImage) -> Void
@@ -838,13 +822,10 @@ struct ReplyBubbleCard: View {
 }
 
 
-/// Shown in the AI Assistant when no local model and no online API is set up: pick a local LLM and
-/// download it right here, with progress, resume for interrupted downloads, and delete.
 struct AssistantModelSetupCard: View {
     @ObservedObject var session: TranslateSession
     let lang: AppLanguage
 
-    /// Hy-MT3 first: one download covers both AI Q&A and translation.
     private let models: [LocalAIModelID] = [.hyMT3, .qwen35_2b, .qwen35_08b]
 
     var body: some View {

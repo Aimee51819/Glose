@@ -3,10 +3,6 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Standalone Text-Only Translation Studio:
-/// - Direct 50/50 full-screen split on BOTH iPad (left/right) AND iPhone (top/bottom).
-/// - Inline Apple offline language-pack download & System Settings card right inside the output box.
-/// - Clean keyboard dismiss on tapping output area or toolbar button.
 struct TextTranslatorView: View {
     @ObservedObject var session: TranslateSession
     var embeddedInLive: Bool = false
@@ -170,7 +166,6 @@ struct TextTranslatorView: View {
             .chipSurface()
 
             if useAI {
-                // Single tap-to-toggle icon button: Local AI (device icon) <-> Online AI (globe icon)
                 Button {
                     withAnimation(.snappy(duration: 0.16)) {
                         aiBackend = (aiBackend == .localHyMT) ? .openAICompatible : .localHyMT
@@ -374,7 +369,6 @@ struct TextTranslatorView: View {
                 }
             }
 
-            // Inline Apple Missing Language Pack prompt directly INSIDE the translation output box!
             if !useAI, let pack = session.missingAppleLanguagePack {
                 AppleMissingPackInlineCard(
                     pack: pack,
@@ -416,7 +410,6 @@ struct TextTranslatorView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { inputFocused = false }
 
-                // Tap-to-toggle animated voice input button in bottom-right corner of the target pane
                 TextVoiceInputButton(
                     isRecording: session.isTextVoiceRecording,
                     meter: session.meter,

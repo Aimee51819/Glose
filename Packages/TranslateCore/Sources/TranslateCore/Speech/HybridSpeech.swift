@@ -1,18 +1,9 @@
 import Foundation
 
-/// Hybrid live transcription: Apple Speech streams the live text; when it finishes an utterance, a
-/// whole-utterance model (Transcribe 2.0 Nano / 2.0) re-transcribes exactly that audio once and its text
-/// replaces Apple's. Output follows the NonStreamingASR contract, so the session stitches it like a
-/// whole-utterance model: refined utterances are emitted as finals in order; the utterances still waiting
-/// for their refinement plus Apple's live partial form one revisable preview.
 public enum HybridSpeech {
-    /// Re-transcribes one utterance (16 kHz mono samples); nil keeps Apple's text.
     public typealias Refine = @Sendable ([Float]) async -> String?
 
-    /// Longest utterance (s) sent to the refiner (one ~35 s encoder window); longer ones keep Apple's text.
     static let maxRefineSeconds = 28.0
-    /// More utterances than this waiting for the refiner (it can't keep up, e.g. a hot device): the oldest
-    /// keep Apple's text, so lines never lag far behind.
     static let maxBacklog = 3
 
     public static func run(frames: AsyncStream<AudioFrame>, localeCode: String, refine: @escaping Refine,
@@ -47,7 +38,6 @@ public enum HybridSpeech {
             }
             func startRefine() {
                 guard !refining else { return }
-                // A backlog keeps Apple's text for the oldest utterances.
                 while jobs.filter({ !$0.done }).count > maxBacklog, let i = jobs.firstIndex(where: { !$0.done }) {
                     jobs[i].done = true
                 }
@@ -80,7 +70,6 @@ public enum HybridSpeech {
                     }
                     startRefine()
                 }
-                // Refined (or skipped) utterances leave in order: the refined text, else Apple's.
                 while let first = jobs.first, first.done {
                     jobs.removeFirst()
                     let text = first.text.flatMap { $0.isEmpty ? nil : $0 } ?? first.apple
@@ -90,7 +79,6 @@ public enum HybridSpeech {
                 }
                 await publish()
             }
-            // Apple ended: emit what's left with Apple's text.
             for job in jobs {
                 await emit(job.text.flatMap { $0.isEmpty ? nil : $0 } ?? job.apple, job.start, true)
                 await commit(job.end, false)
@@ -114,14 +102,12 @@ public enum HybridSpeech {
     }
 }
 
-/// The last `seconds` of live audio (16 kHz mono PCM16) on the stream's timeline, for re-transcribing an
-/// utterance after the fact.
 final class AudioRing: @unchecked Sendable {
     private let lock = NSLock()
     private let capacity: Int
     private var data = Data()
-    private var dataStart = 0.0                 // stream time of data's first sample
-    private var origin: Double?                 // stream time of the first frame (Apple's time zero)
+    private var dataStart = 0.0
+    private var origin: Double?
     private var lastEnd = 0.0
     var latestEnd: Double { lock.lock(); defer { lock.unlock() }; return lastEnd }
 
@@ -137,11 +123,9 @@ final class AudioRing: @unchecked Sendable {
             data.removeFirst(drop)
             dataStart += Double(drop) / 32000
         }
-        // Keep the timeline exact even if frames arrive with gaps: anchor the end to the frame's time.
         dataStart = lastEnd - Double(data.count) / 32000
     }
 
-    /// Apple Speech times start at its first buffer: map them to the stream's timeline.
     func streamTime(appleTime: Double) -> Double {
         lock.lock(); defer { lock.unlock() }
         return appleTime + (origin ?? 0)

@@ -2,11 +2,6 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Clean 50/50 Split Bilingual Captions & Unified Single-Block Transcript Stage:
-/// - Double-tap Original to expand Original full-screen (closing Translation); double-tap again to restore split!
-/// - Double-tap Translation to expand Translation full-screen (closing Original); double-tap again to restore split!
-/// - Displays spoken language in Original header matching Translation's target language header.
-/// - Zero-Drop Monotonic Layout & Smart Pending Preview (3 words + `...` vs full buffer).
 struct CaptionsStageView: View {
     private enum CaptionsPaneMode: Equatable {
         case split
@@ -55,11 +50,18 @@ struct CaptionsStageView: View {
             } else {
                 GeometryReader { geo in
                     let availableH = max(160, geo.size.height - dockClearance - (isTeleprompter ? 12 : 16))
-                    // Wide iPad canvases read best as two columns: source on the leading side, translation trailing.
                     let sideBySide = !isTeleprompter && geo.size.width >= 820
 
                     Group {
-                        if !hasTranslation || paneMode == .originalOnly {
+                        if session.showsSpeakers {
+                            SpeakerCaptionsView(session: session, speakers: session.speakers,
+                                                fontSize: session.settings.captionsFontSize,
+                                                showOriginal: session.settings.showOriginalInCaptions)
+                                .padding(14)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: availableH)
+                                .glassCard(cornerRadius: 22)
+                        } else if !hasTranslation || paneMode == .originalOnly {
                             unifiedOriginalPane(lang: l, fullHeight: availableH, isExpanded: true)
                         } else if paneMode == .translationOnly {
                             unifiedTranslationPane(lang: l, fullHeight: availableH)
@@ -111,8 +113,6 @@ struct CaptionsStageView: View {
         }
     }
 
-    // MARK: - Unified Original Transcript Block (Double-Tap to Expand Full-Screen / Restore Split)
-
     private func unifiedOriginalPane(lang l: AppLanguage, fullHeight: CGFloat, isExpanded: Bool) -> some View {
         let speechLangLabel = LanguageCatalog.speechTitle(session.settings.speechLocale, in: l).uppercased()
         return VStack(alignment: .leading, spacing: 6) {
@@ -153,7 +153,6 @@ struct CaptionsStageView: View {
                                     .font(.callout)
                                     .foregroundStyle(.tertiary)
                             } else {
-                                // Same type scale as the translation card so both panes read as one system.
                                 let fontSize = session.settings.captionsFontSize
 
                                 if !session.lines.isEmpty {
@@ -188,7 +187,6 @@ struct CaptionsStageView: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: originalContentMinHeight, alignment: .topLeading)
 
-                        // Anchor strictly BELOW the high-water reserved container so content never drops!
                         Color.clear.frame(height: 1).id("orig-bottom")
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -219,11 +217,8 @@ struct CaptionsStageView: View {
         }
     }
 
-    // MARK: - Unified Translation Block (Double-Tap to Expand Full-Screen / Restore Split)
-
     private func unifiedTranslationPane(lang l: AppLanguage, fullHeight: CGFloat) -> some View {
         let rawPending = showMutedPendingInTranslation ? session.pendingUntranslatedText : ""
-        // Before the first translation returns: show ALL pending text; afterwards follow Original ON (3 words + "...") vs OFF (all)!
         let showFullPending = paneMode == .translationOnly || session.translations.isEmpty
         let formattedPending = TranslationPreviewFormatter.formatPending(rawPending, showFull: showFullPending)
         let previewText = session.livePartialTranslation?.text ?? ""
@@ -328,9 +323,6 @@ struct CaptionsStageView: View {
                                 translationContentMinHeight = naturalH
                             }
                         }
-                        // High-water container wraps the text ABOVE the scroll anchor:
-                        // when a shorter translation finishes, the reserved empty space stays BELOW the new line
-                        // and the anchor stays pinned at the exact same y coordinate -> 0.0pt downward drop!
                         .frame(maxWidth: .infinity, minHeight: translationContentMinHeight, alignment: .topLeading)
 
                         Color.clear.frame(height: 1).id("trans-bottom")
@@ -374,7 +366,6 @@ struct CaptionsStageView: View {
     private func emptyHero(lang l: AppLanguage) -> some View {
         let isSystem = session.settings.audioSource == .systemAudio
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
-        // Centered vertically in the space above the floating control dock; scrolls if it doesn't fit.
         return GeometryReader { geo in
         ScrollView {
             VStack(spacing: isPad ? 28 : 22) {
@@ -403,7 +394,6 @@ struct CaptionsStageView: View {
                 languageRouteCard(lang: l)
                     .padding(.horizontal, 20)
 
-                // Audio source: segmented glass control
                 HStack(spacing: 4) {
                     ForEach(AudioInputSource.allCases) { src in
                         let selected = session.settings.audioSource == src
@@ -474,7 +464,6 @@ struct CaptionsStageView: View {
         }
     }
 
-    /// "English → 中文 · AI" route summary. Tapping opens Live settings.
     private func languageRouteCard(lang l: AppLanguage) -> some View {
         let speech = LanguageCatalog.speechTitle(session.settings.speechLocale, in: l)
         return Button {
@@ -522,8 +511,6 @@ struct CaptionsStageView: View {
     }
 }
 
-/// The live line: its confirmed start (whole-utterance models: held sentences and words confirmed by local
-/// agreement — they won't change) in the final style, the part that may still change in the pending style.
 func liveLineText(_ text: String, confirmed: Int, final: some ShapeStyle, pending: some ShapeStyle) -> Text {
     let count = min(max(0, confirmed), text.count)
     guard count > 0 else { return Text(verbatim: text).foregroundStyle(pending) }
@@ -533,7 +520,6 @@ func liveLineText(_ text: String, confirmed: Int, final: some ShapeStyle, pendin
     return Text("\(head)\(tail)")
 }
 
-/// Clean transcript (Transcribe 2.0's clean style) for whole-utterance models and hybrid mode.
 struct CleanTranscriptToggle: View {
     @Binding var isOn: Bool
     let lang: AppLanguage
@@ -551,8 +537,6 @@ struct CleanTranscriptToggle: View {
     }
 }
 
-/// Hybrid mode of the selected whole-utterance model (Transcribe 2.0 Nano / 2.0): offered when Apple Speech can
-/// transcribe the speech language on-device (`session.hybridAvailable`).
 struct HybridModeToggle: View {
     @ObservedObject var session: TranslateSession
     let lang: AppLanguage

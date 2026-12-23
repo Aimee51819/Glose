@@ -66,6 +66,14 @@ Built to make Apple Silicon iPhones and iPads feel like dedicated real-time tran
 - **Standalone Local LLM & Multimodal Vision:** Outside live sessions, the AI tab becomes a clean standalone chat workspace supporting local offline **Qwen** models with camera/photo attachment support (when a vision-capable model is selected).
 - **Optional BYOK Cloud & LAN Models:** Prefer your own endpoint? Bring your own API key (stored strictly in Apple Keychain) for **OpenAI**, **Anthropic**, **Gemini**, **DeepSeek**, **Groq**, **OpenRouter**, local **Ollama**, or any OpenAI-compatible server—complete with model verification, custom reasoning presets, and temperature/JSON options.
 
+### Speakers & Glossary (this fork)
+- **Who said what:** On-device speaker detection for up to 12 people, with a configurable expected count (7 by default), colored bilingual rows, optional voice registration, renaming, merging and tap-to-correct. Uncertain lines show Unknown.
+- **Fixed terminology:** Import a JSON glossary so names, places and game terms are translated the same way every time with DeepSeek or another online model. Only the entries found in a sentence are sent.
+- **Glossary format:** `[{"zh": "雾灯镇", "en": "Fogmere", "aliases": ["误灯镇"], "type": "place"}]`. Import it under Settings → Glossary. Add common mishearings as aliases.
+- **Install on your iPhone:** `Scripts/install_iphone.sh [glossary.json]` signs with your own Apple ID and can build a glossary in.
+- **Limits:** Similar voices can be mixed up, and overlapping speech may stay Unknown. Live DeepSeek requests, Chinese live sessions and physical iPhones have not been tested yet.
+- **Changes:** Modified from [Zonghang-FU/Glose](https://github.com/Zonghang-FU/Glose) in December 2026, under the same GPL-3.0 license.
+
 ### 4. Smart Recording Library & Re-Processing
 - **Synced Transcript Playback:** Transcripts and translations scroll with the audio like lyrics; tap any segment to jump there, long-press to copy or multi-select.
 - **Import & Share Sheet Support:** Open or share audio/video files (`MP3`, `M4A`, `WAV`, `MP4`, Voice Memos) from anywhere in iOS directly into Glose for private on-device transcription.

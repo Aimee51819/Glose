@@ -1,7 +1,5 @@
 import Foundation
 
-/// Glose UI languages (83, + automatic System detection). Mirrors `Scripts/l10n/languages.py`.
-/// Raw values of the original 11 cases are persisted in user settings and must never change.
 public enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
     case system
     case en
@@ -90,7 +88,6 @@ public enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    /// (resource / locale code, native display name, right-to-left)
     private var info: (code: String, native: String, rtl: Bool) {
         switch self {
         case .system: return AppLanguage.detectSystem().info
@@ -186,7 +183,6 @@ public enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
         self == .system ? AppLanguage.detectSystem() : self
     }
 
-    /// Picks the first of the user's preferred languages that Glose supports (falls back to English).
     public static func detectSystem(preferred: [String] = Locale.preferredLanguages) -> AppLanguage {
         for raw in preferred {
             if let match = match(raw) { return match }
@@ -203,7 +199,6 @@ public enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
             let traditional = parts.contains("hant") || parts.contains("tw") || parts.contains("hk") || parts.contains("mo")
             return traditional ? .zhHant : .zh
         case "pt":
-            // pt-PT and other non-Brazilian regions use European Portuguese.
             let region = parts.count > 1 ? parts[parts.count - 1] : "br"
             return region == "br" ? .pt : .ptPT
         case "no", "nn", "nb": return .nb
@@ -216,13 +211,10 @@ public enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Native name of the (resolved) language, e.g. "Deutsch".
     public var nativeName: String { resolved.info.native }
 
-    /// BCP-47 identifier used for `Locale`, the JSON table name and App Store folders.
     public var localeIdentifier: String { resolved.info.code }
 
-    /// Picker title: native names (never translated); "System" is localized.
     public func title(in lang: AppLanguage) -> String {
         if self == .system {
             return tr("跟随系统", en: "System", fr: "Système", es: "Sistema", in: lang)
@@ -230,7 +222,6 @@ public enum AppLanguage: String, Codable, CaseIterable, Identifiable, Sendable {
         return info.native
     }
 
-    /// Selectable languages sorted for the picker: System first, then English, Chinese, then by native name.
     public static var pickerOrder: [AppLanguage] {
         let pinned: [AppLanguage] = [.system, .en, .zh, .zhHant]
         let rest = allCases.filter { !pinned.contains($0) }
@@ -245,7 +236,6 @@ public enum L10n {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var tables: [String: [String: String]] = [:]
 
-    /// Lazily loads `L10n/<code>.json` ({zh key: translation}) for one language and caches it.
     static func table(for lang: AppLanguage) -> [String: String] {
         let code = lang.localeIdentifier
         lock.lock()
@@ -314,14 +304,10 @@ public func trf(
     L10n.format(zhTemplate, en: en, args: args, in: lang)
 }
 
-// MARK: - Model descriptions (separate copy list)
-
 extension L10n {
     private static let modelLock = NSLock()
     nonisolated(unsafe) private static var modelTables: [String: [String: String]] = [:]
 
-    /// `L10n/models/<code>.json` ({copy key: text}). Kept apart from UI strings so adding a new model
-    /// only means adding keys to `Scripts/l10n/models_catalog.json`.
     static func modelTable(for lang: AppLanguage) -> [String: String] {
         let code = lang.localeIdentifier
         modelLock.lock()
@@ -338,7 +324,6 @@ extension L10n {
     }
 }
 
-/// Localized description of an ASR / translation / LLM model, looked up by a stable key.
 public func modelText(_ key: String, zh: String, en: String, in lang: AppLanguage = L10n.current) -> String {
     switch lang.resolved {
     case .zh: return zh
@@ -347,7 +332,6 @@ public func modelText(_ key: String, zh: String, en: String, in lang: AppLanguag
     }
 }
 
-/// License / legal copy: shown in Chinese or English only, never machine-translated.
 public func trLegal(_ zh: String, en: String, in lang: AppLanguage = L10n.current) -> String {
     switch lang.resolved {
     case .zh: return zh

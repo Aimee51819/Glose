@@ -3,10 +3,6 @@ import Foundation
 import UIKit
 #endif
 
-/// Records every transcription and AI call (Settings → Advanced → Save Performance Records; kept for a set number
-/// of days) — device heat over time,
-/// battery, memory, recognition passes and their timing, translation latency, events — so models can be
-/// compared from everyday use. Off (and invisible) in App Store builds.
 public struct PerfRecord: Codable, Identifiable, Equatable, Sendable {
     public enum Kind: String, Codable, Sendable {
         case liveTranscription, fileTranscription, voiceInput, aiQuestion
@@ -23,45 +19,36 @@ public struct PerfRecord: Codable, Identifiable, Equatable, Sendable {
 
     public var id = UUID()
     public var kind: Kind
-    /// Speech engine, or the AI model for a question.
     public var model: String
     public var translator: String?
     public var startedAt: Date
     public var durationSeconds: Double
-    /// ProcessInfo.ThermalState raw values: 0 nominal, 1 fair, 2 serious, 3 critical.
     public var thermalStart: Int
     public var thermalMax: Int
     public var thermalEnd: Int
-    /// Recognition passes of a whole-utterance model (0 for streaming engines, which report none).
     public var passes: Int
     public var computeSeconds: Double
     public var translationCalls: Int
     public var translationSeconds: Double
 
-    // Detail (optional: older records decode without them)
     public var device: String?
     public var osVersion: String?
     public var appVersion: String?
     public var speechLanguage: String?
     public var audioSource: String?
-    /// Translation model in use (online model name, local model, Apple…).
     public var translatorModel: String?
-    /// Relevant settings, e.g. "VAD on · segment 20 s · ease-off off".
     public var settingsSummary: String?
-    /// Seconds spent in each thermal state [nominal, fair, serious, critical].
     public var thermalSeconds: [Double]?
     public var batteryStart: Double?
     public var batteryEnd: Double?
     public var charging: Bool?
     public var peakMemoryMB: Int?
     public var minAvailableMemoryMB: Int?
-    /// Recognition pass timing (ms) and the audio window each pass covered (s).
     public var passMinMS: Double?
     public var passAvgMS: Double?
     public var passP95MS: Double?
     public var passMaxMS: Double?
     public var avgWindowSeconds: Double?
-    /// Pass time / audio window (real-time factor of one pass).
     public var avgRealTimeFactor: Double?
     public var translationMaxMS: Double?
     public var loadSeconds: Double?
@@ -69,17 +56,13 @@ public struct PerfRecord: Codable, Identifiable, Equatable, Sendable {
     public var lines: Int?
     public var characters: Int?
     public var events: [String]?
-    // AI questions
     public var promptCharacters: Int?
     public var answerCharacters: Int?
     public var withImage: Bool?
-    /// One sample per minute: how heat, load and battery evolved over the session.
     public var timeline: [PerfMinute]?
 
-    /// Compute seconds per second of audio / wall time.
     public var computePerSecond: Double { durationSeconds > 0 ? computeSeconds / durationSeconds : 0 }
 
-    /// Battery used per hour (percentage points), when the device wasn't charging.
     public var batteryPerHour: Double? {
         guard let a = batteryStart, let b = batteryEnd, charging != true, durationSeconds >= 60, a >= b else { return nil }
         return (a - b) * 100 / (durationSeconds / 3600)
@@ -95,10 +78,8 @@ public struct PerfRecord: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-/// One minute of a transcription.
 public struct PerfMinute: Codable, Equatable, Sendable {
     public var minute: Int
-    /// Thermal state at the end of the minute (0 nominal … 3 critical) and the highest during it.
     public var thermal: Int
     public var thermalMax: Int
     public var passes: Int
@@ -110,11 +91,10 @@ public struct PerfMinute: Codable, Equatable, Sendable {
     public var memoryMB: Int
 }
 
-/// Thread-safe counters of the running transcription, fed from recognizer / translator threads.
 final class PerfCounters: @unchecked Sendable {
     static let shared = PerfCounters()
     private let lock = NSLock()
-    private var passTimes: [Double] = []         // seconds
+    private var passTimes: [Double] = []
     private var windows = 0.0
     private var rtfSum = 0.0
     private var translationTimes: [Double] = []
@@ -162,11 +142,8 @@ final class PerfCounters: @unchecked Sendable {
 public final class PerfLog: ObservableObject {
     public static let shared = PerfLog()
 
-    /// Keep finished records (Settings.savePerfRecords). The running transcription is always tracked, for the
-    /// live monitor: sampling every 5 s and a counter per recognition pass cost next to nothing.
     public var enabled = true
     @Published public private(set) var records: [PerfRecord] = []
-    /// Records older than this many days are deleted (Settings.perfRetentionDays).
     public var retentionDays = 7 {
         didSet { if retentionDays != oldValue { prune() } }
     }
@@ -196,7 +173,6 @@ public final class PerfLog: ObservableObject {
         var minuteTranslationTime = 0.0
     }
 
-    /// What a transcription ran with.
     public struct Context: Sendable {
         public var translator: String?
         public var translatorModel: String?
@@ -230,7 +206,6 @@ public final class PerfLog: ObservableObject {
         prune()
     }
 
-    /// Deletes records older than `retentionDays`.
     public func prune() {
         let cutoff = Date().addingTimeInterval(-Double(max(1, retentionDays)) * 86_400)
         let kept = records.filter { $0.startedAt >= cutoff }
@@ -250,8 +225,6 @@ public final class PerfLog: ObservableObject {
         if records.count > Self.limit { records.removeLast(records.count - Self.limit) }
         save()
     }
-
-    // MARK: Device
 
     private static let deviceModel: String = {
         var size = 0
@@ -288,7 +261,6 @@ public final class PerfLog: ObservableObject {
         s.peakMemory = max(s.peakMemory, mem.footprintBytes)
         s.minAvailable = min(s.minAvailable, mem.availableBytes)
         if Self.battery.charging { s.charging = true }
-        // Close a minute (or the last partial minute of at least 10 s) into the timeline.
         let inMinute = now.timeIntervalSince(s.minuteStarted)
         if inMinute >= 60 || (final && inMinute >= 10) {
             let k = PerfCounters.shared.snapshot()
@@ -311,12 +283,8 @@ public final class PerfLog: ObservableObject {
         current = s
     }
 
-    // MARK: Transcriptions
-
-    /// Starts recording a transcription (live, file or voice input).
     func beginTranscription(_ kind: PerfRecord.Kind, model: String, context: Context = Context()) {
         guard tracking else { return }
-        // Voice input during a live transcription stays part of that record.
         if current != nil && kind == .voiceInput { return }
         PerfCounters.shared.reset()
         let battery = Self.battery
@@ -334,20 +302,17 @@ public final class PerfLog: ObservableObject {
         }
     }
 
-    /// A model load finished during the transcription.
     func noteLoad(seconds: Double, firstCompile: Bool) {
         guard tracking, current != nil else { return }
         current?.loadSeconds = seconds
         noteEvent(String(format: firstCompile ? "首次编译加载 %.1f 秒" : "加载模型 %.1f 秒", seconds))
     }
 
-    /// First transcript text of the session.
     func noteFirstText() {
         guard tracking, let s = current, s.firstText == nil else { return }
         current?.firstText = Date().timeIntervalSince(s.started)
     }
 
-    /// Something worth knowing happened (background takeover, critical-heat switch, …).
     func noteEvent(_ text: String) {
         guard tracking, let s = current else { return }
         current?.events.append(String(format: "+%.0fs ", Date().timeIntervalSince(s.started)) + text)
@@ -364,7 +329,6 @@ public final class PerfLog: ObservableObject {
         append(makeRecord(c, lines: lines, characters: characters))
     }
 
-    /// The running transcription so far (live monitor); nil when none.
     public func liveRecord() -> PerfRecord? {
         sample()
         return current.map { makeRecord($0, lines: nil, characters: nil) }
@@ -413,9 +377,6 @@ public final class PerfLog: ObservableObject {
         return record
     }
 
-    // MARK: AI calls
-
-    /// One AI question / summary.
     func recordAICall(model: String, started: Date, thermalStart: Int, batteryStart: Double?,
                       promptCharacters: Int, answerCharacters: Int, withImage: Bool) {
         guard enabled else { return }
@@ -437,7 +398,6 @@ public final class PerfLog: ObservableObject {
         append(r)
     }
 
-    /// Battery level now (for AI calls).
     func currentBattery() -> Double? { Self.battery.level }
 
     public func clear() {
@@ -445,7 +405,6 @@ public final class PerfLog: ObservableObject {
         save()
     }
 
-    /// Per-minute timeline of every transcription as CSV.
     public func timelineCSV() -> String {
         let f = ISO8601DateFormatter()
         var lines = ["session_start,kind,model,minute,thermal,thermal_max,passes,compute_s,avg_pass_ms,translations,translation_s,battery,memory_mb"]
@@ -461,7 +420,6 @@ public final class PerfLog: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
-    /// CSV for sharing (all fields).
     public func csv() -> String {
         let f = ISO8601DateFormatter()
         func d(_ v: Double?, _ fmt: String = "%.2f") -> String { v.map { String(format: fmt, $0) } ?? "" }

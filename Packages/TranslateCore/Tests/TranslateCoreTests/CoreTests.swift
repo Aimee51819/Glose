@@ -100,7 +100,6 @@ final class TranslateCoreTests: XCTestCase {
         try store.appendRow(Line(time: 1.5, text: "Bonjour Paris."), name: "transcript", to: rec)
         try store.appendRow(Line(time: 1.5, text: "你好，巴黎。"), name: "translations", to: rec)
 
-        // Verify replaceRows cleanly replaces existing rows (used by in-place re-transcribe)
         try store.replaceRows([Line(time: 1.5, text: "Bonjour Paris (Nemotron).")], name: "transcript", in: rec)
         let lines = store.readRows(Line.self, name: "transcript", from: rec)
         XCTAssertEqual(lines.count, 1)
@@ -130,13 +129,11 @@ final class TranslateCoreTests: XCTestCase {
         XCTAssertTrue(LLMProvider.allCases.contains(.openrouter))
         XCTAssertTrue(LLMProvider.allCases.contains(.ollama))
 
-        // OpenAI SSE + usage
         let oaiChunk = LLMClient.parseOpenAISSEChunk(#"data: {"choices":[{"delta":{"content":"Hello"}}],"usage":{"prompt_tokens":12,"completion_tokens":4,"total_tokens":16}}"#)
         XCTAssertEqual(oaiChunk.text, "Hello")
         XCTAssertEqual(oaiChunk.usage?.totalTokens, 16)
         XCTAssertNil(LLMClient.parseOpenAISSELine("data: [DONE]"))
 
-        // Anthropic SSE + usage
         let antStart = LLMClient.parseAnthropicSSEChunk(#"data: {"type":"message_start","message":{"usage":{"input_tokens":42}}}"#)
         XCTAssertEqual(antStart.inputTokens, 42)
         let antDelta = LLMClient.parseAnthropicSSEChunk(#"data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Salut"}}"#)
@@ -144,12 +141,10 @@ final class TranslateCoreTests: XCTestCase {
         let antEnd = LLMClient.parseAnthropicSSEChunk(#"data: {"type":"message_delta","usage":{"output_tokens":18}}"#)
         XCTAssertEqual(antEnd.outputTokens, 18)
 
-        // Gemini SSE + usageMetadata
         let gemChunk = LLMClient.parseGeminiSSEChunk(#"data: {"candidates":[{"content":{"parts":[{"text":"Bonjour"}]}}],"usageMetadata":{"promptTokenCount":20,"candidatesTokenCount":9,"totalTokenCount":29}}"#)
         XCTAssertEqual(gemChunk.text, "Bonjour")
         XCTAssertEqual(gemChunk.usage?.totalTokens, 29)
 
-        // Advanced JSON validation
         let validAdv = LLMAdvancedParams(customHeadersJSON: #"{"X-Test":"1"}"#, extraBodyJSON: #"{"seed":42}"#)
         XCTAssertEqual(try validAdv.parseCustomHeaders()["X-Test"], "1")
         XCTAssertEqual(try validAdv.parseExtraBody()["seed"] as? Int, 42)
@@ -229,7 +224,6 @@ final class TranslateCoreTests: XCTestCase {
             }
         )
 
-        // Rapid streaming partials before a period MUST NOT call local LLM, and MUST emit muted pending text!
         coord.submit(Line(time: 1.0, text: "Today we are", partial: true))
         coord.submit(Line(time: 1.0, text: "Today we are building a cinema mode", partial: true))
         try? await Task.sleep(for: .milliseconds(50))
@@ -237,7 +231,6 @@ final class TranslateCoreTests: XCTestCase {
         XCTAssertEqual(midCalls, 0)
         XCTAssertEqual(pendingUpdates.last, "Today we are building a cinema mode")
 
-        // Sentence finishes with period -> translates exactly ONCE!
         coord.submit(Line(time: 1.0, text: "Today we are building a cinema mode.", partial: false))
         await coord.finish()
 
@@ -250,7 +243,6 @@ final class TranslateCoreTests: XCTestCase {
     }
 
     func testTenLanguagesLocalizationAndCatalog() {
-        // 11 explicit languages (incl. Arabic RTL) + .system = 12 cases
         XCTAssertEqual(AppLanguage.allCases.count, 12)
         XCTAssertTrue(AppLanguage.ar.isRTL)
         XCTAssertFalse(AppLanguage.en.isRTL)
@@ -311,7 +303,6 @@ final class TranslateCoreTests: XCTestCase {
         XCTAssertFalse(s.cinemaShowOriginal)
         XCTAssertTrue(s.llmProfiles.isEmpty)
         XCTAssertNil(s.activeLLMProfile)
-        // Zero hardcoded preset models across all 8 LLM providers
         XCTAssertTrue(LLMProvider.allCases.allSatisfy { $0.defaultModel.isEmpty && $0.suggestedModels.isEmpty })
 
         s.localTranslationSoftLimit = 50
@@ -330,7 +321,6 @@ final class TranslateCoreTests: XCTestCase {
         XCTAssertEqual(s.translatorEngine, .openAICompatible)
         XCTAssertEqual(s.translatorCategory, .ai)
 
-        // Legacy Record JSON missing isFlagged/audioSource/hasAudio decodes cleanly.
         let legacyJSON = #"{"id":"B3EE1839-A1C9-489E-86D9-76C0C7DEF829","title":"Old","start":0,"duration":12,"origin":"live","directory":"d","asrEngine":"apple","translatorEngine":"apple","targetLanguage":"zh-Hans","summary":""}"#.data(using: .utf8)!
         let decoded = try JSONDecoder().decode(Record.self, from: legacyJSON)
         XCTAssertFalse(decoded.isFlagged)
@@ -352,7 +342,6 @@ final class TranslateCoreTests: XCTestCase {
             "电影字幕模式..."
         )
 
-        // Simulate iOS container UUID rotation: stale absolute URL in installed_dir.json MUST self-heal!
         let tmp = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("tm-nemo-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: tmp) }
         let store = TranslateStore(rootURL: tmp)
@@ -368,7 +357,6 @@ final class TranslateCoreTests: XCTestCase {
         XCTAssertTrue(engine.isInstalled)
         XCTAssertEqual(engine.installedModelDirectory?.lastPathComponent, "nemotron-0.6b-int8")
 
-        // Mainland China automatic mirror routing & URL rewriting
         XCTAssertEqual(ModelDownloadEndpoint.resolveBaseURL(for: .auto, isMainlandChina: true), "https://hf-mirror.com")
         XCTAssertEqual(ModelDownloadEndpoint.resolveBaseURL(for: .auto, isMainlandChina: false), "https://huggingface.co")
         XCTAssertEqual(ModelDownloadEndpoint.resolveBaseURL(for: .chinaMirror, isMainlandChina: false), "https://hf-mirror.com")
@@ -394,7 +382,6 @@ final class TranslateCoreTests: XCTestCase {
         XCTAssertTrue(LocalAIModelID.qwen35_2b.recommends8GBRAM)
         XCTAssertFalse(LocalAIModelID.qwen35_08b.recommends8GBRAM)
 
-        // Cloud / LAN vision capability detection
         XCTAssertTrue(LLMModelCapabilities.supportsVision(provider: .openai, model: "gpt-4o"))
         XCTAssertFalse(LLMModelCapabilities.supportsVision(provider: .openai, model: "o3-mini"))
         XCTAssertTrue(LLMModelCapabilities.supportsVision(provider: .anthropic, model: "claude-sonnet-4-20250514"))
@@ -403,7 +390,6 @@ final class TranslateCoreTests: XCTestCase {
         XCTAssertTrue(LLMModelCapabilities.supportsVision(provider: .ollama, model: "qwen3.5:2b"))
         XCTAssertFalse(LLMModelCapabilities.supportsVision(provider: .ollama, model: "llama3.1:8b"))
 
-        // Verify Qwen3.5 <think> blocks and ChatML stop tokens are cleanly stripped
         XCTAssertEqual(
             HyMTPrompts.cleanOutput("<think>\ninternal reasoning\n</think>\n\nBonjour tout le monde!<|im_end|>"),
             "Bonjour tout le monde!"
@@ -413,7 +399,6 @@ final class TranslateCoreTests: XCTestCase {
             "你好世界"
         )
 
-        // Verify separate localTranslationModel & localQAModel persist cleanly in Settings JSON
         var s = Settings()
         XCTAssertEqual(s.localTranslationModel, .hyMT3)
         XCTAssertEqual(s.localQAModel, .hyMT3)
@@ -441,17 +426,14 @@ final class TranslateCoreTests: XCTestCase {
 
         TranslateStore.migrateLegacyDocumentsLayout(docsURL: docs, privateBaseURL: privateSupport)
 
-        // Settings moved strictly out of Documents into private Application Support
         XCTAssertTrue(fm.fileExists(atPath: privateSupport.appendingPathComponent("Settings/settings.json").path))
         XCTAssertFalse(fm.fileExists(atPath: docs.appendingPathComponent("Settings").path))
         XCTAssertFalse(fm.fileExists(atPath: docs.appendingPathComponent("TranslateMe").path))
 
-        // Only Records/ remains visible inside Documents/
         let visibleInDocs = try fm.contentsOfDirectory(atPath: docs.path)
         XCTAssertEqual(visibleInDocs, ["Records"])
         XCTAssertTrue(fm.fileExists(atPath: docs.appendingPathComponent("Records/rec-1/record.json").path))
 
-        // Resumable partial download sidecar metadata + cleanup
         let fakeModel = base.appendingPathComponent("Models/HyMT/test.gguf")
         try fm.createDirectory(at: fakeModel.deletingLastPathComponent(), withIntermediateDirectories: true)
         let partial = PartialDownloadProgress(writtenBytes: 250_000_000, expectedBytes: 1_000_000_000)

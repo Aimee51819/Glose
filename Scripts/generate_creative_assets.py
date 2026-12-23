@@ -1,20 +1,4 @@
 #!/usr/bin/env python3
-"""
-Generate Apple App Store Connect "Header and Search Results" Creative Assets across
-ALL 11 supported languages (33 flat RGB PNGs total, zero alpha):
-  - 01_ProductPageHeader_3840x1646.png         (21:9, Art Safe Area 1646x661 @ x=1097, y=493)
-  - 02_SearchResults_3840x2560.png             (3:2,  Art Safe Area 2168x1030 @ x=836, y=765)
-  - 03_Universal_HeaderAndSearch_5244x2950.png (16:9, Art Safe Area 1402x962 @ x=1921, y=660)
-
-Strictly follows Apple's App Store Asset Best Practices:
-  - 01 Product Page Header: Clean, uncluttered Glose brand emblem + wordmark + concise
-    single-line value promise on layered emerald acoustic curves (zero duplicate square
-    icon, zero device collages, zero pricing/free tags, crisp under < and Share buttons).
-  - 02 Search Results: High-impact 2-line headline + supporting caption paired with ONE
-    giant upright Titanium iPhone showcasing real live bilingual UI.
-  - 03 Universal: Centered brand lockup strictly within the 1402x962 safe region so it
-    reads clearly across both Header and Search Result crops.
-"""
 
 from __future__ import annotations
 
@@ -28,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from poster_i18n import CREATIVE_COPY_EXTRA, POSTER_LANGS, RTL_LANGS, UI_LANG_FOR_POSTER  # noqa: E402
+from poster_i18n import CREATIVE_COPY_EXTRA, POSTER_LANGS, RTL_LANGS, UI_LANG_FOR_POSTER
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW_SHOTS = ROOT / "AppStoreAssets/RawScreenshots"
@@ -97,7 +81,6 @@ CREATIVE_COPY = {
 
 CJK_LANGS = {"zh-Hans", "zh-Hant", "ja", "ko"}
 
-# Exact Apple Official Specs (full_w, full_h, safe_x, safe_y, safe_w, safe_h)
 FORMATS = {
     "01_ProductPageHeader_3840x1646.png": (3840, 1646, 1097, 493, 1646, 661),
     "02_SearchResults_3840x2560.png": (3840, 2560, 836, 765, 2168, 1030),
@@ -106,7 +89,6 @@ FORMATS = {
 
 
 def ensure_white_glyph() -> pathlib.Path:
-    """Extract pure-white soundwave+quill glyph with smooth alpha from AppIcon.png."""
     if GLYPH_PATH.exists():
         return GLYPH_PATH
     im = Image.open(ICON_PATH).convert("RGB")
@@ -233,7 +215,6 @@ html, body {
 
 
 def acoustic_waves_svg(w: int, h: int, focal_cx: float, focal_cy: float) -> str:
-    """Layered Glose emerald-jade acoustic silhouettes & soft concentric sound arcs."""
     r1 = round(h * 0.42)
     r2 = round(h * 0.64)
     r3 = round(h * 0.88)
@@ -273,7 +254,6 @@ def acoustic_waves_svg(w: int, h: int, focal_cx: float, focal_cy: float) -> str:
 
 
 def build_header_21x9(lang: str, c: dict, ui_lang: str) -> str:
-    # Canvas @1x CSS: 1920 x 823 | Safe Area: left=548.5, top=246.5, width=823, height=330.5
     sub_size = 31 if lang in CJK_LANGS else 27
     return f"""
     {acoustic_waves_svg(1920, 823, 960, 390)}
@@ -289,7 +269,6 @@ def build_header_21x9(lang: str, c: dict, ui_lang: str) -> str:
 
 
 def build_search_3x2(lang: str, c: dict, ui_lang: str) -> str:
-    # Canvas @1x CSS: 1920 x 1280 | Safe Area: left=418, top=382.5, width=1084, height=515
     is_cjk = lang in CJK_LANGS
     is_rtl = lang in RTL_LANGS
     title_size = 112 if is_cjk else 98
@@ -317,7 +296,6 @@ def build_search_3x2(lang: str, c: dict, ui_lang: str) -> str:
 
 
 def build_universal_16x9(lang: str, c: dict, ui_lang: str) -> str:
-    # Canvas @1x CSS: 2622 x 1475 | Safe Area: left=960.5, top=330, width=701, height=481
     title_size = 58 if lang in CJK_LANGS else 50
     return f"""
     {acoustic_waves_svg(2622, 1475, 1311, 560)}
@@ -427,7 +405,6 @@ def write_safe_zone_sheet(lang: str, dest: pathlib.Path) -> None:
 
 
 def write_iphone_appstore_preview(lang: str, dest: pathlib.Path) -> None:
-    """Render side-by-side realistic iPhone App Store Product Page Header + Search Card preview."""
     header_p = OUT_ROOT / lang / "01_ProductPageHeader_3840x1646.png"
     search_p = OUT_ROOT / lang / "02_SearchResults_3840x2560.png"
     if not header_p.exists() or not search_p.exists():

@@ -3,19 +3,14 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Drives programmatic History detail navigation during `#if DEBUG` screenshot capture.
 @MainActor
 final class ScreenshotCaptureDriver: ObservableObject {
     static let shared = ScreenshotCaptureDriver()
     @Published var pushedRecord: Record?
-    /// iPad: push a record onto RootNavigationView's detail path (verifies sidebar tab switching).
     @Published var padPushRecord: Record?
-    /// Push Settings → AI Q&A Model (theme / RTL regression check).
     @Published var showLLMSettings = false
 }
 
-/// Captures 100% real native SwiftUI + UIKit screenshots directly on connected iPhone / iPad
-/// when launched with `--capture-screenshots`, saving exact `@3x`/`@2x` PNGs to `tmp/Screenshots/`.
 @MainActor
 enum ScreenshotCaptureRunner {
     private static var hasStarted = false
@@ -599,8 +594,6 @@ enum ScreenshotCaptureRunner {
         AppLanguage.allCases.first { $0 != .system && $0.localeIdentifier == code } ?? .en
     }
 
-    // MARK: - JSON scenarios (pushed to tmp/Scenarios/<code>.json before capture; never bundled)
-
     private struct ScenarioJSON: Decodable {
         struct QA: Decodable { let q: String; let a: String }
         let targetLang: String
@@ -614,8 +607,6 @@ enum ScreenshotCaptureRunner {
         let archiveTitles: [String]
     }
 
-    /// Built-in scenario, or one built from tmp/Scenarios/<code>.json on the zh-Hans template
-    /// (English source → target language; archive metadata reused).
     private static func scenario(for code: String) -> ScenarioCopy? {
         if let builtIn = scenarios[code] { return builtIn }
         guard let template = scenarios["zh-Hans"] else { return nil }
@@ -651,7 +642,6 @@ enum ScreenshotCaptureRunner {
         )
     }
 
-    /// Extra Cinema lines for JSON scenarios, keyed by code.
     private static var jsonCinemaMore: [String: (orig: [String], trans: [String])] = [:]
 
     private static func captureAll(session: TranslateSession, setTab: @escaping (AppTab) -> Void) async {
@@ -662,12 +652,10 @@ enum ScreenshotCaptureRunner {
         try? FileManager.default.removeItem(at: outBase)
         try? FileManager.default.createDirectory(at: outBase, withIntermediateDirectories: true)
 
-        // Marketing screenshots are always light mode, regardless of the device's appearance.
         if let window = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first {
             window.overrideUserInterfaceStyle = .light
         }
 
-        // `--debug-record-playback <t>`: open the newest record with audio, capture the window while it plays.
         if ProcessInfo.processInfo.arguments.contains("--debug-record-playback") {
             let recs = ((try? session.store.listRecords()) ?? [])
                 .filter { $0.hasAudio && FileManager.default.fileExists(atPath: session.store.audioURL(for: $0).path) }
@@ -701,18 +689,15 @@ enum ScreenshotCaptureRunner {
         }
 
         var langs: [String] = ["en", "zh-Hans", "fr", "ar", "ja", "ko"]
-        // `--capture-langs en,zh-Hans` limits the run; `--capture-review` adds Live home/captions shots for design review.
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "--capture-langs"), i + 1 < args.count {
             langs = args[i + 1].split(separator: ",").map(String.init)
         }
         let includeReview = args.contains("--capture-review")
-        // `--capture-only offline_meeting,vision_chat`: re-capture just these iPhone/iPad shots.
         let onlyShots: Set<String>? = args.firstIndex(of: "--capture-only").flatMap { i in
             i + 1 < args.count ? Set(args[i + 1].split(separator: ",").map(String.init)) : nil
         }
         func want(_ name: String) -> Bool { onlyShots?.contains(name) ?? true }
-        // `--capture-rtl-theme`: blue theme, open AI Models, switch to Arabic and back, capture each state.
         if args.contains("--capture-rtl-theme") {
             let dir = outBase.appendingPathComponent("rtl-theme", isDirectory: true)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -732,7 +717,6 @@ enum ScreenshotCaptureRunner {
             }
             return
         }
-        // `--capture-pack-rows`: Live Settings with an Apple language pack that's likely missing.
         if args.contains("--capture-pack-rows") {
             guard let window = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first else { return }
             var s = Settings()
@@ -752,17 +736,14 @@ enum ScreenshotCaptureRunner {
             }
             return
         }
-        // `--capture-intro-shots`: light-mode English screenshots used inside the onboarding pages.
         if args.contains("--capture-intro-shots") {
             await captureIntroShots(session: session, setTab: setTab, outBase: outBase)
             return
         }
-        // `--capture-onboarding`: render every onboarding step (first language of --capture-langs).
         if args.contains("--capture-onboarding") {
             await captureOnboarding(lang: langs.first ?? "zh-Hans", session: session, outBase: outBase)
             return
         }
-        // `--capture-themes green,blue,gold`: only capture Live/Settings review shots per theme.
         if let i = args.firstIndex(of: "--capture-themes"), i + 1 < args.count {
             let themes = args[i + 1].split(separator: ",").compactMap { AppTheme(rawValue: String($0)) }
             await captureThemes(themes, langs: langs, session: session, setTab: setTab, outBase: outBase)
@@ -816,7 +797,6 @@ enum ScreenshotCaptureRunner {
 
             if isPad {
                 if useLivePadWindow {
-                    // 1. Cinema Living Room (real fullScreenCover in live landscape iPad window)
                     configureCinema(session: session, lang: appLang, sc: sc, fontSize: 44, elapsed: 1450, extended: true)
                     session.isCinemaModePresented = true
                     try? await Task.sleep(for: .milliseconds(500))
@@ -824,7 +804,6 @@ enum ScreenshotCaptureRunner {
                     session.isCinemaModePresented = false
                     try? await Task.sleep(for: .milliseconds(350))
 
-                    // 2. Split View 1/4 Cinema Mode (342 x 1024 narrow iPad split)
                     configureSplitCinema(session: session, lang: appLang, sc: sc)
                     await snapshot(
                         view: CinemaSubtitleView(session: session, onStartRequested: {}),
@@ -835,28 +814,23 @@ enum ScreenshotCaptureRunner {
                         to: langDir.appendingPathComponent("cinema_split_quarter.png")
                     )
 
-                    // 3. Offline Meeting AI (real live landscape iPad window)
                     setTab(.assistant)
                     configureMeetingAssistant(session: session, lang: appLang, sc: sc)
                     await captureLiveWindow(to: langDir.appendingPathComponent("offline_meeting.png"))
 
-                    // 4. Local Vision OCR Chat (real live landscape iPad window)
                     setTab(.assistant)
                     configureVisionChat(session: session, lang: appLang, sc: sc, visionData: visionData)
                     await captureLiveWindow(to: langDir.appendingPathComponent("vision_chat.png"))
 
-                    // 5. Settings Local Models (real live landscape iPad window)
                     setTab(.settings)
                     configureSettingsModels(session: session, lang: appLang, sc: sc)
                     await captureLiveWindow(to: langDir.appendingPathComponent("settings_models.png"))
 
-                    // 6. Archive Library (real live landscape iPad window)
                     _ = configureArchive(session: session, lang: appLang, sc: sc)
                     setTab(.history)
                     await captureLiveWindow(to: langDir.appendingPathComponent("archive_library.png"))
 
                     if includeReview {
-                        // Navigation check: open a record, then pick another sidebar tab.
                         let recs = configureArchive(session: session, lang: appLang, sc: sc)
                         ScreenshotCaptureDriver.shared.padPushRecord = recs[0]
                         try? await Task.sleep(for: .milliseconds(600))
@@ -867,8 +841,6 @@ enum ScreenshotCaptureRunner {
                         ScreenshotCaptureDriver.shared.padPushRecord = nil
                     }
                 } else {
-                    // Fallback when physical iPad is locked in portrait (zero manual safeArea to avoid double-insets)
-                    // 1. Cinema Living Room (1366 x 1024 landscape iPad)
                     configureCinema(session: session, lang: appLang, sc: sc, fontSize: 44, elapsed: 1450, extended: true)
                     await snapshot(
                         view: CinemaSubtitleView(session: session, onStartRequested: {}),
@@ -879,7 +851,6 @@ enum ScreenshotCaptureRunner {
                         to: langDir.appendingPathComponent("cinema_livingroom.png")
                     )
 
-                    // 2. Split View 1/4 Cinema Mode (342 x 1024 narrow iPad split)
                     configureSplitCinema(session: session, lang: appLang, sc: sc)
                     await snapshot(
                         view: CinemaSubtitleView(session: session, onStartRequested: {}),
@@ -890,7 +861,6 @@ enum ScreenshotCaptureRunner {
                         to: langDir.appendingPathComponent("cinema_split_quarter.png")
                     )
 
-                    // 3. Offline Meeting AI (1366 x 1024 landscape iPad side-by-side)
                     configureMeetingAssistant(session: session, lang: appLang, sc: sc)
                     await snapshot(
                         view: ScreenshotRootHost(session: session, initialTab: .assistant),
@@ -901,7 +871,6 @@ enum ScreenshotCaptureRunner {
                         to: langDir.appendingPathComponent("offline_meeting.png")
                     )
 
-                    // 4. Local Vision OCR Chat (1366 x 1024 landscape iPad)
                     configureVisionChat(session: session, lang: appLang, sc: sc, visionData: visionData)
                     await snapshot(
                         view: ScreenshotRootHost(session: session, initialTab: .assistant),
@@ -912,7 +881,6 @@ enum ScreenshotCaptureRunner {
                         to: langDir.appendingPathComponent("vision_chat.png")
                     )
 
-                    // 5. Settings Local Models (1366 x 1024 landscape iPad)
                     configureSettingsModels(session: session, lang: appLang, sc: sc)
                     await snapshot(
                         view: ScreenshotRootHost(session: session, initialTab: .settings),
@@ -923,7 +891,6 @@ enum ScreenshotCaptureRunner {
                         to: langDir.appendingPathComponent("settings_models.png")
                     )
 
-                    // 6. Archive Library (real RootNavigationView on 1366 x 1024 landscape iPad)
                     _ = configureArchive(session: session, lang: appLang, sc: sc)
                     await snapshot(
                         view: ScreenshotRootHost(session: session, initialTab: .history),
@@ -936,7 +903,6 @@ enum ScreenshotCaptureRunner {
                 }
             } else {
                 if want("cinema_landscape") {
-                // 1. iPhone Cinema Landscape (932 x 430)
                 configureCinema(session: session, lang: appLang, sc: sc, fontSize: 28, elapsed: 768)
                 await snapshot(
                     view: CinemaSubtitleView(session: session, onStartRequested: {}),
@@ -949,8 +915,6 @@ enum ScreenshotCaptureRunner {
                 }
 
                 if want("live_movie") {
-                // 2. Live transcription of a movie (system audio, hybrid Transcribe 2.0 Nano): the poster lays
-                // another player's Picture-in-Picture window over the top half.
                 ScreenshotCaptureDriver.shared.pushedRecord = nil
                 setTab(.live)
                 configureLiveMovie(session: session, lang: appLang, sc: sc)
@@ -958,7 +922,6 @@ enum ScreenshotCaptureRunner {
                 }
 
                 if want("offline_meeting") {
-                // 3. Offline Meeting AI (real live portrait iPhone window)
                 ScreenshotCaptureDriver.shared.pushedRecord = nil
                 setTab(.assistant)
                 configureMeetingAssistant(session: session, lang: appLang, sc: sc)
@@ -966,21 +929,18 @@ enum ScreenshotCaptureRunner {
                 }
 
                 if want("vision_chat") {
-                // 4. Local Vision OCR Chat (real live portrait iPhone window)
                 setTab(.assistant)
                 configureVisionChat(session: session, lang: appLang, sc: sc, visionData: visionData)
                 await captureLiveWindow(to: langDir.appendingPathComponent("vision_chat.png"))
                 }
 
                 if want("settings_models") {
-                // 5. Settings Local Models (real live portrait iPhone window)
                 setTab(.settings)
                 configureSettingsModels(session: session, lang: appLang, sc: sc)
                 await captureLiveWindow(to: langDir.appendingPathComponent("settings_models.png"))
                 }
 
                 if want("archive_detail") {
-                // 6. Archive Detail via real NavigationStack inside TabView
                 let recs = configureArchive(session: session, lang: appLang, sc: sc)
                 setTab(.history)
                 try? await Task.sleep(for: .milliseconds(350))
@@ -1003,7 +963,6 @@ enum ScreenshotCaptureRunner {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         window.overrideUserInterfaceStyle = .light
 
-        // Cinema in its light (black-on-white) style so the intro page isn't a black rectangle.
         configureCinema(session: session, lang: .en, sc: sc, fontSize: isPad ? 38 : 28, elapsed: 768)
         session.settings.cinemaDarkTheme = false
         await snapshot(
@@ -1044,7 +1003,6 @@ enum ScreenshotCaptureRunner {
                 to: dir.appendingPathComponent(String(format: "%02d_step.png", step.rawValue + 1))
             )
             if step == .models {
-                // The Apple-support check is async; give it a moment and capture again.
                 try? await Task.sleep(for: .seconds(1.5))
                 await snapshot(
                     view: OnboardingView(session: session, onFinish: {}, initialStep: step),
@@ -1054,7 +1012,6 @@ enum ScreenshotCaptureRunner {
                     lang: appLang,
                     to: dir.appendingPathComponent("02_step_late.png")
                 )
-                // "Other" speech language: Nemotron + Hy-MT3 become required.
                 session.settings.speechLocale = "auto"
                 await snapshot(
                     view: OnboardingView(session: session, onFinish: {}, initialStep: step),
@@ -1104,8 +1061,6 @@ enum ScreenshotCaptureRunner {
         }
     }
 
-    /// Extra lines that continue the Cinema dialogue, so large canvases (iPad) are filled.
-    /// Keyed by scenario code: (original, translation).
     private static let cinemaMoreLines: [String: (orig: [String], trans: [String])] = [
         "zh-Hans": (
             orig: [
@@ -1225,9 +1180,7 @@ enum ScreenshotCaptureRunner {
         s.hybridSpeech = true
         s.speechLocale = "en-US"
         s.translatorCategory = .apple
-        // The English scenario translates the English lines into French.
         s.targetLanguage = sc.targetLang.hasPrefix("en") ? "fr" : sc.targetLang
-        // The iPad's home design conversation (as in the Split View shot).
         session.applyScreenshotDemo(ScreenshotDemoState(
             settings: s,
             isRecording: true,
@@ -1537,7 +1490,6 @@ private struct ScreenshotRootHost: View {
     }
 }
 
-/// Shows iPad sidebar + Records list + Detail side-by-side cleanly for the iPad Archive screenshot.
 private struct ScreenshotSplitArchiveHost: View {
     @ObservedObject var session: TranslateSession
     let records: [Record]
@@ -1574,5 +1526,4 @@ private struct ScreenshotSplitArchiveHost: View {
     }
 }
 
-/// Real SwiftUI expanded Dynamic Island view using pure black capsule and crisp live translation typography.
 #endif

@@ -9,6 +9,7 @@ struct LiveWorkspaceView: View {
     @AppStorage("hasShownSystemAudioGuide") private var hasShownSystemAudioGuide = false
     @AppStorage("hasShownFirstTranscribeSetup") private var hasShownFirstTranscribeSetup = false
     @State private var showQuickConfig = false
+    @State private var showSpeakers = false
     @State private var isOnboardingQuickConfig = false
     @State private var showFirstSystemAudioTip = false
     @AppStorage("hasShownCinemaHint") private var hasShownCinemaHint = false
@@ -175,6 +176,16 @@ struct LiveWorkspaceView: View {
             .presentationDetents(isPad ? [.large] : [.medium, .large])
             .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $showSpeakers) {
+            NavigationStack {
+                SpeakersView(session: session, speakers: session.speakers)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(tr("完成", en: "Done", in: l)) { showSpeakers = false }
+                        }
+                    }
+            }
+        }
         .alert(
             tr("如何使用系统声音转录", en: "How System Audio Capture Works", in: l),
             isPresented: $showFirstSystemAudioTip
@@ -183,7 +194,6 @@ struct LiveWorkspaceView: View {
                 hasShownSystemAudioGuide = true
                 Task { await session.startRecording() }
             }
-            // Cancel only skips starting; the chosen audio source stays as the user set it.
             Button(tr("取消", en: "Cancel", in: l), role: .cancel) {}
         } message: {
             Text(tr(
@@ -193,7 +203,6 @@ struct LiveWorkspaceView: View {
             ))
         }
         .aiLagCheckAlert(session: session, isActiveHost: !session.isCinemaModePresented)
-        // First recording ever: point at the Cinema chip without blocking anything.
         .overlayPreferenceValue(CinemaChipAnchorKey.self) { anchor in
             GeometryReader { geo in
                 if showCinemaHint, let anchor {
@@ -267,8 +276,6 @@ struct LiveWorkspaceView: View {
         }
     }
 
-    /// The audio-source chip only switches Microphone ⇄ System Audio. Recording starts from the Start
-    /// button, which also shows the one-time system-audio guide (see `proceedToStartRecording`).
     private func handleTapSystemAudioChip() {
         guard !session.isRecording && !session.isStartingOrStopping else { return }
         session.settings.audioSource = session.settings.audioSource == .microphone ? .systemAudio : .microphone
@@ -277,7 +284,6 @@ struct LiveWorkspaceView: View {
     private func topBar(lang l: AppLanguage) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                // Audio source pill (works on BOTH iPhone and iPad)
                 Button {
                     handleTapSystemAudioChip()
                 } label: {
@@ -296,7 +302,6 @@ struct LiveWorkspaceView: View {
                 .buttonStyle(.plain)
                 .disabled(session.isRecording || session.isStartingOrStopping)
 
-                // Compact Translation Engine & Target Language pill (ASR is shown in the fixed top-left status pill)
                 Button {
                     isOnboardingQuickConfig = false
                     showQuickConfig = true
@@ -353,7 +358,6 @@ struct LiveWorkspaceView: View {
                 }
                 .buttonStyle(.plain)
 
-                // Cinema Subtitle Mode entry: light surface when NOT in Cinema Mode, dark-filled only when active
                 if session.isRecording && session.settings.liveViewMode == .captions {
                     Button {
                         AppOrientationController.shared.enterCinemaMode()
@@ -376,14 +380,24 @@ struct LiveWorkspaceView: View {
                     .transition(.scale.combined(with: .opacity))
                 }
 
-                // Icon-only quick Translate ON/OFF toggle pill (next to Cinema in Captions)
+                if session.settings.speakerDiarization && session.settings.liveViewMode == .captions {
+                    Button { showSpeakers = true } label: {
+                        Label(tr("说话人", en: "Speakers", in: l), systemImage: "person.2.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.jade)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .chipSurface()
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 QuickTranslateIconToggle(isOn: session.settings.translatorEngine != .off) {
                     withAnimation(.snappy(duration: 0.18)) {
                         session.toggleTranslationEnabled()
                     }
                 }
 
-                // Icon-only Original visibility toggle (no text label)
                 if session.settings.liveViewMode == .captions && session.settings.translatorEngine != .off {
                     Button {
                         withAnimation(.snappy(duration: 0.2)) {
@@ -410,7 +424,6 @@ struct LiveWorkspaceView: View {
                     )
                 }
 
-                // Quick Save Audio toggle
                 Button {
                     session.settings.saveLiveAudio.toggle()
                 } label: {
@@ -458,7 +471,32 @@ struct LiveWorkspaceView: View {
     }
 }
 
-/// Compact 1-tap sheet for switching Audio Source, ASR, Apple / AI Translation, and Captions options.
+struct SpeakerGlossarySection: View {
+    @ObservedObject var session: TranslateSession
+    let lang: AppLanguage
+
+    var body: some View {
+        Section(tr("说话人与术语", en: "Speakers & Glossary", in: lang)) {
+            link(tr("说话人", en: "Speakers", in: lang), symbol: "person.2", isOn: session.settings.speakerDiarization) {
+                SpeakersView(session: session, speakers: session.speakers)
+            }
+            link(tr("术语表", en: "Glossary", in: lang), symbol: "character.book.closed", isOn: session.settings.glossaryEnforcement) {
+                GlossaryView(session: session, library: session.glossaries)
+            }
+        }
+    }
+
+    private func link(_ title: String, symbol: String, isOn: Bool, @ViewBuilder destination: () -> some View) -> some View {
+        NavigationLink(destination: destination) {
+            HStack {
+                Label(title, systemImage: symbol)
+                Spacer()
+                Text(isOn ? tr("开", en: "On", in: lang) : tr("关", en: "Off", in: lang)).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 struct LiveQuickConfigSheet: View {
     @ObservedObject var session: TranslateSession
     var onStartAfterSetup: (() -> Void)? = nil
@@ -563,6 +601,8 @@ struct LiveQuickConfigSheet: View {
                     }
                 }
 
+                SpeakerGlossarySection(session: session, lang: l)
+
                 Section(tr("显示与归档", en: "Display & Archive", in: l)) {
                     Toggle(tr("双栏显示原文", en: "Show Original Transcript", in: l), isOn: $session.settings.showOriginalInCaptions)
                     Toggle(tr("译文逐句换行", en: "Line Break Per Translated Sentence", in: l), isOn: $session.settings.translationLineBreaks)
@@ -628,8 +668,6 @@ private struct CinemaChipAnchorKey: PreferenceKey {
     }
 }
 
-/// Non-interactive callout under the Cinema chip: a soft pulse ring on the chip plus a small bubble.
-/// It never takes touches and disappears on its own, so transcription is never interrupted.
 private struct CinemaHintBubble: View {
     let chipFrame: CGRect
     let lang: AppLanguage

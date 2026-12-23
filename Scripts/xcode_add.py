@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Add files to the Glose app target in TranslateMe.xcodeproj (flat, hand-maintained pbxproj).
-
-  python3 Scripts/xcode_add.py source TranslateMeApp/Theme/Aurora.swift
-  python3 Scripts/xcode_add.py resource TranslateMeApp/Onboarding/OnboardingShots   (folder reference)
-  python3 Scripts/xcode_add.py infoplist-locale ru                                   (InfoPlist.strings variant)
-Idempotent: files already referenced are skipped.
-"""
 import hashlib
 import pathlib
 import sys
@@ -64,7 +57,6 @@ def add_locale(code: str) -> None:
     s = insert_after(s, "DD020000000000000000001B /* ar */ = {isa",
                      f'\t\t{fref} /* {code} */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = {qname}; path = "{rel}"; sourceTree = SOURCE_ROOT; }};\n')
     s = insert_after(s, "\t\t\t\tDD020000000000000000001B /* ar */,", f"\t\t\t\t{fref} /* {code} */,\n")
-    # knownRegions
     i = s.index("knownRegions = (")
     j = s.index(");", i)
     if f"\t\t\t\t{qname},\n" not in s[i:j]:

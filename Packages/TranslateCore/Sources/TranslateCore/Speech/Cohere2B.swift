@@ -6,17 +6,9 @@ import Foundation
 import CTranscribe
 #endif
 
-// Cohere Transcribe 2.0 (2B) on the GPU, two runtimes for comparison (same 6-bit class of quantization):
-//  • MLX: mlx-community/cohere-transcribe-2.0-6bit (2.1 GB), the model Meeting Me 3.0 runs on the Mac.
-//  • GGUF: handy-computer/cohere-transcribe-2.0-gguf Q6_K (1.84 GB) on ggml Metal via transcribe.cpp.
-// Both are NonStreamingSpeechModels with `usesGPU`: foreground only, and they exclude local AI (llama.cpp).
-
-
-/// Cohere Transcribe 2.0 (2B), 6-bit MLX on the GPU.
 public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
     public static let shared = Cohere2BMLXEngine()
 
-    // 2B decodes ~3-4x slower than Nano: Meeting Me 3.0's 2B profile (first 0.8 s, then every 1.5 s).
     public nonisolated let info = NonStreamingModelInfo(spec: ASREngine.cohere2BMLX.spec)
 
     public let store: TranslateStore
@@ -61,7 +53,6 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
         let task = Task.detached(priority: .userInitiated) { () throws -> CohereTranscribeV2Model in
             CohereMLXRuntime.limitCache(bytes: 256 * 1024 * 1024)
             let model = try await CohereTranscribeV2Model.fromDirectory(folder)
-            // Warm the GPU kernels before the first live frame.
             _ = model.transcribe(audio: [Float](repeating: 0, count: 16000), sampleRate: 16000, language: "en",
                                  mode: .verbatim, maxTokens: 4)
             return model
@@ -96,7 +87,6 @@ public actor Cohere2BMLXEngine: NonStreamingSpeechModel {
     #endif
 }
 
-/// Cohere Transcribe 2.0 (2B), GGUF Q6_K on ggml Metal (transcribe.cpp).
 public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
     public static let shared = Cohere2BGGUFEngine()
 
@@ -149,8 +139,6 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         var opened: OpaquePointer?
         try Self.check(transcribe_open(path, &load, nil, &opened), "open")
         session = opened
-        // Warm the Metal pipelines before the first live frame. A failure (e.g. GPU work refused in the
-        // background) must not leave a broken session behind: free it so the next use reloads.
         do {
             _ = try run([Float](repeating: 0, count: 16000), language: "en")
         } catch {
@@ -174,7 +162,6 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
             params.language = language == nil ? nil : code
             return samples.withUnsafeBufferPointer { transcribe_run(session, $0.baseAddress, Int32($0.count), &params) }
         }
-        // Truncated / repeating output is result-bearing: keep the partial transcript instead of failing.
         lastRunTruncated = status == TRANSCRIBE_ERR_OUTPUT_TRUNCATED || status == TRANSCRIBE_ERR_OUTPUT_REPETITION
         if !lastRunTruncated { try Self.check(status, "run") }
         guard let text = transcribe_full_text(session) else { return "" }
@@ -190,7 +177,6 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         do {
             text = try run(samples, language: language, words: true, clean: clean)
         } catch {
-            // transcribe.cpp: a backend error is recoverable by freeing the session and reloading (once).
             await release()
             try await load()
             text = try run(samples, language: language, words: true, clean: clean)
@@ -198,7 +184,6 @@ public actor Cohere2BGGUFEngine: NonStreamingSpeechModel {
         return NonStreamingASR.Result(text: text, words: readWords(), truncated: lastRunTruncated)
     }
 
-    /// Word times of the last run (seconds from the start of the window).
     private func readWords() -> [NonStreamingASR.Result.Word] {
         guard let session else { return [] }
         let count = Int(transcribe_n_words(session))

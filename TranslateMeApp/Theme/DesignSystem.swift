@@ -3,7 +3,6 @@ import TranslateCore
 import UIKit
 
 extension Color {
-    /// Solid accent of the active theme (historically "jade"; follows Settings → Theme).
     static var jade: Color { ThemeStore.palette.tint }
     static var jadeBright: Color { ThemeStore.palette.tintBright }
 
@@ -39,7 +38,6 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
     }
 }
 
-/// Organic 5-bar real-time audio level waveform pulse.
 struct LiveWaveformBars: View {
     let level: Double
     let isActive: Bool
@@ -61,7 +59,6 @@ struct LiveWaveformBars: View {
     }
 }
 
-/// Actionable inline card rendered directly inside the translation box when Apple offline language pack is missing.
 struct AppleMissingPackInlineCard: View {
     let pack: AppleTranslationMissingPack
     let isDownloading: Bool
@@ -152,8 +149,6 @@ struct AppleMissingPackInlineCard: View {
 
 typealias NemotronLoadingCard = ModelLoadingCard
 
-/// Reusable speech-model loading card (Nemotron, Cohere, …): remembered duration estimate, overtime alert,
-/// first-compile wording, and a 1-tap switch to Apple Speech.
 struct ModelLoadingCard: View {
     let state: NemotronLoadState
     let lang: AppLanguage
@@ -281,7 +276,6 @@ struct NoticeBannerView: View {
 }
 
 extension View {
-    /// Confirmation before transcription / voice input starts with a GPU (high-performance) speech model.
     func gpuStartConfirmationAlert(session: TranslateSession, isActiveHost: Bool) -> some View {
         alert(
             trf("使用 {0}？", en: "Use {0}?", session.settings.asrEngine.title(in: session.lang), in: session.lang),
@@ -321,7 +315,6 @@ extension View {
     }
 }
 
-/// Non-blocking reminder banner when Nemotron produces no transcript within 10s for a fixed speech language.
 struct NemotronLanguageCheckBanner: View {
     let expectedLanguage: String
     let lang: AppLanguage
@@ -379,8 +372,6 @@ struct NemotronLanguageCheckBanner: View {
     }
 }
 
-/// Reusable Form row for Target Language with quick menu + "More Languages..." expanding
-/// ALL Apple-supported translation languages and custom free-text language entry for AI translation!
 struct TargetLanguageFormRow: View {
     @Binding var selection: String
     let allowCustom: Bool
@@ -401,7 +392,6 @@ struct TargetLanguageFormRow: View {
             Menu {
                 if isCustomOrExtended {
                     Button {
-                        // already selected
                     } label: {
                         HStack {
                             Text(LanguageCatalog.targetTitle(selection, in: lang))
@@ -444,7 +434,6 @@ struct TargetLanguageFormRow: View {
     }
 }
 
-/// Searchable sheet showing ALL Apple Translation supported languages + optional Custom Language input for AI engines.
 struct TargetLanguageMoreSheet: View {
     @Binding var selection: String
     let allowCustom: Bool
@@ -456,16 +445,12 @@ struct TargetLanguageMoreSheet: View {
     @State private var searchText = ""
     @State private var customInput = ""
 
-    /// The user's common languages (Settings → Common Languages) — always listed first.
     private var pinnedCodes: [String] { FavoriteLanguages.shared.target }
 
-    /// Everything else: Apple Translation's languages, plus (for AI translation, which handles any
-    /// language) every language Glose's UI supports. Sorted by localized name, pinned ones removed.
     private var otherCodes: [String] {
         var codes = appleCodes
         if allowCustom {
             codes += AppLanguage.allCases.filter { $0 != .system }.map(\.localeIdentifier)
-            // Every language the system can name (AI translation handles any language).
             let english = Locale(identifier: "en")
             codes += Locale.LanguageCode.isoLanguageCodes
                 .map(\.identifier)
@@ -506,7 +491,6 @@ struct TargetLanguageMoreSheet: View {
                             .submitLabel(.done)
                             .onSubmit { applyCustom() }
 
-                            // Borderless so the tap reaches the button, not the row's text field.
                             Button {
                                 applyCustom()
                             } label: {
@@ -587,7 +571,6 @@ struct TargetLanguageMoreSheet: View {
     private func applyCustom() {
         let trimmed = customInput.clean
         guard !trimmed.isEmpty else { return }
-        // Keep custom languages as menu options (Settings → Common Languages) so they aren't lost.
         if !FavoriteLanguages.shared.target.contains(trimmed) {
             FavoriteLanguages.shared.target.append(trimmed)
         }
@@ -596,7 +579,6 @@ struct TargetLanguageMoreSheet: View {
     }
 }
 
-/// Compact icon-only toggle pill for quickly turning Live Translation ON/OFF without verbose labels.
 struct QuickTranslateIconToggle: View {
     let isOn: Bool
     let action: () -> Void
@@ -624,10 +606,6 @@ struct QuickTranslateIconToggle: View {
     }
 }
 
-/// Fixed top-left oval status pill for the active ASR model (Live & AI Assistant):
-/// - Apple Speech is always green.
-/// - Nemotron is red while not yet loaded / preloading in background, and turns green once loaded.
-/// - Tapping opens a focused ASR-only settings sheet.
 struct ASRModelStatusPill: View {
     @ObservedObject var session: TranslateSession
     @State private var showASRSheet = false
@@ -637,7 +615,6 @@ struct ASRModelStatusPill: View {
         session.isASRReadyForInstantStart
     }
 
-    /// Ready = the active theme color (green / blue / gold); not loaded yet = always red.
     private var statusColor: Color {
         isReady ? .jade : .red
     }
@@ -707,7 +684,6 @@ struct ASRModelStatusPill: View {
     }
 }
 
-/// Dedicated Speech Recognition-only settings sheet opened from the top-left ASR status pill.
 struct ASRSettingsSheet: View {
     @ObservedObject var session: TranslateSession
     @Environment(\.dismiss) private var dismiss
@@ -729,7 +705,6 @@ struct ASRSettingsSheet: View {
                         CleanTranscriptToggle(isOn: $session.settings.cleanTranscript, lang: l)
                     }
 
-                    // Live readiness status
                     if session.settings.asrEngine.isNonStreaming {
                         NonStreamingReadinessRow(session: session, engine: session.settings.asrEngine, lang: l)
                     } else if session.settings.asrEngine == .nemotron && session.nemotronInstalled && !session.nemotronLoaded {
@@ -812,7 +787,6 @@ struct ASRSettingsSheet: View {
 }
 
 
-/// Reusable load progress row (any model): first-compile vs normal load, estimate, elapsed time, overtime.
 struct ModelLoadStatusRow: View {
     let state: ModelLoadState
     let lang: AppLanguage
@@ -855,7 +829,6 @@ struct ModelLoadStatusRow: View {
     }
 }
 
-/// Status of a non-streaming model in the speech sheet: download, load (shared timer row), ready.
 struct NonStreamingReadinessRow: View {
     @ObservedObject var session: TranslateSession
     let engine: ASREngine
@@ -910,7 +883,6 @@ struct NonStreamingReadinessRow: View {
     }
 }
 
-/// Meeting Me 3.0 settings for whole-utterance ASR: Silero voice activity detection and the segment cap.
 struct NonStreamingASRSection: View {
     @ObservedObject var session: TranslateSession
     let lang: AppLanguage
@@ -942,9 +914,6 @@ struct NonStreamingASRSection: View {
 }
 
 
-// MARK: - Temperature status and advanced monitor
-
-/// The device's thermal state and Low Power Mode, updated by the system's notifications.
 @MainActor
 final class ThermalMonitor: ObservableObject {
     static let shared = ThermalMonitor()
@@ -960,7 +929,6 @@ final class ThermalMonitor: ObservableObject {
         }
     }
 
-    /// Nominal gray, fair orange, serious red, critical deep red.
     static func color(_ state: ProcessInfo.ThermalState) -> Color {
         switch state {
         case .nominal: return .secondary
@@ -980,7 +948,6 @@ final class ThermalMonitor: ObservableObject {
     }
 }
 
-/// Small temperature icon beside the memory tag; tapping opens the system monitor.
 struct ThermalStatusIcon: View {
     @ObservedObject var session: TranslateSession
     @ObservedObject private var thermal = ThermalMonitor.shared
@@ -1003,7 +970,6 @@ struct ThermalStatusIcon: View {
     }
 }
 
-/// Advanced monitor: live system status and the running transcription's recognition stats.
 struct SystemMonitorSheet: View {
     @ObservedObject var session: TranslateSession
     @ObservedObject private var thermal = ThermalMonitor.shared

@@ -2,8 +2,6 @@ import Foundation
 import NaturalLanguage
 import Translation
 
-/// Structured error raised when Apple's offline language pack is not yet downloaded.
-/// Allows the UI to show an inline prompt directly inside the translation box with 1-tap download / Settings jump!
 public struct AppleTranslationMissingPackError: LocalizedError, Sendable {
     public let sourceCode: String
     public let targetCode: String
@@ -22,9 +20,6 @@ public struct AppleTranslationMissingPackError: LocalizedError, Sendable {
     }
 }
 
-/// Cross-OS Apple on-device Translation engine.
-/// - On iOS 26+ / macOS 26+: uses headless `TranslationSession(installedSource:target:)` directly.
-/// - On iOS 18-25 / macOS 15: delegates through `AppleTranslationHostBridge` wired to SwiftUI `.translationTask`.
 public actor AppleTranslationEngine {
     public static let shared = AppleTranslationEngine()
 
@@ -73,7 +68,6 @@ public actor AppleTranslationEngine {
         return codes.sorted()
     }
 
-    /// Apple Translation pack status for a language pair (base languages; regions ignored).
     public static func packState(source: String, target: String) async -> AppleSpeechASR.PackState {
         if await isPackInstalled(source: source, target: target) { return .installed }
         let availability = LanguageAvailability()
@@ -135,8 +129,6 @@ public actor AppleTranslationEngine {
             if headlessSessions[key] == nil {
                 let to = Locale.Language(identifier: target)
 
-                // Try preferred low-latency strategy first (iOS 26.4+), then seamlessly fall back to
-                // standard installed packs so already-downloaded Apple packs NEVER trigger a false missing-pack prompt!
                 var createdSession: TranslationSession?
                 var sourceCodesToTry = [detectedCode]
                 if sourceHint == "auto", speechLocale != "auto", !speechLocale.clean.isEmpty,
@@ -194,7 +186,6 @@ public actor AppleTranslationEngine {
             return response.targetText.clean
         }
 
-        // iOS 18-25 / macOS 15 fallback through SwiftUI `.translationTask` bridge.
         guard let bridge = hostBridge else {
             throw Failure(tr("Apple 翻译桥接未就绪。", en: "Apple Translation host bridge not attached.", in: uiLang))
         }
@@ -202,9 +193,6 @@ public actor AppleTranslationEngine {
     }
 }
 
-/// Bridges SwiftUI's `.translationTask(configuration)` into:
-/// 1) async translation calls on iOS 18-25 / macOS 15, AND
-/// 2) official in-app system language-pack download prompts via `prepareTranslation()` on iOS 18-27!
 @MainActor
 public final class AppleTranslationHostBridge: ObservableObject {
     @Published public var configuration: TranslationSession.Configuration?
@@ -223,7 +211,6 @@ public final class AppleTranslationHostBridge: ObservableObject {
 
     public init() {}
 
-    /// Triggers Apple's native iOS system sheet to download a missing offline language pack.
     public func requestLanguagePackDownload(
         source: String,
         target: String,
@@ -250,7 +237,6 @@ public final class AppleTranslationHostBridge: ObservableObject {
                 ?? supported.first(where: { $0.minimalIdentifier.baseLanguage == target.baseLanguage })
                 ?? Locale.Language(identifier: target)
 
-            // Verify pack status first: if unsupported by Apple, report clearly instead of silently closing.
             let status = await availability.status(from: srcLang, to: dstLang)
             if status == .unsupported {
                 if let cb = self.pendingPrepareCompletion {
@@ -269,8 +255,6 @@ public final class AppleTranslationHostBridge: ObservableObject {
         }
     }
 
-    /// Abandons a pack download whose system sheet / prepare task went away (e.g. the user left
-    /// mid-download), so the app isn't left waiting forever and a new download can start.
     public func cancelPendingDownload() {
         if let cb = pendingPrepareCompletion {
             pendingPrepareCompletion = nil
@@ -311,7 +295,6 @@ public final class AppleTranslationHostBridge: ObservableObject {
             let dst = activeTargetCode
             do {
                 try await session.prepareTranslation()
-                // Confirm the pack is actually installed before clearing the missing-pack card!
                 let installed = await AppleTranslationEngine.isPackInstalled(source: src, target: dst)
                 if installed {
                     prepareCompletion(nil)

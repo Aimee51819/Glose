@@ -2,13 +2,6 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Record detail view:
-/// - Tap title directly to rename
-/// - Re-transcribe existing audio file with any chosen ASR / Translation model!
-/// - Flag / unflag right in toolbar
-/// - Works smoothly with or without saved audio file
-/// - Export Audio (`audio.wav`), Markdown/TXT, and `.srt` subtitles
-/// - Unified single-block transcript & translation with tap/select copy-paste + follow-up AI Q&A (with keyboard dismiss!)
 struct RecordDetailView: View {
     @ObservedObject var session: TranslateSession
     let record: Record
@@ -24,6 +17,7 @@ struct RecordDetailView: View {
     @State private var segment: DetailSegment = .transcript
     @State private var lines = [Line]()
     @State private var translations = [Line]()
+    @State private var speakers = [SpeakerProfile]()
     @State private var savedReplies = [Reply]()
     @State private var followUpText = ""
     @FocusState private var followUpFocused: Bool
@@ -46,7 +40,6 @@ struct RecordDetailView: View {
     var body: some View {
         let l = session.lang
         VStack(spacing: 10) {
-            // Tappable header card for instant inline renaming
             Button {
                 renameDraft = currentTitle
                 showRename = true
@@ -219,7 +212,7 @@ struct RecordDetailView: View {
                             Label(tr("导出录音音频 (.wav)", en: "Export Audio (.wav)", in: l), systemImage: "waveform.and.magnifyingglass")
                         }
                     }
-                    ShareLink(item: TranslateStore.exportPlainText(record: liveRecord, lines: lines, translations: translations)) {
+                    ShareLink(item: TranslateStore.exportPlainText(record: liveRecord, lines: lines, translations: translations, speakers: speakers)) {
                         Label(tr("导出文本 / Markdown", en: "Export Markdown / Text", in: l), systemImage: "square.and.arrow.up")
                     }
                     if !translations.isEmpty || !lines.isEmpty {
@@ -228,7 +221,7 @@ struct RecordDetailView: View {
                         }
                     }
                     Button {
-                        UIPasteboard.general.string = TranslateStore.exportPlainText(record: liveRecord, lines: lines, translations: translations)
+                        UIPasteboard.general.string = TranslateStore.exportPlainText(record: liveRecord, lines: lines, translations: translations, speakers: speakers)
                     } label: {
                         Label(tr("复制全部内容", en: "Copy All", in: l), systemImage: "doc.on.doc")
                     }
@@ -273,7 +266,6 @@ struct RecordDetailView: View {
                 audioFileURL = url
                 player.load(url: url)
                 #if DEBUG
-                // `--debug-record-playback <seconds>`: open on Translation and play from there (sync check).
                 let args = ProcessInfo.processInfo.arguments
                 if let i = args.firstIndex(of: "--debug-record-playback"), i + 1 < args.count, let t = Double(args[i + 1]) {
                     segment = .translation
@@ -289,7 +281,8 @@ struct RecordDetailView: View {
             player.stop()
         }
         .onChange(of: session.replies.count) { _, _ in
-            savedReplies = session.loadReplies(for: record)
+            speakers = session.loadSpeakers(for: record)
+        savedReplies = session.loadReplies(for: record)
         }
         .onChange(of: session.reTranscribeRevision) { _, _ in
             reloadContent()
@@ -302,7 +295,6 @@ struct RecordDetailView: View {
     }
 
     private func reloadContent() {
-        // Spread rows that share a timestamp so each one highlights, follows playback and seeks on its own.
         lines = spreadTiedTimes(session.loadLines(for: record), totalDuration: liveRecord.duration)
         translations = spreadTiedTimes(session.loadTranslations(for: record), totalDuration: liveRecord.duration)
         savedReplies = session.loadReplies(for: record)
@@ -318,7 +310,6 @@ struct RecordDetailView: View {
             .background(Color.primary.opacity(0.05), in: Capsule())
     }
 
-    /// Floating glass player dock (music-app style).
     private func audioDock(lang l: AppLanguage) -> some View {
         HStack(spacing: 12) {
             Button {
@@ -363,14 +354,12 @@ struct RecordDetailView: View {
         .glassCard(cornerRadius: 26)
     }
 
-    /// Index of the segment the audio is currently in (last segment that started before the playhead).
     private func activeLineID(in items: [Line]) -> UUID? {
         guard player.duration > 0, player.isPlaying || player.currentTime > 0 else { return nil }
         let t = player.currentTime + 0.15
         return items.last(where: { $0.time <= t })?.id ?? items.first?.id
     }
 
-    /// Bottom bar while multi-selecting segments (chat-app style).
     private func selectionBar(lang l: AppLanguage) -> some View {
         let items = segment == .translation ? translations : lines
         let allSelected = !items.isEmpty && selectedLineIDs.count == items.count
@@ -415,10 +404,6 @@ struct RecordDetailView: View {
         .glassCard(cornerRadius: 26)
     }
 
-    /// Transcript / translation as one card of segments (synced-lyrics feel):
-    /// - the segment under the playhead is tinted and the view follows playback;
-    /// - tap a segment to jump the audio there; long-press for Copy / Select / Play from Here;
-    /// - multi-select mode toggles segments with a tap, then copies them together.
     private func lyricsList(_ items: [Line], emptyText: String, isTranslation: Bool, lang l: AppLanguage) -> some View {
         let activeID = isSelecting ? nil : activeLineID(in: items)
         let hasAudio = player.duration > 0
@@ -444,6 +429,8 @@ struct RecordDetailView: View {
                                 LyricSegmentRow(
                                     timeLabel: formatTime(line),
                                     text: line.text,
+                                    speaker: line.speaker.map { tag in (tag, speakers.first { $0.id == tag.id }) },
+                                    lang: l,
                                     isActive: line.id == activeID,
                                     isDimmed: activeID != nil && line.id != activeID && player.isPlaying,
                                     isTranslation: isTranslation,
@@ -499,7 +486,6 @@ struct RecordDetailView: View {
             .hideScrollEdgeShade()
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { _ in lastManualScroll = Date() })
             .onChange(of: activeID) { _, newID in
-                // Follow playback like a lyrics view, unless the user scrolled in the last 3 seconds.
                 guard let newID, player.isPlaying, Date().timeIntervalSince(lastManualScroll) > 3 else { return }
                 withAnimation(.easeInOut(duration: 0.45)) {
                     proxy.scrollTo(newID, anchor: .center)
@@ -698,7 +684,6 @@ struct RecordDetailView: View {
     }
 }
 
-/// Sheet to re-transcribe (and optionally re-translate) an existing saved archive record using a different model.
 struct ReTranscribeRecordSheet: View {
     @ObservedObject var session: TranslateSession
     let record: Record
@@ -851,8 +836,6 @@ struct ReTranscribeRecordSheet: View {
     }
 }
 
-/// Sheet to re-translate an existing saved archive record using any translation engine (Apple / Local AI / Online AI)
-/// directly from saved transcript text without re-running ASR or needing an audio file.
 struct ReTranslateRecordSheet: View {
     @ObservedObject var session: TranslateSession
     let record: Record
@@ -982,16 +965,15 @@ struct ReTranslateRecordSheet: View {
     }
 }
 
-/// One segment inside the record's transcript card. The segment under the playhead gets a soft
-/// jade wash and a gradient marker; in multi-select mode a checkmark leads each row.
 private struct LyricSegmentRow: View {
     let timeLabel: String
     let text: String
+    var speaker: (tag: SpeakerTag, profile: SpeakerProfile?)?
+    let lang: AppLanguage
     let isActive: Bool
     let isDimmed: Bool
     let isTranslation: Bool
     let justCopied: Bool
-    /// nil = not selecting; otherwise whether this row is selected.
     let selection: Bool?
 
     var body: some View {
@@ -1015,6 +997,7 @@ private struct LyricSegmentRow: View {
                     Text(timeLabel)
                         .font(.caption2.monospacedDigit().weight(.semibold))
                         .foregroundStyle(isActive ? Color.jade : Color.secondary.opacity(0.8))
+                    if let speaker { SpeakerLabel(tag: speaker.tag, profile: speaker.profile, lang: lang) }
                     Spacer(minLength: 4)
                     if justCopied {
                         Image(systemName: "checkmark.circle.fill")

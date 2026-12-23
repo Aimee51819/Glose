@@ -1,11 +1,8 @@
-"""Localized App Store poster marketing copy for all 11 supported languages (consumer-first, zero dev jargon)."""
-
 POSTER_LANGS = [
     "en", "zh-Hans", "fr", "ar", "ja", "ko",
     "zh-Hant", "de", "es", "it", "pt",
 ]
 
-# 6 native UI languages use matching device screenshots; remaining 5 use real English device screenshots.
 UI_LANG_FOR_POSTER = {
     "en": "en",
     "zh-Hans": "zh-Hans",
@@ -541,12 +538,6 @@ POSTER_COPY = {
 }
 
 
-# ---------------------------------------------------------------------------
-# All App Store Connect languages (one asset set per distinct UI language; regional variants
-# such as en-GB/en-AU/en-CA, fr-CA and es-MX reuse en/fr/es). Copy for languages beyond the
-# built-in table above comes from Scripts/l10n/posters/<code>.json; creative copy is the
-# "creative" key of the same file.
-# ---------------------------------------------------------------------------
 import json as _json
 import pathlib as _pathlib
 
@@ -569,5 +560,4 @@ for _p in sorted(_POSTER_DIR.glob("*.json")):
         POSTER_COPY[_code] = _data
 
 POSTER_LANGS = [code for code in STORE_LANGS if code in POSTER_COPY]
-# Every language now has its own real screenshots.
 UI_LANG_FOR_POSTER = {code: code for code in STORE_LANGS}

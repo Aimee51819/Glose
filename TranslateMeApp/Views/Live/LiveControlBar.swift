@@ -1,7 +1,6 @@
 import SwiftUI
 import TranslateCore
 
-/// Clean frosted floating bottom dock for Captions mode.
 struct LiveControlBar: View {
     @ObservedObject var session: TranslateSession
     @ObservedObject private var meter: LiveMeterState
@@ -25,7 +24,6 @@ struct LiveControlBar: View {
     var body: some View {
         let l = session.lang
         HStack(spacing: compact ? 10 : 12) {
-            // Font size quick adjust (glass segmented pair)
             HStack(spacing: 0) {
                 Button {
                     session.settings.captionsFontSize = max(16, session.settings.captionsFontSize - 2)
@@ -58,7 +56,6 @@ struct LiveControlBar: View {
 
             Spacer(minLength: 4)
 
-            // Primary Start / Stop luminous pill
             Button(action: onStartRequested) {
                 HStack(spacing: 9) {
                     if session.isStartingOrStopping {
@@ -92,7 +89,6 @@ struct LiveControlBar: View {
 
             Spacer(minLength: 4)
 
-            // Right utility button: Voice Isolation while mic-recording, or Live settings otherwise
             if session.isRecording && session.settings.audioSource == .microphone {
                 GlassIconButton(
                     systemName: session.micIsolation == .voiceIsolation ? "mic.badge.plus" : "waveform.badge.mic",

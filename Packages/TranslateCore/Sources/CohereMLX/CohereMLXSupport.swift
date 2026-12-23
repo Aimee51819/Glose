@@ -41,7 +41,6 @@ public enum CohereTranscribeError: Error, LocalizedError {
     }
 }
 
-/// Helpers the V2 model shared with speech-swift's V1 model and tokenizer.
 enum CohereMLXSupport {
     static let supportedQuantizationBits = Set([2, 3, 4, 5, 6, 8])
 

@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Build llama.cpp (same tag as Package.swift) for the iOS Simulator and combine it with the official
-# iOS-device + macOS slices into Packages/TranslateCore/Vendor/llama.xcframework (git-ignored).
-# Package.swift uses that local framework automatically when it exists, so the app runs in the Simulator.
 set -euo pipefail
 TAG=b13122
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

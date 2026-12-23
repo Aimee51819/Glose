@@ -19,8 +19,6 @@ struct TranslateMeApp: App {
     private let systemAudio = IOSSystemAudioCapture()
 
     #if DEBUG
-    /// `--debug-break-nemotron`: rename the encoder weights to `.partial`, i.e. the state an interrupted download
-    /// leaves behind. `--debug-restore-nemotron` puts the file back.
     private static func debugSimulateInterruptedNemotronDownload() {
         let args = ProcessInfo.processInfo.arguments
         let breakIt = args.contains("--debug-break-nemotron"), restore = args.contains("--debug-restore-nemotron")
@@ -44,7 +42,6 @@ struct TranslateMeApp: App {
 
     init() {
         #if DEBUG
-        // `--debug-cold-metal-cache`: drop compiled Metal shader caches, as on a fresh install (launch-watchdog test).
         if ProcessInfo.processInfo.arguments.contains("--debug-cold-metal-cache"),
            let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
             for sub in ["com.apple.metal", "com.apple.metalfe", (Bundle.main.bundleIdentifier ?? "") + "/com.apple.metal"] {
@@ -54,7 +51,6 @@ struct TranslateMeApp: App {
         }
         Self.debugSimulateInterruptedNemotronDownload()
         if ProcessInfo.processInfo.arguments.contains("--debug-apple-ai-probe") {
-            // A small rendered menu for the image test.
             let menu = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 360)).jpegData(withCompressionQuality: 0.9) { ctx in
                 UIColor.white.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 600, height: 360))
                 let text = "CAFÉ DU MARAIS\n\nSoupe à l'oignon ........ 9,00 €\nCroissant au beurre ..... 3,50 €\nTarte Tatin ................ 7,50 €\nCafé crème ................ 4,50 €"
@@ -63,7 +59,6 @@ struct TranslateMeApp: App {
             }
             Task.detached { await AppleIntelligenceEngine.debugProbe(imageData: menu) }
         }
-        // `--debug-show-warmup-card`: keep the first-AI-load card on screen (UI check).
         if ProcessInfo.processInfo.arguments.contains("--debug-show-warmup-card") {
             Task { @MainActor in
                 FirstCompileMonitor.shared.begin(kind: FirstCompileMonitor.llamaKind,
@@ -80,6 +75,11 @@ struct TranslateMeApp: App {
         #endif
         let s = TranslateSession()
         _session = StateObject(wrappedValue: s)
+        if s.installPreset(from: Bundle.main.url(forResource: "Preset", withExtension: nil)) {
+            hasCompletedOnboarding = true
+            hasShownFirstTranscribeSetup = true
+            whatsNewSeen = WhatsNewView.id
+        }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--debug-cohere-live") {
             Task { @MainActor in await Self.debugCohereLive(s) }
@@ -88,18 +88,14 @@ struct TranslateMeApp: App {
     }
 
     #if DEBUG
-    /// `--debug-cohere-live`: download + load Cohere Nano, then 90 s of live zh → en (Apple Translate) from the
-    /// microphone, printing every transcript / translation change with a timestamp.
     @MainActor
     private static func debugCohereLive(_ s: TranslateSession) async {
         let t0 = Date()
         func log(_ m: String) { print(String(format: "COHERE_LIVE %6.2f ", Date().timeIntervalSince(t0)) + m) }
         try? await Task.sleep(for: .seconds(2))
-        // `--locale <code>`: speech language (default Chinese).
         s.settings.speechLocale = ProcessInfo.processInfo.arguments.firstIndex(of: "--locale")
             .map { ProcessInfo.processInfo.arguments[$0 + 1] } ?? "zh-CN"
         s.settings.audioSource = .microphone
-        // Apple Translate (the app default); `--ai-translate` tests Apple Intelligence translation instead.
         if ProcessInfo.processInfo.arguments.contains("--ai-translate") {
             s.settings.aiTranslationBackend = .appleIntelligence
             s.settings.translatorCategory = .ai
@@ -118,7 +114,6 @@ struct TranslateMeApp: App {
         log("vad=\(s.settings.nonStreamingVAD) seg=\(s.settings.nonStreamingSegmentSeconds) translator=\(s.settings.translatorEngine)")
         let engine = ProcessInfo.processInfo.arguments.firstIndex(of: "--engine").flatMap {
             ASREngine(rawValue: ProcessInfo.processInfo.arguments[$0 + 1]) } ?? .cohereNano
-        // `--hybrid`: Apple Speech live with `engine` refining each sentence; `--clean`: clean transcript.
         s.settings.asrEngine = engine
         s.settings.hybridSpeech = ProcessInfo.processInfo.arguments.contains("--hybrid")
         s.settings.cleanTranscript = ProcessInfo.processInfo.arguments.contains("--clean")
@@ -157,7 +152,7 @@ struct TranslateMeApp: App {
         do { try await model.load() } catch { log("load failed: \(error)"); return }
         log(String(format: "loaded in %.1fs, memory %@", Date().timeIntervalSince(loadStart), "\(MemoryGuard.snapshot())"))
         await s.startRecording()
-        if s.gpuStartConfirmation != nil {      // the probe confirms the high-performance model alert itself
+        if s.gpuStartConfirmation != nil {
             s.confirmGPUStart()
             for _ in 0..<50 where !s.isRecording { try? await Task.sleep(for: .milliseconds(200)) }
         }
@@ -185,21 +180,16 @@ struct TranslateMeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // Apply the theme before any view reads a brand color.
             let theme = session.settings.appTheme
             let _ = { ThemeStore.current = theme }()
             ZStack {
-                // Hidden ReplayKit picker host enables 1-tap system broadcast sheet on iOS/iPadOS 18-26.
                 HiddenBroadcastPickerHost(capture: systemAudio)
                     .frame(width: 1, height: 1)
                     .allowsHitTesting(false)
                     .opacity(0.001)
 
                 RootNavigationView(session: session, selectedTab: $selectedTab)
-                    // Rebuild on RTL flips and theme changes so every view re-reads its colors.
                     .id("\(session.lang.isRTL)-\(theme.rawValue)")
-                    // While onboarding is up, the app underneath must not react to touches or VoiceOver:
-                    // taps used to reach the Live screen (transcription settings, Start) through the overlay.
                     .allowsHitTesting(!showOnboarding && !showWhatsNew)
                     .accessibilityHidden(showOnboarding || showWhatsNew)
 
@@ -207,9 +197,6 @@ struct TranslateMeApp: App {
                     AppleTranslationBridgeHostView(bridge: session.appleTranslationBridge)
                 }
 
-                // Onboarding lives above the root (which is re-identified on theme changes), so
-                // previewing a theme color inside it never resets the flow.
-                // First local-AI load after install/update: "optimizing" card with a timer (never blocks touches).
                 VStack {
                     FirstCompileCard(lang: session.lang)
                     Spacer()
@@ -235,7 +222,7 @@ struct TranslateMeApp: App {
                     OnboardingView(session: session) {
                         hasCompletedOnboarding = true
                         hasShownFirstTranscribeSetup = true
-                        whatsNewSeen = WhatsNewView.id   // new users don't need the upgrade page
+                        whatsNewSeen = WhatsNewView.id
                         selectedTab = .live
                         withAnimation(.easeOut(duration: 0.35)) { showOnboarding = false }
                         applyAppIcon(for: session.settings.appTheme)
@@ -267,12 +254,10 @@ struct TranslateMeApp: App {
                 if shouldOfferOnboarding {
                     showOnboarding = true
                 } else if (hasCompletedOnboarding || hasShownFirstTranscribeSetup) && whatsNewSeen != WhatsNewView.id {
-                    // Upgraded from an earlier version: show what's new once.
                     showWhatsNew = true
                 }
                 configureStageManagerWindowLimits()
                 updateIdleTimer()
-                // Re-sync the Home Screen icon with the saved theme (reinstalls/updates reset it to green).
                 applyAppIcon(for: session.settings.appTheme)
                 DispatchQueue.main.async {
                     WindowKeyboardDismissController.shared.installOnAllWindows()
@@ -294,7 +279,6 @@ struct TranslateMeApp: App {
             .onChange(of: session.settings.appTheme) { _, newTheme in
                 ThemeStore.current = newTheme
                 applyLayoutDirection(isRTL: session.lang.isRTL)
-                // While onboarding previews colors, wait: the icon is applied once it finishes.
                 if !showOnboarding { applyAppIcon(for: newTheme) }
             }
             .onChange(of: session.shouldPreventScreenSleep) { _, _ in
@@ -336,7 +320,6 @@ struct TranslateMeApp: App {
         }
     }
 
-    /// First launch only: people who already transcribed (pre-onboarding versions) never see it.
     private var shouldOfferOnboarding: Bool {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--show-onboarding") { return true }
@@ -345,7 +328,6 @@ struct TranslateMeApp: App {
         return !hasCompletedOnboarding && !hasShownFirstTranscribeSetup
     }
 
-    /// Switches the Home Screen icon to the theme's variant. iOS shows its own confirmation alert.
     private func applyAppIcon(for theme: AppTheme) {
         #if DEBUG
         if ScreenshotCaptureRunner.isEnabled { return }
@@ -361,8 +343,6 @@ struct TranslateMeApp: App {
         UIApplication.shared.isIdleTimerDisabled = session.shouldPreventScreenSleep || orientation.isCinemaModeActive
     }
 
-    /// Synchronizes UIKit semanticContentAttribute on windows & root views so switching
-    /// between Arabic (RTL) and LTR languages immediately restores non-mirrored text and layout.
     private func applyLayoutDirection(isRTL: Bool) {
         let attr: UISemanticContentAttribute = isRTL ? .forceRightToLeft : .forceLeftToRight
         UIView.appearance().semanticContentAttribute = attr
@@ -371,8 +351,6 @@ struct TranslateMeApp: App {
         for scene in UIApplication.shared.connectedScenes {
             guard let windowScene = scene as? UIWindowScene else { continue }
             for window in windowScene.windows {
-                // UIKit-backed controls (nav bar buttons, pickers…) read the window tint, which
-                // otherwise falls back to the green AccentColor asset after an RTL rebuild.
                 window.tintColor = UIColor(ThemeStore.palette.tint)
                 window.semanticContentAttribute = attr
                 window.rootViewController?.view.semanticContentAttribute = attr
@@ -405,8 +383,6 @@ struct TranslateMeApp: App {
     }
 }
 
-/// Directly observes `AppleTranslationHostBridge` so SwiftUI reliably fires `.translationTask`
-/// and presents Apple's native offline language-pack download sheet when `configuration` changes.
 struct AppleTranslationBridgeHostView: View {
     @ObservedObject var bridge: AppleTranslationHostBridge
 

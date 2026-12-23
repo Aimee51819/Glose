@@ -2,20 +2,8 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-// MARK: - Aurora design language
-//
-// Glose's visual system: neutral, calm surfaces with a single luminous accent — the "aurora"
-// gradient (deep teal-green → jade → mint, taken from the app icon). The gradient is reserved for things that are *alive*:
-// the primary action, AI output, the active selection, and the listening orb. Everything else
-// stays quiet so live text is always the hero.
-
-// MARK: - Themes
-
-/// RGB triplet helper so palettes stay readable.
 private func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
 
-/// Colors for one theme. `deep → mid → light` is the brand gradient (matching that theme's icon);
-/// `tint` is the solid accent for text/controls; the rest tint neutral surfaces.
 struct ThemePalette {
     let deep: Color
     let mid: Color
@@ -29,7 +17,6 @@ struct ThemePalette {
     static func of(_ theme: AppTheme) -> ThemePalette {
         switch theme {
         case .green:
-            // Sampled from the app icon: deep teal-green → jade → mint.
             return ThemePalette(
                 deep: rgb(0.04, 0.48, 0.38), mid: rgb(0.09, 0.66, 0.52), light: rgb(0.18, 0.80, 0.62),
                 tint: rgb(0.02, 0.49, 0.40), tintBright: rgb(0.17, 0.80, 0.63),
@@ -54,23 +41,18 @@ struct ThemePalette {
     }
 }
 
-/// The active theme. Set from `Settings.appTheme` at the root before the view tree is built;
-/// the root is re-identified on change so every view re-reads these colors.
 enum ThemeStore {
     nonisolated(unsafe) static var current: AppTheme = .green
     static var palette: ThemePalette { ThemePalette.of(current) }
 }
 
 extension Color {
-    // Brand gradient stops of the active theme (names kept from the original green design).
     static var auroraDeep: Color { ThemeStore.palette.deep }
     static var auroraJade: Color { ThemeStore.palette.mid }
     static var auroraMint: Color { ThemeStore.palette.light }
 
-    /// Hairline used around glass surfaces.
     static let glassStroke = Color.primary.opacity(0.07)
 
-    /// Raised card surface that reads as frosted on top of the ambient backdrop.
     static var auroraCard: Color {
         let dark = ThemeStore.palette.cardDark
         return Color(uiColor: UIColor { traits in
@@ -78,7 +60,6 @@ extension Color {
         })
     }
 
-    /// Base canvas below the ambient glows.
     static var auroraCanvas: Color {
         let p = ThemeStore.palette
         return Color(uiColor: UIColor { traits in
@@ -107,15 +88,11 @@ enum Aurora {
                        startPoint: .leading, endPoint: .trailing)
     }
 
-    /// Subtle gradient stroke for AI-related surfaces.
     static var hairline: LinearGradient {
         LinearGradient(colors: colors.map { $0.opacity(0.55) }, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
-// MARK: - Ambient backdrop
-
-/// Calm canvas with two soft aurora glows. Purely decorative; never intercepts touches.
 struct AuroraBackdrop: View {
     var intensity: Double = 1
     @Environment(\.colorScheme) private var scheme
@@ -151,14 +128,12 @@ struct AuroraBackdrop: View {
 }
 
 extension View {
-    /// Places the ambient aurora canvas behind the view (and hides List/Form default backgrounds).
     func auroraBackground(intensity: Double = 1) -> some View {
         self
             .scrollContentBackground(.hidden)
             .background(AuroraBackdrop(intensity: intensity))
     }
 
-    /// Frosted card surface with a hairline border and a soft lift.
     func glassCard(cornerRadius: CGFloat = 20, highlighted: Bool = false) -> some View {
         self
             .background(
@@ -174,8 +149,6 @@ extension View {
             .shadow(color: .black.opacity(0.05), radius: 14, y: 6)
     }
 
-    /// Surface for live translation output: the same frosted card, washed with a faint jade
-    /// tint and a solid jade hairline, so it reads as "the result" without fighting the backdrop.
     func translationSurface(cornerRadius: CGFloat = 22) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return self
@@ -193,7 +166,6 @@ extension View {
             .shadow(color: Color.auroraDeep.opacity(0.08), radius: 16, y: 6)
     }
 
-    /// Floating glass capsule (chips, docks). Uses Liquid Glass on iOS 26+.
     @ViewBuilder
     func glassCapsule(interactive: Bool = false) -> some View {
         if #available(iOS 26.0, *) {
@@ -209,15 +181,11 @@ extension View {
         }
     }
 
-    /// Fills an SF Symbol / text with the aurora gradient.
     func auroraForeground() -> some View {
         self.foregroundStyle(Aurora.diagonal)
     }
 }
 
-// MARK: - Chips
-
-/// Uniform pill used across the Live toolbar and composer. `active` lights it with the brand tint.
 struct AuroraChip<Label: View>: View {
     var active: Bool = false
     var prominent: Bool = false
@@ -249,9 +217,6 @@ struct AuroraChip<Label: View>: View {
     }
 }
 
-// MARK: - Primary action
-
-/// Luminous capsule for the single most important action on a screen.
 struct AuroraPrimaryButtonStyle: ButtonStyle {
     var isRecording: Bool = false
     var compact: Bool = false
@@ -273,7 +238,6 @@ struct AuroraPrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Circular glass icon button for secondary actions in docks.
 struct GlassIconButton: View {
     let systemName: String
     var tint: Color = .secondary
@@ -293,10 +257,6 @@ struct GlassIconButton: View {
     }
 }
 
-// MARK: - Listening orb
-
-/// The living centerpiece of the idle Live screen: a slowly rotating aurora ring around a glass
-/// core holding the current mode's glyph. Respects Reduce Motion.
 struct AuroraOrb: View {
     var symbol: String
     var size: CGFloat = 132
@@ -340,7 +300,6 @@ struct AuroraOrb: View {
     }
 }
 
-/// Small gradient "sparkle" badge marking AI-generated content.
 struct AISparkleBadge: View {
     var size: CGFloat = 22
 
@@ -353,8 +312,6 @@ struct AISparkleBadge: View {
     }
 }
 
-/// What Apple Intelligence can do in Glose on this device ("AI Q&A, meeting summaries, photo questions,
-/// and translation in N languages").
 enum AppleIntelligenceText {
     static func features(in lang: AppLanguage) -> String {
         let count = AppleIntelligenceEngine.supportedLanguageCodes.count
@@ -364,7 +321,6 @@ enum AppleIntelligenceText {
     }
 }
 
-/// Apple Intelligence row: name, status, and — when it's off or not ready — how to turn it on.
 struct AppleIntelligenceStatusRow: View {
     let lang: AppLanguage
 
@@ -405,8 +361,6 @@ struct AppleIntelligenceStatusRow: View {
     }
 }
 
-/// Reusable card shown while any first-load compile runs (llama.cpp Metal shaders, Core ML for the ANE, …),
-/// with a live timer. Purely informational: it never blocks touches. Normal (warm) loads never show it.
 struct FirstCompileCard: View {
     @ObservedObject var monitor: FirstCompileMonitor = .shared
     let lang: AppLanguage
@@ -456,7 +410,6 @@ struct FirstCompileCard: View {
     }
 }
 
-/// Plain "Glose" wordmark (text only) for the iPad sidebar.
 struct GloseWordmark: View {
     var size: CGFloat = 20
 
@@ -468,7 +421,6 @@ struct GloseWordmark: View {
     }
 }
 
-/// Uppercase micro-label used as section eyebrow.
 struct EyebrowLabel: View {
     let text: String
     var tint: Color = .secondary
@@ -484,8 +436,6 @@ struct EyebrowLabel: View {
 }
 
 extension View {
-    /// Shared surface for every toolbar chip: quiet glass when idle, tinted when on,
-    /// full aurora gradient for the one "prominent" active state (e.g. System Audio, Cinema).
     func chipSurface(active: Bool = false, prominent: Bool = false) -> some View {
         self
             .background {
@@ -506,9 +456,6 @@ extension View {
     }
 }
 
-/// Centers scrollable content in a comfortable reading column on iPad: the List/Form itself is
-/// capped at `maxWidth` and centered in the detail column (apply backgrounds *outside* this
-/// modifier so they still fill the whole column under the floating sidebar).
 private struct ReadableContentMargins: ViewModifier {
     var maxWidth: CGFloat
 
@@ -531,8 +478,6 @@ extension View {
 }
 
 extension View {
-    /// Turns off iOS 26's automatic scroll-edge shading, which draws a soft shadow band under the
-    /// navigation bar. Glose's screens already fade naturally into the aurora backdrop.
     @ViewBuilder
     func hideScrollEdgeShade() -> some View {
         if #available(iOS 26.0, *) {

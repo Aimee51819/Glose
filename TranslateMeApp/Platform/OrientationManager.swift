@@ -2,11 +2,6 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Crash-free orientation controller:
-/// - iPad: always supports `.all` (Portrait, Landscape, Stage Manager).
-/// - iPhone outside Cinema Mode: strictly locked to `.portrait`.
-/// - iPhone inside Cinema Subtitle Mode: unlocks `.allButUpsideDown` (Portrait + Landscape Left/Right),
-///   supporting automatic gyroscope rotation when iOS Rotation Lock is OFF, plus manual 1-tap Landscape rotation!
 @MainActor
 final class AppOrientationController: ObservableObject {
     static let shared = AppOrientationController()
@@ -24,7 +19,6 @@ final class AppOrientationController: ObservableObject {
         Self.phoneMaskStorage = .allButUpsideDown
         notifySupportedOrientationsChanged()
         refreshCurrentOrientation()
-        // Re-notify once the fullScreenCover hosting controller finishes mounting into the window hierarchy.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             guard self.isCinemaModeActive else { return }
             self.notifySupportedOrientationsChanged()
@@ -89,9 +83,6 @@ final class AppOrientationController: ObservableObject {
     }
 }
 
-/// Global non-intrusive UIKit tap-outside keyboard dismisser installed on active windows.
-/// Tapping any non-text-input area (empty space, labels, cards, form rows, transcript, chat bubbles)
-/// immediately dismisses the keyboard across all screens and sheets without blocking buttons or text selection menus.
 @MainActor
 final class WindowKeyboardDismissController: NSObject, UIGestureRecognizerDelegate {
     static let shared = WindowKeyboardDismissController()

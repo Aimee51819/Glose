@@ -1,8 +1,6 @@
 import SwiftUI
 import TranslateCore
 
-/// Pre-transcription configuration sheet shown for both iOS Share Sheet ("Open In Translate Me")
-/// external audio/video files and in-app file picker imports.
 struct ImportTranscribeSheet: View {
     @ObservedObject var session: TranslateSession
     let fileURL: URL

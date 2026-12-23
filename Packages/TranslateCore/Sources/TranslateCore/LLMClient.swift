@@ -136,10 +136,6 @@ public struct LLMVerificationResult: Sendable {
     public let replySnippet: String
 }
 
-/// Pure `URLSession` multi-provider LLM client supporting OpenAI, Anthropic (Claude), Gemini,
-/// DeepSeek, Groq, OpenRouter, standalone Ollama, and Custom OpenAI-Compatible endpoints.
-/// Powers BOTH single-active AI Q&A (with thinking levels, token usage, and advanced JSON params)
-/// AND multi-provider Online / LAN AI Translation (sharing provider API keys).
 public enum LLMClient {
     private static let session: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
@@ -194,8 +190,6 @@ public enum LLMClient {
         if clean.hasSuffix("/api/tags") { return clean }
         return clean + "/api/tags"
     }
-
-    // MARK: - SSE Parsers
 
     public static func parseOpenAISSELine(_ line: String) -> String? {
         parseOpenAISSEChunk(line).text
@@ -303,7 +297,6 @@ public enum LLMClient {
 
     public static func estimateTokens(_ text: String) -> Int {
         guard !text.isEmpty else { return 0 }
-        // Balanced multilingual heuristic (CJK ~1.2 chars/tok, Latin ~3.8 chars/tok).
         var units: Double = 0
         for scalar in text.unicodeScalars {
             if scalar.value >= 0x2E80 {
@@ -314,8 +307,6 @@ public enum LLMClient {
         }
         return max(1, Int(units.rounded()))
     }
-
-    // MARK: - Single Active Model Streaming Q&A
 
     public static func stream(
         prompt: AssistantPrompt,
@@ -402,7 +393,6 @@ public enum LLMClient {
                 body["stream_options"] = ["include_usage": true]
             }
 
-            // Apply Thinking / Reasoning Level per provider
             switch profile.provider {
             case .openai:
                 if profile.thinkingLevel != .off {
@@ -590,7 +580,9 @@ public enum LLMClient {
         }
     }
 
-    // MARK: - Non-Streaming Single Completion (Used by Verify & Multi-Provider Online AI Translation)
+    static func reasoningOffFields(provider: LLMProvider) -> [String: Any]? {
+        provider == .deepseek ? ["thinking": ["type": "disabled"]] : nil
+    }
 
     public static func completeSingle(
         provider: LLMProvider,
@@ -598,6 +590,8 @@ public enum LLMClient {
         model: String,
         apiKey: String,
         userMessage: String,
+        systemMessage: String? = nil,
+        allowReasoning: Bool = false,
         temperature: Double = 0.2,
         maxTokens: Int = 1024,
         advanced: LLMAdvancedParams = LLMAdvancedParams()
@@ -623,9 +617,11 @@ public enum LLMClient {
             }
             var body: [String: Any] = [
                 "model": cleanModel,
-                "messages": [["role": "user", "content": userMessage]],
+                "messages": (systemMessage.map { [["role": "system", "content": $0]] } ?? [])
+                    + [["role": "user", "content": userMessage]],
                 "stream": false,
             ]
+            if !allowReasoning, let off = reasoningOffFields(provider: provider) { body.merge(off) { _, new in new } }
             let isOpenAIReasoning = provider == .openai && (cleanModel.lowercased().hasPrefix("o1") || cleanModel.lowercased().hasPrefix("o3") || cleanModel.lowercased().hasPrefix("o4"))
             if !isOpenAIReasoning {
                 body["temperature"] = temperature
@@ -634,7 +630,7 @@ public enum LLMClient {
                 body["max_completion_tokens"] = maxTokens
             }
             if provider == .ollama {
-                body["think"] = false
+                body["think"] = allowReasoning
             }
             if let topP = advanced.topP { body["top_p"] = topP }
             if let fp = advanced.frequencyPenalty { body["frequency_penalty"] = fp }
@@ -676,6 +672,7 @@ public enum LLMClient {
                 "temperature": temperature,
                 "messages": [["role": "user", "content": userMessage]],
             ]
+            if let systemMessage { body["system"] = systemMessage }
             if let topP = advanced.topP { body["top_p"] = topP }
             for (k, v) in extraBody { body[k] = v }
 
@@ -710,6 +707,7 @@ public enum LLMClient {
                 "contents": [["role": "user", "parts": [["text": userMessage]]]],
                 "generationConfig": genConfig,
             ]
+            if let systemMessage { body["systemInstruction"] = ["parts": [["text": systemMessage]]] }
             for (k, v) in extraBody { body[k] = v }
 
             var req = URLRequest(url: url, timeoutInterval: timeout)
@@ -733,8 +731,6 @@ public enum LLMClient {
         }
     }
 
-    // MARK: - Live Connection Verification (Mandatory Before Adding / Saving!)
-
     public static func verify(
         provider: LLMProvider,
         baseURL: String,
@@ -743,7 +739,6 @@ public enum LLMClient {
         temperature: Double = 0.2,
         advanced: LLMAdvancedParams = LLMAdvancedParams()
     ) async throws -> LLMVerificationResult {
-        // Validate JSON syntax first before even touching the network.
         _ = try advanced.parseCustomHeaders()
         _ = try advanced.parseExtraBody()
 
@@ -762,13 +757,10 @@ public enum LLMClient {
         return LLMVerificationResult(latencyMs: ms, replySnippet: String(reply.prefix(40)))
     }
 
-    // MARK: - Fetch Available Models per Provider
-
     public static func fetchModels(provider: LLMProvider, baseURL: String, apiKey: String) async throws -> [String] {
         let cleanKey = apiKey.clean
         switch provider {
         case .ollama:
-            // Try Ollama native /api/tags first, then fallback to /v1/models.
             if let tagsURL = URL(string: ollamaTagsEndpoint(baseURL: baseURL)) {
                 var req = URLRequest(url: tagsURL, timeoutInterval: 10)
                 if !cleanKey.isEmpty { req.setValue("Bearer \(cleanKey)", forHTTPHeaderField: "Authorization") }

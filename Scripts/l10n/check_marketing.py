@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Validate scenario / poster JSON against the templates.  python3 Scripts/l10n/check_marketing.py <code> [...]"""
 import json, pathlib, sys
 H = pathlib.Path(__file__).resolve().parent
 

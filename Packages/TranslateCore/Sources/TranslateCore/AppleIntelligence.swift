@@ -4,23 +4,19 @@ import ImageIO
 import FoundationModels
 #endif
 
-/// Apple's on-device foundation model (Apple Intelligence, FoundationModels framework, iOS 26+).
-/// No download: the model ships with the OS on Apple Intelligence devices. Used for AI Q&A / summaries and
-/// as an optional AI translator for the languages it supports.
 public enum AppleIntelligenceEngine {
 
     public enum Status: Equatable, Sendable {
         case available
-        case requiresNewerOS          // below iOS 26
-        case deviceNotEligible        // no Apple Intelligence hardware
-        case notEnabled               // Apple Intelligence turned off / not set up (iOS 26)
-        case modelNotReady            // still downloading / preparing after an update
-        case languageNotSupported     // device / Siri language isn't an Apple Intelligence language
-        case unavailable              // other / unknown reason
+        case requiresNewerOS
+        case deviceNotEligible
+        case notEnabled
+        case modelNotReady
+        case languageNotSupported
+        case unavailable
 
         public var isAvailable: Bool { self == .available }
 
-        /// The device has Apple Intelligence hardware and a new-enough OS, so it can be set up.
         public var isEligible: Bool {
             switch self {
             case .requiresNewerOS, .deviceNotEligible: return false
@@ -48,7 +44,6 @@ public enum AppleIntelligenceEngine {
             }
         }
 
-        /// How to fix it in iOS Settings, when the user can.
         public func guide(in lang: AppLanguage) -> String? {
             let name = AppleIntelligenceEngine.name(in: lang)
             switch self {
@@ -64,21 +59,18 @@ public enum AppleIntelligenceEngine {
         }
     }
 
-    /// Apple's own name for the feature: "Apple 智能" in Simplified Chinese, "Apple Intelligence" elsewhere.
     public static func name(in lang: AppLanguage) -> String {
         lang == .zh ? "Apple 智能" : "Apple Intelligence"
     }
 
     public static let displayName = "Apple Intelligence"
 
-    /// Current availability (cheap; safe to call from views).
     public static var status: Status {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, *) {
             let model = SystemLanguageModel.default
             switch model.availability {
             case .available:
-                // Apple Intelligence needs the device / Siri language to be one it supports.
                 return model.supportsLocale(Locale.current) ? .available : .languageNotSupported
             case .unavailable(let reason):
                 switch reason {
@@ -95,7 +87,6 @@ public enum AppleIntelligenceEngine {
 
     public static var isAvailable: Bool { status.isAvailable }
 
-    /// Base language codes the model supports ("en", "zh", "ja" …); empty when unavailable.
     public static var supportedLanguageCodes: Set<String> {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, *), isAvailable {
@@ -105,19 +96,14 @@ public enum AppleIntelligenceEngine {
         return []
     }
 
-    /// Whether the model can read/write a language (matched on the base code, e.g. "pt" for "pt-BR").
     public static func supports(languageCode code: String) -> Bool {
         let base = Locale(identifier: code).language.languageCode?.identifier ?? code
         return supportedLanguageCodes.contains(base)
     }
 
-    /// A translation pair is usable when the target is supported; an "auto" or unsupported source is passed
-    /// through as text and the model still translates when it can read it.
     public static func supportsTranslation(to target: String) -> Bool {
         isAvailable && supports(languageCode: target)
     }
-
-    // MARK: - Translation
 
     public static func translate(_ text: String, sourceHint: String, target: String) async throws -> String {
         let trimmed = text.clean
@@ -150,10 +136,6 @@ public enum AppleIntelligenceEngine {
         throw Failure(Status.requiresNewerOS.message(in: L10n.current))
     }
 
-    // MARK: - Q&A / summaries
-
-    /// Streams an answer; `onToken` receives incremental text. Long prompts are trimmed from the start
-    /// (oldest transcript first) to fit the model's context window.
     public static func generate(
         systemPrompt: String,
         userPrompt: String,
@@ -165,7 +147,6 @@ public enum AppleIntelligenceEngine {
         if #available(iOS 26.0, macOS 26.0, *) {
             try ensureAvailable()
             let model = SystemLanguageModel(useCase: .general, guardrails: .permissiveContentTransformations)
-            // An image uses part of the context window; keep more room for it.
             let prompt = await fitted(userPrompt, system: systemPrompt, reserve: maxTokens + (imageData == nil ? 0 : 1024), model: model)
             let session = LanguageModelSession(model: model, instructions: systemPrompt)
             var options = GenerationOptions()
@@ -187,7 +168,6 @@ public enum AppleIntelligenceEngine {
                         if !delta.isEmpty { onToken(delta) }
                     }
                     emitted = full
-                    // The small model can fall into a loop repeating one line; stop as soon as it does.
                     if isLooping(full) { break }
                 }
             } catch is CancellationError {
@@ -201,11 +181,8 @@ public enum AppleIntelligenceEngine {
         throw Failure(Status.requiresNewerOS.message(in: L10n.current))
     }
 
-    // MARK: - Images
-
-    /// Whether this device's Apple model can read images (Apple Foundation Models 3, iOS 27+).
     public static var supportsImages: Bool {
-        #if canImport(FoundationModels)
+        #if canImport(FoundationModels) && compiler(>=6.4)
         if #available(iOS 27.0, macOS 27.0, *), isAvailable {
             return SystemLanguageModel.default.capabilities.contains(.vision)
         }
@@ -217,22 +194,20 @@ public enum AppleIntelligenceEngine {
     @available(iOS 26.0, macOS 26.0, *)
     private static func imageStream(session: LanguageModelSession, prompt: String, imageData: Data,
                                     options: GenerationOptions) throws -> LanguageModelSession.ResponseStream<String> {
-        guard #available(iOS 27.0, macOS 27.0, *), supportsImages,
-              let source = CGImageSourceCreateWithData(imageData as CFData, nil),
-              let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil)
-        else {
-            throw Failure(trf("{0} 暂不支持图片，请改用支持视觉的模型（如 Qwen）。", en: "{0} can't read images here. Use a vision model such as Qwen.", name(in: L10n.current), in: L10n.current))
+        #if compiler(>=6.4)
+        if #available(iOS 27.0, macOS 27.0, *), supportsImages,
+           let source = CGImageSourceCreateWithData(imageData as CFData, nil),
+           let cgImage = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+            return session.streamResponse(options: options) {
+                prompt
+                Attachment(cgImage)
+            }
         }
-        return session.streamResponse(options: options) {
-            prompt
-            Attachment(cgImage)
-        }
+        #endif
+        throw Failure(trf("{0} 暂不支持图片，请改用支持视觉的模型（如 Qwen）。", en: "{0} can't read images here. Use a vision model such as Qwen.", name(in: L10n.current), in: L10n.current))
     }
     #endif
 
-    // MARK: - Helpers
-
-    /// True when the last three complete lines are identical.
     static func isLooping(_ text: String) -> Bool {
         guard text.hasSuffix("\n") else { return false }
         let lines = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -240,7 +215,6 @@ public enum AppleIntelligenceEngine {
         return lines[lines.count - 1] == lines[lines.count - 2] && lines[lines.count - 2] == lines[lines.count - 3]
     }
 
-    /// Drops lines that merely repeat the previous non-empty line.
     static func collapsingRepeatedLines(_ text: String) -> String {
         var out: [Substring] = []
         var last: String?
@@ -259,7 +233,6 @@ public enum AppleIntelligenceEngine {
     }
 
     #if canImport(FoundationModels)
-    /// Keeps the newest part of `prompt` so instructions + prompt + reply fit the context window.
     @available(iOS 26.0, macOS 26.0, *)
     private static func fitted(_ prompt: String, system: String, reserve: Int, model: SystemLanguageModel) async -> String {
         let budget = max(512, model.contextSize - reserve - 64)
@@ -267,7 +240,6 @@ public enum AppleIntelligenceEngine {
             if #available(iOS 26.4, macOS 26.4, *) {
                 if let n = try? await model.tokenCount(for: Prompt(text)) { return n }
             }
-            // Fallback estimate: ~1 token per CJK character, ~4 characters per token otherwise.
             let cjk = text.unicodeScalars.filter { $0.value >= 0x2E80 }.count
             return cjk + (text.count - cjk) / 4 + 1
         }
@@ -302,7 +274,6 @@ public enum AppleIntelligenceEngine {
     }
     #endif
 
-    /// English language name for prompts ("Simplified Chinese", "Japanese" …).
     static func languageName(_ code: String) -> String {
         let en = Locale(identifier: "en")
         if code.hasPrefix("zh") {
@@ -314,12 +285,10 @@ public enum AppleIntelligenceEngine {
 }
 
 extension AITranslationBackend {
-    /// Backends to offer in pickers: Apple's on-device model only where Apple Intelligence is available.
     public static var selectableCases: [AITranslationBackend] {
         displayOrder.filter { $0 != .appleIntelligence || AppleIntelligenceEngine.isAvailable }
     }
 
-    /// Apple Intelligence first, then local AI, then online / LAN AI.
     public static var displayOrder: [AITranslationBackend] {
         [.appleIntelligence, .localHyMT, .openAICompatible]
     }
@@ -327,10 +296,9 @@ extension AITranslationBackend {
 
 #if DEBUG
 extension AppleIntelligenceEngine {
-    /// `--debug-apple-ai-probe`: availability, variant, languages, plus one translation and one summary with timings.
     public static func debugProbe(imageData: Data? = nil) async {
         print("AIPROBE status=\(status)")
-        #if canImport(FoundationModels)
+        #if canImport(FoundationModels) && compiler(>=6.4)
         if #available(iOS 27.0, macOS 27.0, *), isAvailable {
             let m = SystemLanguageModel.default
             print("AIPROBE variant=\(m.variant.displayName) context=\(m.contextSize)")

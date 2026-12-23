@@ -18,7 +18,6 @@ struct ModelDownloadRow: View {
     let onDownload: () -> Void
     let onCancel: () -> Void
     var onUnload: (() -> Void)? = nil
-    /// System load while the model runs (shared badge with onboarding).
     var pressure: SystemPressure? = nil
 
     var body: some View {
@@ -123,9 +122,6 @@ struct ModelDownloadRow: View {
 }
 
 
-/// The one progress display for every model download (Settings, speech sheet, onboarding, assistant, packs):
-/// a bar with a large percentage, and the shared status line from DownloadMeter
-/// ("Downloading X · 1.2 GB / 2.1 GB · 8.5 MB/s · about 2 min left"). Paused downloads show in orange.
 struct DownloadProgressView: View {
     let fraction: Double
     var status: String = ""

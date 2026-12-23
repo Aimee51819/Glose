@@ -12,7 +12,7 @@ public struct HyMTSpec: Codable, Equatable, Sendable {
     public let downloadURL: String
     public let expectedBytes: Int64
     public let sha256: String
-    public let templateStyle: Int // 0 = Hy-MT3 Hunyuan, 1 = Qwen3.5 ChatML
+    public let templateStyle: Int
     public let mmprojFileName: String?
     public let mmprojDownloadURL: String?
     public let mmprojExpectedBytes: Int64
@@ -74,7 +74,6 @@ public struct HyMTSpec: Codable, Equatable, Sendable {
     }
 }
 
-/// Official Tencent Hy-MT3 102-language prompt routing & special-token sanitization.
 public enum HyMTPrompts {
     public static func targetLanguageName(_ code: String) -> String {
         switch code {
@@ -124,7 +123,7 @@ public enum HyMTPrompts {
         var hasHan = false
         for scalar in text.unicodeScalars {
             let v = scalar.value
-            if (0x3040...0x30FF).contains(v) { return false } // Kana -> Japanese
+            if (0x3040...0x30FF).contains(v) { return false }
             if (0x4E00...0x9FFF).contains(v) || (0x3400...0x4DBF).contains(v) { hasHan = true }
         }
         return hasHan
@@ -146,7 +145,6 @@ public enum HyMTPrompts {
 
     public static func cleanOutput(_ raw: String) -> String {
         var cleaned = raw
-        // Strip any <think>...</think> blocks from Qwen3.5 if emitted.
         while let start = cleaned.range(of: "<think>"),
               let end = cleaned.range(of: "</think>", range: start.upperBound..<cleaned.endIndex) {
             cleaned.removeSubrange(start.lowerBound..<end.upperBound)
@@ -168,7 +166,6 @@ public enum HyMTPrompts {
     }
 }
 
-/// Persisted sidecar metadata for paused/interrupted model downloads so UI displays exact resumable progress.
 public struct PartialDownloadProgress: Codable, Equatable, Sendable {
     public let writtenBytes: Int64
     public let expectedBytes: Int64
@@ -184,7 +181,6 @@ public struct PartialDownloadProgress: Codable, Equatable, Sendable {
     }
 }
 
-/// Persistent iOS/macOS background URLSession hub enabling true background downloads & byte-exact pause/resume.
 public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     public static let shared = BackgroundModelDownloadHub()
     public static let sessionIdentifier = "com.zonghangfu.translateme.modeldownloads"
@@ -204,7 +200,7 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
     }
 
     private let lock = NSLock()
-    private var transfers = [String: ActiveTransfer]() // key = taskDescription (destination filename)
+    private var transfers = [String: ActiveTransfer]()
     private var activeTasks = [String: URLSessionDownloadTask]()
     private var backgroundCompletionHandler: (() -> Void)?
     private lazy var urlSession: URLSession = {
@@ -299,7 +295,6 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
                     return
                 }
 
-                // Re-attach if background URLSession already has a live task from before app suspension.
                 self.urlSession.getAllTasks { tasks in
                     if let liveTask = tasks.compactMap({ $0 as? URLSessionDownloadTask }).first(where: { $0.taskDescription == key && ($0.state == .running || $0.state == .suspended) }) {
                         self.lock.lock()
@@ -385,8 +380,6 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
         cont?.resume(with: result)
     }
 
-    // MARK: - URLSessionDownloadDelegate
-
     public func urlSession(
         _ session: URLSession,
         downloadTask: URLSessionDownloadTask,
@@ -435,8 +428,6 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
         let transfer = transfers[key]
         lock.unlock()
 
-        // Even if the app was terminated and relaunched in background by iOS when the download completed,
-        // move the completed file safely to `<Models/HyMT>/<key>.part` so it is never lost!
         let destination = transfer?.destination ?? TranslateStore.shared.hyMTModelsDirectory.appendingPathComponent(key)
         let resumeURL = transfer?.resumeURL ?? Self.resumeDataURL(for: destination)
         let progressURL = transfer?.progressURL ?? Self.progressMetaURL(for: destination)
@@ -454,7 +445,6 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
                 try? FileManager.default.removeItem(at: progressURL)
                 finishTransfer(key: key, result: .success(partURL))
             } else {
-                // Persist completed progress metadata so Settings shows ready-to-verify resume state on next open
                 let sz = (try? partURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
                 if sz > 0, let data = try? JSONEncoder().encode(PartialDownloadProgress(writtenBytes: sz, expectedBytes: sz)) {
                     try? data.write(to: progressURL, options: .atomic)
@@ -474,7 +464,6 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
         lock.unlock()
 
         let ns = error as NSError
-        // Persist resumeData on both explicit pause AND unexpected network interruption!
         if let transfer, !transfer.discardOnCancel,
            let resumeData = ns.userInfo[NSURLSessionDownloadTaskResumeData] as? Data,
            !resumeData.isEmpty {
@@ -488,8 +477,6 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
             }
         }
 
-        // If `pauseDownload` is completing via `task.cancel(byProducingResumeData:)`, let that callback
-        // flush `.resume` to disk before resuming the continuation so refreshModelStates sees it immediately.
         if let transfer, transfer.isPausingWithResumeCallback,
            ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled {
             return
@@ -515,8 +502,6 @@ public final class BackgroundModelDownloadHub: NSObject, URLSessionDownloadDeleg
     }
 }
 
-/// Manages on-demand Hy-MT3 1.8B model lifecycle: download, verify, load on Metal,
-/// single-sentence inference, and immediate background unload to keep iOS memory safe.
 public actor HyMTLocalEngine {
     public static let shared = HyMTLocalEngine()
 
@@ -549,8 +534,6 @@ public actor HyMTLocalEngine {
         let url = modelURL(for: model)
         guard FileManager.default.fileExists(atPath: url.path) else { return false }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
-        // Downloads are SHA-256-verified before being moved into place, so a complete file has exactly the
-        // published size. Anything else (truncated / left by an older build) must never reach llama.cpp.
         return Self.sizeMatches(size, expected: HyMTSpec.spec(for: model).expectedBytes, floor: 100_000_000)
     }
 
@@ -574,7 +557,6 @@ public actor HyMTLocalEngine {
             }
             return nil
         }
-        // Main GGUF installed; check if companion vision projector download is incomplete.
         if modelSpec.hasVisionProjector, !isVisionInstalled(model), let vDest = mmprojURL(for: model) {
             return BackgroundModelDownloadHub.loadPartialProgress(for: vDest)
         }
@@ -732,7 +714,6 @@ public actor HyMTLocalEngine {
         return cleaned
     }
 
-    /// Runs general-purpose on-device AI Q&A streaming using the selected local GGUF model (with optional vision image for Qwen3.5).
     public func generateChat(
         systemPrompt: String,
         userPrompt: String,
@@ -794,8 +775,6 @@ public actor HyMTLocalEngine {
         }
         return cleaned
     }
-
-    // MARK: - Background Resumable Download / Pause / Verify / Remove
 
     public func cancelDownload(discardPartial: Bool = false) {
         if let dest = activeDownloadDestination {
@@ -898,7 +877,6 @@ public actor HyMTLocalEngine {
             throw Failure("Invalid local model download URL.")
         }
 
-        // Reuse an already-downloaded `.part` file if present (e.g. finished in background before SHA verify).
         let existingPart = destination.appendingPathExtension("part")
         let existingPartSize = (try? existingPart.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
         let partURL: URL
@@ -959,7 +937,6 @@ public actor HyMTLocalEngine {
         }
     }
 
-    /// Streams file in 1 MB slices so SHA-256 verification never spikes iOS memory.
     public static func sha256Streamed(fileURL: URL) throws -> String {
         let handle = try FileHandle(forReadingFrom: fileURL)
         defer { try? handle.close() }

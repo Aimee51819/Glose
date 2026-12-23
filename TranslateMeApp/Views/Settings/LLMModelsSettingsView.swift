@@ -1,8 +1,6 @@
 import SwiftUI
 import TranslateCore
 
-// MARK: - 1. Single-Active LLM Q&A Models Manager (Starts Empty, Verify Before Adding!)
-
 struct LLMModelsSettingsView: View {
     @ObservedObject var session: TranslateSession
     @State private var editingProfile: LLMProfile?
@@ -12,7 +10,6 @@ struct LLMModelsSettingsView: View {
     var body: some View {
         let l = session.lang
         List {
-            // Local on-device AI models for AI Q&A (independent from translation model unless live local translation is active)
             Section {
                 AppleIntelligenceQARow(session: session, lang: l)
                 if session.orderedInstalledLocalModels.isEmpty {
@@ -245,8 +242,6 @@ struct LLMModelsSettingsView: View {
     }
 }
 
-// MARK: - 2. Add / Edit Verified LLM Model Profile Sheet (Verify Required Before Save!)
-
 struct LLMProfileEditorSheet: View {
     @ObservedObject var session: TranslateSession
     let existing: LLMProfile?
@@ -262,7 +257,6 @@ struct LLMProfileEditorSheet: View {
     @State private var temperature: Double = 0.4
     @State private var maxTokens: Int = 2048
 
-    // Advanced API Parameters & Custom JSON
     @State private var showAdvanced = false
     @State private var useTopP = false
     @State private var topP: Double = 0.9
@@ -274,7 +268,6 @@ struct LLMProfileEditorSheet: View {
     @State private var customHeadersJSON = ""
     @State private var extraBodyJSON = ""
 
-    // Verification & Model Fetch State
     @State private var isVerified = false
     @State private var isVerifying = false
     @State private var verifySuccessMessage: String?
@@ -518,7 +511,6 @@ struct LLMProfileEditorSheet: View {
                     Text(tr("高级参数", en: "Advanced", in: l))
                 }
 
-                // Mandatory Verification Section
                 Section {
                     Button {
                         runVerification()
@@ -682,11 +674,10 @@ struct LLMProfileEditorSheet: View {
     }
 }
 
-// MARK: - 3. Multi-Provider Online / LAN AI Translation Settings (Shared API Keys, Fixed Prompt!)
-
 struct OnlineTranslatorSettingsView: View {
     @ObservedObject var session: TranslateSession
     @Environment(\.dismiss) private var dismiss
+    @State private var allowReasoning = false
     @State private var showThirdPartyNotice = false
 
     @State private var provider: LLMProvider = .ollama
@@ -836,6 +827,16 @@ struct OnlineTranslatorSettingsView: View {
                             .onChange(of: temperature) { _, _ in isVerified = false }
                     }
 
+                    if provider == .deepseek || provider == .ollama {
+                        Toggle(isOn: $allowReasoning) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(tr("允许模型思考", en: "Allow Reasoning", in: l))
+                                Text(tr("翻译会慢很多。", en: "Makes translation much slower.", in: l)).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .onChange(of: allowReasoning) { _, _ in isVerified = false }
+                    }
+
                     Stepper(value: $timeoutSeconds, in: 10...120, step: 5) {
                         HStack {
                             Text(tr("请求超时", en: "Timeout", in: l))
@@ -908,7 +909,6 @@ struct OnlineTranslatorSettingsView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
-            // First setup only: explain that text leaves the device before anything is configured.
             if session.settings.onlineTranslator.model.clean.isEmpty { showThirdPartyNotice = true }
         }
         .alert(
@@ -936,6 +936,7 @@ struct OnlineTranslatorSettingsView: View {
             customHeadersJSON = cfg.advanced.customHeadersJSON
             extraBodyJSON = cfg.advanced.extraBodyJSON
             isVerified = cfg.isVerified
+            allowReasoning = cfg.allowReasoning ?? false
             apiKey = OpenAICompatibleTranslator.sharedAPIKey(for: cfg.provider)
             DispatchQueue.main.async { suppressProviderChange = false }
         }
@@ -971,7 +972,8 @@ struct OnlineTranslatorSettingsView: View {
             model: model.clean,
             temperature: temperature,
             advanced: builtAdvanced,
-            isVerified: false
+            isVerified: false,
+            allowReasoning: allowReasoning ? true : nil
         )
         let key = apiKey.clean
         Task {
@@ -993,8 +995,6 @@ struct OnlineTranslatorSettingsView: View {
         }
     }
 }
-
-// MARK: - 4. Customizable AI Assistant Quick Prompts Editor
 
 struct QuickPromptsSettingsView: View {
     @ObservedObject var session: TranslateSession
@@ -1161,8 +1161,6 @@ private struct QuickPromptEditorSheet: View {
 }
 
 
-/// Apple Intelligence choice for AI Q&A: built into Apple Intelligence devices, no download.
-/// Shows why it can't be used — and how to turn it on — when the device / OS / setting doesn't allow it.
 struct AppleIntelligenceQARow: View {
     @ObservedObject var session: TranslateSession
     let lang: AppLanguage

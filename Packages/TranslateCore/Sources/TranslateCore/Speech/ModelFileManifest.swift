@@ -1,8 +1,6 @@
 import CryptoKit
 import Foundation
 
-/// Files of a downloadable model, pinned by revision with size + SHA-256 (bundled JSON: base URL + files).
-/// Shared by every downloadable speech model (Meeting Me 3.0's CohereFiles, generalized).
 public struct ModelFileManifest: Decodable, Sendable {
     struct Asset: Decodable, Sendable {
         let path: String
@@ -12,7 +10,6 @@ public struct ModelFileManifest: Decodable, Sendable {
     let base: URL
     let files: [Asset]
 
-    /// Loads `Speech/<name>.json` from the TranslateCore bundle.
     static func bundled(_ name: String) throws -> Self {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Speech")
                 ?? Bundle.module.url(forResource: name, withExtension: "json")
@@ -35,13 +32,11 @@ public struct ModelFileManifest: Decodable, Sendable {
         }
     }
 
-    /// Staging file for an asset (unique name: the background download hub keys transfers by file name).
     static func staging(_ asset: Asset, in folder: URL) -> URL {
         folder.appendingPathComponent(".downloads", isDirectory: true)
             .appendingPathComponent(asset.path.replacingOccurrences(of: "/", with: "__"))
     }
 
-    /// Bytes of interrupted downloads that can be resumed.
     func partialBytes(at folder: URL) -> Int64 {
         files.reduce(0) { sum, asset in
             let done = (try? folder.appendingPathComponent(asset.path).resourceValues(forKeys: [.fileSizeKey]).fileSize) == asset.size
@@ -62,8 +57,6 @@ public struct ModelFileManifest: Decodable, Sendable {
         return hash.finalize().map { String(format: "%02x", $0) }.joined() == asset.sha256
     }
 
-    /// Downloads every missing / mismatching file through the background download hub (byte progress, resume
-    /// after pause / interruption / relaunch), verifies size + SHA-256, then moves it into place.
     func install(at folder: URL, label: String, baseOverride: URL?, progress: @escaping @Sendable (Double, String) -> Void) async throws {
         let fm = FileManager.default
         let total = max(1, totalBytes)
@@ -108,7 +101,6 @@ public struct ModelFileManifest: Decodable, Sendable {
 }
 
 
-/// Download / install bookkeeping shared by manifest-based models.
 public struct ManifestModelStore: Sendable {
     public let manifestName: String
     public let folder: URL
@@ -123,7 +115,6 @@ public struct ManifestModelStore: Sendable {
         return m.downloadedBytes(at: folder) + m.partialBytes(at: folder)
     }
 
-    /// Hugging Face first, then the China mirror (as for every other Glose model).
     public func download(store: TranslateStore, source: ModelDownloadSource,
                          onProgress: @escaping @Sendable (Double, String) -> Void) async throws {
         try store.prepareDirectory(folder, excludeFromBackup: true)

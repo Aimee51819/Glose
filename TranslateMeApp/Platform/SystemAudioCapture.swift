@@ -31,11 +31,6 @@ enum SharedAudioIPC {
     }
 }
 
-/// Captures system audio reliably in both foreground AND background on iPhone and iPad:
-/// - Uses ReplayKit Broadcast Upload Extension (`Glose Audio`) streaming 16 kHz mono PCM over an App Group Unix socket.
-/// - Runs a silent `.playback` (`.mixWithOthers`) `AVAudioEngine` keepalive while capturing so iOS honors
-///   `UIBackgroundModes: audio` and never suspends the app when the user switches to another app!
-/// - Self-heals the listening Unix socket if iOS ever reclaims file descriptors across background/interruption transitions.
 @MainActor
 final class IOSSystemAudioCapture: NSObject, LiveSystemAudioProvider {
     private var continuation: AsyncStream<AudioFrame>.Continuation?
@@ -44,19 +39,16 @@ final class IOSSystemAudioCapture: NSObject, LiveSystemAudioProvider {
     private var capturedSamples: Int64 = 0
     private var isCapturing = false
 
-    // ReplayKit Unix socket state (guarded by lock so stop/rebind unblocks accept/read instantly!)
     private let fdLock = NSLock()
     private var listenFD: Int32 = -1
     private var activeClientFD: Int32 = -1
     private var acceptTask: Task<Void, Never>?
     private(set) var isReceivingExternalBroadcast = false
 
-    // Silent background audio keepalive so iPhone/iPad never suspends Glose while transcribing system audio.
     private var keepaliveEngine: AVAudioEngine?
     private var keepalivePlayer: AVAudioPlayerNode?
     private var sessionObservers = [NSObjectProtocol]()
 
-    // Hidden RPSystemBroadcastPickerView reference for 1-tap programmatic presentation.
     weak var hiddenBroadcastPicker: RPSystemBroadcastPickerView?
 
     var supportsNativeInProcessPicker: Bool { false }
@@ -111,14 +103,11 @@ final class IOSSystemAudioCapture: NSObject, LiveSystemAudioProvider {
     func stopSystemAudioCapture() {
         isCapturing = false
 
-        // 1. Tell ReplayKit extension to stop the system screen recording pill IMMEDIATELY.
         SharedAudioIPC.postStopBroadcastNotification()
 
-        // 2. Stop silent background audio keepalive & observers.
         stopKeepaliveObservers()
         stopSilentBackgroundKeepalive()
 
-        // 3. Shutdown & close both client and listen sockets so any blocking accept()/read() wakes immediately.
         acceptTask?.cancel()
         acceptTask = nil
         closeSockets(unlinkPath: true)
@@ -129,8 +118,6 @@ final class IOSSystemAudioCapture: NSObject, LiveSystemAudioProvider {
         levelCallback = nil
         stateCallback = nil
     }
-
-    // MARK: - Silent Background Audio Keepalive (.playback + .mixWithOthers)
 
     private func startSilentBackgroundKeepalive() {
         if let eng = keepaliveEngine, eng.isRunning { return }
@@ -211,8 +198,6 @@ final class IOSSystemAudioCapture: NSObject, LiveSystemAudioProvider {
         }
         sessionObservers.removeAll()
     }
-
-    // MARK: - Self-Healing App Group Unix Socket Receiver
 
     private func emitPCM16(_ pcm: Data) {
         guard !pcm.isEmpty else { return }
@@ -315,8 +300,6 @@ final class IOSSystemAudioCapture: NSObject, LiveSystemAudioProvider {
                     if Task.isCancelled { break }
                     if errno == EINTR { continue }
 
-                    // iOS can reclaim listening sockets after background transitions (TN2277).
-                    // Automatically rebind the Unix socket if capture is still active!
                     let stillCapturing = await MainActor.run { [weak self] in
                         self?.isCapturing ?? false
                     }
@@ -375,8 +358,6 @@ final class IOSSystemAudioCapture: NSObject, LiveSystemAudioProvider {
     }
 }
 
-/// Mounts an invisible `RPSystemBroadcastPickerView` so `IOSSystemAudioCapture` can present the
-/// system broadcast sheet in 1 tap without requiring a separate manual button press.
 struct HiddenBroadcastPickerHost: UIViewRepresentable {
     let capture: IOSSystemAudioCapture
 
@@ -394,7 +375,6 @@ struct HiddenBroadcastPickerHost: UIViewRepresentable {
     }
 }
 
-/// Manual fallback button if the user dismissed the system broadcast sheet and wants to reopen it.
 struct ReplayKitBroadcastButton: UIViewRepresentable {
     var onWillOpen: (() -> Void)? = nil
 

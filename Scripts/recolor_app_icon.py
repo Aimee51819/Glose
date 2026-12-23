@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""
-Theme variants of the Glose app icon, recolored from the original (green) 1024px master by
-shifting hue only per pixel — same resolution, no resampling, white glyph untouched.
-
-    python3 Scripts/recolor_app_icon.py            # writes AppIcon-Blue / AppIcon-Gold icon sets
-    python3 Scripts/recolor_app_icon.py --preview out.png
-"""
 import json
 import pathlib
 import sys
@@ -17,12 +10,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "TranslateMeApp/Assets.xcassets"
 MASTER = ASSETS / "AppIcon.appiconset/AppIcon.png"
 
-# Hue-shift themes: name -> (hue shift in degrees, saturation multiplier, value multiplier, dark lift)
 THEMES = {
     "Gold": (-127, 0.88, 1.12, 0.10),
 }
-# Palette themes: the icon's light/dark gradient is remapped onto the in-app UI gradient
-# (deep -> mid -> light, same stops as ThemePalette in Theme/Aurora.swift).
 PALETTES = {
     "Blue": ["#1D4ED8", "#3B82F6", "#38BDF8"],
 }
@@ -39,7 +29,7 @@ def shift_hue(img: np.ndarray, delta: float, sat: float, val: float, lift: float
     s = np.where(mx > 0, d / np.maximum(mx, 1e-6), 0)
     h = (h + delta / 360) % 1
     s = np.clip(s * sat, 0, 1)
-    v = np.clip(mx * val + lift * (1 - mx) * s, 0, 1)   # lift only coloured dark areas
+    v = np.clip(mx * val + lift * (1 - mx) * s, 0, 1)
     i = np.floor(h * 6).astype(int) % 6
     f = h * 6 - np.floor(h * 6)
     p, q, t = v * (1 - s), v * (1 - f * s), v * (1 - (1 - f) * s)
@@ -56,8 +46,6 @@ def hex_rgb(h: str) -> np.ndarray:
 
 
 def remap_palette(img: np.ndarray, stops: list) -> np.ndarray:
-    """Keep each pixel's position in the icon's tonal gradient and its white glow,
-    but take the hue/colour from the given gradient stops."""
     mx, mn = img.max(-1), img.min(-1)
     s = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
     v = mx

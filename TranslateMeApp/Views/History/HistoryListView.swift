@@ -3,12 +3,6 @@ import TranslateCore
 import UIKit
 import UniformTypeIdentifiers
 
-/// Combined Records Library & Local File Import hub:
-/// - Grouped cleanly by Date (Today / Yesterday / Calendar Date)
-/// - Flag filter + swipe-to-flag
-/// - Batch multi-select & batch delete via EditMode
-/// - Clean icon-only badges (Mic / System Audio / File + optional Translate icon + Flag)
-/// - Prominent local audio/video upload trigger -> opens pre-transcription Engine Picker sheet
 struct HistoryListView: View {
     @ObservedObject var session: TranslateSession
     #if DEBUG
@@ -63,7 +57,6 @@ struct HistoryListView: View {
         let l = session.lang
         VStack(spacing: 0) {
             List(selection: $selectedIDs) {
-                // Prominent local file upload CTA card
                 if !editMode.isEditing {
                     Section {
                         Button {
@@ -137,8 +130,6 @@ struct HistoryListView: View {
                     ForEach(groupedRecords) { group in
                         Section(group.title) {
                             ForEach(group.items) { record in
-                                // Value-based link: the detail page is pushed onto the *owning* NavigationStack's
-                                // path (RootNavigationView on iPad), so sidebar tab switches can pop it.
                                 NavigationLink(value: record) {
                                     RecordRow(
                                         record: record,
@@ -275,7 +266,6 @@ struct HistoryListView: View {
     }
 }
 
-/// Clean icon-only badges: mic / system audio / file + optional translate icon + flag + time.
 private struct RecordRow: View {
     let record: Record
     let hasAudio: Bool
@@ -288,7 +278,6 @@ private struct RecordRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Compact icon-only indicator (NO awkward text pill!)
             HStack(spacing: 4) {
                 Image(systemName: sourceIconName)
                     .font(.system(size: 13, weight: .semibold))

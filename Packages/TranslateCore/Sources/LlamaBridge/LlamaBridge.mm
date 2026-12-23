@@ -41,12 +41,11 @@ static size_t TMValidUTF8PrefixLength(const std::string & s) {
         } else if ((c & 0xF8) == 0xF0) {
             need = 4;
         } else {
-            // Invalid leading byte; skip one byte so we never stall.
             i += 1;
             continue;
         }
         if (i + need > len) {
-            break; // Incomplete multi-byte character at tail; wait for next token.
+            break;
         }
         i += need;
     }
@@ -88,10 +87,6 @@ static bool TMContainsModelStopToken(const std::string & text) {
     uint64_t _modelBytes;
 }
 
-/// Initializes the llama/ggml backends once, lazily, on the calling (background inference) thread.
-/// This used to run in +initialize — i.e. on the main thread the first time the class was touched, during
-/// app launch. On a fresh install ggml compiles its Metal shader library there (minutes of CPU, no cache yet),
-/// so the launch watchdog killed the app (0x8BADF00D) before the first frame appeared.
 static void TMEnsureLlamaBackend(void) {
     static std::once_flag once;
     std::call_once(once, [] {
@@ -187,7 +182,6 @@ static void TMEnsureLlamaBackend(void) {
 
     llama_model_params mparams = llama_model_default_params();
 #if TARGET_OS_SIMULATOR
-    // Metal compute on iOS Simulator is unsupported for ggml-metal shaders; fall back to CPU.
     mparams.n_gpu_layers = 0;
 #else
     mparams.n_gpu_layers = 99;
@@ -259,23 +253,18 @@ static void TMEnsureLlamaBackend(void) {
         ~TagReset() { tag.store(0); }
     } tagGuard{_activeTag};
 
-    // Clear KV cache completely between requests so memory stays flat forever.
     llama_memory_clear(llama_get_memory(_ctx), true);
 
     const llama_vocab * vocab = llama_model_get_vocab(_model);
 
-    // Build exact model-specific chat template in 3 segments so long user prompts
-    // cleanly trim from the front while preserving BOTH the system header and the tail question!
     std::string prefix;
     std::string suffix;
     if (templateStyle == 1) {
-        // Official Qwen3.5 ChatML template with non-thinking prefill for instant low-latency output.
         prefix = "<|im_start|>system\n";
         prefix += [systemPrompt UTF8String] ?: "";
         prefix += "<|im_end|>\n<|im_start|>user\n";
         suffix = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n";
     } else {
-        // Exact Hy-MT3 GGUF chat_template format.
         prefix = "<｜hy_begin▁of▁sentence｜>";
         prefix += [systemPrompt UTF8String] ?: "";
         prefix += "<｜hy_place▁holder▁no▁3｜><｜hy_User｜>";
@@ -311,7 +300,6 @@ static void TMEnsureLlamaBackend(void) {
         ? (maxPromptTokens - prefixTokens.size() - suffixTokens.size())
         : 64;
     if (userTokens.size() > remainingForUser) {
-        // Keep the tail (most recent transcript + active user question/task).
         userTokens.erase(userTokens.begin(), userTokens.begin() + (userTokens.size() - remainingForUser));
     }
 
@@ -343,7 +331,6 @@ static void TMEnsureLlamaBackend(void) {
     const uint32_t nBatch = llama_n_batch(_ctx);
     llama_pos curPos = 0;
 
-    // Prefill prompt in chunks of nBatch.
     for (size_t offset = 0; offset < tokens.size(); offset += nBatch) {
         if (_cancelled.load()) {
             llama_batch_ext_free(batch);
@@ -372,7 +359,6 @@ static void TMEnsureLlamaBackend(void) {
         }
     }
 
-    // Sampling chain: low-temperature deterministic for translation (tag 1), balanced for Q&A chat (tag 2).
     NSString * out = [self runSamplingLoopFromPos:curPos
                                         maxTokens:safeMaxTokens
                                        requestTag:requestTag
@@ -526,7 +512,6 @@ static void TMEnsureLlamaBackend(void) {
     llama_pos curPos = 0;
     const int32_t nBatch = (int32_t)llama_n_batch(_ctx);
     int32_t evalRes = mtmd_helper_eval_chunks(mtmdCtx, _ctx, chunks, 0, 0, nBatch, true, &curPos);
-    // Vision embeddings are now written into KV cache; free vision encoder immediately to keep iOS memory low!
     mtmd_free(mtmdGuard.ptr);
     mtmdGuard.ptr = nullptr;
 

@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Upload each language's universal creative (03_Universal_HeaderAndSearch) to the App Asset Library and
-place it as the PRODUCT PAGE HEADER of the matching 2.0 version localization (header only, no search-results).
-Usage: python3 sync_creatives.py [locale ...]"""
 import sys, time, pathlib, requests
 from asc_client import get_all, req
 from locales import ASC_LOCALES
@@ -16,8 +13,7 @@ lib = req("GET", f"/apps/{APP}/assetLibrary")["data"]["id"]
 ver = next(v for v in get_all(f"/apps/{APP}/appStoreVersions", {"filter[platform]": "IOS"})
            if v["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION")
 vlocs = {l["attributes"]["locale"]: l["id"] for l in get_all(f"/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")}
-images = {}  # language -> uploaded image id (shared by regional locales)
-# Reuse images uploaded by an earlier run (reference names are unique per library).
+images = {}
 for im in get_all(f"/appAssetLibraries/{lib}/images", {"limit": 200}):
     ref = im["attributes"].get("referenceName") or ""
     if ref.startswith("Glose 2.0 header ") and im["attributes"].get("state") != "FAILED":
@@ -36,7 +32,7 @@ def upload(lang):
         r.raise_for_status()
     req("PATCH", f"/appAssetLibraryImages/{img['id']}", json={"data": {"type": "appAssetLibraryImages",
         "id": img["id"], "attributes": {"uploaded": True}}})
-    for _ in range(60):  # wait for processing
+    for _ in range(60):
         st = req("GET", f"/appAssetLibraryImages/{img['id']}")["data"]["attributes"].get("state")
         if st not in ("AWAITING_UPLOAD", "UPLOAD_COMPLETE"): break
         time.sleep(5)
@@ -50,7 +46,6 @@ for loc in only:
     if lang not in images:
         images[lang] = upload(lang)
     img_id, st = images[lang]
-    # Replace this version's existing header (placements of other versions are untouched).
     for pl in get_all(f"/appStoreVersionLocalizations/{vlocs[loc]}/placements"):
         if pl["attributes"].get("placementType") == PLACEMENT:
             req("DELETE", f"/appAssetLibraryPlacements/{pl['id']}")

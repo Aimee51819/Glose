@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""
-Capture real App Store screenshots for many languages on connected devices.
-
-For each device (iPhone + iPad in parallel) and each batch of languages:
-  1. push Scripts/l10n/scenarios/<code>.json → app tmp/Scenarios/<code>.json (demo content)
-  2. launch the DEBUG app with --capture-screenshots --capture-langs <batch>
-  3. wait for the batch's last screenshot, then pull everything into
-     AppStoreAssets/RawScreenshots/<iPhone|iPad>/<code>/
-
-    python3 Scripts/capture_store_screenshots.py                 # all store languages
-    python3 Scripts/capture_store_screenshots.py --langs de fr   # subset
-"""
 from __future__ import annotations
 
 import os
@@ -24,25 +12,19 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
-from poster_i18n import STORE_LANGS  # noqa: E402
+from poster_i18n import STORE_LANGS
 
 BUNDLE = "com.zonghangfu.translateme"
 SCENARIOS = ROOT / "Scripts/l10n/scenarios"
 RAW = ROOT / "AppStoreAssets/RawScreenshots"
-# Device UDIDs come from the environment (never commit them):
-#   GLOSE_IPAD_UDID=...  GLOSE_IPHONE_UDID=...   (see `xcrun devicectl list devices`)
 DEVICES = {k: v for k, v in {
     "iPad": os.environ.get("GLOSE_IPAD_UDID", ""),
     "iPhone": os.environ.get("GLOSE_IPHONE_UDID", ""),
 }.items() if v}
-# Simulators (name or UDID), captured through `simctl`; the app writes them like an iPhone.
 SIMULATORS = {k: v for k, v in {
-    # iPhone screenshots from a simulator instead of a device (e.g. "iPhone 18 Pro Max", 6.9").
     "iPhone": os.environ.get("GLOSE_IPHONE_SIM", ""),
     "iPhoneDuo": os.environ.get("GLOSE_DUO_SIM", ""),
-    # Same simulator folded (outer screen): put it in the closed posture before running this family.
     "iPhoneDuoOuter": os.environ.get("GLOSE_DUO_OUTER_SIM", ""),
-    # Unfolded and held in portrait (rotate the simulator first); portrait shots only.
     "iPhoneDuoPortrait": os.environ.get("GLOSE_DUO_PORTRAIT_SIM", ""),
 }.items() if v}
 APP_FOLDER = {"iPad": "iPad", "iPhone": "iPhone", "iPhoneDuo": "iPhone", "iPhoneDuoOuter": "iPhone", "iPhoneDuoPortrait": "iPhone"}

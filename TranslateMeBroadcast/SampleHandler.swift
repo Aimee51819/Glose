@@ -18,10 +18,6 @@ private func handleDarwinStopNotification(
     handler.stopFromMainApp()
 }
 
-/// Ultra-lightweight audio-only ReplayKit Broadcast Upload Extension (< 6 MB RAM).
-/// Completely ignores video buffers, converts `.audioApp` PCM to 16 kHz mono Int16,
-/// streams non-blocking over an App Group Unix domain socket, and auto-terminates
-/// the system broadcast immediately when Translate Me stops transcription.
 final class SampleHandler: RPBroadcastSampleHandler {
     private static let appGroupID = "group.com.zonghangfu.translateme.shared"
     private var sockFD: Int32 = -1
@@ -89,7 +85,6 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 connectSocketIfNeeded()
             }
             if sockFD < 0 {
-                // Only auto-terminate without explicit stop notification if Glose appears force-killed (>12s unreachable).
                 if hadConnected && disconnectedSince > 0 && (now - disconnectedSince) > 12.0 {
                     stopFromMainApp()
                 }
@@ -170,7 +165,6 @@ final class SampleHandler: RPBroadcastSampleHandler {
             guard let base = raw.baseAddress, raw.count > 0 else { return }
             let sent = Darwin.send(sockFD, base, raw.count, MSG_DONTWAIT)
             if sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK {
-                // Socket disconnected transiently; close and allow seamless reconnect on next frame.
                 closeSocket()
                 if disconnectedSince == 0 {
                     disconnectedSince = CFAbsoluteTimeGetCurrent()

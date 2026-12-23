@@ -17,8 +17,6 @@ struct SettingsView: View {
             : nil
 
         Form {
-            // 1. Local Models (Zero bundled weights; installed & paused/incomplete models displayed directly, swipe-left to delete!)
-            // 1a. Speech recognition models
             Section {
                 ModelDownloadRow(
                     title: "Nemotron 3.5 · Core ML",
@@ -47,11 +45,9 @@ struct SettingsView: View {
                     }
                 }
 
-                // One fixed row per non-streaming speech model (NonStreamingModels registry).
                 ForEach(ASREngine.nonStreamingCases.filter { !$0.isAlternativeBuild }) { engine in
                     NonStreamingModelSettingsRow(session: session, engine: engine, lang: l)
                 }
-                // Other builds of the same models (folded by default).
                 DisclosureGroup(tr("其他模型", en: "Other Models", in: l)) {
                     ForEach(ASREngine.nonStreamingCases.filter(\.isAlternativeBuild)) { engine in
                         NonStreamingModelSettingsRow(session: session, engine: engine, lang: l)
@@ -61,15 +57,11 @@ struct SettingsView: View {
                 Text(tr("语音识别模型", en: "Speech Recognition Models", in: l))
             }
 
-            // 1b. AI (LLM) models: translation and Q&A
             Section {
                 if AppleIntelligenceEngine.status.isEligible {
                     AppleIntelligenceStatusRow(lang: l)
                 }
 
-                // One fixed row per local AI model, always in the same order. Rows never appear, disappear or
-                // move while downloads start / finish / fail — List row-count changes racing with download state
-                // updates crashed UICollectionView ("invalid number of items in section").
                 ForEach(LocalAIModelID.allCases) { model in
                     let isInstalled = session.installedLocalModels.contains(model)
                     let hasVision = session.installedLocalVisionModels.contains(model)
@@ -166,7 +158,6 @@ struct SettingsView: View {
                 Text(tr("AI 大模型", en: "AI Models", in: l))
             }
 
-            // 2. Unified AI Translation & Transcription Settings
             Section {
                 Picker(tr("默认声音源", en: "Default Audio Source", in: l), selection: $session.settings.audioSource) {
                     ForEach(AudioInputSource.allCases) { src in
@@ -227,7 +218,8 @@ struct SettingsView: View {
                 Text(tr("转录与翻译", en: "Transcription & Translation", in: l))
             }
 
-            // 3. AI Models (Q&A + Online/LAN AI Translation + Custom Prompts)
+            SpeakerGlossarySection(session: session, lang: l)
+
             Section {
                 NavigationLink {
                     LLMModelsSettingsView(session: session)
@@ -282,7 +274,6 @@ struct SettingsView: View {
                 Text(tr("AI 模型与在线翻译", en: "AI Models & Online Translation", in: l))
             }
 
-            // 4. iOS Memory Protection & Audio Session
             Section {
                 Toggle(tr("切后台自动卸载本地 AI 翻译模型", en: "Unload Local AI Translator in Background", in: l), isOn: $session.settings.autoUnloadHyMTInBackground)
                 Toggle(tr("转录/翻译期间不自动息屏", en: "Keep Screen Awake During Live Session", in: l), isOn: $session.settings.keepScreenAwakeDuringSession)
@@ -291,7 +282,6 @@ struct SettingsView: View {
                 Text(tr("内存防杀与音频", en: "Memory & Audio Protection", in: l))
             }
 
-            // 5. General (10 Languages), Collapsible Advanced Settings, About & Open-Source Licenses
             Section(tr("通用与关于", en: "General & About", in: l)) {
                 ThemeSwatchRow(selection: $session.settings.appTheme, lang: l)
 
@@ -312,7 +302,6 @@ struct SettingsView: View {
                 }
 
                 #if DEBUG
-                // Developer builds only: replay the first-launch experience for manual testing.
                 Button {
                     for key in ["hasCompletedOnboarding", "hasShownFirstTranscribeSetup",
                                 "hasShownCinemaHint", "hasAskedTranslationUsage",
@@ -328,7 +317,6 @@ struct SettingsView: View {
                 #endif
 
                 #if DEBUG
-                // Xcode debug builds only (TestFlight and App Review installs carry a sandbox receipt too).
                 Button {
                     NotificationCenter.default.post(name: .gloseReplayWhatsNew, object: nil)
                 } label: {
@@ -337,7 +325,6 @@ struct SettingsView: View {
                 }
                 #endif
 
-                // Collapsed Advanced Settings inside General & About
                 DisclosureGroup(tr("高级设置", en: "Advanced Settings", in: l), isExpanded: $showAdvanced) {
                     Label(
                         tr("请勿随意改动，改动容易影响性能与实时翻译体验。", en: "Do not change unless needed—modifying these parameters can impact performance.", in: l),
@@ -749,6 +736,15 @@ struct AboutLicensesView: View {
                     )
                 )
                 licenseItem(
+                    name: "FluidAudio · Nemotron 3 Diarization · WeSpeaker",
+                    license: "Apache License 2.0 / OpenMDW 1.1 / See model page",
+                    detail: trLegal(
+                        "来源：FluidAudio（Apache 2.0）及其在 Hugging Face 发布的 Core ML 模型，仅在你下载「说话人识别模型」时获取，应用不内置。\n用途：在设备上区分说话人。各模型的许可以其 Hugging Face 页面为准。",
+                        en: "Source: FluidAudio (Apache 2.0) and its Core ML models on Hugging Face, fetched only when you download the speaker models; not bundled.\nUsage: Telling speakers apart, on-device. The license on each model's Hugging Face page applies.",
+                        in: lang
+                    )
+                )
+                licenseItem(
                     name: "Apple On-Device Frameworks",
                     license: "Apple SDK Terms",
                     detail: trLegal(
@@ -879,7 +875,6 @@ private func markdownAttributed(_ markdown: String) -> AttributedString {
 }
 
 
-/// Theme picker row: one gradient swatch per theme (matching its app icon); tap to apply.
 private struct ThemeSwatchRow: View {
     @Binding var selection: AppTheme
     let lang: AppLanguage
@@ -922,8 +917,6 @@ private struct ThemeSwatchRow: View {
 }
 
 
-/// Searchable list of all UI languages. Matches native names, English names and the names in the
-/// current UI language, so "German", "Deutsch" and "德语" all find Deutsch.
 struct AppLanguagePickerView: View {
     @Binding var selection: AppLanguage
     let lang: AppLanguage
@@ -983,14 +976,11 @@ struct AppLanguagePickerView: View {
 
 
 extension Notification.Name {
-    /// Debug: reset first-run flags and present onboarding again.
     static let gloseReplayOnboarding = Notification.Name("GloseReplayOnboarding")
-    /// Test builds: present the upgrade "what's new" page again.
     static let gloseReplayWhatsNew = Notification.Name("GloseReplayWhatsNew")
 }
 
 
-/// Download row for a non-streaming speech model (swipe left to delete).
 struct NonStreamingModelSettingsRow: View {
     @ObservedObject var session: TranslateSession
     let engine: ASREngine
@@ -1033,7 +1023,6 @@ struct NonStreamingModelSettingsRow: View {
 }
 
 
-/// Test builds: every transcription and AI call, filterable by model, with per-model averages and details.
 struct PerfLogView: View {
     @ObservedObject var log: PerfLog = .shared
     let lang: AppLanguage
@@ -1106,7 +1095,6 @@ private func perfMinutes(_ seconds: Double, in lang: AppLanguage = L10n.current)
     seconds >= 60 ? String(format: tr("%.1f 分钟", en: "%.1f min", in: lang), seconds / 60) : String(format: tr("%.0f 秒", en: "%.0f s", in: lang), seconds)
 }
 
-/// Averages of one model over all its records.
 struct PerfModelSummaryRow: View {
     let model: String
     let records: [PerfRecord]
@@ -1185,7 +1173,6 @@ struct PerfRecordRow: View {
     }
 }
 
-/// Everything recorded for one session.
 struct PerfRecordDetailView: View {
     let record: PerfRecord
     let lang: AppLanguage
@@ -1200,6 +1187,17 @@ struct PerfRecordDetailView: View {
     }
 
     private func f(_ v: Double?, _ fmt: String) -> String? { v.map { String(format: fmt, $0) } }
+
+    private static func minuteSummary(_ m: PerfMinute, lang l: AppLanguage) -> String {
+        var text = String(format: tr("识别 %d 次 · 计算 %.1f 秒", en: "%d passes · compute %.1f s", in: l), m.passes, m.computeSeconds)
+        if let each = m.avgPassMS { text += String(format: tr(" · 每次 %.0f ms", en: " · %.0f ms each", in: l), each) }
+        if m.translations > 0 {
+            text += String(format: tr(" · 翻译 %d 次 %.1f 秒", en: " · %d translations, %.1f s", in: l), m.translations, m.translationSeconds)
+        }
+        if let battery = m.battery { text += String(format: tr(" · 电量 %.0f%%", en: " · battery %.0f%%", in: l), battery * 100) }
+        text += trf(" · 内存 {0} MB", en: " · memory {0} MB", String(m.memoryMB), in: l)
+        return text
+    }
 
     var body: some View {
         let r = record
@@ -1273,11 +1271,7 @@ struct PerfRecordDetailView: View {
                                 Text(trf("第 {0} 分钟 · 温度 {1}", en: "Minute {0} · thermal {1}", String(m.minute), PerfRecord.thermalTitle(m.thermal, in: l), in: l)
                                      + (m.thermalMax != m.thermal ? trf("（最高 {0}）", en: " (peak {0})", PerfRecord.thermalTitle(m.thermalMax, in: l), in: l) : ""))
                                     .font(.caption.weight(.semibold))
-                                Text(String(format: tr("识别 %d 次 · 计算 %.1f 秒", en: "%d passes · compute %.1f s", in: l), m.passes, m.computeSeconds)
-                                     + (m.avgPassMS.map { String(format: tr(" · 每次 %.0f ms", en: " · %.0f ms each", in: l), $0) } ?? "")
-                                     + (m.translations > 0 ? String(format: tr(" · 翻译 %d 次 %.1f 秒", en: " · %d translations, %.1f s", in: l), m.translations, m.translationSeconds) : "")
-                                     + (m.battery.map { String(format: tr(" · 电量 %.0f%%", en: " · battery %.0f%%", in: l), $0 * 100) } ?? "")
-                                     + trf(" · 内存 {0} MB", en: " · memory {0} MB", String(m.memoryMB), in: l))
+                                Text(Self.minuteSummary(m, lang: l))
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }

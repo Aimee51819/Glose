@@ -1,11 +1,4 @@
-"""Single registry of Glose UI languages (83). Swift `AppLanguage` mirrors this list.
-
-Fields: swift case name, resource/locale code, native display name, English name, RTL flag.
-`zh` (Simplified Chinese) and `en` are the source languages and have no translation file.
-"""
-
 LANGUAGES = [
-    # case, code, native, english, rtl
     ("en", "en", "English", "English", False),
     ("zh", "zh-Hans", "简体中文", "Chinese (Simplified)", False),
     ("zhHant", "zh-Hant", "繁體中文", "Chinese (Traditional)", False),
@@ -94,7 +87,6 @@ LANGUAGES = [
 SOURCE_CODES = {"en", "zh-Hans"}
 TRANSLATED = [l for l in LANGUAGES if l[1] not in SOURCE_CODES]
 
-# Brand / model / product names that must appear verbatim in a translation whenever the English has them.
 PROTECTED_TERMS = [
     "Glose", "Apple", "NVIDIA", "Nemotron", "Hy-MT", "Qwen", "Core ML", "OpenAI", "Anthropic",
     "Gemini", "DeepSeek", "Groq", "OpenRouter", "Ollama", "Hugging Face", "HF-Mirror", "GitHub",

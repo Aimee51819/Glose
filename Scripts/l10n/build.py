@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""
-Validate translator output and compile runtime tables.
-
-  Scripts/l10n/translations/<code>.json   {"<id>": "<translation>"}  (written by translators)
-  -> Packages/TranslateCore/Sources/TranslateCore/L10n/<code>.json  {"<zh key>": "<translation>"}
-
-Usage:
-  python3 Scripts/l10n/build.py            # validate all + compile
-  python3 Scripts/l10n/build.py --check fr # validate one language only, print problems, no write
-  python3 Scripts/l10n/build.py --status   # missing-count per language
-"""
 from __future__ import annotations
 
 import json
@@ -20,7 +9,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from languages import PROTECTED_TERMS, TRANSLATED  # noqa: E402
+from languages import PROTECTED_TERMS, TRANSLATED
 
 CATALOG = HERE / "catalog.json"
 WORK = HERE / "translations"
@@ -52,8 +41,6 @@ def validate(code: str, catalog: list[dict], data: dict) -> tuple[list[str], lis
 
 
 def compile_models() -> None:
-    """Model descriptions: Scripts/l10n/model_translations/<code>.json ({key: text}) -> L10n/models/<code>.json.
-    To add a model: add a `modelText("key", zh:, en:)` call, re-run extract.py, translate the new key."""
     models = json.loads((HERE / "models_catalog.json").read_text(encoding="utf-8"))
     keys = {m["key"] for m in models}
     out = OUT / "models"

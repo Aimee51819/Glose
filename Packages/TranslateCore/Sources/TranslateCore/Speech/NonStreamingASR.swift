@@ -1,10 +1,5 @@
 import Foundation
 
-// Ported from Meeting Me 3.0 (macOS sister project, same author): NonStreamingASR.swift.
-// Logic unchanged; types adapted to Glose (AudioFrame, TranscriptEmit, async callbacks).
-
-/// A whole-utterance model may punctuate every preview, even mid-word.
-/// Only advance the audio cursor at a pause or a verified word boundary.
 public enum NonStreamingASR {
     public static let defaultSeconds = 20
     static let segmentRange = 5...30
@@ -12,7 +7,6 @@ public enum NonStreamingASR {
         min(segmentRange.upperBound, max(segmentRange.lowerBound, value))
     }
 
-    /// Opt in per backend. Existing chunked and native streaming backends keep their own policies.
     public struct Profile: Sendable {
         public let firstMS: Int
         public let intervalMS: Int
@@ -20,9 +14,7 @@ public enum NonStreamingASR {
         public let wordTimestamps: Bool
         public var useVAD = false
         public var segmentSeconds = NonStreamingASR.defaultSeconds
-        /// Glose: heat-aware pacing (Settings.adaptivePerformance). Off = Meeting Me timings exactly.
         public var adaptive = false
-        /// Glose: ease off at critical heat even when `adaptive` is off (Settings.forceEaseOffWhenCritical).
         public var forceWhenCritical = false
 
         public init(firstMS: Int, intervalMS: Int, cooldownMS: Int, wordTimestamps: Bool,
@@ -34,12 +26,9 @@ public enum NonStreamingASR {
         }
     }
 
-    /// Recording imports decode each chunk once, with no previews or live alignment.
     public static func transcribeFile(_ frames: AsyncStream<AudioFrame>, emit: @escaping TranscriptEmit,
                                commit: @escaping Commit, infer: Infer) async throws {
         var pcm = Data(), quiet = 0, start = 0.0, active = false
-        // Glose: a chunk whose decode was cut short (output budget, repetition) is split at its quietest
-        // point and the halves decoded again (up to two levels), so dense speech doesn't lose its tail.
         func decodeChunk(_ audio: Data, depth: Int = 0) async throws -> String {
             let result = try await infer(audio, false)
             guard result.truncated, depth < 2, audio.count > 6 * rate else { return result.text.clean }
@@ -86,7 +75,6 @@ public enum NonStreamingASR {
         }
         public let text: String
         public var words: [Word] = []
-        /// The decode hit the model's output budget (or started repeating) before the end: `text` is partial.
         public var truncated = false
 
         public init(text: String, words: [Word] = [], truncated: Bool = false) {
@@ -96,20 +84,15 @@ public enum NonStreamingASR {
         enum CodingKeys: String, CodingKey { case text, words }
     }
     public typealias Infer = (Data, Bool) async throws -> Result
-    /// Where the confirmed text ends (audio time) and whether it ends at a sentence confirmed by word times
-    /// (true) — not at a pause (speech end) or a forced length cut (false).
     public typealias Commit = @Sendable (Double, Bool) async -> Void
     public typealias Notice = @Sendable (String) async -> Void
-    /// Speech (re)starts at this audio time: the VAD / level onset of a new segment.
     public typealias Activity = @Sendable (Double) async -> Void
-    /// Bytes per second of 16 kHz mono PCM16.
     static let rate = 32000
 
     static func complete(_ text: String) -> Bool {
         guard TranslationSentenceStitcher.isCompleteSentence(text) else { return false }
         let tokens = text.lowercased().split(whereSeparator: { $0.isWhitespace })
         guard let last = tokens.last else { return false }
-        // Titles, initials and trailing connectives are particularly common in EN/FR meetings.
         if last.hasSuffix(".") {
             if ["etc.", "ex.", "janv.", "févr.", "avr.", "juil.", "sept.", "oct.", "nov.", "déc.",
                 "mlle.", "p.", "pp.", "vol.", "a.m.", "p.m.", "u.s.", "u.k."].contains(last) { return false }
@@ -120,12 +103,11 @@ public enum NonStreamingASR {
         return true
     }
 
-    /// Byte offset (sample-aligned) of the quietest 200 ms in the last 4 s of a segment, ignoring its final 0.3 s.
     static func quietestCut(_ pcm: Data) -> Int {
         let sampleCount = pcm.count / 2
-        let window = 3200, hop = 320                     // 200 ms windows, 20 ms hops (16 kHz)
-        let end = sampleCount - 4800                     // keep the last 0.3 s with the next segment
-        let begin = max(0, end - 64000)                  // search the last 4 s
+        let window = 3200, hop = 320
+        let end = sampleCount - 4800
+        let begin = max(0, end - 64000)
         guard end - begin > window else { return pcm.count }
         return pcm.withUnsafeBytes { raw -> Int in
             let samples = raw.bindMemory(to: Int16.self)
@@ -142,24 +124,13 @@ public enum NonStreamingASR {
         }
     }
 
-    /// Shortest silence (s) between two words that may separate sentences in a mid-speech cut. The model also
-    /// puts a period at a short hesitation (0.4–0.8 s mid-sentence); only a real pause confirms a sentence.
     static let minSentenceGap = 0.9
-    /// Shortest gap (s) between two confirmed words where the window may be cut mid-sentence. Zero: fluent
-    /// speech has no gaps (transcribe.cpp times touching words end to end), and the audio before a cut is
-    /// decoded again as context, so the boundary word is never split for the model; words are told apart by
-    /// their middles.
     static let minWordGap = 0.0
-    /// Words ending this close (s) to the end of the window are still unstable and never confirmed.
     static let unstableTail = 0.6
-    /// Acoustic context (s) decoded before the window after a mid-speech cut (its text is dropped again).
     static let contextSeconds = 4
 
     static func key(_ value: String) -> [Character] { Array(value.lowercased().filter { $0.isLetter || $0.isNumber }) }
 
-    /// Timed words placed in their text: `letters` holds the index of every letter / digit of the text, `spans`
-    /// each word's range among them. Words appear in order; up to 3 letters may be skipped between two
-    /// (word-timestamp heads leave out a few pieces, e.g. some Chinese characters).
     struct Located {
         let letters: [String.Index]
         let spans: [Range<Int>]
@@ -190,7 +161,6 @@ public enum NonStreamingASR {
         return Located(letters: letters, spans: spans)
     }
 
-    /// End of the text after its first `end` letters, with the punctuation right after them ("，", "。", ",").
     static func pieceEnd(_ text: String, _ located: Located, letters end: Int) -> String.Index {
         guard end > 0 else { return text.startIndex }
         var i = text.index(after: located.letters[end - 1])
@@ -198,9 +168,6 @@ public enum NonStreamingASR {
         return i
     }
 
-    /// The part of a decode of (context + window) that belongs to the window: the words whose middle falls
-    /// after the context, and the text from the end of the last context word. nil when the words can't be
-    /// placed in the text, or none fell in the context (it always holds speech: such a decode isn't trusted).
     static func stripContext(_ full: Result, contextSeconds offset: Double) -> Result? {
         let words = full.words.filter { !key($0.word).isEmpty }
         guard let located = locate(words, in: full.text) else { return nil }
@@ -216,20 +183,11 @@ public enum NonStreamingASR {
     struct WordCut {
         let head: String
         let tail: String
-        /// Byte offset of the cut in the window.
         let bytes: Int
-        /// The head is a sentence that ends at a real pause.
         let sentence: Bool
-        /// The tail's words, timed from the cut.
         let tailWords: [Result.Word]
     }
 
-    /// Word-level local agreement (LocalAgreement-2, as in whisper_streaming / WhisperKit): the leading words
-    /// two consecutive passes agree on (same letters, about the same time), short of the last `unstableTail`
-    /// seconds, are confirmed and never change again. The window is cut after the first confirmed sentence
-    /// that ends at a real pause (word gap or VAD silence >= minSentenceGap), else after the last confirmed
-    /// word followed by a gap — never right after sentence punctuation at a short gap (a provisional period).
-    /// `silence(from, to)` is the longest VAD non-speech run (s) between two window times.
     static func wordCut(_ result: Result, previous: [Result.Word], duration: Double,
                         silence: ((Double, Double) -> Double)?) -> WordCut? {
         let words = result.words.filter { !key($0.word).isEmpty }
@@ -244,11 +202,9 @@ public enum NonStreamingASR {
         while k <= agreed, k < words.count {
             defer { k += 1 }
             let word = words[k - 1], next = words[k]
-            // A boundary inside letters the timing head left out is uncertain.
             guard word.end >= 0.6, word.end <= duration - unstableTail, next.start < duration - 0.32,
                   next.start >= word.end - 0.02, located.spans[k].lowerBound == located.spans[k - 1].upperBound
             else { continue }
-            // VAD silence around the boundary (word times may be off by a few hundred ms).
             let vad = silence?(max(0, word.end - 0.3), min(duration, next.start + 0.3))
             let gap = max(0, next.start - word.end, vad ?? 0)
             guard gap >= minWordGap else { continue }
@@ -257,8 +213,6 @@ public enum NonStreamingASR {
             guard key(head).count >= 2 else { continue }
             let boundary = max(word.end, (word.end + next.start) / 2)
             let isSentence = complete(head)
-            // A sentence ends only at a pause the VAD measured (word-time gaps alone can be inflated: Chinese
-            // timings skip characters); without VAD, the word gap.
             if isSentence && (vad ?? gap) < minSentenceGap { continue }
             let piece = WordCut(head: head, tail: String(result.text[end...]).clean, bytes: Int(boundary * 16000) * 2,
                                 sentence: isSentence,
@@ -271,12 +225,8 @@ public enum NonStreamingASR {
         return best
     }
 
-    /// Clause punctuation a fallback cut may follow.
     static let clauseMarks: Set<Character> = [",", "，", "、", ";", "；", ":", "："]
 
-    /// LocalAgreement-1 fallback, for a window two passes keep disagreeing on: the latest pass alone decides.
-    /// The cut goes after the last stable word (short of `unstableTail`) that ends a clause (comma, 、, ;, :) or a
-    /// sentence; with `anyWord`, else after the last stable word. Never inside letters the timing head left out.
     static func singlePassCut(_ result: Result, duration: Double, anyWord: Bool,
                               silence: ((Double, Double) -> Double)?) -> WordCut? {
         let words = result.words.filter { !key($0.word).isEmpty }
@@ -322,7 +272,6 @@ public enum NonStreamingASR {
             do { detector = try SpeechActivity() } catch { await fallBackToLevel() }
         }
         let maxBytes = clampedSeconds(profile.segmentSeconds) * rate
-        // Previous audio also counts against the 35 s encoder window.
         let contextLimit = min(6 * rate, 34 * rate - maxBytes)
         let first = (automatic ? 1200 : profile.firstMS) * rate / 1000
         let step = profile.intervalMS * rate / 1000
@@ -334,18 +283,13 @@ public enum NonStreamingASR {
         }
         var resume = ContinuousClock.now
         var lastText = "", lastVoicedSize = -1
-        // Acoustic context for names and liaison; its text is never re-emitted.
-        // Glose: kept after every mid-speech cut (word, sentence or length cut) when the model returns word times;
-        // the decode of (context + window) is trimmed back to the window by word times.
         var context = Data()
         let contextBytes = min(contextSeconds * rate, contextLimit)
-        // Word-level local agreement: the previous pass's words, timed from the window start.
         var previousWords: [Result.Word] = []
         var lastSpeechEnd = -Double.infinity
-        // Glose: Silero speech probability per 512 samples of the stream, to measure real pauses.
         var fed = 0
         var probs: [Float] = [], probsBase = 0
-        func origin() -> Int { fed - pcm.count / 2 }          // stream sample of pcm's first sample
+        func origin() -> Int { fed - pcm.count / 2 }
         func silence(_ t0: Double, _ t1: Double) -> Double {
             guard !probs.isEmpty, t1 > t0 else { return 0 }
             let s0 = origin() + Int(t0 * 16000), s1 = origin() + Int(t1 * 16000)
@@ -356,8 +300,6 @@ public enum NonStreamingASR {
             }
             return Double(best) * 0.032
         }
-        // A length cut goes in the middle of the longest VAD pause in the last 4 s (refined to its quietest
-        // 20 ms); without one (continuous speech, or no VAD) at the quietest 200 ms by level.
         func vadCut() -> Int {
             let fallback = Self.quietestCut(pcm)
             guard !probs.isEmpty else { return fallback }
@@ -386,7 +328,6 @@ public enum NonStreamingASR {
                 return at * 2
             }
         }
-        // Glose: adaptive pacing (decode latency + device heat) on top of the Meeting Me timings.
         var pacing = NonStreamingPacing(adaptive: profile.adaptive, forceWhenCritical: profile.forceWhenCritical)
         func decode(_ aligned: Bool = false) async throws -> Result {
             try Task.checkCancellation()
@@ -398,7 +339,6 @@ public enum NonStreamingASR {
                 if let window = Self.stripContext(full, contextSeconds: Double(context.count) / Double(rate)) {
                     result = window
                 } else {
-                    // The context's words couldn't be told apart: decode the window alone.
                     context = Data()
                     try Task.checkCancellation()
                     result = try await infer(pcm, aligned)
@@ -414,14 +354,9 @@ public enum NonStreamingASR {
         func finish(_ end: Double) async throws {
             guard active else { return }
             if lastVoicedSize != pcm.count - quiet || lastText.isEmpty { _ = try await decode() }
-            // Glose: a pass at the pause sometimes drops the closing period another pass of the same words had.
             if !complete(lastText), complete(previous), words(previous) == words(lastText) { lastText = previous }
             await emit(lastText, start, true)
-            // Glose: report where speech ended (VAD / level), not the end of the trailing silence, so the
-            // caller can measure the real pause before speech resumes.
             await commit(max(start, end - Double(quiet) / Double(rate)), false)
-            // Glose: keep the speech as context for the next segment too (its first word otherwise has no left
-            // context and the first passes may drop it); dropped if the pause runs past 3 s.
             context = profile.wordTimestamps ? Data((context + pcm.prefix(max(0, pcm.count - quiet) & ~1)).suffix(contextBytes)) : Data()
             lastSpeechEnd = max(start, end - Double(quiet) / Double(rate))
             previousWords = []
@@ -429,12 +364,7 @@ public enum NonStreamingASR {
             quiet = 0; active = false; pause = .listening
             previous = ""; lastText = ""; lastVoicedSize = -1; next = first
         }
-        // Glose: a segment that hits the length cap during continuous speech is cut at its quietest moment
-        // in the last few seconds (a breath, a word gap), not mid-word at the cap. The audio after the cut
-        // starts the next segment, so no word is lost or recognized twice.
         func finishAtQuietestPoint() async throws {
-            // Glose: at the cap, cut after the last stable comma (or word) of a fresh pass — the quietest-point
-            // cut below is only for models without word times.
             if profile.wordTimestamps {
                 let result = try await decode(true)
                 let duration = Double(pcm.count) / Double(rate)
@@ -459,8 +389,6 @@ public enum NonStreamingASR {
             #endif
             await emit(lastText, start, true)
             await commit(cutTime, false)
-            // Glose: keep the audio before the cut as context, so the first words after it aren't decoded
-            // without their left context (needs word times to trim it back off).
             context = profile.wordTimestamps ? Data((context + pcm).suffix(contextBytes)) : Data()
             previousWords = []
             pcm = tail
@@ -469,7 +397,6 @@ public enum NonStreamingASR {
             previous = ""; lastText = ""; lastVoicedSize = -1
             next = min(first, pcm.count + step)
         }
-        /// Confirms the head of a cut (word / sentence agreement, comma fallback, cap) and slides the window.
         func applyCut(_ piece: WordCut, kind: String) async {
             let headStart = start
             let seconds = Double(piece.bytes) / Double(rate)
@@ -478,7 +405,6 @@ public enum NonStreamingASR {
             #if DEBUG
             print(String(format: "NONSTREAMING_CUT %@ at %.2fs: %@", kind, seconds, piece.head))
             #endif
-            // Publish the confirmed head, then the tail preview, back to back.
             await emit(piece.head, headStart, true)
             await commit(tailStart, piece.sentence)
             if !piece.tail.isEmpty { await emit(piece.tail, tailStart, false) }
@@ -506,7 +432,6 @@ public enum NonStreamingASR {
             pcm.append(frame.data)
             quiet = voiced ? 0 : quiet + frame.data.count
             if voiced { pause = .listening }
-            // The legacy level-only path also prefers a pause after 12 seconds.
             if quiet >= 48000 || (detector == nil && pcm.count >= 384000 && quiet >= 25600) {
                 try await finish(frame.end)
                 return
@@ -517,10 +442,7 @@ public enum NonStreamingASR {
             }
             if quiet >= 11200 && pause == .listening {
                 _ = try await decode()
-                // Ignore changes in case or punctuation. New words at the pause
-                // deserve a second pass before committing a translation.
                 pause = detector != nil && words(lastText) != words(previous) ? .needsConfirmation : .stable
-                // A hesitation can produce identical false punctuation on consecutive passes.
                 if lastText != previous { await emit(lastText, start, false) }
                 previous = lastText
             }
@@ -530,8 +452,6 @@ public enum NonStreamingASR {
                 if lastText != previous { await emit(lastText, start, false) }
                 previous = lastText
             }
-            // Glose: 1.0 s (Meeting Me: 0.8 s) — the model ends every pause with a period, and a breath is often
-            // longer than 0.8 s; keeping the window open a little longer keeps the sentence in one decode.
             if quiet >= 32000 && pause == .stable && complete(lastText) {
                 try await finish(frame.end)
                 return
@@ -545,7 +465,6 @@ public enum NonStreamingASR {
                 await applyCut(piece, kind: piece.sentence ? "sentence" : "word")
             } else if align, pcm.count >= pacing.maxBytes(maxBytes) / 2,
                       let piece = Self.singlePassCut(result, duration: duration, anyWord: false, silence: vad) {
-                // Passes keep disagreeing and the window is past half the cap: cut at the last stable comma.
                 await applyCut(piece, kind: "comma")
             } else {
                 previousWords = align ? result.words.filter { !Self.key($0.word).isEmpty } : []
@@ -553,7 +472,6 @@ public enum NonStreamingASR {
             if lastText != previous { await emit(lastText, start, false) }
             previous = lastText
             next = pcm.count + pacing.step(step)
-            // After slow inference, drain buffered audio before another preview.
             resume = .now.advanced(by: pacing.cooldown(profile.cooldownMS))
         }
         for await frame in frames {
@@ -573,7 +491,6 @@ public enum NonStreamingASR {
                 try await consume(frame, voiced: voiced)
                 continue
             }
-            // Split a capture callback crossing the cap without losing its remainder.
             var remaining = frame.data
             while !remaining.isEmpty {
                 let length = min(remaining.count, maxBytes - pcm.count)

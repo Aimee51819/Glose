@@ -1,4 +1,3 @@
-# App Store Connect locale -> poster/l10n language code
 ASC_LOCALES = {
  "en-US":"en","en-GB":"en","en-AU":"en","en-CA":"en","zh-Hans":"zh-Hans","zh-Hant":"zh-Hant","ja":"ja","ko":"ko",
  "fr-FR":"fr","fr-CA":"fr","de-DE":"de","es-ES":"es","es-MX":"es","it":"it","pt-BR":"pt","pt-PT":"pt-PT",

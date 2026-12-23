@@ -6,7 +6,6 @@ import MLX
 import MLXNN
 import Tokenizers
 
-/// Native MLX speech recognition for Cohere Transcribe 2 and Transcribe 2 Nano.
 public final class CohereTranscribeV2Model: Module, @unchecked Sendable {
     private static let upstreamIds: Set<String> = [
         CohereTranscribeV2Variant.full.modelId, CohereTranscribeV2Variant.nano.modelId,
@@ -41,7 +40,6 @@ public final class CohereTranscribeV2Model: Module, @unchecked Sendable {
         _decoder.wrappedValue = CohereV2Decoder(config.decoderConfig)
     }
 
-    /// Identifies supported Hub model IDs and local v2 bundles.
     public static func isV2Checkpoint(_ modelPath: String) -> Bool {
         if upstreamIds.contains(modelPath) || exportIds.contains(modelPath) { return true }
         let file = URL(fileURLWithPath: NSString(string: modelPath).expandingTildeInPath)
@@ -111,7 +109,7 @@ public final class CohereTranscribeV2Model: Module, @unchecked Sendable {
         mode: CohereTranscriptMode, maxTokens: Int, firstToken: (() -> Void)?
     ) -> String {
         guard sampleRate > 0, !audio.isEmpty, maxTokens > 0 else { return "" }
-        guard sampleRate == inputSampleRate else { return "" }   // Glose always feeds 16 kHz
+        guard sampleRate == inputSampleRate else { return "" }
         let samples = audio
         guard samples.count >= frontend.hopLength else { return "" }
         let prompt = processor.prompt(language: language, mode: mode).compactMap {
@@ -140,8 +138,6 @@ public final class CohereTranscribeV2Model: Module, @unchecked Sendable {
         let frames = CohereAudioFrontend.normalizationFrameCount(
             sampleCount: audio.count, hopLength: frontend.hopLength)
         guard frames > 0 else { return "" }
-        // Drop the extra centered STFT frame before the encoder. It is masked
-        // in the upstream batched frontend and must not enter the attention.
         let features = frontend.extract(audio)[0..., 0..., 0..<frames]
         let states = encoder(features)
         var cache = decoder.makeCache(encoderStates: states)

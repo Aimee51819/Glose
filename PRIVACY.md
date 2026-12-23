@@ -20,6 +20,7 @@ Glose requires **no user account**, operates **no developer backend servers**, e
   - **Tencent Hy-MT** for multilingual offline translation
   - **Alibaba Qwen** for offline translation, Q&A, and multimodal image/OCR understanding
   Model weights run strictly locally on your device. Glose never sends your audio, transcripts, or photos to Hugging Face.
+- **Speaker Detection (optional):** Voices are compared on your device. Voice embeddings are kept in memory only, are never saved or transmitted, and are deleted when a session ends (or when the app closes, if you choose to keep them for the next session). Names and colors you assign are saved with the transcript.
 - **Local Storage Privacy:** All recordings, transcripts, translations, preferences, and optional API keys are stored privately on your device. API keys are secured in Apple Keychain.
 
 ## Camera & Photo Library (Multimodal Vision)
@@ -33,6 +34,7 @@ If you explicitly enter your own API key or local network server address (OpenAI
 
 - Your credentials remain stored locally in Apple Keychain on your device.
 - Text or images are transmitted **only** when you actively trigger Online AI Translation or submit a prompt in AI Assistant, directly from your device to the provider you chose.
+- With speaker detection or a glossary on, Online AI Translation also sends the last few sentences as context, neutral speaker tags such as "S1", and the glossary entries found in the sentence. It never sends the whole glossary, speaker names or voice data.
 - Requests to external providers are governed by that provider's own privacy policy.
 - **Local Network Access:** Used solely to reach self-hosted servers (such as Ollama on your LAN) when configured by you.
 

@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 public struct AudioFrame: Sendable {
-    public let data: Data // 16 kHz mono Int16 PCM (32,000 bytes/sec)
+    public let data: Data
     public let end: Double
     public var start: Double { max(0, end - Double(data.count) / 32_000.0) }
 
@@ -22,7 +22,6 @@ public let pcm16kFormat = AVAudioFormat(
 )!
 
 public extension Data {
-    /// Computes normalized RMS audio level (0.0 ... 1.0) from 16-bit PCM samples.
     var pcm16Level: Double {
         let count = self.count / 2
         guard count > 0 else { return 0 }
@@ -48,7 +47,6 @@ public extension Data {
     }
 }
 
-/// Converts arbitrary hardware or file `AVAudioPCMBuffer` inputs to 16 kHz mono Int16 PCM.
 public final class PCMResampler {
     private var converter: AVAudioConverter?
     private var sourceFormat: AVAudioFormat?
@@ -104,7 +102,6 @@ public final class PCMResampler {
     }
 }
 
-/// Streaming 16 kHz mono 16-bit WAV writer. Keeps disk I/O constant regardless of recording length.
 public final class WAVTrackWriter {
     private let url: URL
     private let handle: FileHandle
@@ -126,8 +123,6 @@ public final class WAVTrackWriter {
         try handle.write(contentsOf: pcm16)
         dataBytes &+= UInt32(clamping: pcm16.count)
         bytesSinceHeader &+= UInt32(clamping: pcm16.count)
-        // Keep the header current every ~5 s: if the app is killed mid-recording (force-quit in the background,
-        // jetsam), the file stays a valid WAV missing at most the last few seconds.
         if bytesSinceHeader >= 160_000 {
             bytesSinceHeader = 0
             try handle.seek(toOffset: 0)
@@ -158,20 +153,19 @@ public final class WAVTrackWriter {
         appendLE(dataBytes &+ 36)
         header.append(contentsOf: "WAVE".utf8)
         header.append(contentsOf: "fmt ".utf8)
-        appendLE(UInt32(16))        // PCM chunk size
-        appendLE(UInt16(1))         // PCM linear
-        appendLE(UInt16(1))         // mono
-        appendLE(UInt32(16_000))    // 16 kHz
-        appendLE(UInt32(32_000))    // byte rate
-        appendLE(UInt16(2))         // block align
-        appendLE(UInt16(16))        // bits per sample
+        appendLE(UInt32(16))
+        appendLE(UInt16(1))
+        appendLE(UInt16(1))
+        appendLE(UInt32(16_000))
+        appendLE(UInt32(32_000))
+        appendLE(UInt16(2))
+        appendLE(UInt16(16))
         header.append(contentsOf: "data".utf8)
         appendLE(dataBytes)
         return header
     }
 }
 
-/// Pull-based reader over normalized 16 kHz WAV files so offline ASR applies natural backpressure.
 private actor WAVFrameReader {
     private let handle: FileHandle
     private let totalBytes: Int
@@ -201,14 +195,11 @@ private actor WAVFrameReader {
 }
 
 public enum AudioFileImporter {
-    /// Decodes any audio or video file (`.m4a`, `.mp3`, `.wav`, `.mp4`, `.mov`, etc.) into a
-    /// normalized 16 kHz mono Int16 WAV at `destinationURL` and returns its duration in seconds.
     public static func normalize(
         sourceURL: URL,
         to destinationURL: URL,
         onProgress: @escaping @Sendable (Double) -> Void
     ) async throws -> Double {
-        // Fast path via AVAudioFile for standard audio containers; fallback to AVAssetReader for video files.
         if let duration = try? normalizeWithAudioFile(sourceURL: sourceURL, to: destinationURL, onProgress: onProgress) {
             return duration
         }
@@ -323,7 +314,6 @@ public enum AudioFileImporter {
         return finalSeconds
     }
 
-    /// Streams a normalized 16 kHz WAV file into any ASR runner (`AppleSpeechASR` or `NemotronASR`).
     public static func makeFrameStream(
         wavURL: URL,
         onProgress: @escaping @Sendable (Double) -> Void

@@ -1,8 +1,6 @@
 import FluidAudio
 import Foundation
 
-/// On-device Nemotron 3.5 Multilingual streaming ASR via Core ML / Apple Neural Engine (FluidAudio).
-/// Downloads weights directly from Hugging Face (~600 MB INT8) with zero bundled model files.
 public actor NemotronASREngine {
     public static let shared = NemotronASREngine()
 
@@ -10,10 +8,7 @@ public actor NemotronASREngine {
         let relativePath: String
     }
 
-    /// Core ML models every variant needs. Each compiled model must be complete (see `isCompleteCompiledModel`).
     private static let requiredCompiledModels = ["preprocessor", "decoder", "joint"]
-    /// FluidAudio 0.18.7+ downloads `encoder_v2.mlmodelc` for the 560 / 1120 / 2240 ms tiers instead of
-    /// `encoder.mlmodelc` (and loads v2 when present); older downloads have only `encoder.mlmodelc`.
     private static let encoderVariants = ["encoder_v2", "encoder"]
     private static let requiredPlainFiles = ["metadata.json", "tokenizer.json"]
 
@@ -29,10 +24,6 @@ public actor NemotronASREngine {
         store.nemotronModelsDirectory.appendingPathComponent("installed_dir.json")
     }
 
-    /// A variant counts as installed only when every file is in place. FluidAudio downloads file by file and
-    /// renames each one into place when it finishes, so an interrupted download leaves a folder that *looks*
-    /// installed (e.g. `encoder.mlmodelc/model.mil` present, 540 MB `weights/weight.bin` still missing).
-    /// Loading such a folder crashes inside Core ML (EXC_BAD_ACCESS), which Swift cannot catch — so be strict.
     private nonisolated static func isValidModelDirectory(_ dir: URL) -> Bool {
         let fm = FileManager.default
         guard requiredPlainFiles.allSatisfy({ fm.fileExists(atPath: dir.appendingPathComponent($0).path) }) else {
@@ -45,8 +36,6 @@ public actor NemotronASREngine {
             isCompleteCompiledModel(dir.appendingPathComponent("\($0).mlmodelc", isDirectory: true))
         }) else { return false }
         let items = (try? fm.contentsOfDirectory(atPath: dir.path)) ?? []
-        // Every other compiled model in the folder (e.g. decoder_joint) must be complete too,
-        // and no in-flight download may be left over.
         for name in items {
             if name.hasSuffix(".partial") || name.hasSuffix(".etag") { return false }
             if name.hasSuffix(".mlmodelc"), !isCompleteCompiledModel(dir.appendingPathComponent(name, isDirectory: true)) {
@@ -64,15 +53,12 @@ public actor NemotronASREngine {
             let size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 0
             if size <= 0 { return false }
         }
-        // Any `.partial` left inside the model folder means a file was still downloading.
         if let e = fm.enumerator(atPath: modelc.path) {
             for case let p as String in e where p.hasSuffix(".partial") { return false }
         }
         return true
     }
 
-    /// Folders that started downloading but are incomplete. FluidAudio treats a variant as cached as soon as
-    /// `metadata.json` exists, so remove it there; the next download then fetches only the missing files.
     private nonisolated func prepareIncompleteVariantsForResume() {
         let fm = FileManager.default
         guard let e = fm.enumerator(at: store.nemotronModelsDirectory, includingPropertiesForKeys: nil) else { return }
@@ -92,10 +78,6 @@ public actor NemotronASREngine {
         return suffix
     }
 
-    /// Resolves the installed Nemotron Core ML directory across iOS app updates (container UUID changes!).
-    /// 1) Checks relative path marker inside `nemotronModelsDirectory`
-    /// 2) Falls back to legacy absolute URL marker
-    /// 3) Scans `nemotronModelsDirectory` recursively and self-heals the marker!
     public nonisolated var installedModelDirectory: URL? {
         let baseDir = store.nemotronModelsDirectory
 
@@ -115,7 +97,6 @@ public actor NemotronASREngine {
             return legacyDir
         }
 
-        // Container-UUID-resilient recursive scan of `nemotronModelsDirectory`
         let fm = FileManager.default
         guard fm.fileExists(atPath: baseDir.path) else { return nil }
         if Self.isValidModelDirectory(baseDir) {
@@ -149,7 +130,6 @@ public actor NemotronASREngine {
         return Self.directorySizeBytes(dir)
     }
 
-    /// Bytes already downloaded inside `nemotronModelsDirectory` when Nemotron is not yet completely installed.
     public nonisolated var incompleteDownloadBytes: Int64 {
         guard !isInstalled else { return 0 }
         let bytes = Self.directorySizeBytes(store.nemotronModelsDirectory)
@@ -201,7 +181,6 @@ public actor NemotronASREngine {
         }
     }
 
-    /// Download size used for byte / speed estimates (FluidAudio reports a fraction only).
     static let approximateDownloadBytes: Int64 = 620_000_000
 
     private func download(
@@ -223,7 +202,6 @@ public actor NemotronASREngine {
             to: store.nemotronModelsDirectory,
             progressHandler: { progress in
                 let frac = min(0.99, max(0, progress.fractionCompleted))
-                // FluidAudio reports a fraction only: bytes from the known download size (shared status line).
                 onProgress(frac, meter.status("Nemotron 3.5", fraction: frac, totalBytes: Self.approximateDownloadBytes))
             }
         )
@@ -291,6 +269,7 @@ public actor NemotronASREngine {
         frames: AsyncStream<AudioFrame>,
         language: String,
         idleFinalizeSeconds: Double = 5.0,
+        timing: TranscriptTiming? = nil,
         emit: @escaping TranscriptEmit
     ) async throws {
         let models = try await preload()
@@ -329,6 +308,7 @@ public actor NemotronASREngine {
             if quietBytes >= 25_600 || frame.end - segmentStart >= 25.0 || noNewWordsTimeout {
                 let finalText = (try await manager.finish()).clean
                 if !finalText.isEmpty {
+                    await timing?([], segmentStart, frame.end - Double(quietBytes) / 32_000)
                     await emit(finalText, segmentStart, true)
                 }
                 await manager.reset()

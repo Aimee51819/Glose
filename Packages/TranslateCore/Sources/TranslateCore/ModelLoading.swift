@@ -1,20 +1,11 @@
 import Combine
 import Foundation
 
-// Reusable model-loading modules (any speech or AI model):
-//  • ModelLoadState / ModelLoadTimes — "Loading X · est. ~N s · elapsed M s", with separate remembered
-//    durations for a normal load and for the first load after an install / app update / OS update.
-//  • FirstCompileMonitor — that first load compiles for this device (Metal shaders, Core ML for the ANE)
-//    and can take a minute; the UI shows a small card with a timer while any such compile runs.
-//  • ModelLoadRun — runs one load with both of the above.
-
-/// Progress of one model load, for status rows and loading cards.
 public struct ModelLoadState: Equatable, Sendable {
     public let modelName: String
     public let startedAt: Date
     public var elapsedSeconds: Double
     public let estimatedSeconds: Double?
-    /// First load after an install / update: the runtime compiles for this device.
     public let isFirstCompile: Bool
 
     public init(modelName: String = "Nemotron 3.5", startedAt: Date = Date(), elapsedSeconds: Double = 0,
@@ -37,9 +28,6 @@ public struct ModelLoadState: Equatable, Sendable {
     }
 }
 
-/// Remembered load durations per model, kept apart for normal loads and first-compile loads.
-/// Same rule as Nemotron always had: only loads of at least `minimumSeconds` are remembered (a cache hit
-/// that finishes in a second never lowers the estimate), and the estimate is never below that minimum.
 public enum ModelLoadTimes {
     public static let minimumSeconds = 15.0
 
@@ -47,7 +35,6 @@ public enum ModelLoadTimes {
         "glose.load.\(id).\(firstCompile ? "compile" : "warm")"
     }
 
-    /// Remembered duration, or `fallback` (e.g. a legacy key); never below `minimumSeconds`.
     public static func estimate(id: String, firstCompile: Bool, fallback: Double? = nil) -> Double {
         let value = UserDefaults.standard.double(forKey: key(id, firstCompile))
         let remembered = value > 0 ? value : fallback
@@ -60,20 +47,17 @@ public enum ModelLoadTimes {
     }
 }
 
-/// First-load compile tracking. Compiled artifacts are cached per app build and OS version, so each
-/// `kind` ("metal.llama", "coreml.cohere-2.0-nano", ...) is "warm" once it loaded under the current pair.
 @MainActor
 public final class FirstCompileMonitor: ObservableObject {
     public static let shared = FirstCompileMonitor()
 
     public struct Job: Identifiable, Equatable, Sendable {
-        public let id: String          // compile kind
+        public let id: String
         public let title: String
         public let detail: String
         public let startedAt: Date
     }
 
-    /// Compiles running now (the card shows the first one).
     @Published public private(set) var jobs: [Job] = []
 
     nonisolated static var warmToken: String {
@@ -85,7 +69,6 @@ public final class FirstCompileMonitor: ObservableObject {
 
     nonisolated public static func isWarm(_ kind: String) -> Bool {
         let defaults = UserDefaults.standard
-        // Build 8 stored the llama.cpp state under its own key.
         if kind == llamaKind, defaults.string(forKey: "gloseLLMWarmedFor") == warmToken { return true }
         return defaults.string(forKey: key(kind)) == warmToken
     }
@@ -108,19 +91,13 @@ public final class FirstCompileMonitor: ObservableObject {
         if success { UserDefaults.standard.set(Self.warmToken, forKey: Self.key(kind)) }
     }
 
-    /// Local AI (llama.cpp): ggml compiles its Metal shader library on the first load (≈30–40 s).
     nonisolated public static let llamaKind = "metal.llama"
 }
 
-/// Every model (speech or AI): after two consecutive failed loads it isn't loaded again — the device likely
-/// can't run it (e.g. not enough memory on a 6 GB iPhone, where a load can also get the app killed). A load the
-/// app didn't survive counts as a failure at the next launch. Cleared by choosing the model again, or by
-/// downloading / deleting it.
 public enum ModelLoadFailures {
     public static let limit = 2
     private static func countKey(_ id: String) -> String { "tm.loadFailures.\(id)" }
     private static let inProgressKey = "tm.loadFailures.inProgress"
-    /// Shown once when a model becomes blocked (set by the session: an alert).
     @MainActor public static var onBlocked: ((String) -> Void)?
 
     public static func isBlocked(_ id: String) -> Bool {
@@ -138,7 +115,6 @@ public enum ModelLoadFailures {
         public var errorDescription: String? { ModelLoadFailures.message(name) }
     }
 
-    /// Throws `Blocked` for a blocked model, else marks the load as running.
     public static func begin(_ id: String, name: String) throws {
         if isBlocked(id) { throw Blocked(name: name) }
         var running = UserDefaults.standard.stringArray(forKey: inProgressKey) ?? []
@@ -151,7 +127,6 @@ public enum ModelLoadFailures {
         UserDefaults.standard.removeObject(forKey: countKey(id))
     }
 
-    /// A cancelled load (app sent to the background, model switched) isn't a failure.
     public static func cancelled(_ id: String) { finish(id) }
 
     @MainActor public static func failed(_ id: String, name: String) {
@@ -165,7 +140,6 @@ public enum ModelLoadFailures {
         UserDefaults.standard.removeObject(forKey: countKey(id))
     }
 
-    /// At launch: loads still marked running didn't survive (the app was killed meanwhile) — failures.
     public static func recoverInterruptedLoads() {
         let running = UserDefaults.standard.stringArray(forKey: inProgressKey) ?? []
         for id in running {
@@ -180,12 +154,7 @@ public enum ModelLoadFailures {
     }
 }
 
-/// Runs one model load with the shared timer, remembered estimate and first-compile card.
 public enum ModelLoadRun {
-    /// - Parameters:
-    ///   - id: model key for remembered durations.
-    ///   - compileKind: first-compile class (nil = never shows the compile card).
-    ///   - update: receives the live state (nil when finished), on the main actor.
     public static func perform<T: Sendable>(
         id: String,
         name: String,

@@ -3,10 +3,6 @@ import Network
 import SwiftUI
 import TranslateCore
 
-// MARK: - Language lists (loaded once from Apple's frameworks)
-
-/// Speech languages for every transcription picker: "auto" (Nemotron / "Other") first, then all
-/// locales Apple's on-device recognizer supports. Falls back to the built-in short list until loaded.
 @MainActor
 final class SpeechLanguageList: ObservableObject {
     static let shared = SpeechLanguageList()
@@ -32,17 +28,13 @@ final class SpeechLanguageList: ObservableObject {
     }
 
     struct Item: Hashable { let code: String }
-    /// Picker rows (same shape as the old `LanguageCatalog.speechLocales`, keyed by `code`).
     var items: [Item] { codes.map(Item.init) }
 
-    /// Codes for a picker, guaranteeing the current selection is present.
     func pickerCodes(including current: String) -> [String] {
         codes.contains(current) ? codes : [current] + codes
     }
 }
 
-/// Apple Translation's languages collapsed to one entry per language (no country variants),
-/// keeping Simplified / Traditional Chinese apart.
 @MainActor
 final class TranslationLanguageList: ObservableObject {
     static let shared = TranslationLanguageList()
@@ -69,7 +61,6 @@ final class TranslationLanguageList: ObservableObject {
         }
     }
 
-    /// "en-GB" → "en", "pt-BR" → "pt", "zh-TW"/"zh-Hant" → "zh-Hant", "zh"/"zh-CN" → "zh-Hans".
     nonisolated static func languageOnlyCode(_ raw: String) -> String {
         let language = Locale.Language(identifier: raw)
         let base = language.languageCode?.identifier ?? raw
@@ -82,16 +73,11 @@ final class TranslationLanguageList: ObservableObject {
         return base
     }
 
-    /// The phone's own language as a target code (e.g. "zh-Hans", "ja", "fr").
     nonisolated static var systemLanguageCode: String {
         languageOnlyCode(Locale.preferredLanguages.first ?? "en")
     }
 }
 
-// MARK: - Cellular-aware download gate
-
-/// Every model download goes through here: on cellular data the user is asked first, since the
-/// models are hundreds of MB to ~2 GB.
 @MainActor
 final class DownloadGate: ObservableObject {
     static let shared = DownloadGate()
@@ -105,7 +91,6 @@ final class DownloadGate: ObservableObject {
 
     @Published var pending: Pending?
 
-    /// A model whose recommended memory (ModelSpecs `minMemoryGB`) is above this device's.
     struct LowMemory: Identifiable {
         let id = UUID()
         let name: String
@@ -127,8 +112,6 @@ final class DownloadGate: ObservableObject {
         monitor.start(queue: DispatchQueue(label: "glose.network.monitor"))
     }
 
-    /// Every model download: warns first when the device has less memory than the model's spec recommends
-    /// (`minMemoryGB`), then the cellular-data check.
     func confirm(spec: ModelSpec, onDecline: (() -> Void)? = nil, _ action: @escaping () -> Void) {
         let proceed = { self.confirm(sizeLabel: spec.download?.sizeLabel ?? "", onDecline: onDecline, action) }
         if let minGB = spec.minMemoryGB, MemoryGuard.isBelow(gigabytes: minGB) {
@@ -138,14 +121,11 @@ final class DownloadGate: ObservableObject {
         }
     }
 
-    /// Runs `action` right away on Wi-Fi; on cellular asks for confirmation first.
-    /// `onDecline` runs if the user chooses to wait for Wi-Fi.
     func confirm(sizeLabel: String, onDecline: (() -> Void)? = nil, _ action: @escaping () -> Void) {
         guard isCellular else {
             action()
             return
         }
-        // Let any alert that triggered this (e.g. the low-RAM warning) dismiss first.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             self.pending = Pending(sizeLabel: sizeLabel, action: action, onDecline: onDecline)
         }
@@ -153,7 +133,6 @@ final class DownloadGate: ObservableObject {
 }
 
 extension View {
-    /// Attach once near the root: shows the cellular-data confirmation for model downloads.
     func downloadGateAlert(lang: AppLanguage) -> some View {
         modifier(DownloadGateAlertModifier(lang: lang))
     }

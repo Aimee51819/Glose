@@ -2,14 +2,6 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Immersive full-screen Movie / External Subtitle Display Mode:
-/// - Defaults to Translation-only (with full pending live text); Original can be toggled ON anytime.
-/// - When Original is ON: Original & Translation share the EXACT same adjustable font size, and
-///   pending live speech in the translation half condenses to the latest 3 words + `...`.
-/// - All HUD controls (including A-/A+, Start/Stop, Theme, Original toggle, iPhone manual landscape, Close)
-///   sit in a single compact top-right bar so iPadOS top-left window controls are never overlapped
-///   and zero bottom screen height is wasted.
-/// - On iPhone: follows system gyroscope automatically when Rotation Lock is OFF, plus manual Landscape button!
 struct CinemaSubtitleView: View {
     @ObservedObject var session: TranslateSession
     @ObservedObject private var orientation = AppOrientationController.shared
@@ -76,7 +68,12 @@ struct CinemaSubtitleView: View {
                     let usableH = max(120, geo.size.height - topPad - 12)
 
                     VStack(alignment: .leading, spacing: hasOrigSplit ? 12 : 0) {
-                        if hasOrigSplit {
+                        if session.showsSpeakers {
+                            SpeakerCaptionsView(session: session, speakers: session.speakers,
+                                                fontSize: session.settings.cinemaFontSize,
+                                                showOriginal: showOriginal, allowsCorrection: false)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else if hasOrigSplit {
                             let halfH = max(60, (usableH - 13) / 2)
                             originalArea(lang: l)
                                 .frame(maxWidth: .infinity)
@@ -146,8 +143,6 @@ struct CinemaSubtitleView: View {
         }
     }
 
-    // MARK: - Original Area (EXACT SAME adjustable font size as Translation!)
-
     private func originalArea(lang l: AppLanguage) -> some View {
         ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
@@ -197,8 +192,6 @@ struct CinemaSubtitleView: View {
         }
     }
 
-    // MARK: - Translation Area (Zero-Drop High-Water Container + Bottom Anchor Outside Reserved Box)
-
     private func subtitleArea(lang l: AppLanguage) -> some View {
         let showMutedPending: Bool = {
             switch session.settings.translatorEngine {
@@ -209,7 +202,6 @@ struct CinemaSubtitleView: View {
             }
         }()
         let rawPending = showMutedPending ? session.pendingUntranslatedText : ""
-        // Before first translation returns OR when Original is OFF -> show FULL pending text; otherwise latest 3 words + "..."
         let showFullPending = !showOriginal || session.translations.isEmpty
         let formattedPending = TranslationPreviewFormatter.formatPending(rawPending, showFull: showFullPending)
         let previewText = session.livePartialTranslation?.text ?? ""
@@ -263,7 +255,6 @@ struct CinemaSubtitleView: View {
                             subtitleContentMinHeight = naturalH
                         }
                     }
-                    // Anchor sits strictly BELOW the high-water box so finalized subtitles NEVER drop down!
                     .frame(maxWidth: .infinity, minHeight: subtitleContentMinHeight, alignment: .topLeading)
 
                     Color.clear.frame(height: 1).id("cinema-sub-bottom")
@@ -278,15 +269,12 @@ struct CinemaSubtitleView: View {
         }
     }
 
-    // MARK: - Single Top-Right HUD (Zero Overlap with iPadOS Top-Left Controls & Zero Bottom Space Used)
-
     private func topRightHUD(lang l: AppLanguage) -> some View {
         HStack(spacing: 0) {
             Spacer(minLength: (!isPhone && horizontalSizeClass == .regular) ? 72 : 4)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 7) {
-                    // Font size A- / A+ right in the top bar (scales BOTH Original & Translation identically!)
                     HStack(spacing: 2) {
                         Button {
                             scheduleAutoHideHUD()
@@ -319,7 +307,6 @@ struct CinemaSubtitleView: View {
                     .padding(.horizontal, 5)
                     .background(hudSurface, in: Capsule())
 
-                    // Black / White theme switch
                     Button {
                         scheduleAutoHideHUD()
                         withAnimation(.easeInOut(duration: 0.2)) {
@@ -335,7 +322,6 @@ struct CinemaSubtitleView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(isDark ? tr("黑底白字", en: "Dark", in: l) : tr("白底黑字", en: "Light", in: l))
 
-                    // Original visibility toggle (defaults OFF)
                     if hasTranslation {
                         Button {
                             scheduleAutoHideHUD()
@@ -356,7 +342,6 @@ struct CinemaSubtitleView: View {
                         .buttonStyle(.plain)
                     }
 
-                    // iPhone manual Landscape / Portrait toggle (gyroscope also auto-rotates when unlocked!)
                     if isPhone {
                         Button {
                             scheduleAutoHideHUD()
@@ -372,7 +357,6 @@ struct CinemaSubtitleView: View {
                         .accessibilityLabel(tr("手动切换横竖屏", en: "Rotate Screen", in: l))
                     }
 
-                    // Start / Stop pill moved to right side (never collides with iPadOS top-left window controls!)
                     Button {
                         scheduleAutoHideHUD()
                         onStartRequested()
@@ -396,7 +380,6 @@ struct CinemaSubtitleView: View {
                     .buttonStyle(.plain)
                     .disabled(session.isStartingOrStopping)
 
-                    // Close Cinema Mode
                     Button {
                         dismiss()
                     } label: {

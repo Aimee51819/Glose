@@ -2,9 +2,6 @@ import AVFoundation
 import Foundation
 import Speech
 
-/// Native Apple on-device speech recognition.
-/// - iOS 26+ / macOS 26+: `SpeechAnalyzer` + `SpeechTranscriber` (unlimited duration, system-managed RAM).
-/// - iOS 18-25 / macOS 15: `SFSpeechRecognizer(requiresOnDeviceRecognition = true)` with 50s seamless rolling segments.
 public enum AppleSpeechASR {
     public static var supportsSpeechAnalyzer: Bool {
         if #available(iOS 26.0, macOS 26.0, *) { return true }
@@ -21,24 +18,18 @@ public enum AppleSpeechASR {
             .sorted()
     }
 
-    /// Whether a language model / pack is on the device.
     public enum PackState: Equatable, Sendable {
         case installed
         case downloadable
         case unsupported
     }
 
-    /// Picks the supported locale to use for a requested one. If the language is supported but not that
-    /// region (e.g. "zh-Hans-CA", "en-IN" on a device list without it), it falls back to the language's most
-    /// common region (Unicode likely subtags: zh-Hans → CN, zh-Hant → TW, en → US, pt → BR …), so it still counts
-    /// as supported. Returns nil only when Apple doesn't recognize the language at all.
     public static func bestMatch(for code: String, in supported: [Locale]) -> Locale? {
         let wanted = Locale(identifier: code)
         let lang = wanted.language
         let sameLanguage = supported.filter { $0.language.languageCode == lang.languageCode }
         guard !sameLanguage.isEmpty else { return nil }
         if let exact = sameLanguage.first(where: { $0.identifier(.bcp47) == wanted.identifier(.bcp47) }) { return exact }
-        // Script must agree when the request has one (Simplified vs Traditional Chinese).
         let likely = Locale.Language(languageCode: lang.languageCode, script: lang.script, region: nil).maximalIdentifier
         let likelyLanguage = Locale.Language(identifier: likely)
         let scriptOK: (Locale) -> Bool = { candidate in
@@ -57,8 +48,6 @@ public enum AppleSpeechASR {
         return sameLanguage.first(where: scriptOK) ?? sameLanguage.first
     }
 
-    /// The BCP-47 identifier Apple Speech will actually use for `code` (see `bestMatch`); `code` itself when
-    /// nothing matches. "auto" is returned unchanged (it means Nemotron).
     public static func resolvedLocaleIdentifier(_ code: String) async -> String {
         guard code != "auto", !code.isEmpty else { return code }
         if #available(iOS 26.0, macOS 26.0, *) {
@@ -70,8 +59,6 @@ public enum AppleSpeechASR {
         return bestMatch(for: code, in: Array(supported))?.identifier(.bcp47) ?? code
     }
 
-    /// Status of Apple's on-device speech model for one locale ("auto" counts as installed:
-    /// it means Nemotron, not Apple Speech).
     public static func packState(for code: String) async -> PackState {
         guard code != "auto", !code.isEmpty else { return .installed }
         let wanted = Locale(identifier: await resolvedLocaleIdentifier(code))
@@ -84,7 +71,6 @@ public enum AppleSpeechASR {
         return SFSpeechRecognizer(locale: wanted)?.supportsOnDeviceRecognition == true ? .installed : .unsupported
     }
 
-    /// Downloads Apple's on-device speech model for a locale, reporting 0…1 progress.
     public static func downloadPack(_ code: String, progress: @escaping @Sendable (Double) -> Void) async throws {
         guard #available(iOS 26.0, macOS 26.0, *) else { return }
         let resolved = await resolvedLocaleIdentifier(code)
@@ -104,7 +90,6 @@ public enum AppleSpeechASR {
         progress(1)
     }
 
-    /// Every locale Apple's on-device speech recognition supports (installed or downloadable), BCP-47.
     public static func supportedLocaleIdentifiers() async -> [String] {
         if #available(iOS 26.0, macOS 26.0, *) {
             return await SpeechTranscriber.supportedLocales.map { $0.identifier(.bcp47) }
@@ -114,8 +99,6 @@ public enum AppleSpeechASR {
             .map { $0.identifier(.bcp47) }
     }
 
-    /// Whether Apple's on-device speech recognition supports a language at all (installed or downloadable),
-    /// matched by base language code, e.g. "fr" for "fr-FR".
     public static func supportsOnDevice(language code: String) async -> Bool {
         let base = Locale(identifier: code).language.languageCode?.identifier ?? code
         if #available(iOS 26.0, macOS 26.0, *) {
@@ -137,15 +120,15 @@ public enum AppleSpeechASR {
         }
     }
 
-    /// A result with its audio range: start, and end when the recognizer reports it (SpeechAnalyzer).
     public typealias RangeEmit = @Sendable (_ text: String, _ start: Double, _ end: Double?, _ isFinal: Bool) async -> Void
 
     public static func run(
         frames: AsyncStream<AudioFrame>,
         localeCode: String,
+        timing: TranscriptTiming? = nil,
         emit: @escaping TranscriptEmit
     ) async throws {
-        try await run(frames: frames, localeCode: localeCode) { text, start, _, isFinal in
+        try await run(frames: frames, localeCode: localeCode, timing: timing) { text, start, _, isFinal in
             await emit(text, start, isFinal)
         }
     }
@@ -153,13 +136,14 @@ public enum AppleSpeechASR {
     public static func run(
         frames: AsyncStream<AudioFrame>,
         localeCode: String,
+        timing: TranscriptTiming? = nil,
         emitRange emit: @escaping RangeEmit
     ) async throws {
         let effectiveLocale = (localeCode == "auto" || localeCode.clean.isEmpty)
             ? "en-US"
             : await resolvedLocaleIdentifier(localeCode)
         if #available(iOS 26.0, macOS 26.0, *) {
-            try await runSpeechAnalyzer(frames: frames, localeCode: effectiveLocale, emit: emit)
+            try await runSpeechAnalyzer(frames: frames, localeCode: effectiveLocale, timing: timing, emit: emit)
         } else {
             try await runLegacyOnDevice(frames: frames, localeCode: effectiveLocale, emit: emit)
         }
@@ -169,6 +153,7 @@ public enum AppleSpeechASR {
     private static func runSpeechAnalyzer(
         frames: AsyncStream<AudioFrame>,
         localeCode: String,
+        timing: TranscriptTiming?,
         emit: @escaping RangeEmit
     ) async throws {
         let locale = Locale(identifier: localeCode)
@@ -179,7 +164,6 @@ public enum AppleSpeechASR {
             attributeOptions: [.audioTimeRange]
         )
 
-        // Ensure offline asset is installed before streaming.
         let installed = await SpeechTranscriber.installedLocales
         if !installed.contains(where: { $0.identifier(.bcp47).baseLanguage == localeCode.baseLanguage }) {
             if let req = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
@@ -193,12 +177,22 @@ public enum AppleSpeechASR {
         let analyzer = SpeechAnalyzer(modules: [transcriber], options: options)
         try? await analyzer.prepareToAnalyze(in: targetFormat)
 
+        let origin = OriginBox()
         let consumer = Task {
             for try await result in transcriber.results {
                 let text = String(result.text.characters).clean
                 guard !text.isEmpty else { continue }
-                let time = result.range.start.seconds.isFinite ? max(0, result.range.start.seconds) : 0
-                let end = result.range.end.seconds
+                let offset = origin.value
+                let time = offset + (result.range.start.seconds.isFinite ? max(0, result.range.start.seconds) : 0)
+                let end = offset + result.range.end.seconds
+                if result.isFinal, let timing {
+                    let words = result.text.runs.compactMap { run -> TimedWord? in
+                        guard let range = run.audioTimeRange, range.start.isValid, range.end.isValid else { return nil }
+                        return TimedWord(text: String(result.text[run.range].characters),
+                                         start: offset + range.start.seconds, end: offset + range.end.seconds)
+                    }
+                    await timing(words, time, end.isFinite && end > time ? end : time)
+                }
                 await emit(text, time, end.isFinite && end > time ? end : nil, result.isFinal)
             }
         }
@@ -209,6 +203,7 @@ public enum AppleSpeechASR {
         do {
             for await frame in frames {
                 try Task.checkCancellation()
+                origin.setOnce(frame.start)
                 let sampleCount = frame.data.count / 2
                 guard sampleCount > 0,
                       let pcmBuffer = AVAudioPCMBuffer(pcmFormat: pcm16kFormat, frameCapacity: AVAudioFrameCount(sampleCount)),
@@ -229,9 +224,6 @@ public enum AppleSpeechASR {
                 inputBuilder.yield(AnalyzerInput(buffer: finalBuffer))
             }
             inputBuilder.finish()
-            // For files the frames above arrive almost instantly, so most of the work happens while
-            // finalizing. Neither call observes task cancellation on its own: wire Cancel through
-            // explicitly so cancelling an import stops the analyzer right away.
             try await withTaskCancellationHandler {
                 try await analyzer.finalizeAndFinishThroughEndOfInput()
                 try await consumer.value
@@ -248,7 +240,6 @@ public enum AppleSpeechASR {
         }
     }
 
-    /// Fallback for iOS 18-25 / macOS 15: rolls `SFSpeechRecognizer` every 50 seconds so long sessions never hit the 60s limit.
     private static func runLegacyOnDevice(
         frames: AsyncStream<AudioFrame>,
         localeCode: String,
@@ -331,4 +322,11 @@ public enum AppleSpeechASR {
         }
         closeSegment()
     }
+}
+
+private final class OriginBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: Double?
+    var value: Double { lock.withLock { stored ?? 0 } }
+    func setOnce(_ time: Double) { lock.withLock { if stored == nil { stored = time } } }
 }

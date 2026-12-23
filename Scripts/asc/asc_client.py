@@ -1,5 +1,3 @@
-"""Minimal App Store Connect API client. Credentials come from env vars:
-ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (never committed)."""
 import os, time, jwt, requests
 
 BASE = "https://api.appstoreconnect.apple.com/v1"

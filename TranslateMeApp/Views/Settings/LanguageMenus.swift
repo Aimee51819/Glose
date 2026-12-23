@@ -1,10 +1,6 @@
 import SwiftUI
 import TranslateCore
 
-// MARK: - Favorite ("common") languages
-
-/// Which languages appear directly in the speech and translation menus. Everything else lives in
-/// the "More Languages…" sheet. Persisted in UserDefaults; defaults to the original quick lists.
 @MainActor
 final class FavoriteLanguages: ObservableObject {
     static let shared = FavoriteLanguages()
@@ -29,8 +25,6 @@ final class FavoriteLanguages: ObservableObject {
     }
 }
 
-/// Every language the system can name, as speech-hint codes (for Nemotron, which isn't limited to
-/// Apple's on-device list).
 enum AllLanguages {
     static let codes: [String] = {
         let english = Locale(identifier: "en")
@@ -46,14 +40,9 @@ enum AllLanguages {
     }
 }
 
-// MARK: - Speech language row
-
-/// Speech-language menu: favorites, then "More Languages…" (Apple Speech: Apple's on-device list;
-/// Nemotron: auto-detect + every language).
 struct SpeechLanguageFormRow: View {
     let title: String
     @Binding var selection: String
-    /// Only languages this engine transcribes are offered (favorites may hold any language).
     let engine: ASREngine
     let lang: AppLanguage
     @ObservedObject private var favorites = FavoriteLanguages.shared
@@ -62,7 +51,6 @@ struct SpeechLanguageFormRow: View {
 
     private var menuCodes: [String] {
         let apple = Set(appleList.codes)
-        // Apple Speech: its own on-device locales; local models: the languages they transcribe.
         return favorites.speech.filter { engine == .apple ? apple.contains($0) : engine.supportsSpeechLocale($0) }
     }
 
@@ -114,7 +102,6 @@ struct SpeechLanguageFormRow: View {
     }
 }
 
-/// Searchable list of every usable speech language: favorites first, then all others.
 struct SpeechLanguageMoreSheet: View {
     @Binding var selection: String
     let engine: ASREngine
@@ -194,8 +181,6 @@ struct SpeechLanguageMoreSheet: View {
     }
 }
 
-// MARK: - Settings → Common Languages
-
 struct FavoriteLanguagesSettingsView: View {
     let lang: AppLanguage
     @ObservedObject private var favorites = FavoriteLanguages.shared
@@ -234,7 +219,6 @@ struct FavoriteLanguagesSettingsView: View {
     }
 }
 
-/// Searchable checklist; chosen languages listed first.
 struct FavoriteLanguagePicker: View {
     enum Kind { case speech, target }
     let kind: Kind

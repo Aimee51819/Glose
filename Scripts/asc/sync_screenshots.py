@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Replace the iPhone 6.9" and iPad 13" screenshots of every locale with the posters, in priority order.
-Usage: python3 sync_screenshots.py [--dry-run] [--iphone-only] [locale ...]"""
 import hashlib, os, sys, pathlib, requests
 from asc_client import get_all, req
 from locales import ASC_LOCALES

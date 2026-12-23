@@ -5,8 +5,6 @@ import Foundation
 import MLX
 import MLXFFT
 
-/// Cohere's exact 16 kHz frontend: pre-emphasis, constant-centred 512-point
-/// STFT, 128-bin Slaney filterbank, natural log, and per-utterance MVN.
 public final class CohereAudioFrontend: @unchecked Sendable {
     public let sampleRate: Int
     public let nFFT: Int

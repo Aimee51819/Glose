@@ -12,6 +12,10 @@
 		CC0100000000000000000003 /* SystemAudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000003 /* SystemAudioCapture.swift */; };
 		CC0100000000000000000004 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000004 /* AudioPlayer.swift */; };
 		CC0100000000000000000005 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000005 /* DesignSystem.swift */; };
+		EEF593E056F5C5034495017F /* GlossaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA1BC5B435184D32C7C68BF /* GlossaryView.swift */; };
+		EEEC8D9E5C0AA1625E1EE27E /* SpeakersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4CF4FD6B8EC5809FEEAB14 /* SpeakersView.swift */; };
+		EECAB8868BDF6D7F7D26A10F /* SpeakerCaptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6C7CAEE7DDFB70AC7E5006 /* SpeakerCaptionsView.swift */; };
+		EE1E09BA9B1C2BF00E439E77 /* SpeakerStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEDF3C278B7BF286AEAA3074 /* SpeakerStyle.swift */; };
 		EECB72530B2687CD8E93A029 /* LanguageMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEF87ED28E6090D9CBE44EC1 /* LanguageMenus.swift */; };
 		EE4656DA60F5F5EB1839A349 /* ApplePackCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEE15BF74710A1052A02893F /* ApplePackCenter.swift */; };
 		EE508939629E6D264F6318C1 /* LanguageListsAndDownloadGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EED5EA6C63773BDE3E81EE60 /* LanguageListsAndDownloadGate.swift */; };
@@ -33,6 +37,7 @@
 		CC0100000000000000000013 /* LLMModelsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000013 /* LLMModelsSettingsView.swift */; };
 		CC0100000000000000000016 /* ScreenshotCaptureRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0100000000000000000016 /* ScreenshotCaptureRunner.swift */; };
 		AA0900000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0900000000000000000001 /* Assets.xcassets */; };
+		EE73C8633D5F0248462E90CF /* Preset in Resources */ = {isa = PBXBuildFile; fileRef = EE62AFD8458EB5A93C818B88 /* Preset */; };
 		DD0100000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DD0100000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		DD0100000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DD0100000000000000000003 /* PrivacyInfo.xcprivacy */; };
 		DD0200000000000000000002 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = DD0200000000000000000001 /* InfoPlist.strings */; };
@@ -72,6 +77,10 @@
 		BB0100000000000000000003 /* SystemAudioCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SystemAudioCapture.swift"; path = "TranslateMeApp/Platform/SystemAudioCapture.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000004 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AudioPlayer.swift"; path = "TranslateMeApp/Platform/AudioPlayer.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000005 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DesignSystem.swift"; path = "TranslateMeApp/Theme/DesignSystem.swift"; sourceTree = SOURCE_ROOT; };
+		EEA1BC5B435184D32C7C68BF /* GlossaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GlossaryView.swift"; path = "TranslateMeApp/Views/Glossary/GlossaryView.swift"; sourceTree = SOURCE_ROOT; };
+		EE4CF4FD6B8EC5809FEEAB14 /* SpeakersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeakersView.swift"; path = "TranslateMeApp/Views/Speakers/SpeakersView.swift"; sourceTree = SOURCE_ROOT; };
+		EE6C7CAEE7DDFB70AC7E5006 /* SpeakerCaptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeakerCaptionsView.swift"; path = "TranslateMeApp/Views/Speakers/SpeakerCaptionsView.swift"; sourceTree = SOURCE_ROOT; };
+		EEDF3C278B7BF286AEAA3074 /* SpeakerStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpeakerStyle.swift"; path = "TranslateMeApp/Views/Speakers/SpeakerStyle.swift"; sourceTree = SOURCE_ROOT; };
 		EEF87ED28E6090D9CBE44EC1 /* LanguageMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LanguageMenus.swift"; path = "TranslateMeApp/Views/Settings/LanguageMenus.swift"; sourceTree = SOURCE_ROOT; };
 		EEE15BF74710A1052A02893F /* ApplePackCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ApplePackCenter.swift"; path = "TranslateMeApp/Platform/ApplePackCenter.swift"; sourceTree = SOURCE_ROOT; };
 		EED5EA6C63773BDE3E81EE60 /* LanguageListsAndDownloadGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LanguageListsAndDownloadGate.swift"; path = "TranslateMeApp/Platform/LanguageListsAndDownloadGate.swift"; sourceTree = SOURCE_ROOT; };
@@ -93,6 +102,7 @@
 		BB0100000000000000000013 /* LLMModelsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LLMModelsSettingsView.swift"; path = "TranslateMeApp/Views/Settings/LLMModelsSettingsView.swift"; sourceTree = SOURCE_ROOT; };
 		BB0100000000000000000016 /* ScreenshotCaptureRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ScreenshotCaptureRunner.swift"; path = "TranslateMeApp/Platform/ScreenshotCaptureRunner.swift"; sourceTree = SOURCE_ROOT; };
 		AA0900000000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "TranslateMeApp/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		EE62AFD8458EB5A93C818B88 /* Preset */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "Preset"; path = "TranslateMeApp/Preset"; sourceTree = SOURCE_ROOT; };
 		AA0900000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "TranslateMeApp/Info.plist"; sourceTree = SOURCE_ROOT; };
 		AA0900000000000000000004 /* TranslateMe.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "TranslateMe.entitlements"; path = "TranslateMeApp/TranslateMe.entitlements"; sourceTree = SOURCE_ROOT; };
 		DD0100000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = "PrivacyInfo.xcprivacy"; path = "TranslateMeApp/PrivacyInfo.xcprivacy"; sourceTree = SOURCE_ROOT; };
@@ -224,6 +234,10 @@
 				BB0100000000000000000003 /* SystemAudioCapture.swift */,
 				BB0100000000000000000004 /* AudioPlayer.swift */,
 				BB0100000000000000000005 /* DesignSystem.swift */,
+				EEA1BC5B435184D32C7C68BF /* GlossaryView.swift */,
+				EE4CF4FD6B8EC5809FEEAB14 /* SpeakersView.swift */,
+				EE6C7CAEE7DDFB70AC7E5006 /* SpeakerCaptionsView.swift */,
+				EEDF3C278B7BF286AEAA3074 /* SpeakerStyle.swift */,
 				EEF87ED28E6090D9CBE44EC1 /* LanguageMenus.swift */,
 				EEE15BF74710A1052A02893F /* ApplePackCenter.swift */,
 				EED5EA6C63773BDE3E81EE60 /* LanguageListsAndDownloadGate.swift */,
@@ -245,6 +259,7 @@
 				BB0100000000000000000013 /* LLMModelsSettingsView.swift */,
 				BB0100000000000000000016 /* ScreenshotCaptureRunner.swift */,
 				AA0900000000000000000001 /* Assets.xcassets */,
+				EE62AFD8458EB5A93C818B88 /* Preset */,
 				AA0900000000000000000003 /* Info.plist */,
 				AA0900000000000000000004 /* TranslateMe.entitlements */,
 				DD0100000000000000000001 /* PrivacyInfo.xcprivacy */,
@@ -444,6 +459,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0900000000000000000002 /* Assets.xcassets in Resources */,
+				EE73C8633D5F0248462E90CF /* Preset in Resources */,
 				DD0100000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
 				DD0300000000000000000002 /* LaunchScreen.storyboard in Resources */,
 				DD0200000000000000000002 /* InfoPlist.strings in Resources */,
@@ -470,6 +486,10 @@
 				CC0100000000000000000003 /* SystemAudioCapture.swift in Sources */,
 				CC0100000000000000000004 /* AudioPlayer.swift in Sources */,
 				CC0100000000000000000005 /* DesignSystem.swift in Sources */,
+				EEF593E056F5C5034495017F /* GlossaryView.swift in Sources */,
+				EEEC8D9E5C0AA1625E1EE27E /* SpeakersView.swift in Sources */,
+				EECAB8868BDF6D7F7D26A10F /* SpeakerCaptionsView.swift in Sources */,
+				EE1E09BA9B1C2BF00E439E77 /* SpeakerStyle.swift in Sources */,
 				EECB72530B2687CD8E93A029 /* LanguageMenus.swift in Sources */,
 				EE4656DA60F5F5EB1839A349 /* ApplePackCenter.swift in Sources */,
 				EE508939629E6D264F6318C1 /* LanguageListsAndDownloadGate.swift in Sources */,

@@ -6,8 +6,6 @@ struct RootNavigationView: View {
     @ObservedObject var session: TranslateSession
     @Binding var selectedTab: AppTab
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    /// iPad detail navigation path, owned alongside `selectedTab` so both live on one logic layer:
-    /// picking a sidebar tab clears pushed pages (e.g. a Library record) before switching screens.
     @State private var iPadDetailPath = NavigationPath()
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -40,8 +38,6 @@ struct RootNavigationView: View {
                         }
                     }
                 } else {
-                    // On iPhone: NEVER wrap TabView in GeometryReader and NEVER switch to iPadSplitLayout!
-                    // Preserves native keyboard avoidance and prevents iPhone Pro Max landscape from tearing down Cinema Mode!
                     iPhoneTabLayout(lang: l, windowSize: CGSize(width: 400, height: 800))
                 }
             }
@@ -66,7 +62,6 @@ struct RootNavigationView: View {
                 }
             }
         }
-        // Host Cinema Subtitle Mode at root so orientation / iPad Stage Manager changes NEVER dismiss it!
         .fullScreenCover(isPresented: $session.isCinemaModePresented) {
             CinemaSubtitleView(session: session, onStartRequested: {
                 session.toggleRecording()
@@ -179,7 +174,6 @@ struct RootNavigationView: View {
     }
 }
 
-/// Branded sidebar row: gradient icon tile + label; selection is a frosted card with an aurora hairline.
 private struct SidebarTabRow: View {
     let title: String
     let icon: String

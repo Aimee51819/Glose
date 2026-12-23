@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""
-Composite REAL captured iPhone & iPad SwiftUI screenshots into warm, modern App Store posters
-(132 PNGs total: 6 iPhone 1320x2868 + 6 iPad 2752x2064 across 11 languages, flat RGB).
-"""
 
 from __future__ import annotations
 
@@ -16,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from poster_i18n import POSTER_COPY, POSTER_LANGS, RTL_LANGS, UI_LANG_FOR_POSTER  # noqa: E402
+from poster_i18n import POSTER_COPY, POSTER_LANGS, RTL_LANGS, UI_LANG_FOR_POSTER
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCENES = ROOT / "AppStoreAssets/RawScenes"
@@ -608,35 +604,32 @@ from PIL import ImageFont as _ImageFont
 try:
     _SF = _ImageFont.truetype("/System/Library/Fonts/SFNS.ttf", 100)
     _SF.set_variation_by_name("Heavy")
-except Exception:  # pragma: no cover - font not available
+except Exception:
     _SF = None
 
 
 def _sf_covered(line: str) -> bool:
-    # Latin (incl. Vietnamese), Greek, Cyrillic and common punctuation are drawn with SF Pro.
     return all(ord(ch) < 0x0530 or 0x1E00 <= ord(ch) <= 0x1EFF or 0x2000 <= ord(ch) <= 0x206F for ch in line)
 
 
 def _line_em(line: str) -> float:
-    """Rendered width of one headline line in em."""
     if _SF is not None and _sf_covered(line):
         return _SF.getlength(line) / 100.0
     total = 0.0
     for ch in line:
         o = ord(ch)
         if _ud.category(ch) in ("Mn", "Me", "Cf"):
-            continue                      # combining marks / joiners take no extra width
+            continue
         if ch == " ":
             total += 0.27
         elif 0x1100 <= o <= 0x11FF or 0x2E80 <= o <= 0x9FFF or 0xAC00 <= o <= 0xD7AF or 0xF900 <= o <= 0xFAFF or 0xFF00 <= o <= 0xFFEF:
-            total += 1.0                  # CJK, kana, Hangul, fullwidth
+            total += 1.0
         else:
-            total += 0.56                 # Arabic, Hebrew, Indic, Thai, …
+            total += 0.56
     return total
 
 
 def fitted_title_size(title: str, is_ipad: bool) -> float:
-    """Largest headline size (up to the design size) at which every line fits on one line."""
     base, width = (58.0, 1270.0) if is_ipad else (52.0, 576.0)
     widest = max((_line_em(line) for line in title.split("\n")), default=1.0)
     return round(min(base, width / max(widest, 0.1)), 1)
@@ -666,10 +659,6 @@ def hero_header_html(pill: str, title: str, sub: str, chips: list[str] | None = 
     </div>"""
 
 
-# ==============================================================================
-# 6 iPhone Posters (1320 x 2868)
-# ==============================================================================
-
 def build_iphone_p1(c: dict, ui_lang: str) -> str:
     return f"""
     {hero_header_html(c["p1_pill"], c["p1_title"], c["p1_sub"])}
@@ -688,8 +677,6 @@ def build_iphone_p1(c: dict, ui_lang: str) -> str:
 
 
 def build_iphone_p2(c: dict, ui_lang: str) -> str:
-    # Glose's REAL live transcription screen (system audio, a movie) with another player's Picture-in-Picture
-    # window floating over the top half: watch and transcribe / translate at the same time.
     return f"""
     {hero_header_html(c["p2_pill"], c["p2_title"], c["p2_sub"], phone_stage=True)}
     <div class="stage-center">
@@ -751,15 +738,11 @@ def build_iphone_p6(c: dict, ui_lang: str) -> str:
     return build_iphone_shot_frame(c["p6_pill"], c["p6_title"], c["p6_sub"], shot("iPhone", ui_lang, "archive_detail.png"), airplane=True, chips=c["p6_chips"])
 
 
-# ==============================================================================
-# iPhone Duo posters (same canvas and copy as iPhone; Duo screenshots in a Duo frame)
-# ==============================================================================
-
 def build_duo_frame(pill: str, title: str, sub: str, shot_path: pathlib.Path, outer: bool,
                     chips: list[str] | None = None) -> str:
     from PIL import Image as _I
     w, h = _I.open(shot_path).size
-    landscape = w > h  # the unfolded inner screen is landscape, like an iPad
+    landscape = w > h
     shell_w = 500 if outer else (940 if landscape else 612)
     if chips and not landscape:
         shell_w -= 20
@@ -767,7 +750,7 @@ def build_duo_frame(pill: str, title: str, sub: str, shot_path: pathlib.Path, ou
     shell_h = round(screen_w * h / w) + 2 * 9 + 5
     extras = ('<div class="duo-camera"></div>' if outer
               else ('<div class="duo-crease"></div>' if w > h else ''))
-    if outer:  # button positions from the device chrome (514 px wide composite)
+    if outer:
         k = shell_w / 514
         body_parts = (f'<div class="duo-spine"></div>'
                       f'<div class="duo-top-btn" style="left:{236 * k:.0f}px;width:{62 * k:.0f}px;"></div>'
@@ -809,12 +792,8 @@ def _duo_specs(folder: str, outer: bool):
 
 DUO_SPECS = _duo_specs("iPhoneDuo", outer=False)
 DUO_OUTER_SPECS = _duo_specs("iPhoneDuoOuter", outer=True)
-DUO_PORTRAIT_SPECS = _duo_specs("iPhoneDuoPortrait", outer=False)  # unfolded, held in portrait
+DUO_PORTRAIT_SPECS = _duo_specs("iPhoneDuoPortrait", outer=False)
 
-
-# ==============================================================================
-# 6 iPad Posters (2752 x 2064)
-# ==============================================================================
 
 def build_ipad_p1(c: dict, ui_lang: str) -> str:
     return f"""
@@ -926,11 +905,8 @@ IPAD_SPECS = [
 ]
 
 
-# Fonts are system-ui first: headless Chrome does not resolve -apple-system / "SF Pro Display" and its
-# default sans-serif cannot stack diacritics (ữ, ή, ș, ř …). Per-language CSS overrides go here.
 LANG_CSS: dict[str, str] = {}
 
-# Measure each headline line as actually rendered and shrink the title only when a line would wrap.
 FIT_TITLES_JS = """
 document.querySelectorAll('.hero-title').forEach(function (h) {
   var ps = getComputedStyle(h.parentElement);

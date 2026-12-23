@@ -1,18 +1,17 @@
 import Foundation
 
-/// Runs single-sentence stitched translation (Apple Translate, Local AI Hy-MT3 1.8B, or Online/LAN AI)
-/// with optional committed-only mode for Local AI, muted live untranslated preview text,
-/// preview cache reuse, silence auto-flush, and background pause/resume.
 @MainActor
 public final class TranslationCoordinator {
     public typealias TranslateBlock = @Sendable (_ text: String, _ settings: Settings) async throws -> String
     public typealias OutputBlock = @MainActor (_ text: String, _ time: Double, _ isFinal: Bool) -> Void
+    public typealias LineTranslateBlock = @Sendable (_ line: Line, _ settings: Settings) async throws -> String
+    public typealias LineOutputBlock = @MainActor (_ source: Line, _ text: String, _ isFinal: Bool) -> Void
     public typealias PendingBlock = @MainActor (_ untranslatedText: String) -> Void
     public typealias ErrorBlock = @MainActor (_ error: Error) -> Void
 
     private var settings: Settings
-    private let translator: TranslateBlock
-    private let onOutput: OutputBlock
+    private let translator: LineTranslateBlock
+    private let onOutput: LineOutputBlock
     private let onPendingUntranslated: PendingBlock
     private let onError: ErrorBlock
 
@@ -27,18 +26,16 @@ public final class TranslationCoordinator {
     private var workerTask: Task<Void, Never>?
     private var paused = false
     private var closed = false
-    /// Whole-utterance ASR (Cohere, Meeting Me 3.0 port): the current window's revisable text, outside the stitcher.
     private var revisableTail = ""
     private var previewGeneration = 0
-    /// A non-streaming model revises its entire window on every pass, so its partial lines must never
-    /// advance the stitcher; only confirmed (final) audio may.
     private var revisablePreview: Bool { settings.revisableLiveText }
     private let forceLiveLocalAI: Bool
+    private let perLine: Bool
+    private let previewInterval: TimeInterval
+    private var nextPreviewAt = Date.distantPast
+    private var previewTimer: Task<Void, Never>?
+    private var replacedLineIDs = Set<UUID>()
 
-    /// Committed-only: no preview translations, muted untranslated text instead. Also while easing off for heat
-    /// (Settings.easesOffForHeat), for the on-device LLM translators only (local AI, Apple Intelligence):
-    /// previews re-run the model for every revision. Apple Translate (light, and already a beat behind) and
-    /// online (LAN / cloud) LLMs are never affected.
     private var isCommittedOnlyMode: Bool {
         if settings.easesOffForHeat && [.hyMT, .appleIntelligence].contains(settings.translatorEngine) { return true }
         return isCommittedOnlyBySettings
@@ -55,7 +52,7 @@ public final class TranslationCoordinator {
         }
     }
 
-    public init(
+    public convenience init(
         settings: Settings,
         flushDelaySeconds: Double = 3.5,
         forceLiveLocalAI: Bool = false,
@@ -64,12 +61,36 @@ public final class TranslationCoordinator {
         onPendingUntranslated: @escaping PendingBlock = { _ in },
         onError: @escaping ErrorBlock
     ) {
+        self.init(
+            settings: settings,
+            flushDelaySeconds: flushDelaySeconds,
+            forceLiveLocalAI: forceLiveLocalAI,
+            lineTranslator: { line, settings in try await translator(line.text.clean, settings) },
+            onLineOutput: { source, text, isFinal in onOutput(text, source.time, isFinal) },
+            onPendingUntranslated: onPendingUntranslated,
+            onError: onError
+        )
+    }
+
+    public init(
+        settings: Settings,
+        flushDelaySeconds: Double = 3.5,
+        forceLiveLocalAI: Bool = false,
+        perLine: Bool = false,
+        previewInterval: TimeInterval = 0,
+        lineTranslator: @escaping LineTranslateBlock,
+        onLineOutput: @escaping LineOutputBlock,
+        onPendingUntranslated: @escaping PendingBlock = { _ in },
+        onError: @escaping ErrorBlock
+    ) {
         self.settings = settings
         self.flushDelaySeconds = flushDelaySeconds
         self.forceLiveLocalAI = forceLiveLocalAI
+        self.perLine = perLine
+        self.previewInterval = previewInterval
         self.stitcher = TranslationSentenceStitcher(softClauseLimit: settings.softClauseLimit(for: settings.translatorEngine))
-        self.translator = translator
-        self.onOutput = onOutput
+        self.translator = lineTranslator
+        self.onOutput = onLineOutput
         self.onPendingUntranslated = onPendingUntranslated
         self.onError = onError
     }
@@ -105,9 +126,8 @@ public final class TranslationCoordinator {
         flushTask?.cancel()
         flushTask = nil
 
-        if revisablePreview {
+        if revisablePreview || perLine {
             if line.partial {
-                // Preview = confirmed-but-unfinished stitcher text + the revisable window.
                 revisableTail = line.text.clean
                 var tentative = line
                 tentative.text = TranslationSentenceStitcher.join(stitcher.openText, line.text)
@@ -119,12 +139,9 @@ public final class TranslationCoordinator {
             }
             revisableTail = ""
             latestPreview = nil
-            // The session stitches whole-utterance pieces into lines (punctuation, a pause or a length cap).
-            // Each confirmed line is translated as one unit, so the translation keeps the transcript's
-            // structure: splitting a long line at commas made one translation row per clause.
             let text = line.text.clean
             if !text.isEmpty {
-                enqueueStitched(Line(id: line.id, time: line.time, text: text, partial: false, createdAt: line.createdAt))
+                enqueueStitched(Line(id: line.id, time: line.time, text: text, partial: false, createdAt: line.createdAt, speaker: line.speaker))
             }
             emitPendingUntranslated()
             pump()
@@ -142,8 +159,24 @@ public final class TranslationCoordinator {
         pump()
     }
 
-    /// The ASR dropped its current (revisable) window, e.g. the final pass found no speech.
-    /// Returns true when a preview translation was withdrawn and should disappear.
+    public func replace(lineID: UUID, with parts: [Line]) {
+        guard settings.translatorEngine != .off, !closed || workerTask != nil else { return }
+        if let index = queue.firstIndex(where: { $0.id == lineID }) {
+            queue.replaceSubrange(index...index, with: parts)
+        } else {
+            if inFlightID == lineID { replacedLineIDs.insert(lineID) }
+            queue.insert(contentsOf: parts, at: 0)
+        }
+        emitPendingUntranslated()
+        pump()
+    }
+
+    private var inFlightID: UUID?
+
+    public func setSpeaker(_ speaker: SpeakerTag, lineID: UUID) {
+        if let index = queue.firstIndex(where: { $0.id == lineID }) { queue[index].speaker = speaker }
+    }
+
     @discardableResult
     public func withdrawPreview() -> Bool {
         guard revisablePreview else { return false }
@@ -189,6 +222,8 @@ public final class TranslationCoordinator {
         closed = true
         flushTask?.cancel()
         flushTask = nil
+        previewTimer?.cancel()
+        previewTimer = nil
         workerTask?.cancel()
         workerTask = nil
         queue.removeAll()
@@ -202,7 +237,6 @@ public final class TranslationCoordinator {
 
     private func enqueueStitched(_ item: Line) {
         if item.partial {
-            // In Local AI committed-only mode, NEVER spam the local LLM with unsegmented partials!
             if !isCommittedOnlyMode {
                 latestPreview = item
             }
@@ -250,19 +284,33 @@ public final class TranslationCoordinator {
         }
     }
 
+    private var previewReady: Bool {
+        !isCommittedOnlyMode && latestPreview != nil && Date() >= nextPreviewAt
+    }
+
+    private func schedulePreviewIfNeeded() {
+        guard previewInterval > 0, !closed, !paused, !isCommittedOnlyMode, latestPreview != nil, previewTimer == nil else { return }
+        let delay = max(0.02, nextPreviewAt.timeIntervalSinceNow)
+        previewTimer = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard let self else { return }
+            self.previewTimer = nil
+            if !Task.isCancelled { self.pump() }
+        }
+    }
+
     private func pump() {
         guard !paused, workerTask == nil else { return }
-        guard !queue.isEmpty || (!isCommittedOnlyMode && latestPreview != nil) else { return }
+        guard !queue.isEmpty || previewReady else { return schedulePreviewIfNeeded() }
 
         workerTask = Task { [weak self] in
             guard let self else { return }
             defer {
                 self.workerTask = nil
                 self.inFlightSource = nil
+                self.inFlightID = nil
                 self.emitPendingUntranslated()
-                if !self.paused && (!self.queue.isEmpty || (!self.isCommittedOnlyMode && self.latestPreview != nil)) {
-                    self.pump()
-                }
+                if !self.paused { self.pump() }
             }
 
             while !Task.isCancelled && !self.paused {
@@ -272,9 +320,11 @@ public final class TranslationCoordinator {
                     nextItem = self.queue.removeFirst()
                     isFinal = true
                     self.inFlightSource = nextItem.text.clean
+                    self.inFlightID = nextItem.id
                     self.emitPendingUntranslated()
-                } else if !self.isCommittedOnlyMode, let preview = self.latestPreview {
+                } else if self.previewReady, let preview = self.latestPreview {
                     self.latestPreview = nil
+                    self.nextPreviewAt = Date().addingTimeInterval(self.previewInterval)
                     nextItem = preview
                     isFinal = false
                 } else {
@@ -287,15 +337,14 @@ public final class TranslationCoordinator {
                     continue
                 }
 
-                // Reuse identical preview translation when the sentence finalizes without changes.
                 if let cached = self.lastPreviewResult, cached.source == src {
                     if isFinal {
                         self.lastPreviewResult = nil
                         self.inFlightSource = nil
-                        self.onOutput(cached.translated, nextItem.time, true)
+                        self.onOutput(nextItem, cached.translated, true)
                         self.emitPendingUntranslated()
                     } else {
-                        self.onOutput(cached.translated, nextItem.time, false)
+                        self.onOutput(nextItem, cached.translated, false)
                     }
                     continue
                 }
@@ -304,11 +353,14 @@ public final class TranslationCoordinator {
                 let generation = self.previewGeneration
                 do {
                     let translateStarted = Date()
-                    let translated = try await self.translator(src, snapshot)
+                    let translated = try await self.translator(nextItem, snapshot)
                     PerfCounters.shared.addTranslation(Date().timeIntervalSince(translateStarted))
                     guard !Task.isCancelled else { break }
-                    if !isFinal && self.revisablePreview {
-                        // Drop a preview translation that was withdrawn or revised (not merely extended) meanwhile.
+                    if isFinal, self.replacedLineIDs.remove(nextItem.id) != nil {
+                        self.inFlightSource = nil
+                        continue
+                    }
+                    if !isFinal && (self.revisablePreview || self.perLine) {
                         if generation != self.previewGeneration { continue }
                         if let newer = self.latestPreview, newer.time != nextItem.time || !newer.text.clean.hasPrefix(src) { continue }
                     }
@@ -320,11 +372,11 @@ public final class TranslationCoordinator {
                     }
                     if isFinal {
                         self.lastPreviewResult = nil
-                        self.onOutput(cleanOut, nextItem.time, true)
+                        self.onOutput(nextItem, cleanOut, true)
                         self.emitPendingUntranslated()
                     } else {
                         self.lastPreviewResult = (src, cleanOut)
-                        self.onOutput(cleanOut, nextItem.time, false)
+                        self.onOutput(nextItem, cleanOut, false)
                     }
                 } catch is CancellationError {
                     self.inFlightSource = nil

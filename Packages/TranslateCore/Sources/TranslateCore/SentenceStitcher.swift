@@ -1,9 +1,6 @@
 import Foundation
 import NaturalLanguage
 
-/// Stitches mid-sentence local ASR chunks into complete sentences before feeding local translators
-/// (Apple Translate / Hy-MT3 1.8B), and splits multi-sentence streaming partials live so local
-/// translators always receive exactly one sentence at a time with ultra-low latency.
 public struct TranslationSentenceStitcher: Sendable {
     public static let defaultMinSegmentChars = 20
     public static let defaultSoftClauseLimit = 100
@@ -19,21 +16,16 @@ public struct TranslationSentenceStitcher: Sendable {
         self.softClauseLimit = max(80, softClauseLimit)
     }
 
-    /// Common English & French abbreviations that end with `.` but do not terminate a sentence.
     private static let nonTerminalAbbreviations: Set<String> = [
-        // English
         "mr.", "mrs.", "ms.", "dr.", "prof.", "sr.", "jr.", "st.", "vs.",
         "e.g.", "i.e.", "fig.", "no.", "dept.", "inc.", "ltd.", "corp.", "approx.",
-        // French
         "m.", "mme.", "mmes.", "mlle.", "mlles.", "mm.", "me.", "av.", "bd.",
         "cf.", "env.", "p.ex.", "c.-à-d.", "n°.",
     ]
 
-    /// Incomplete sentence tail carried over from previously finalized ASR chunks.
     public private(set) var openText = ""
     public private(set) var openTime: Double?
 
-    /// Tracks sentences already finalized during an active streaming (`partial == true`) ASR utterance.
     private var inPartialUtterance = false
     private var committedPartialCount = 0
     private var committedPartialChars = 0
@@ -145,7 +137,6 @@ public struct TranslationSentenceStitcher: Sendable {
     private static func isClauseBreaker(in text: String, at index: String.Index) -> Bool {
         let ch = text[index]
         guard clauseBreakers.contains(ch) else { return false }
-        // Do not split inside decimal/grouped numbers like "12,9%" or "1,000".
         if ch == ",", index > text.startIndex {
             let prev = text[text.index(before: index)]
             let nextIdx = text.index(after: index)
@@ -366,10 +357,6 @@ public struct TranslationSentenceStitcher: Sendable {
     }
 }
 
-/// Formats pending untranslated live speech shown in soft muted text inside the translation pane:
-/// - When Original is hidden (`showFull == true`): shows the entire pending untranslated buffer.
-/// - When Original is visible (`showFull == false`): shows only the latest 3 words followed by `...`
-///   (or the latest ~6 CJK characters + `...` for spaceless scripts) to save vertical space.
 public enum TranslationPreviewFormatter {
     public static func formatPending(_ text: String, showFull: Bool) -> String {
         let trimmed = text.clean
@@ -381,7 +368,6 @@ public enum TranslationPreviewFormatter {
             let tail = words.suffix(3).joined(separator: " ")
             return tail + "..."
         }
-        // Single token (e.g., Chinese / Japanese / Korean without spaces, or 1 word)
         if trimmed.count > 6 {
             return String(trimmed.suffix(6)) + "..."
         }

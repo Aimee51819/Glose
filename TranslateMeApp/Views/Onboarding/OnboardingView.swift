@@ -2,15 +2,6 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// First-launch flow.
-/// 1. Required basic setup (can go back between its two steps):
-///    · Step 1 — speech language (all Apple Speech locales, plus "Other" = Nemotron) and target
-///      language (defaults to the phone's language; Apple Translation languages, no country variants).
-///    · Step 2 — Apple on-device support for those choices decides which models are required
-///      vs optional; downloads run in the background (cellular-checked).
-/// 2. Intro pages you can swipe between or tap to advance (welcome with fireworks · Cinema ·
-///    Meeting AI) — never swiping back into setup.
-/// 3. Theme color picker with live preview and the matching icon.
 struct OnboardingView: View {
     enum Step: Int, CaseIterable {
         case languages, models, welcome, cinema, meeting, theme
@@ -21,22 +12,17 @@ struct OnboardingView: View {
     @ObservedObject var session: TranslateSession
     @ObservedObject private var speechList = SpeechLanguageList.shared
     @ObservedObject private var targetList = TranslationLanguageList.shared
-    /// Called when the flow ends (basic setup is always completed by then).
     let onFinish: () -> Void
     var initialStep: Step = .languages
 
     @State private var step: Step = .languages
     @State private var goingBack = false
     @State private var support: LanguageSupport?
-    /// Use Apple Intelligence (built in, no download) for AI Q&A — and translation when it supports the language.
     @State private var useAppleAI = true
     @State private var didApplyDefaults = false
     @State private var showFireworks = false
-    /// Speech picker selection: an Apple locale code, "other", or "system:<code>" (the phone's own
-    /// language when Apple can't transcribe it — handled like "Other" by Nemotron).
     @State private var speechChoice = ""
     @State private var showMoreTargets = false
-    /// The user chose "Wait for Wi-Fi" for a model download.
     @State private var deferredToWiFi = false
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -71,7 +57,6 @@ struct OnboardingView: View {
                     .frame(maxWidth: isPad ? 520 : .infinity)
             }
             .frame(maxWidth: .infinity)
-            // Fresh render for each previewed theme (page/step state lives on this view, so it's kept).
             .id(session.settings.appTheme)
 
             if showFireworks {
@@ -99,15 +84,12 @@ struct OnboardingView: View {
         }
     }
 
-    /// Re-evaluates Apple support whenever the step or the chosen languages change.
     private var supportKey: String {
         "\(step.rawValue)|\(session.settings.speechLocale)|\(session.settings.targetLanguage)|\(session.settings.translatorCategory.rawValue)"
     }
 
     private static var systemLanguageIdentifier: String { Locale.preferredLanguages.first ?? "en" }
 
-    /// Speech language defaults to the phone's language: the best-matching Apple locale, or — if
-    /// Apple can't transcribe it — the phone's language as an "Other" entry.
     private func applySpeechDefaultIfNeeded() async {
         guard speechChoice.isEmpty else { return }
         #if DEBUG
@@ -119,8 +101,6 @@ struct OnboardingView: View {
         }
         #endif
         let apple = await AppleSpeechASR.supportedLocaleIdentifiers()
-        // Same language in another region still counts: e.g. Simplified Chinese (Canada) uses zh-CN,
-        // English (India) on a list without it uses en-US — the language's most common region.
         let systemTag = Self.systemLanguageIdentifier.contains("-") || Locale.current.region == nil
             ? Self.systemLanguageIdentifier
             : Self.systemLanguageIdentifier + "-" + (Locale.current.region?.identifier ?? "")
@@ -138,11 +118,8 @@ struct OnboardingView: View {
     private func applyDefaultsIfNeeded() {
         guard !didApplyDefaults else { return }
         didApplyDefaults = true
-        // Target language defaults to the phone's own language.
         session.settings.targetLanguage = TranslationLanguageList.systemLanguageCode
     }
-
-    // MARK: - Chrome
 
     private func topBar(lang l: AppLanguage) -> some View {
         HStack {
@@ -221,9 +198,6 @@ struct OnboardingView: View {
         .buttonStyle(AuroraPrimaryButtonStyle())
     }
 
-    /// Points the engines at what this setup concluded: a language Apple can't transcribe uses Nemotron,
-    /// a pair Apple can't translate (or auto-detected speech) uses the local AI translator. Without this,
-    /// Apple Speech could be started with the "auto" language and fail with an unsupported configuration.
     private func applyEngineChoices() {
         let speech = session.settings.speechLocale
         let needsSpeechModel = support?.needsSpeechModel ?? (speech == "auto")
@@ -245,14 +219,11 @@ struct OnboardingView: View {
         goingBack = false
         if step == .models {
             applyEngineChoices()
-            // Setup finished: celebrate on the first welcome page.
             showFireworks = !UIAccessibility.isReduceMotionEnabled
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) { showFireworks = false }
         }
         withAnimation(.snappy(duration: 0.35)) { step = next }
     }
-
-    // MARK: - Intro pager (swipe between intro pages only; tap anywhere to continue)
 
     private func introPager(lang l: AppLanguage) -> some View {
         TabView(selection: Binding(get: { step }, set: { step = $0 })) {
@@ -286,7 +257,6 @@ struct OnboardingView: View {
         .tabViewStyle(.page(indexDisplayMode: .never))
     }
 
-    /// Intro page wrapper: full-area tap target that advances to the next page.
     private func introPage<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .frame(maxWidth: isPad ? 820 : .infinity, maxHeight: .infinity)
@@ -363,8 +333,6 @@ struct OnboardingView: View {
                     let p = ThemePalette.of(theme)
                     let selected = theme == current
                     Button {
-                        // Apply the palette first, then rebuild the whole screen in one pass so
-                        // every element (incl. the bottom button and page dots) switches together.
                         ThemeStore.current = theme
                         var noAnimation = Transaction()
                         noAnimation.disablesAnimations = true
@@ -402,8 +370,6 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: - Step 1: languages
-
     private func speechTitle(_ code: String, lang l: AppLanguage) -> String {
         if code == "auto" {
             if speechChoice.hasPrefix("system:") { return choiceTitle(speechChoice, lang: l) }
@@ -423,7 +389,6 @@ struct OnboardingView: View {
         return LanguageCatalog.speechTitle(choice, in: l)
     }
 
-    /// "Other" first, then the phone's language if Apple can't transcribe it, then Apple's locales.
     private var speechOptions: [String] {
         var options = ["other"]
         if speechChoice.hasPrefix("system:") { options.append(speechChoice) }
@@ -517,12 +482,6 @@ struct OnboardingView: View {
         return targetList.codes.contains(current) ? targetList.codes : [current] + targetList.codes
     }
 
-    // MARK: - Step 2: models
-
-    /// When to show the "you can continue, it keeps downloading" arrow:
-    /// - nothing required: whenever the user started any download;
-    /// - something required: once every required model is downloading (or installed), or the
-    ///   user chose "Wait for Wi-Fi" on cellular.
     private var showBackgroundHint: Bool {
         guard let support else { return false }
         let anyDownloading = session.nemotronDownloading || session.downloadingLocalModel != nil
@@ -557,7 +516,6 @@ struct OnboardingView: View {
                     supportSummary(support, lang: l)
 
                     let required = requiredModels(support)
-                    // Speech recognition models
                     Text(tr("语音识别模型", en: "Speech Recognition Models", in: l))
                         .font(.headline)
                         .padding(.top, 4)
@@ -570,7 +528,6 @@ struct OnboardingView: View {
                     }
                     .glassCard(cornerRadius: 22, highlighted: required.contains(.nemotron))
 
-                    // Translation & AI (LLM) models
                     Text(tr("翻译与 AI 大模型", en: "Translation & AI Models", in: l))
                         .font(.headline)
                         .padding(.top, 4)
@@ -615,12 +572,10 @@ struct OnboardingView: View {
 
     private var appleAIOn: Bool { useAppleAI && AppleIntelligenceEngine.isAvailable }
 
-    /// Apple Intelligence can do the AI translation this setup needs (target language supported).
     private func appleAICoversTranslation(_ s: LanguageSupport) -> Bool {
         appleAIOn && s.translationOn && AppleIntelligenceEngine.supports(languageCode: s.targetCode)
     }
 
-    /// Apple Intelligence: on → offered as translation and local AI; otherwise says it's unsupported or off.
     private func appleIntelligenceCard(lang l: AppLanguage) -> some View {
         let status = AppleIntelligenceEngine.status
         let name = AppleIntelligenceEngine.name(in: l)
@@ -657,7 +612,6 @@ struct OnboardingView: View {
         .glassCard(cornerRadius: 22, highlighted: status.isAvailable)
     }
 
-    /// Download row for a non-streaming speech model (Transcribe 2.0 / Nano) with its system-pressure level.
     private func nonStreamingRow(_ engine: ASREngine, lang l: AppLanguage) -> some View {
         let status = session.status(of: engine)
         let model = engine.nonStreamingModel
@@ -843,7 +797,6 @@ struct OnboardingView: View {
         .padding(.horizontal, 14)
     }
 
-    /// Compact menu trigger: long language names truncate instead of breaking the row.
     private func menuLabel(_ title: String) -> some View {
         HStack(spacing: 4) {
             Text(title)
@@ -865,7 +818,6 @@ struct OnboardingView: View {
     }
 }
 
-/// "You can go on — it keeps downloading" hint with a gently bouncing arrow toward the Next button.
 private struct BackgroundDownloadHint: View {
     let lang: AppLanguage
     var waitingForWiFi = false
@@ -890,10 +842,9 @@ private struct BackgroundDownloadHint: View {
     }
 }
 
-/// Small celebratory fireworks in the theme colors, shown once when setup completes.
 private struct FireworksView: View {
     private struct Burst {
-        let center: CGPoint      // unit coordinates
+        let center: CGPoint
         let delay: Double
         let colorIndex: Int
     }
@@ -935,9 +886,6 @@ private struct FireworksView: View {
     }
 }
 
-/// Real screenshot inside a device frame drawn to real proportions:
-/// iPhone — screen corner radius ≈ 12.8% of the short side, thin black bezel, Dynamic Island;
-/// iPad — corner radius ≈ 4.5% of the short side, no island.
 private struct ScreenshotCard: View {
     let imageName: String
     let landscape: Bool
@@ -981,8 +929,6 @@ private struct ScreenshotCard: View {
     }
 }
 
-/// Rounded rect whose corner radius scales with the short side (plus an optional bezel offset),
-/// so screenshots keep the real device's corner shape at any display size.
 private struct ProportionalRoundedRect: InsettableShape {
     let ratio: CGFloat
     var extra: CGFloat = 0
@@ -1002,7 +948,6 @@ private struct ProportionalRoundedRect: InsettableShape {
     }
 }
 
-/// Apple on-device support for the languages chosen in step 1 (country/region ignored).
 struct LanguageSupport: Equatable {
     let speechCode: String
     let targetCode: String
@@ -1010,9 +955,7 @@ struct LanguageSupport: Equatable {
     let translationSupported: Bool
     let translationOn: Bool
 
-    /// "Other" speech, or a language Apple can't transcribe.
     var needsSpeechModel: Bool { !speechSupported }
-    /// Translation Apple can't do — or "Other" speech, which always needs the AI translator.
     var needsTranslationModel: Bool {
         (translationOn && !translationSupported) || speechCode == "auto"
     }
@@ -1032,8 +975,6 @@ struct LanguageSupport: Equatable {
 }
 
 
-/// System pressure of a speech model while it runs (onboarding): Nemotron orange, Transcribe 2.0 Nano red,
-/// Transcribe 2.0 deep red.
 enum SystemPressure {
     case light, medium, high, veryHigh
 
@@ -1075,7 +1016,6 @@ extension SystemPressure {
         }
     }
 
-    /// From the model's spec sheet (ModelSpecs/<model>.json); nil for Apple Speech.
     static func of(_ engine: ASREngine) -> SystemPressure? { engine.spec.pressure.map(SystemPressure.init) }
 
     static func of(_ model: LocalAIModelID) -> SystemPressure { SystemPressure(model.spec.pressure ?? .light) }
@@ -1106,8 +1046,6 @@ struct SystemPressureBadge: View {
     }
 }
 
-/// Debug / TestFlight-only tools are compiled into every build and shown only in Xcode debug builds and
-/// TestFlight installs (sandbox receipt); App Store users never see them.
 enum AppEnvironment {
     static let isTestBuild: Bool = {
         #if DEBUG
@@ -1118,14 +1056,11 @@ enum AppEnvironment {
     }()
 }
 
-/// One page for people upgrading from an earlier version (first launch after the update only):
-/// Apple Intelligence support and the two Cohere Transcribe 2.0 models. Same look as onboarding.
 struct WhatsNewView: View {
     @ObservedObject var session: TranslateSession
     let onFinish: () -> Void
     let onOpenSettings: () -> Void
 
-    /// Bump for the next "what's new" page.
     static let id = "2.1-apple-intelligence-transcribe2"
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -1183,7 +1118,6 @@ struct WhatsNewView: View {
         }
     }
 
-    /// The two Cohere models, each name set in its own type (rounded, bold, accent) with its system load.
     private func transcribeModelsFeature(lang l: AppLanguage) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: "waveform.badge.mic")

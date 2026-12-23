@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Push metadata/<locale>.json to App Store Connect for the editable iOS version.
-Existing locales: only whatsNew is updated (live copy is kept) unless --full (description, keywords,
-promotional text, What's New and URLs of the new version). New locales: everything.
-Usage: python3 sync_metadata.py [--dry-run] [--full] [locale ...]"""
 import json, os, sys
 from asc_client import get_all, req
 from locales import ASC_LOCALES
@@ -37,7 +33,6 @@ for loc in only:
     if loc not in ilocs:
         action += " + name/subtitle"
         if not dry:
-            # Creating the version localization may already have created an (empty) app-info localization.
             fresh = {l["attributes"]["locale"]: l for l in get_all(f"/appInfos/{info['id']}/appInfoLocalizations")}
             attrs = {"name": d["name"], "subtitle": d["subtitle"]}
             if loc in fresh:

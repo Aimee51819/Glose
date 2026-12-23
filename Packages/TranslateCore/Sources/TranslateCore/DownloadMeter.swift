@@ -1,7 +1,5 @@
 import Foundation
 
-/// Shared download progress text for every model download (manifest models, local AI, Nemotron):
-/// "1.2 GB / 2.1 GB · 8.5 MB/s · 剩余约 2 分钟". Speed is smoothed so the numbers don't jump.
 public final class DownloadMeter: @unchecked Sendable {
     private let lock = NSLock()
     private var lastBytes: Int64 = -1
@@ -11,7 +9,6 @@ public final class DownloadMeter: @unchecked Sendable {
 
     public init() {}
 
-    /// Progress text for `written` of `total` bytes, in the current UI language.
     public func text(written: Int64, total: Int64) -> String {
         lock.lock()
         let now = CFAbsoluteTimeGetCurrent()
@@ -19,7 +16,6 @@ public final class DownloadMeter: @unchecked Sendable {
             lastBytes = written
             lastTime = now
         } else if now - lastTime >= 0.5 {
-            // The first interval only sets the baseline: a resumed download jumps by what it already had.
             if intervals > 0 {
                 let instant = Double(written - lastBytes) / (now - lastTime)
                 bytesPerSecond = bytesPerSecond == 0 ? instant : bytesPerSecond * 0.7 + instant * 0.3
@@ -40,12 +36,10 @@ public final class DownloadMeter: @unchecked Sendable {
         return parts.joined(separator: " · ")
     }
 
-    /// The shared status line of every model download: "正在下载 {model} · {bytes · speed · time left}".
     public func status(_ label: String, written: Int64, total: Int64) -> String {
         trf("正在下载 {0} · {1}", en: "Downloading {0} · {1}", label, text(written: written, total: total))
     }
 
-    /// Status from a fraction only (downloaders that report no byte counts), using the known total size.
     public func status(_ label: String, fraction: Double, totalBytes: Int64) -> String {
         status(label, written: Int64(Double(totalBytes) * min(1, max(0, fraction))), total: totalBytes)
     }
@@ -61,9 +55,6 @@ public final class DownloadMeter: @unchecked Sendable {
     }
 }
 
-/// Shared UI pacing for every model download: byte-progress lines at most once per second (faster updates
-/// made the progress text ghost); phase messages (preparing, verifying, mirror switch, installed) and the
-/// final update pass through at once.
 public final class DownloadProgressThrottle: @unchecked Sendable {
     private let lock = NSLock()
     private var last: CFAbsoluteTime = 0
@@ -82,7 +73,6 @@ public final class DownloadProgressThrottle: @unchecked Sendable {
         return false
     }
 
-    /// Wraps a progress callback.
     public static func wrap(_ callback: @escaping @Sendable (Double, String) -> Void,
                             interval: TimeInterval = 1.0) -> @Sendable (Double, String) -> Void {
         let throttle = DownloadProgressThrottle(interval: interval)

@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Generate TranslateMeApp/Localization/<code>.lproj/InfoPlist.strings for every UI language from
-Scripts/l10n/infoplist/<code>.json, and register each language in the Xcode project. Declaring a
-localization is what makes iOS list the language under Settings → Glose → Language."""
 import json, pathlib, subprocess, sys
 H = pathlib.Path(__file__).resolve().parent
 ROOT = H.parents[1]
 sys.path.insert(0, str(H))
-from languages import LANGUAGES  # noqa: E402
+from languages import LANGUAGES
 
 KEYS = ["NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription", "NSLocalNetworkUsageDescription",
         "NSCameraUsageDescription", "NSPhotoLibraryUsageDescription"]

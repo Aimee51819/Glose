@@ -67,8 +67,6 @@ public enum LiveViewMode: String, Codable, CaseIterable, Identifiable, Sendable 
 }
 
 public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
-    /// Tolerant decoding: an engine a later or earlier build removed (e.g. the experimental "cohere2BCoreML")
-    /// must not make the whole Settings or a saved Record undecodable.
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
         if let engine = ASREngine(rawValue: raw) {
@@ -81,16 +79,13 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
     case apple
     case nemotron
     case cohereNano
-    /// Experiments (Cohere 2B on the GPU): MLX 6-bit and GGUF Q6_K.
     case cohere2BMLX
     case cohere2BGGUF
 
     public var id: String { rawValue }
 
-    // Titles, intros, system load and capabilities come from the model's spec sheet (ModelSpecs/<model>.json).
     public func title(in lang: AppLanguage) -> String { spec.title.localized(lang) }
 
-    /// Row title in Settings → Local Models (model + runtime).
     public var settingsTitle: String { spec.settingsName ?? spec.title.en }
 
     public func subtitle(in lang: AppLanguage) -> String {
@@ -98,10 +93,8 @@ public enum ASREngine: String, Codable, CaseIterable, Identifiable, Sendable {
         return introduction(in: lang)
     }
 
-    /// What the model is for (onboarding, Settings, pickers).
     public func introduction(in lang: AppLanguage) -> String { spec.intro?.localized(lang) ?? "" }
 
-    /// What running the model rules out (GPU models: local AI translation / Q&A), in deep red.
     public func restrictionNote(in lang: AppLanguage) -> String? { spec.restriction?.localized(lang) }
 }
 
@@ -133,17 +126,14 @@ public enum LocalAIModelID: String, Codable, CaseIterable, Identifiable, Sendabl
 
     public var id: String { rawValue }
 
-    // From the model's spec sheet (ModelSpecs/<model>.json).
     public var displayName: String { spec.title.en }
 
     public var approxSizeLabel: String { spec.download?.sizeLabel ?? "" }
 
-    /// True if this local model natively supports multimodal vision input (via companion mmproj encoder).
     public var supportsVision: Bool { spec.llm?.vision ?? false }
 
     public func subtitle(in lang: AppLanguage) -> String { spec.intro?.localized(lang) ?? "" }
 
-    /// Requires >= 8 GB RAM advisory on heavy models; 0.8B is lightweight enough for smaller devices.
     public var recommends8GBRAM: Bool { spec.llm?.recommends8GBRAM ?? false }
 }
 
@@ -172,7 +162,6 @@ public enum AITranslationBackend: String, Codable, CaseIterable, Identifiable, S
 }
 
 extension AITranslationBackend {
-    /// The live translator engine this AI backend runs on.
     public var engine: TranslatorEngine {
         switch self {
         case .localHyMT: return .hyMT
@@ -233,8 +222,6 @@ public enum TranslatorEngine: String, Codable, CaseIterable, Identifiable, Senda
     }
 }
 
-// MARK: - Unified Multi-Provider AI Architecture (Q&A + Online AI Translation)
-
 public enum LLMProvider: String, Codable, CaseIterable, Identifiable, Sendable {
     case openai = "OpenAI"
     case anthropic = "Anthropic"
@@ -247,18 +234,14 @@ public enum LLMProvider: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    /// Providers offered for new models. In mainland China (device region CN) only those reachable there:
-    /// DeepSeek, Ollama and custom OpenAI-compatible endpoints.
     public static var availableCases: [LLMProvider] {
         ModelDownloadEndpoint.isMainlandChinaRegion ? [.deepseek, .ollama, .customOpenAI] : allCases
     }
 
-    /// Default provider for a new cloud model.
     public static var defaultCloudProvider: LLMProvider {
         ModelDownloadEndpoint.isMainlandChinaRegion ? .deepseek : .openai
     }
 
-    /// Keychain account identifier shared between AI Q&A and AI Online Translation.
     public var keychainAccount: String { rawValue }
 
     public func displayName(in lang: AppLanguage) -> String {
@@ -287,7 +270,6 @@ public enum LLMProvider: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Zero hardcoded preset models: user enters a model ID or taps Fetch to query live models.
     public var defaultModel: String { "" }
 
     public var suggestedModels: [String] { [] }
@@ -323,23 +305,19 @@ public enum LLMProvider: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Accurate vision-capability detection for both local models and cloud/LAN LLM providers.
 public enum LLMModelCapabilities {
     public static func supportsVision(provider: LLMProvider, model: String) -> Bool {
         let m = model.clean.lowercased()
         guard !m.isEmpty else { return false }
 
-        // Never treat embedding/TTS/whisper/moderation models as vision chat models.
         if m.contains("embed") || m.contains("whisper") || m.contains("tts") || m.contains("moderation") {
             return false
         }
 
         switch provider {
         case .gemini:
-            // All Gemini 1.5 / 2.0 / 2.5 / 3 chat models are natively multimodal vision models.
             return m.contains("gemini") && !m.contains("aqa")
         case .anthropic:
-            // Claude 3 / 3.5 / 3.7 / 4 (Opus, Sonnet, Haiku) all support image vision inputs.
             return m.contains("claude-3") || m.contains("claude-4")
                 || m.contains("claude-sonnet-4") || m.contains("claude-opus-4") || m.contains("claude-haiku-4")
         case .openai:
@@ -352,7 +330,6 @@ public enum LLMModelCapabilities {
                 || m == "o3" || m.hasPrefix("o3-") || m == "o4" || m.hasPrefix("o4-")
                 || m.contains("vision")
         case .deepseek:
-            // DeepSeek V3 / R1 API endpoints are text-only; only explicit VL/Janus endpoints support images.
             return m.contains("-vl") || m.contains("vl2") || m.contains("janus") || m.contains("vision")
         case .groq:
             return m.contains("llama-4") || m.contains("scout") || m.contains("maverick") || m.contains("vision")
@@ -478,7 +455,6 @@ public struct TokenUsage: Codable, Equatable, Hashable, Sendable {
     }
 }
 
-/// Verified single-select LLM Q&A model profile (no priority list; starts empty until verified & added).
 public struct LLMProfile: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var id: UUID
     public var name: String
@@ -529,7 +505,6 @@ public struct LLMProfile: Codable, Identifiable, Equatable, Hashable, Sendable {
     }
 }
 
-/// Configuration for Online / LAN AI Translation (supports all 8 providers, shares API keys per provider, fixed prompt!).
 public struct OnlineTranslatorConfig: Codable, Equatable, Hashable, Sendable {
     public var provider: LLMProvider
     public var baseURL: String
@@ -537,6 +512,7 @@ public struct OnlineTranslatorConfig: Codable, Equatable, Hashable, Sendable {
     public var temperature: Double
     public var advanced: LLMAdvancedParams
     public var isVerified: Bool
+    public var allowReasoning: Bool?
 
     public init(
         provider: LLMProvider = .ollama,
@@ -544,8 +520,10 @@ public struct OnlineTranslatorConfig: Codable, Equatable, Hashable, Sendable {
         model: String = "",
         temperature: Double = 0.2,
         advanced: LLMAdvancedParams = LLMAdvancedParams(),
-        isVerified: Bool = false
+        isVerified: Bool = false,
+        allowReasoning: Bool? = nil
     ) {
+        self.allowReasoning = allowReasoning
         self.provider = provider
         self.baseURL = baseURL ?? provider.defaultBaseURL
         self.model = model
@@ -560,7 +538,6 @@ public struct OnlineTranslatorConfig: Codable, Equatable, Hashable, Sendable {
     }
 }
 
-/// Customizable AI Assistant quick prompt chip.
 public struct QuickPrompt: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var id: UUID
     public var title: String
@@ -625,7 +602,6 @@ public struct QuickPrompt: Codable, Identifiable, Equatable, Hashable, Sendable 
     }
 }
 
-/// Legacy compatibility enum kept for quick actions / tests.
 public enum QuickAction: String, Codable, CaseIterable, Identifiable, Sendable {
     case summarize
     case reply
@@ -684,7 +660,6 @@ public struct AppleTranslationMissingPack: Equatable, Sendable {
     }
 }
 
-/// Kept for existing call sites: Nemotron uses the shared model-load state.
 public typealias NemotronLoadState = ModelLoadState
 
 public enum RecordOrigin: String, Codable, Sendable {
@@ -785,34 +760,33 @@ public struct Line: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var text: String
     public var partial: Bool
     public var createdAt: Date?
+    public var speaker: SpeakerTag?
+    public var sourceID: UUID?
 
-    public init(id: UUID = UUID(), time: Double, text: String, partial: Bool = false, createdAt: Date? = nil) {
+    public init(id: UUID = UUID(), time: Double, text: String, partial: Bool = false, createdAt: Date? = nil,
+                speaker: SpeakerTag? = nil, sourceID: UUID? = nil) {
         self.id = id
         self.time = time
         self.text = text
         self.partial = partial
         self.createdAt = createdAt
+        self.speaker = speaker
+        self.sourceID = sourceID
     }
 }
 
 public func ordered(_ lines: [Line]) -> [Line] {
-    // Ties keep their saved (spoken) order: sentences split from one segment share its timestamp.
     lines.enumerated().sorted {
         if $0.element.time != $1.element.time { return $0.element.time < $1.element.time }
         return $0.offset < $1.offset
     }.map(\.element)
 }
 
-/// Several rows can share one timestamp: a long recognized segment is split into sentences for
-/// translation, and every sentence keeps the segment's start time. For playback sync (highlight,
-/// tap-to-seek, SRT) spread each tied run across the gap up to the next distinct timestamp, or up to
-/// `totalDuration` for the last run, in proportion to text length. Ids and texts are unchanged.
 public func spreadTiedTimes(_ lines: [Line], totalDuration: Double) -> [Line] {
     var out = ordered(lines)
     var i = 0
     while i < out.count {
         var j = i + 1
-        // Rows within half a second of the run's first row belong to the same segment.
         while j < out.count && out[j].time - out[i].time < 0.5 { j += 1 }
         if j - i > 1 {
             let start = out[i].time
@@ -955,7 +929,6 @@ public enum LanguageCatalog {
         return code
     }
 
-    /// The device's language as a speech locale ("zh-CN"), for engines without language detection.
     public static var deviceSpeechLocale: String {
         let language = Locale.current.language
         guard let code = language.languageCode?.identifier else { return "en-US" }
@@ -980,7 +953,6 @@ public enum LanguageCatalog {
     }
 }
 
-/// App-wide color theme. Drives every brand color in the UI and the matching alternate app icon.
 public enum AppTheme: String, Codable, CaseIterable, Identifiable, Sendable {
     case green
     case blue
@@ -996,7 +968,6 @@ public enum AppTheme: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Alternate app icon name in the asset catalog (nil = primary green icon).
     public var alternateIconName: String? {
         switch self {
         case .green: return nil
@@ -1050,8 +1021,6 @@ public enum ModelDownloadEndpoint {
             : officialBaseURL
     }
 
-    /// Simplified-Chinese UI on a mainland-China region device: the case where Hugging Face is
-    /// often unreachable and the reachability probe decides the route.
     public static var prefersChinaRouting: Bool {
         L10n.current.resolved == .zh && isMainlandChinaRegion
     }
@@ -1059,8 +1028,6 @@ public enum ModelDownloadEndpoint {
     private static let probeLock = NSLock()
     nonisolated(unsafe) private static var cachedProbe: (reachable: Bool, at: Date)?
 
-    /// Quick reachability check of the global internet (x.com). Any HTTP response counts as reachable.
-    /// Cached for 10 minutes so repeated downloads don't re-probe.
     public static func globalInternetReachable() async -> Bool {
         probeLock.lock()
         if let cached = cachedProbe, Date().timeIntervalSince(cached.at) < 600 {
@@ -1087,10 +1054,6 @@ public enum ModelDownloadEndpoint {
         return reachable
     }
 
-    /// Hosts to try, in order, for a download.
-    /// - Auto, zh UI + CN region: x.com unreachable → mirror only; reachable → Hugging Face, then mirror.
-    /// - Auto, otherwise: Hugging Face, then mirror as a fallback.
-    /// - Manual choices are honored as-is.
     public static func candidateBaseURLs(for source: ModelDownloadSource) async -> [String] {
         switch source {
         case .official: return [officialBaseURL]
@@ -1103,7 +1066,6 @@ public enum ModelDownloadEndpoint {
         }
     }
 
-    /// True for errors caused by the user pausing/cancelling (never a reason to switch hosts).
     public static func isUserCancellation(_ error: Error) -> Bool {
         if error is CancellationError { return true }
         if let urlError = error as? URLError, urlError.code == .cancelled { return true }
@@ -1122,7 +1084,6 @@ public enum ModelDownloadEndpoint {
 public struct Settings: Codable, Equatable, Sendable {
     public var uiLanguage: AppLanguage = .system
     public var appTheme: AppTheme = .green
-    /// Show the big "Enable Translation / Transcribe Only" switch on the idle Live screen.
     public var showHomeTranslationToggle: Bool = true
     public var modelDownloadSource: ModelDownloadSource = .auto
     public var audioSource: AudioInputSource = .microphone
@@ -1135,17 +1096,14 @@ public struct Settings: Codable, Equatable, Sendable {
     public var appleSourceLanguage: String = "auto"
     public var targetLanguage: String = "zh-Hans"
 
-    // Unified AI translation latency/stability controls (default: live real-time; optional committed-only mode)
     public var aiTranslateCommittedOnly: Bool = false
     public var showUntranslatedPreviewInTranslation: Bool = true
     public var localTranslationSoftLimit: Int = 100
     public var onlineTranslationSoftLimit: Int = 180
     public var nemotronIdleFinalizeSeconds: Double = 5.0
 
-    // Rich Online / LAN AI Translation config (supports all 8 providers, shared API key, fixed prompt)
     public var onlineTranslator: OnlineTranslatorConfig = OnlineTranslatorConfig()
 
-    // Live UI & Cinema Subtitle Mode
     public var liveViewMode: LiveViewMode = .captions
     public var showOriginalInCaptions: Bool = true
     public var translationLineBreaks: Bool = true
@@ -1156,7 +1114,6 @@ public struct Settings: Codable, Equatable, Sendable {
     public var cinemaShowOriginal: Bool = false
     public var cinemaLandscapeOnPhone: Bool = false
 
-    // Recording & Memory Protection
     public var saveLiveHistory: Bool = true
     public var saveLiveAudio: Bool = false
     public var translateOnImport: Bool = false
@@ -1164,70 +1121,51 @@ public struct Settings: Codable, Equatable, Sendable {
     public var keepScreenAwakeDuringSession: Bool = true
     public var enableVoiceProcessing: Bool = true
 
-    // Single-Active LLM Assistant Profiles (supports optional local Hy-MT3 1.8B or verified online provider)
     public var replyLanguage: String = ""
     public var useLocalHyMTForQA: Bool = false
-    /// AI Q&A / summaries with Apple's built-in on-device model (no download).
     public var useAppleIntelligenceForQA: Bool = false
-    /// Whole-utterance ASR (Cohere): Silero voice activity detection for pauses. On by default on iOS
-    /// (Meeting Me defaults to off): on iPhone it removed silence hallucinations ("嗯。") and split sentences cleanly.
     public var nonStreamingVAD: Bool = true
-    /// Whole-utterance ASR (Cohere): longest segment before it is committed, 5–30 s (default 20).
     public var nonStreamingSegmentSeconds: Int = NonStreamingASR.defaultSeconds
-    /// While a GPU speech model (Cohere 2B) is selected, local AI (llama.cpp) translation and Q&A are off.
-    /// Advanced setting; on by default (both on the GPU is slow and memory-heavy).
     public var blockLocalAIWithGPUSpeech: Bool = true
-    /// Advanced: slow on-device speech re-decoding and pause on-device preview translations as the device
-    /// heats up. Off = Meeting Me 3.0 behavior exactly. Never affects online (LAN / cloud) LLM requests.
     public var adaptivePerformance: Bool = false
-    /// Advanced: ease off anyway at critical heat (iOS `thermalState == .critical`), even with
-    /// `adaptivePerformance` off. On by default.
     public var forceEaseOffWhenCritical: Bool = true
-    /// Hybrid mode of a whole-utterance model (ModelSpecs `hybridRefiner`: Transcribe 2.0 Nano / 2.0): Apple
-    /// Speech transcribes live; each sentence it finishes is re-transcribed once by the selected model and
-    /// replaced. Offered when Apple Speech can transcribe the language on-device.
     public var hybridSpeech: Bool = false
-    /// Clean transcript (Transcribe 2.0's clean style): fillers, repetitions and false starts are dropped from
-    /// what a whole-utterance model writes (hybrid refining, live and file transcription). Off = verbatim.
     public var cleanTranscript: Bool = false
-    /// Keep performance records of transcriptions and AI calls (Settings → Advanced); older ones are
-    /// deleted after `perfRetentionDays`. The live monitor works either way.
     public var savePerfRecords: Bool = true
     public var perfRetentionDays: Int = 7
-    /// Advanced, for every speech model that runs on the GPU (iOS forbids GPU work in the background): in the
-    /// background Apple Speech takes over when its on-device pack is installed. Off, or without the pack,
-    /// recognition pauses while recording continues, and the GPU model transcribes the gap on return.
     public var gpuSpeechBackgroundAppleTakeover: Bool = true
-    /// Advanced: at critical heat, live recognition switches to Apple Speech and on-device AI translation to
-    /// Apple Translate when they're available for the languages (online AI is never touched); restored when
-    /// the device cools down.
     public var appleFallbackWhenCritical: Bool = true
 
-    /// Hybrid mode is on for the selected model.
     public var hybridEnabled: Bool { hybridSpeech && asrEngine.isHybridRefiner }
-    /// The whole-utterance model live transcription uses.
     public var liveNonStreamingEngine: ASREngine? { asrEngine.isNonStreaming ? asrEngine : nil }
-    /// A GPU speech model runs during live transcription.
     public var liveSpeechUsesGPU: Bool { asrEngine.usesGPU }
-    /// Clean transcript applies: the setting is on and a model with the clean style writes the text.
     public var cleanTranscriptActive: Bool {
         cleanTranscript && (liveNonStreamingEngine?.supportsCleanTranscript ?? false)
     }
-    /// Live text is revisable whole-utterance output (held pieces, previews of the open window).
     public var revisableLiveText: Bool { asrEngine.isNonStreaming }
 
-    /// The live model's name for the top bar: "Hyper " in front in hybrid mode.
     public func liveEngineTitle(in lang: AppLanguage) -> String {
         hybridEnabled ? "Hyper " + asrEngine.title(in: lang) : asrEngine.title(in: lang)
     }
 
-    /// Heat-aware easing is active right now.
     public var easesOffForHeat: Bool {
         (adaptivePerformance && ThermalPolicy.isHot) || (forceEaseOffWhenCritical && ThermalPolicy.isCritical)
     }
     public var llmProfiles: [LLMProfile] = []
     public var activeLLMProfileID: UUID? = nil
     public var customQuickPrompts: [QuickPrompt]? = nil
+
+    public var speakerDiarization: Bool = false
+    public var expectedSpeakers: Int = 7
+    public static let expectedSpeakersRange = 2...SpeakerRegistry.maxSpeakers
+    public var keepVoicesBetweenSessions: Bool = false
+    public var glossaryEnforcement: Bool = false
+    public var activeGlossaryID: UUID? = nil
+    public var translationContextTurns: Int = 4
+
+    public var usesSegmentTranslator: Bool {
+        translatorEngine == .openAICompatible && (speakerDiarization || (glossaryEnforcement && activeGlossaryID != nil))
+    }
 
     public init() {}
 
@@ -1243,7 +1181,7 @@ public struct Settings: Codable, Equatable, Sendable {
         case saveLiveHistory, saveLiveAudio, translateOnImport
         case autoUnloadHyMTInBackground, keepScreenAwakeDuringSession, enableVoiceProcessing
         case replyLanguage, useLocalHyMTForQA, useAppleIntelligenceForQA, nonStreamingVAD, nonStreamingSegmentSeconds, blockLocalAIWithGPUSpeech, adaptivePerformance, forceEaseOffWhenCritical, hybridSpeech, cleanTranscript, savePerfRecords, perfRetentionDays, gpuSpeechBackgroundAppleTakeover, appleFallbackWhenCritical, llmProfiles, activeLLMProfileID, customQuickPrompts
-        // Legacy keys for smooth migration
+        case speakerDiarization, expectedSpeakers, keepVoicesBetweenSessions, glossaryEnforcement, activeGlossaryID, translationContextTurns
         case translatorOpenAIBaseURL, translatorOpenAIModel
     }
 
@@ -1320,6 +1258,13 @@ public struct Settings: Codable, Equatable, Sendable {
         llmProfiles = try c.decodeIfPresent([LLMProfile].self, forKey: .llmProfiles) ?? []
         activeLLMProfileID = try c.decodeIfPresent(UUID.self, forKey: .activeLLMProfileID)
         customQuickPrompts = try c.decodeIfPresent([QuickPrompt].self, forKey: .customQuickPrompts)
+        speakerDiarization = try c.decodeIfPresent(Bool.self, forKey: .speakerDiarization) ?? false
+        let people = try c.decodeIfPresent(Int.self, forKey: .expectedSpeakers) ?? 7
+        expectedSpeakers = people <= 0 ? 0 : min(max(people, Self.expectedSpeakersRange.lowerBound), Self.expectedSpeakersRange.upperBound)
+        keepVoicesBetweenSessions = try c.decodeIfPresent(Bool.self, forKey: .keepVoicesBetweenSessions) ?? false
+        glossaryEnforcement = try c.decodeIfPresent(Bool.self, forKey: .glossaryEnforcement) ?? false
+        activeGlossaryID = try c.decodeIfPresent(UUID.self, forKey: .activeGlossaryID)
+        translationContextTurns = min(max(try c.decodeIfPresent(Int.self, forKey: .translationContextTurns) ?? 4, 0), 10)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -1375,6 +1320,12 @@ public struct Settings: Codable, Equatable, Sendable {
         try c.encode(llmProfiles, forKey: .llmProfiles)
         try c.encodeIfPresent(activeLLMProfileID, forKey: .activeLLMProfileID)
         try c.encodeIfPresent(customQuickPrompts, forKey: .customQuickPrompts)
+        try c.encode(speakerDiarization, forKey: .speakerDiarization)
+        try c.encode(expectedSpeakers, forKey: .expectedSpeakers)
+        try c.encode(keepVoicesBetweenSessions, forKey: .keepVoicesBetweenSessions)
+        try c.encode(glossaryEnforcement, forKey: .glossaryEnforcement)
+        try c.encodeIfPresent(activeGlossaryID, forKey: .activeGlossaryID)
+        try c.encode(translationContextTurns, forKey: .translationContextTurns)
     }
 
     public var resolvedLanguage: AppLanguage { uiLanguage.resolved }
@@ -1437,7 +1388,6 @@ public struct Settings: Codable, Equatable, Sendable {
         }
     }
 
-    /// Single active verified LLM profile (no priority list; nil until user verifies and adds one).
     public var activeLLMProfile: LLMProfile? {
         if let id = activeLLMProfileID, let match = llmProfiles.first(where: { $0.id == id && $0.isVerified }) {
             return match

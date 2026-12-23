@@ -4,7 +4,6 @@
 import Foundation
 import MLX
 
-/// Accepts the released Cohere tensor names and the MLX Audio export names.
 func normalizeCohereV2Weights(_ weights: [String: MLXArray]) -> [String: MLXArray] {
     let encoderNames = [
         ("encoder.pre_encode.conv.", "encoder.subsampler.layers."),
@@ -30,7 +29,6 @@ func normalizeCohereV2Weights(_ weights: [String: MLXArray]) -> [String: MLXArra
     ]
     var result: [String: MLXArray] = [:]
     for (name, tensor) in weights {
-        // Timestamp heads remain in the bundle for alignment-capable runtimes.
         if name.hasPrefix("preprocessor.") || name.hasPrefix("aux_ctc.")
             || name.hasPrefix("word_boundary_head.") || name.hasPrefix("word_timestamp_head.")
             || name.hasSuffix(".num_batches_tracked") || name == "proj_out.weight" {

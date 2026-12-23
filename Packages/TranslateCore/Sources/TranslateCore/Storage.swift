@@ -26,18 +26,14 @@ public final class TranslateStore: Sendable {
         return appSupport.appendingPathComponent("TranslateMe", isDirectory: true)
     }
 
-    /// Moves private `Settings/` out of user-visible `Documents/` into `Library/Application Support/TranslateMe/Settings/`
-    /// and promotes `Documents/TranslateMe/Records/` -> `Documents/Records/` so the iOS Files app ONLY exposes `Records/`.
     public static func migrateLegacyDocumentsLayout(docsURL: URL, privateBaseURL: URL) {
         let fm = FileManager.default
         let legacyRoot = docsURL.appendingPathComponent("TranslateMe", isDirectory: true)
         let newSettingsDir = privateBaseURL.appendingPathComponent("Settings", isDirectory: true)
         let newRecordsDir = docsURL.appendingPathComponent("Records", isDirectory: true)
 
-        // Ensure Documents/Records exists so Files app cleanly displays Records/ right away
         try? fm.createDirectory(at: newRecordsDir, withIntermediateDirectories: true)
 
-        // 1. Migrate Settings out of Documents (both legacy Documents/TranslateMe/Settings and Documents/Settings)
         for legacySettingsDir in [
             legacyRoot.appendingPathComponent("Settings", isDirectory: true),
             docsURL.appendingPathComponent("Settings", isDirectory: true),
@@ -58,7 +54,6 @@ public final class TranslateStore: Sendable {
             }
         }
 
-        // 2. Migrate legacy Documents/TranslateMe/Records -> Documents/Records
         let legacyRecordsDir = legacyRoot.appendingPathComponent("Records", isDirectory: true)
         if fm.fileExists(atPath: legacyRecordsDir.path) {
             try? fm.createDirectory(at: newRecordsDir, withIntermediateDirectories: true)
@@ -75,7 +70,6 @@ public final class TranslateStore: Sendable {
             }
         }
 
-        // 3. Remove empty legacy Documents/TranslateMe wrapper folder
         if fm.fileExists(atPath: legacyRoot.path),
            ((try? fm.contentsOfDirectory(atPath: legacyRoot.path)) ?? []).isEmpty {
             try? fm.removeItem(at: legacyRoot)
@@ -92,8 +86,6 @@ public final class TranslateStore: Sendable {
     public var recordsDirectory: URL { rootURL.appendingPathComponent("Records", isDirectory: true) }
 
     public var modelsDirectory: URL {
-        // Store large downloadable models in Application Support (excluded from iCloud backup!)
-        // so users don't blow their iCloud quota with 2 GB of weights.
         if usesCustomRoot || rootURL.path.contains(NSTemporaryDirectory()) {
             return rootURL.appendingPathComponent("Models", isDirectory: true)
         }
@@ -125,7 +117,6 @@ public final class TranslateStore: Sendable {
         try JSONDecoder().decode(type, from: Data(contentsOf: url))
     }
 
-    /// Loads `Settings` while merging over fresh defaults so future fields never break upgrades.
     public func loadSettings() throws -> Settings {
         guard FileManager.default.fileExists(atPath: settingsFileURL.path) else {
             return Settings()
@@ -153,8 +144,6 @@ public final class TranslateStore: Sendable {
     public func saveTextHistory(_ entries: [TextTranslationEntry]) throws {
         try save(Array(entries.prefix(50)), to: textHistoryFileURL)
     }
-
-    // MARK: - Records
 
     public func folder(for record: Record) -> URL {
         recordsDirectory.appendingPathComponent(record.directory, isDirectory: true)
@@ -238,15 +227,17 @@ public final class TranslateStore: Sendable {
         try combined.write(to: url, options: .atomic)
     }
 
-    // MARK: - Exports
-
-    public static func exportPlainText(record: Record, lines: [Line], translations: [Line]) -> String {
+    public static func exportPlainText(record: Record, lines: [Line], translations: [Line], speakers: [SpeakerProfile] = []) -> String {
+        func who(_ line: Line) -> String {
+            guard let tag = line.speaker else { return "" }
+            return (speakers.first { $0.id == tag.id }?.displayName(in: L10n.current) ?? tr("未知", en: "Unknown")) + ": "
+        }
         var parts = ["# \(record.displayTitle)", ""]
         let sortedLines = ordered(lines)
         if !sortedLines.isEmpty {
             parts.append("## Transcript")
             for line in sortedLines {
-                parts.append("[\(clockText(line.time))] \(line.text)")
+                parts.append("[\(clockText(line.time))] \(who(line))\(line.text)")
             }
             parts.append("")
         }
@@ -254,7 +245,7 @@ public final class TranslateStore: Sendable {
         if !sortedTrans.isEmpty {
             parts.append("## Translation")
             for line in sortedTrans {
-                parts.append("[\(clockText(line.time))] \(line.text)")
+                parts.append("[\(clockText(line.time))] \(who(line))\(line.text)")
             }
             parts.append("")
         }
@@ -275,7 +266,6 @@ public final class TranslateStore: Sendable {
     }
 }
 
-/// Cross-platform Keychain secret storage (iOS / iPadOS / macOS).
 public enum KeychainVault {
     public static let service = "local.translateme.secrets"
 

@@ -2,8 +2,6 @@ import AVFoundation
 import Foundation
 import TranslateCore
 
-/// iOS / iPadOS microphone capture engine with Voice Processing DSP,
-/// system Voice Isolation mode inspection & one-tap picker, and interruption recovery.
 @MainActor
 final class IOSMicrophoneCapture: NSObject, LiveMicrophoneProvider {
     private var engine: AVAudioEngine?
@@ -90,7 +88,6 @@ final class IOSMicrophoneCapture: NSObject, LiveMicrophoneProvider {
 
     func promptVoiceIsolationPicker() {
         #if !targetEnvironment(simulator)
-        // Must be called while the audio session / microphone is active.
         AVCaptureDevice.showSystemUserInterface(.microphoneModes)
         #endif
     }

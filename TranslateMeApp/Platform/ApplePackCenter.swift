@@ -2,9 +2,6 @@ import SwiftUI
 import TranslateCore
 import UIKit
 
-/// Tracks Apple on-device language packs (speech models and translation pairs): whether they are
-/// on the phone, and downloads in progress. Shared so a download keeps its progress when the
-/// settings sheet that started it is closed and reopened.
 @MainActor
 final class ApplePackCenter: ObservableObject {
     static let shared = ApplePackCenter()
@@ -13,7 +10,6 @@ final class ApplePackCenter: ObservableObject {
         case checking
         case installed
         case needsDownload
-        /// 0…1, or nil when Apple doesn't report progress (translation packs).
         case downloading(Double?)
         case unsupported
         case failed
@@ -73,14 +69,9 @@ final class ApplePackCenter: ObservableObject {
         if !isDownloading(key) { states[key] = Self.map(result) }
     }
 
-    /// When each translation download started (for the "taking long? retry / cancel" escape hatch).
     @Published private(set) var downloadStartedAt: [String: Date] = [:]
     private var watchdogs: [String: Task<Void, Never>] = [:]
 
-    /// Apple shows its own download sheet and reports no progress, so we:
-    /// - poll the real pack status every 2 s and finish as soon as it's installed;
-    /// - stop when Apple's callback arrives (success, failure or cancel);
-    /// - never wait forever: the row offers Retry / Cancel after a while.
     func downloadTranslation(_ source: String, _ target: String, session: TranslateSession) {
         let key = Self.translationKey(source, target)
         if session.isDownloadingApplePack { session.cancelAppleTranslationPackDownload() }
@@ -91,7 +82,7 @@ final class ApplePackCenter: ObservableObject {
         }
         watchdogs[key]?.cancel()
         watchdogs[key] = Task { [weak self] in
-            for _ in 0..<450 {   // up to 15 minutes
+            for _ in 0..<450 {
                 try? await Task.sleep(for: .seconds(2))
                 guard let self, !Task.isCancelled, case .downloading = self.states[key] else { return }
                 if await AppleTranslationEngine.packState(source: source, target: target) == .installed {
@@ -116,7 +107,6 @@ final class ApplePackCenter: ObservableObject {
         states[key] = Self.map(await AppleTranslationEngine.packState(source: source, target: target))
     }
 
-    /// Re-check everything we know about (e.g. after returning from iOS Settings).
     func refreshAll() async {
         for key in states.keys {
             if key.hasPrefix("speech:") {
@@ -135,8 +125,6 @@ final class ApplePackCenter: ObservableObject {
     }
 }
 
-/// One row under a language picker: "pack downloaded" ✓, or "needs download" + Download button,
-/// with live progress while downloading.
 struct ApplePackStatusRow: View {
     enum Kind: Equatable {
         case speech(String)
@@ -249,8 +237,8 @@ struct ApplePackStatusRow: View {
         switch kind {
         case .speech(let code): await center.refreshSpeech(code)
         case .translation(let s, let t):
-            await center.refreshTranslation(s, t)   // first check for this pair
-            await center.refreshAll()               // also finishes a download left in progress
+            await center.refreshTranslation(s, t)
+            await center.refreshAll()
         }
     }
 
@@ -263,8 +251,6 @@ struct ApplePackStatusRow: View {
 }
 
 
-/// Shortcut for managing Apple's translation packs in iOS. Apple offers no public link straight to
-/// Settings → Apps → Translate, so this opens Settings and shows the path.
 struct IOSTranslateSettingsLink: View {
     let lang: AppLanguage
 
@@ -289,8 +275,6 @@ struct IOSTranslateSettingsLink: View {
 }
 
 
-/// Shown when Apple's translation pack is missing: AI translation covers every language with one
-/// download. Already have a local model → switch in one tap; otherwise download Hy-MT3 here.
 struct AITranslateAlternative: View {
     @ObservedObject var session: TranslateSession
     let lang: AppLanguage

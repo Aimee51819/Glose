@@ -2,17 +2,8 @@ import CoreML
 import FluidAudio
 import Foundation
 
-// Ported from Meeting Me 3.0 (macOS sister project, same author): CohereSpeech.swift.
-// Cohere Transcribe 2.0 Nano (450M, Apache-2.0) as Core ML via FluidAudio: INT8 encoder on the Neural
-// Engine, decoder on the CPU. A NonStreamingSpeechModel: live use goes through NonStreamingASR.
-
-/// Kept for call sites from the Nano-only version.
 public typealias CohereNanoEngine = CohereCoreMLEngine
 
-/// Cohere Transcribe 2.0 Nano on Core ML via FluidAudio (FluidInference/cohere-transcribe-2.0-nano-coreml q8,
-/// INT8 encoder, ~510 MB): encoder and word-timestamp heads on the Neural Engine.
-/// The Core ML 2B (FP16 encoder, 4.3 GB) was tried and removed: on an iPad M2 its encoder fell back to the CPU
-/// (~20 s per pass) and its Neural Engine compile blocked later Core ML compiles until a restart.
 public actor CohereCoreMLEngine: NonStreamingSpeechModel {
     public static let shared = CohereCoreMLEngine(variant: .nano)
 
@@ -20,7 +11,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         case nano
     }
 
-    /// Folders of removed models, deleted at launch.
     public static let retiredModelFolders = ["Cohere2B-CoreML"]
 
 
@@ -36,7 +26,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         self.store = store
         switch variant {
         case .nano:
-            // Meeting Me 3.0 live profile for the Core ML Nano: first preview at 0.8 s, every 0.7 s, 150 ms cool-down.
             info = NonStreamingModelInfo(spec: ASREngine.cohereNano.spec)
             files = ManifestModelStore(manifestName: "cohere-transcribe-2.0-nano-coreml",
                                        folder: store.modelsDirectory.appendingPathComponent("CohereNano", isDirectory: true),
@@ -59,7 +48,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         try files.remove()
     }
 
-    /// Loads encoder + decoder and runs both once on a second of silence (the first Core ML compile happens here).
     public func load() async throws {
         _ = try await models()
     }
@@ -72,9 +60,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         }
         let folder = files.folder
         let model: CohereAsrConfig.Model = .transcribe2Nano
-        // Decoder on the Neural Engine. Measured at normal temperature (iOS 27, same 4 sentences): iPad M2 4.1 ms
-        // per token on the ANE vs 5.9 on the CPU, iPhone 15 Pro Max 4.9 vs 6.4 (an earlier CPU win on the iPhone
-        // was measured on a hot device). On iPadOS 26 the CPU INT8 decoder also produced garbage.
         var decoderUnits: MLComputeUnits = .cpuAndNeuralEngine
         var encoderUnits: MLComputeUnits = .cpuAndNeuralEngine
         #if DEBUG
@@ -83,8 +68,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
         if ProcessInfo.processInfo.arguments.contains("--cohere-decoder-cpu") { decoderUnits = .cpuOnly }
         if ProcessInfo.processInfo.arguments.contains("--cohere-decoder-gpu") { decoderUnits = .cpuAndGPU }
         #endif
-        // Word-timestamp heads: measured the same on the CPU and the Neural Engine (30-34 ms per pass on iPad M2
-        // and iPhone 15 Pro Max), so the more power-efficient ANE; never the GPU (background transcription).
         var alignmentUnits: MLComputeUnits = .cpuAndNeuralEngine
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--cohere-align-cpu") { alignmentUnits = .cpuOnly }
@@ -97,7 +80,6 @@ public actor CohereCoreMLEngine: NonStreamingSpeechModel {
                 decoderComputeUnits: decoderUnits,
                 wordTimestamps: true,
                 alignmentComputeUnits: alignmentUnits)
-            // Exercise both encoder and decoder before the first live frame.
             _ = try await CoherePipeline().transcribe(audio: [Float](repeating: 0, count: 16000),
                                                        models: models, language: .english, maxNewTokens: 4)
             return models

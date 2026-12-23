@@ -1,12 +1,8 @@
 import Foundation
 
-/// Cross-platform Online / LAN AI translator supporting all 8 providers
-/// (OpenAI, Anthropic, Gemini, DeepSeek, Groq, OpenRouter, Ollama, Custom OpenAI).
-/// Shares API Keys seamlessly with AI Assistant per provider, while locking a minimal fixed prompt!
 public enum OpenAICompatibleTranslator {
     public static let legacyKeychainAccount = "TranslatorOpenAI"
 
-    /// Accepts `http://192.168.1.5:11434`, `http://192.168.1.5:11434/v1`, or full `/v1/chat/completions`.
     public static func chatEndpoint(baseURL: String) -> String {
         LLMClient.openAIChatEndpoint(baseURL: baseURL, provider: .ollama)
     }
@@ -15,7 +11,6 @@ public enum OpenAICompatibleTranslator {
         LLMClient.openAIModelsEndpoint(baseURL: baseURL, provider: .ollama)
     }
 
-    /// Fixed minimal prompt (strictly NOT customizable): Chinese template for Chinese source/target, English otherwise.
     public static func buildUserPrompt(targetLanguage: String, sourceText: String) -> String {
         let isChineseTarget = targetLanguage.baseLanguage == "zh"
         if isChineseTarget || HyMTPrompts.isLikelyChinese(sourceText) {
@@ -26,7 +21,6 @@ public enum OpenAICompatibleTranslator {
         return "Translate the following text into \(targetName). Note that you should only output the translated result without any additional explanation:\n\n\(sourceText)"
     }
 
-    /// Strips `<think>...</think>` reasoning blocks and Hy-MT3 special tokens from replies.
     public static func sanitizeOutput(_ raw: String) -> String {
         var text = raw
         while let open = text.range(of: "<think>"),
@@ -40,7 +34,6 @@ public enum OpenAICompatibleTranslator {
         return HyMTPrompts.cleanOutput(text)
     }
 
-    /// Resolves the shared API Key for a provider (checks provider's shared Keychain key first, then legacy key).
     public static func sharedAPIKey(for provider: LLMProvider) -> String {
         let primary = KeychainVault.read(provider.keychainAccount)
         if !primary.isEmpty { return primary }
@@ -76,6 +69,7 @@ public enum OpenAICompatibleTranslator {
             model: model,
             apiKey: apiKey,
             userMessage: userPrompt,
+            allowReasoning: cfg.allowReasoning ?? false,
             temperature: cfg.temperature,
             maxTokens: 1024,
             advanced: cfg.advanced
@@ -85,6 +79,28 @@ public enum OpenAICompatibleTranslator {
             throw Failure(tr("翻译返回内容为空。", en: "Translation endpoint returned empty content.", in: settings.resolvedLanguage))
         }
         return cleaned
+    }
+
+    static func complete(system: String, user: String, settings: Settings) async throws -> String {
+        let cfg = settings.onlineTranslator
+        guard !cfg.model.clean.isEmpty else {
+            throw Failure(tr(
+                "尚未配置在线 / 局域网 AI 翻译模型，请前往「设置 → AI 联网 / 局域网翻译」配置并验证。",
+                en: "No Online / LAN AI translation model configured. Configure and verify one in Settings → Online AI Translate.",
+                in: settings.resolvedLanguage))
+        }
+        return try await LLMClient.completeSingle(
+            provider: cfg.provider,
+            baseURL: cfg.effectiveBaseURL,
+            model: cfg.model.clean,
+            apiKey: sharedAPIKey(for: cfg.provider),
+            userMessage: user,
+            systemMessage: system,
+            allowReasoning: cfg.allowReasoning ?? false,
+            temperature: cfg.temperature,
+            maxTokens: 1024,
+            advanced: cfg.advanced
+        )
     }
 
     public static func verify(config: OnlineTranslatorConfig, apiKey: String) async throws -> LLMVerificationResult {
